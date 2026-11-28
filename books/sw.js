@@ -21,7 +21,7 @@ try {
   };
 } catch (e) {}
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
-const CACHE = 'books-v116';
+const CACHE = 'books-v117';
 const FONTS = 'fonts-v1';   // خط Cairo من Google Fonts
 const FRESH = new Map(), FRESH_MS = 10 * 60000;
 const FILES = ['./', './index.html', './ret.js', './acc.js', './manifest.json', './icon-192.png', './icon-512.png', './supabase.js', './config.js', './common.js'];   // 2026-11-28: مكتبة الاتصال بقت عندنا (مش من jsdelivr البطيء)
