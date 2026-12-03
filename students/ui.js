@@ -117,6 +117,14 @@ ACT.mnext = () => { const p = cur().p; p.mk = addMonth(p.mk || monthKey(today())
 const empty = (emo, t, s) => `<div class="empty"><div>${emo}</div><b>${t}</b>${s || ''}</div>`;
 const money = n => ar(n) + ' ج';
 const nOf = (n, one, few) => ar(n) + ' ' + (n >= 3 && n <= 10 ? few : one); // ٤ طلاب · ١٥ طالب
+// البنات في قسم والولاد في قسم (لو المجموعة فيها الاتنين)
+function sexSplit(list, row, get = x => x) {
+  const f = list.filter(x => sexOf(get(x)) === 'f'), m = list.filter(x => sexOf(get(x)) !== 'f');
+  if (!f.length || !m.length) return list.map(row).join('');
+  return `<div class="sx">👧 البنات <small>${ar(f.length)}</small></div>${f.map(row).join('')}<div class="sx">👦 الولاد <small>${ar(m.length)}</small></div>${m.map(row).join('')}`;
+}
+// بحث سريع جوه القايمة من غير ما الشاشة تتعاد
+function filterRows(q, sel) { const n = norm(q); document.querySelectorAll(sel).forEach(el => { el.style.display = !n || (el.dataset.n || '').includes(n) ? '' : 'none'; }); }
 
 /* ---------- الصفحة الرئيسية ---------- */
 const icS = (n, s = 22) => ic(n).replace('<svg', `<svg width="${s}" height="${s}"`);
@@ -132,6 +140,13 @@ SCREENS.home = () => {
   const name = S.settings.teacher.replace(/^مستر\s*/, '').split(' ')[0];
   const late = S.students.filter(s => owed(s).some(x => x.k < mk)).length; // متأخرين من شهور فاتت بس
   const badges = { money: late, pickSession: tg.filter(g => !sessionOn(g.id, t)).length };
+  // الحصة اللي عليها الدور (حسب مواعيد المجموعات)
+  const nm = nowMin(), timed = tg.filter(g => g.time), curG = timed.find(g => nm >= tMin(g.time) - 15 && nm <= tMin(g.time) + 90), nxtG = timed.find(g => tMin(g.time) > nm && g !== curG);
+  // ملخص النهارده
+  let dp = 0, da = 0, dl = 0;
+  S.sessions.filter(x => x.date === t).forEach(x => Object.entries(x.marks).forEach(([sid, c]) => { const k = CODE(c); if (!k) return; if (k.att === 'a') da++; else if (k.att !== 'e') dp++; if (x.late && x.late[sid]) dl++; }));
+  const dMoney = S.pays.filter(p => p.date === t).reduce((a, p) => a + (+p.amount || 0), 0);
+  const dsum = dp + da ? `<div class="card dsum up"><b>📋 ملخص النهارده</b><div class="dl"><span>✅ حضر ${ar(dp)}</span><span class="bad">❌ غاب ${ar(da)}</span>${dl ? `<span>⏰ اتأخر ${ar(dl)}</span>` : ''}${dMoney ? `<span class="ok">💰 ${money(dMoney)}</span>` : ''}</div>${da ? `<button class="btn sm wa" data-go="msgs" data-type="abs" data-date="${t}">${ic('chat')} بلّغ أهالي الغايبين</button>` : ''}</div>` : '';
   MOUNT = () => { const i = $('#hq'); i.oninput = () => { $('#hres').innerHTML = i.value.trim() ? studentRows({ q: i.value, lim: 6 }) : ''; }; };
   // تنبيهات ذكية: بتظهر بس لما يكون فيه حاجة محتاجة تتعمل
   const alerts = [];
@@ -143,16 +158,16 @@ SCREENS.home = () => {
     if (rep.length && sent < rep.length) alerts.push(['vio', '📨', `آخر الشهر قرّب: ابعت تقرير ${monthName(mk)} للأهالي · اتبعت ${ar(sent)} من ${ar(rep.length)}`, 'ابدأ', 'data-go="msgs"']);
   }
   let next = '';
-  if (!tg.length) for (let i = 1; i <= 7; i++) { const d = addDays(t, i), gs = S.groups.filter(g => isGroupDay(g, d)); if (gs.length) { next = `<div class="card nextc up"><span>😴</span><div><b>النهارده مفيش حصص</b><small>الجاية ${i === 1 ? 'بكرة' : 'يوم ' + DAYS[dow(d)]}: ${gs.map(g => esc(g.name)).join('، ')}</small></div></div>`; break; } }
-  return `<div class="hero"><div class="top"><div class="logo">${LOGO}</div><div><h1>${greet} يا مستر ${esc(name)}</h1><p>${fmtDay(t)} · ${esc(S.settings.subject)}</p></div><div class="wx">${wx}</div></div>
+  if (!tg.length) for (let i = 1; i <= 7; i++) { const d = addDays(t, i), gs = S.groups.filter(g => isGroupDay(g, d)); if (gs.length) { next = `<div class="card nextc up"><span>😴</span><div><b>النهارده مفيش حصص</b><small>الجاية ${i === 1 ? 'بكرة' : 'يوم ' + DAYS[dow(d)]}: ${gs.map(g => esc(g.name) + (g.time ? ' ' + fmtTime(g.time) : '')).join('، ')}</small></div></div>`; break; } }
+  return `<div class="hero"><div class="top"><div class="logo">${LOGO}</div><div><h1>${greet} يا مستر ${esc(name)}</h1><p>${fmtDay(t)} · ${esc(S.settings.subject)}</p>${curG ? `<p class="nx">🔔 دلوقتي: حصة ${esc(curG.name)}</p>` : nxtG ? `<p class="nx">⏰ الحصة الجاية: ${esc(nxtG.name)} الساعة ${fmtTime(nxtG.time)}</p>` : ''}</div><div class="wx">${wx}</div></div>
     <div class="kpis"><div class="kpi" data-go="students" role="button"><b>${ar(S.students.length)}</b><small>طالب</small></div><div class="kpi" data-go="pickSession" role="button"><b>${ar(tg.length)}</b><small>حصص النهارده</small></div>
     <div class="kpi" data-go="money" role="button"><b>${ar(monthIncome(mk))}</b><small>جنيه اتحصّل</small></div><div class="kpi" data-go="debts" role="button"><b>${ar(debtors)}</b><small>عليهم فلوس</small></div></div>
     <div class="hsearch">${ic('search')}<input id="hq" placeholder="دوّر على أي طالب بالاسم أو الرقم" autocomplete="off" enterkeyhint="search"></div></div>
     <div id="hres"></div>
     ${alerts.map(([c, e, m, b, at]) => `<div class="banner ${c}"><span class="be">${e}</span><span>${m}</span><button class="btn sm" ${at}>${b}</button></div>`).join('')}
-    ${tg.length ? `<div class="sec">حصص النهارده <small>${nOf(tg.length, 'مجموعة', 'مجموعات')}</small></div><div class="today">${tg.map(g => {
+    ${dsum}${tg.length ? `<div class="sec">حصص النهارده <small>${nOf(tg.length, 'مجموعة', 'مجموعات')}${tg.some(g => !g.time) ? ' · <a data-act="timesSheet">⏰ حط المواعيد</a>' : ''}</small></div><div class="today">${tg.map(g => {
       const n = groupStudents(g.id).length, x = sessionOn(g.id, t), done = x ? Object.keys(x.marks).length : 0;
-      return `<button class="tcard up" style="background:${gradOf(g)}" data-go="session" data-gid="${g.id}" data-date="${t}">${ring(n ? done / n : 0, 54)}<h3>${esc(g.name)}</h3><p>${g.time ? '⏰ ' + esc(g.time) + ' · ' : ''}${ar(n)} طالب</p><span class="go">${done ? (done >= n ? 'خلصت ✓' : 'كمّل التحضير') : 'ابدأ التحضير'} ${icS('next', 16)}</span></button>`;
+      return `<button class="tcard up" style="background:${gradOf(g)}" data-go="session" data-gid="${g.id}" data-date="${t}">${ring(n ? done / n : 0, 54)}${g === curG ? '<span class="tb">دلوقتي</span>' : g === nxtG ? '<span class="tb">الجاية</span>' : ''}<h3>${esc(g.name)}</h3><p>${g.time ? '⏰ ' + fmtTime(g.time) + ' · ' : ''}${ar(n)} طالب</p><span class="go">${done ? (done >= n ? 'خلصت ✓' : 'كمّل التحضير') : 'ابدأ التحضير'} ${icS('next', 16)}</span></button>`;
     }).join('')}</div>` : next}
     <div class="sec">كل حاجة في مكان واحد</div>
     <div class="apps">${APPS.map(([k, tt, i, a, b], n) => `<button class="app" style="animation-delay:${n * 45}ms" data-go="${k}">${badges[k] ? `<span class="bd">${ar(badges[k])}</span>` : ''}<div class="ic" style="background:linear-gradient(145deg,${a},${b});box-shadow:0 12px 22px -10px ${b}">${ic(i)}</div><span>${tt}</span></button>`).join('')}</div>

@@ -191,4 +191,44 @@ label.f{display:block;margin:12px 0 6px;font-weight:700;font-size:14px;color:var
 /* كروت الإكسل والحفظ */
 .fh{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.fh b{display:block;font-weight:900;font-size:16px}.fh small{display:block;color:var(--mut);font-size:13px;line-height:1.7}
 .fi{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 10px 20px -10px rgba(0,0,0,.45)}
+/* البنات والولاد */
+.sx{display:flex;align-items:center;gap:8px;margin:14px 4px 8px;font-weight:900;font-size:15px;color:var(--pri)}
+.sx small{background:var(--line);color:var(--ink);border-radius:9px;padding:1px 9px;font-size:12.5px}
+.sxr{margin:0 0 10px;cursor:pointer;background:var(--card);border:1.5px solid var(--line);padding:7px 14px}
+.seg.sxt{flex:none;padding:3px}.seg.sxt button{padding:5px 12px;font-size:17px}
+.bdg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.bdg button.chip{cursor:pointer;border:1.5px solid var(--line);background:var(--card)}
+.tday{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--grad);border-radius:8px;padding:0 7px;vertical-align:2px}
+/* الحصة: الدرس والواجب والتأخير */
+.lesson{padding:10px 12px}.lesson .lr{display:flex;align-items:center;gap:8px}.lesson .lr+.lr{margin-top:8px}.lesson .lr span{font-size:20px;flex:none}.lesson input{padding:9px 12px}
+.late{flex:none;padding:7px 12px;border-radius:999px;font-size:13.5px;font-weight:800;border:1.5px solid var(--line);background:var(--card);color:var(--mut)}
+.late.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.lt{color:#d97706;font-weight:800}
+/* كارت الفلوس */
+.srow{display:flex;gap:8px;align-items:center}.srow .search{flex:1;margin-bottom:0}.srow .seg{flex:none}.srow .seg button{padding:8px 11px}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 4px 10px;line-height:1.6}
+.mcard{background:var(--card);border-radius:20px;padding:11px 12px 12px;margin-bottom:9px;box-shadow:var(--sh2);border:1px solid var(--line);animation:up .35s both}
+.mh{display:flex;align-items:center;gap:10px}.mh .t{flex:1;min-width:0;cursor:pointer}.mh .t b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh .t small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftype{flex:none;font-size:12.5px;font-weight:800;padding:6px 10px;border-radius:999px;background:var(--line);color:var(--ink)}
+.ftype.dis{background:#e0f2fe;color:#075985}.ftype.ex{background:#f3e8ff;color:#7e22ce}
+.mboxes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(38px,1fr);gap:5px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.mboxes::-webkit-scrollbar{display:none}
+.mb{display:flex;flex-direction:column;align-items:center;justify-content:center;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);line-height:1.15;transition:transform .12s}
+.mb b{font-size:14px;font-weight:900}.mb i{font-style:normal;font-size:12px;font-weight:800;min-height:14px}
+.mb:active{transform:scale(.9)}.mb:disabled{cursor:default}
+.mb.paid{background:linear-gradient(160deg,#22c55e,#15803d);border-color:transparent;color:#fff}
+.mb.part{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.mb.late{background:#ffe4e6;border-color:#f43f5e;color:#be123c}
+.mb.now{border:2px dashed #f59e0b;color:#b45309}
+.mb.ex,.mb.free{background:#f3e8ff;border-color:#c084fc;color:#7e22ce}
+.mb.pre{opacity:.35}
+[data-theme=dark] .mb.part{background:rgba(245,158,11,.18);color:#fcd34d}[data-theme=dark] .mb.late{background:rgba(244,63,94,.18);color:#fda4af}
+[data-theme=dark] .mb.ex,[data-theme=dark] .mb.free{background:rgba(168,85,247,.18);color:#d8b4fe}
+[data-theme=dark] .ftype.dis{background:rgba(14,165,233,.18);color:#7dd3fc}[data-theme=dark] .ftype.ex{background:rgba(168,85,247,.18);color:#d8b4fe}
+.opts{display:grid;gap:8px;margin-bottom:12px}.opt{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:16px;background:var(--card);border:2px solid var(--line);text-align:right}
+.opt b{font-weight:900;font-size:16px}.opt small{color:var(--mut);font-size:13px}.opt.on{border-color:var(--pri);box-shadow:0 0 0 3px rgba(109,40,217,.12)}
+/* الرئيسية: الحصة اللي عليها الدور وملخص اليوم */
+.hero .nx{margin-top:3px;font-weight:800;opacity:1}
+.tcard .tb{display:inline-block;margin-bottom:6px;background:rgba(255,255,255,.95);color:#be185d;font-size:12px;font-weight:900;border-radius:999px;padding:2px 10px}
+.dsum>b{display:block;font-weight:900;margin-bottom:8px}.dsum .dl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.dsum .dl span{padding:4px 10px;border-radius:10px;background:var(--line);font-weight:800;font-size:13.5px}
+.sec small a{color:var(--pri);font-weight:800;cursor:pointer}
 @media (min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}

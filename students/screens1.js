@@ -6,11 +6,16 @@ const smallChip = c => { const k = CODE(c); return `<span class="code on" style=
 
 /* ---------- المجموعات ---------- */
 SCREENS.groups = () => bar('المجموعات', ar(S.groups.length) + ' مجموعة · ' + ar(S.students.length) + ' طالب') +
-  (S.groups.length ? S.groups.map((g, i) => {
+  (S.groups.length ? `<button class="btn g w" style="margin-bottom:12px" data-act="timesSheet">⏰ مواعيد المجموعات</button>` + S.groups.map((g, i) => {
     const n = groupStudents(g.id).length, fee = has(g.fee) ? +g.fee : S.settings.fees[g.stage];
     return `<button class="row" style="animation-delay:${i * 35}ms" data-go="group" data-id="${g.id}"><div class="av" style="background:${gradOf(g)}">${ar(n)}</div>
-      <div class="t"><b>${esc(g.name)}</b><small>${STAGES[g.stage].n} · ${(g.days || []).map(d => DAYS[d]).join(' و ') || 'من غير أيام'}${g.time ? ' · ⏰ ' + esc(g.time) : ''}</small></div><span class="chip">${money(fee)}</span></button>`;
+      <div class="t"><b>${esc(g.name)}</b><small>${STAGES[g.stage].n} · ${(g.days || []).map(d => DAYS[d]).join(' و ') || 'من غير أيام'}${g.time ? ' · ⏰ ' + fmtTime(g.time) : ''}</small></div><span class="chip">${money(fee)}</span></button>`;
   }).join('') : empty('👥', 'لسه مفيش مجموعات', '<p>دوس ＋ وضيف أول مجموعة</p>')) + `<button class="fab" data-act="addGroup">${ic('plus')}</button>`;
+// مواعيد كل المجموعات في مكان واحد
+ACT.timesSheet = () => openSheet(`<h3>⏰ مواعيد المجموعات</h3><p class="muted" style="margin-top:0">حط ميعاد كل مجموعة، والبرنامج هيقولّك الحصة اللي عليها الدور</p>` +
+  S.groups.map(g => `<div class="row" style="padding:8px 12px"><div class="av" style="background:${gradOf(g)};width:34px;height:34px;border-radius:11px"></div><div class="t"><b>${esc(g.name)}</b><small>${(g.days || []).map(d => DAYS[d]).join(' و ') || '—'}</small></div><input type="time" data-tg="${g.id}" value="${esc(g.time || '')}" style="width:128px;padding:8px"></div>`).join('') +
+  `<button class="btn w" style="margin-top:8px" data-act="sheetDone">تم ✓</button>`, root => root.querySelectorAll('[data-tg]').forEach(i => { i.onchange = () => { const g = grp(i.dataset.tg); if (g) { g.time = i.value; save(); toast('اتحفظ ✓'); } }; }));
+ACT.sheetDone = () => closeSheet(false, refresh);
 
 SCREENS.group = p => {
   const g = grp(p.id); if (!g) return bar('المجموعة') + empty('🤷', 'المجموعة دي اتحذفت');
@@ -20,12 +25,22 @@ SCREENS.group = p => {
     `<div class="hero" style="background:${gradOf(g)};margin-top:4px"><div class="top"><div><h1>${esc(g.name)}</h1><p>${(g.days || []).map(d => DAYS[d]).join(' و ') || 'من غير أيام ثابتة'}${g.time ? ' · ⏰ ' + esc(g.time) : ''}</p></div></div>
     <div class="kpis"><div class="kpi"><b>${ar(sts.length)}</b><small>طالب</small></div><div class="kpi"><b>${ar(ses.length)}</b><small>حصة</small></div><div class="kpi"><b>${pct(att)}</b><small>حضور</small></div><div class="kpi"><b>${ar(paid)}</b><small>دفعوا</small></div></div></div>
     <div class="btns" style="margin-bottom:12px"><button class="btn" data-go="session" data-gid="${g.id}" data-date="${bestDate(g)}">${ic('check')} تحضير الحصة</button><button class="btn wa" data-go="msgs" data-gid="${g.id}">${ic('chat')} التقارير</button></div>
-    ${mnav(mk)}${rows.length ? rows.map((r, i) => `<button class="row" style="animation-delay:${Math.min(i, 15) * 25}ms" data-go="student" data-id="${r.s.id}">${avatar(r.s)}
-      <div class="t"><b>${esc(r.s.name)}</b><small style="color:${lvlColor(r.t.lvl)}">${lvlName(r.t.lvl)} · حضور ${pct(r.t.att)} · ${ar(r.t.pts)} نقطة</small></div>
-      <div style="display:flex;gap:3px">${r.t.list.slice(-3).map(({ x }) => smallChip(x.marks[r.s.id])).join('')}</div></button>`).join('')
+    ${mnav(mk)}${rows.length ? `<button class="chip sxr" data-act="sexSheet" data-gid="${g.id}">👧👦 راجع البنات والولاد</button>` + sexSplit(rows, (r, i) => `<button class="row" style="animation-delay:${Math.min(i, 15) * 25}ms" data-go="student" data-id="${r.s.id}">${avatar(r.s)}
+      <div class="t"><b>${esc(r.s.name)}${regular(r.s.id, mk) ? ' 🔥' : ''}</b><small style="color:${lvlColor(r.t.lvl)}">${lvlName(r.t.lvl)} · حضور ${pct(r.t.att)} · ${ar(r.t.pts)} نقطة</small></div>
+      <div style="display:flex;gap:3px">${r.t.list.slice(-3).map(({ x }) => smallChip(x.marks[r.s.id])).join('')}</div></button>`, r => r.s)
       : empty('🎒', 'مفيش طلاب في المجموعة دي', '<p>دوس ＋ وضيف الطلاب، أو دخّلهم من شيت الإكسل</p><button class="btn g" data-act="pickXlsx">' + ic('import') + ' استيراد شيت</button>')}
     <button class="fab" data-act="addStudent" data-gid="${g.id}">${ic('plus')}</button>`;
 };
+
+// مراجعة البنات والولاد: البرنامج بيخمّن من الاسم والمستر بيصحّح بدوسة
+ACT.sexSheet = a => {
+  const list = S.students.filter(s => s.gid === a.dataset.gid).sort(byName);
+  openSheet(`<h3>👧👦 البنات والولاد</h3><p class="muted" style="margin-top:0">البرنامج خمّن من الاسم، صحّح اللي غلط فيه بدوسة</p>` + list.map(s =>
+    `<div class="row" style="padding:7px 12px"><div class="t"><b>${esc(s.name)}</b></div><div class="seg sxt"><button data-act="setSex" data-id="${s.id}" data-v="f" class="${sexOf(s) === 'f' ? 'on' : ''}">👧</button><button data-act="setSex" data-id="${s.id}" data-v="m" class="${sexOf(s) !== 'f' ? 'on' : ''}">👦</button></div></div>`).join('') +
+    `<button class="btn w" style="margin-top:8px" data-act="sheetDone">تم ✓</button>`);
+};
+ACT.setSex = a => { const s = stu(a.dataset.id); s.sex = a.dataset.v; save(); a.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === a)); };
+ACT.flipSex = a => { const s = stu(a.dataset.id); s.sex = sexOf(s) === 'f' ? 'm' : 'f'; save(); refresh(); toast(s.sex === 'f' ? '👧 اتعلّمت بنت' : '👦 اتعلّم ولد'); };
 
 ACT.addGroup = () => groupForm(null);
 ACT.editGroup = a => groupForm(grp(a.dataset.id));
@@ -64,15 +79,19 @@ SCREENS.students = p => {
   MOUNT = () => { const i = $('#q'); i.value = p.q || ''; i.oninput = () => { p.q = i.value; $('#slist').innerHTML = studentRows(p); }; };
   return bar('الطلاب', ar(S.students.length) + ' طالب') + `<div class="search">${ic('search')}<input id="q" placeholder="دوّر باسم الطالب أو رقم التليفون" autocomplete="off"></div>
     <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.f || '') === id ? 'on' : ''}" data-act="sfilter" data-f="${id}">${esc(n)}</button>`).join('')}</div>
+    <div class="chips">${[['', 'الكل'], ['f', '👧 بنات'], ['m', '👦 ولاد'], ['today', '📅 عندهم حصة النهارده'], ['nophone', '☎️ مفيش رقم']].map(([k, t]) => `<button class="chip ${(p.k || '') === k ? 'on' : ''}" data-act="skind" data-k="${k}">${t}</button>`).join('')}</div>
     <div id="slist">${studentRows(p)}</div><button class="fab" data-act="addStudent" data-gid="${p.f || ''}">${ic('plus')}</button>`;
 };
 ACT.sfilter = a => { cur().p.f = a.dataset.f; refresh(); };
+ACT.skind = a => { cur().p.k = a.dataset.k; refresh(); };
+const hasToday = (s, t = today()) => { const g = grp(s.gid); return !!g && (isGroupDay(g, t) || !!sessionOn(g.id, t)); };
 function studentRows(p) {
   const q = norm(p.q), qd = (p.q || '').replace(/\D/g, '').replace(/^0/, '');
-  const list = S.students.filter(s => (!p.f || s.gid === p.f) && (!q || norm(s.name).includes(q) || (qd.length > 3 && (s.phone || '').includes(qd)))).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  const kf = { f: s => sexOf(s) === 'f', m: s => sexOf(s) !== 'f', today: s => hasToday(s), nophone: s => !s.phone }[p.k] || (() => true);
+  const list = S.students.filter(s => (!p.f || s.gid === p.f) && kf(s) && (!q || norm(s.name).includes(q) || (qd.length > 3 && (s.phone || '').includes(qd)))).sort(byName);
   if (!list.length) return p.lim ? '<p class="muted c" style="margin:6px 0 14px">مفيش طالب بالاسم ده</p>' : empty('🔍', 'مفيش نتايج');
-  return list.slice(0, p.lim || 300).map((s, i) => { const g = grp(s.gid), o = owedTotal(s);
-    return `<button class="row" style="animation-delay:${Math.min(i, 12) * 20}ms" data-go="student" data-id="${s.id}">${avatar(s)}<div class="t"><b>${esc(s.name)}</b><small>${esc(g ? g.name : '')}${s.phone ? ' · ' + showPhone(s.phone) : ''}</small></div>${o ? `<span class="chip" style="background:#ffe4e6;color:#be123c">${money(o)}</span>` : ''}</button>`;
+  return (p.lim ? '' : `<p class="muted" style="margin:0 4px 8px;font-size:13px">${nOf(list.length, 'طالب', 'طلاب')}</p>`) + list.slice(0, p.lim || 400).map((s, i) => { const g = grp(s.gid), o = owedTotal(s);
+    return `<button class="row" style="animation-delay:${Math.min(i, 12) * 20}ms" data-go="student" data-id="${s.id}">${avatar(s)}<div class="t"><b>${esc(s.name)}${hasToday(s) ? ' <span class="tday">النهارده</span>' : ''}</b><small>${esc(g ? g.name : '')} · ${s.phone ? showPhone(s.phone) : '<span class="bad">مفيش رقم</span>'}</small></div>${o ? `<span class="chip" style="background:#ffe4e6;color:#be123c">${money(o)}</span>` : ''}</button>`;
   }).join('');
 }
 
@@ -81,22 +100,24 @@ ACT.editStudent = a => studentForm(stu(a.dataset.id));
 function studentForm(s, gid) {
   if (!S.groups.length) return toast('اعمل مجموعة الأول');
   const v = s || { name: '', phone: '', gid, fee: null, note: '' };
-  const st = { mode: !has(v.fee) ? 'n' : +v.fee === 0 ? 'z' : 'c' };
+  const st = { mode: !has(v.fee) ? 'n' : +v.fee === 0 ? 'z' : 'c', sx: s ? sexOf(s) : null };
   openSheet(`<h3>${s ? 'تعديل بيانات الطالب' : 'طالب جديد 🎒'}</h3>
     <label class="f">اسم الطالب</label><input id="sName" value="${esc(v.name)}" placeholder="الاسم">
     <label class="f">رقم ولي الأمر</label><input id="sPhone" type="tel" inputmode="tel" value="${esc(showPhone(v.phone))}" placeholder="01xxxxxxxxx">
     <label class="f">المجموعة</label><select id="sGroup">${S.groups.map(g => `<option value="${g.id}" ${g.id === v.gid ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+    <label class="f">النوع ${s ? '' : '<small>(لو سبته البرنامج هيعرف من الاسم)</small>'}</label><div class="seg" id="sSex"><button data-x="f" class="${st.sx === 'f' ? 'on' : ''}">👧 بنت</button><button data-x="m" class="${st.sx === 'm' ? 'on' : ''}">👦 ولد</button></div>
     <label class="f">الاشتراك</label><div class="seg" id="sFeeM"><button data-m="n" class="${st.mode === 'n' ? 'on' : ''}">عادي</button><button data-m="c" class="${st.mode === 'c' ? 'on' : ''}">سعر مخصوص</button><button data-m="z" class="${st.mode === 'z' ? 'on' : ''}">معفي</button></div>
     <input id="sFee" type="number" inputmode="numeric" placeholder="السعر في الشهر" value="${st.mode === 'c' ? v.fee : ''}" style="margin-top:8px;${st.mode === 'c' ? '' : 'display:none'}">
     <label class="f">ملاحظات</label><input id="sNote" value="${esc(v.note)}" placeholder="أي ملاحظة">
     <div class="btns" style="margin-top:18px"><button class="btn" data-act="saveStudent">حفظ</button>${s ? `<button class="btn bad" data-act="delStudent">حذف</button>` : ''}</div>`, root => {
     root.querySelector('#sFeeM').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.mode = b.dataset.m; root.querySelectorAll('#sFeeM button').forEach(x => x.classList.toggle('on', x === b)); $('#sFee').style.display = st.mode === 'c' ? '' : 'none'; };
+    root.querySelector('#sSex').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.sx = b.dataset.x; root.querySelectorAll('#sSex button').forEach(x => x.classList.toggle('on', x === b)); };
     if (!s) setTimeout(() => $('#sName').focus(), 350);
   });
   ACT.saveStudent = () => {
     const name = $('#sName').value.replace(/\s+/g, ' ').trim(); if (!name) return toast('اكتب اسم الطالب');
     const o = s || { id: uid(), joined: today() }, fee = st.mode === 'n' ? null : st.mode === 'z' ? 0 : +$('#sFee').value || 0;
-    Object.assign(o, { name, phone: normPhone($('#sPhone').value), gid: $('#sGroup').value, fee, note: $('#sNote').value.trim() });
+    Object.assign(o, { name, phone: normPhone($('#sPhone').value), gid: $('#sGroup').value, fee, note: $('#sNote').value.trim() }); if (st.sx) o.sex = st.sx;
     if (!s) S.students.push(o); save();
     toast(s ? 'اتحفظ ✓' : 'الطالب اتضاف 🎉');
     closeSheet(false, () => refresh());
@@ -121,20 +142,22 @@ ACT.togglePay = a => {
 };
 SCREENS.student = p => {
   const st = stu(p.id); if (!st) return bar('الطالب') + empty('🤷', 'الطالب ده اتحذف');
-  const mk = p.mk || monthKey(today()), t = stats(st.id, mk), g = grp(st.gid), rk = ranking(st.gid, mk), pos = rk.findIndex(r => r.s.id === st.id), ow = owed(st);
+  const mk = p.mk || monthKey(today()), t = stats(st.id, mk), g = grp(st.gid), rk = ranking(st.gid, mk), pos = rk.findIndex(r => r.s.id === st.id), imp = improve(st.id, mk), girl = sexOf(st) === 'f';
+  MOUNT = () => { const n = $('#mnote'); if (n) n.onchange = () => { st.mnote = st.mnote || {}; const v = n.value.trim(); if (v) st.mnote[mk] = v; else delete st.mnote[mk]; save(); toast('الملاحظة اتحفظت ✓'); }; };
   return bar(esc(st.name), esc(g ? g.name : ''), `<button class="ib" data-act="editStudent" data-id="${st.id}">${ic('edit')}</button>`) +
     `<div class="card c up" style="padding-top:20px">${avatar(st, 1)}
     <h2 style="margin:10px 0 0;font-weight:900">${esc(st.name)}</h2><p class="muted" style="margin:0">${esc(g ? g.name : '')}${st.phone ? ' · ' + showPhone(st.phone) : ''}${st.note ? ' · ' + esc(st.note) : ''}</p>
+    <div class="bdg"><button class="chip" data-act="flipSex" data-id="${st.id}">${girl ? '👧 بنت' : '👦 ولد'}</button>${regular(st.id, mk) ? '<span class="chip">🔥 منتظم</span>' : ''}${imp != null && imp >= .3 ? '<span class="chip">🌟 اتحسّن</span>' : ''}${t.late ? `<span class="chip">⏰ اتأخر ${ar(t.late)}</span>` : ''}${t.exc ? `<span class="chip">🙏 غاب بعذر ${ar(t.exc)}</span>` : ''}</div>
     ${st.phone ? `<div class="btns" style="margin-top:12px"><a class="btn sm g" href="tel:+${st.phone}">${ic('phone')} اتصال</a><a class="btn sm wa" href="https://wa.me/${st.phone}" target="_blank" rel="noopener">${ic('chat')} واتساب</a></div>` : `<p class="muted">مفيش رقم ولي أمر — <button class="chip" data-act="editStudent" data-id="${st.id}">ضيفه</button></p>`}</div>
     ${mnav(mk)}<div class="stats">
     <div class="stat"><i>📅</i><b>${pct(t.att)}</b><small>الحضور ${ar(t.pres)} من ${ar(t.n)}</small></div>
     <div class="stat" style="animation-delay:.05s"><i>⭐</i><b style="color:${lvlColor(t.lvl)}">${lvlName(t.lvl)}</b><small>المستوى</small></div>
     <div class="stat" style="animation-delay:.1s"><i>📝</i><b>${pct(t.hw)}</b><small>الواجب</small></div>
-    <div class="stat" style="animation-delay:.15s"><i>🏆</i><b>${ar(t.pts)}</b><small>نقطة${pos >= 0 ? ' · الـ' + ar(pos + 1) + ' في مجموعته' : ''}</small></div></div>
+    <div class="stat" style="animation-delay:.15s"><i>🏆</i><b>${ar(t.pts)}</b><small>نقطة${pos >= 0 ? ' · الـ' + ar(pos + 1) + (girl ? ' في مجموعتها' : ' في مجموعته') : ''}</small></div></div>
     ${t.seq.length > 1 ? `<div class="card"><b>منحنى المستوى</b>${spark(t.seq, 320, 74)}</div>` : ''}
     <div class="card"><b>حصص ${monthName(mk)}</b><div class="tl" style="margin-top:10px">${t.list.map(({ x }) => `<div class="d">${smallChip(x.marks[st.id])}${ar(pdate(x.date).getDate())}/${ar(pdate(x.date).getMonth() + 1)}</div>`).join('') || '<span class="muted">مفيش حصص متسجلة الشهر ده</span>'}</div></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>اشتراك ${monthName(mk)}</b>${payBtn(st, mk)}</div>
-    ${ow.length ? `<p class="bad b9" style="margin:8px 0 0">عليه ${money(ow.reduce((a, x) => a + x.due, 0))} (${ow.map(x => MONTHS[+x.k.slice(5) - 1]).join('، ')})</p>` : '<p class="ok b9" style="margin:8px 0 0">مفيش عليه حاجة ✅</p>'}</div>
+    <div class="sec">💰 كارت الفلوس</div>${moneyCard(st, cardMonths())}
+    <div class="card"><b>📝 ملاحظة لولي الأمر في تقرير ${monthName(mk)}</b><textarea id="mnote" placeholder="مثلاً: محتاج يركّز في الخرائط شوية" style="margin-top:10px;min-height:76px">${esc((st.mnote || {})[mk] || '')}</textarea><small class="muted">بتظهر في آخر تقرير الشهر اللي بيتبعت لولي الأمر</small></div>
     <div class="btns"><button class="btn wa" data-act="sendReport" data-id="${st.id}" data-mk="${mk}">${ic('send')} ابعت تقرير الشهر</button></div>`;
 };
 

@@ -8,7 +8,7 @@ SCREENS.pickSession = p => {
   const t = today(), w = +p.w || 0, sel = p.d || t, days = Array.from({ length: 7 }, (_, i) => addDays(weekStart(t, w), i));
   const card = (g, i, d) => { const n = groupStudents(g.id).length, x = sessionOn(g.id, d), done = x ? Object.keys(x.marks).length : 0;
     return `<button class="row" style="animation-delay:${i * 35}ms" data-go="session" data-gid="${g.id}" data-date="${d}"><div class="av" style="background:${gradOf(g)}">${done && done >= n ? '✓' : icS('check')}</div>
-      <div class="t"><b>${esc(g.name)}</b><small>${g.time ? '⏰ ' + esc(g.time) + ' · ' : ''}${ar(n)} طالب</small></div>${done ? `<span class="chip" style="background:#dcfce7;color:#166534">${ar(done)}/${ar(n)}</span>` : ''}</button>`; };
+      <div class="t"><b>${esc(g.name)}</b><small>${g.time ? '⏰ ' + fmtTime(g.time) + ' · ' : ''}${ar(n)} طالب</small></div>${done ? `<span class="chip" style="background:#dcfce7;color:#166534">${ar(done)}/${ar(n)}</span>` : ''}</button>`; };
   const gs = groupsOn(sel), rest = S.groups.filter(g => !gs.includes(g)), pd = pdate(sel);
   return bar('تحضير الحصة', 'اختار اليوم والمجموعة') +
     `<div class="wk"><button class="ib" data-act="wkMove" data-d="-1">${ic('back')}</button><div class="wd">${days.map(d => { const n = groupsOn(d).length;
@@ -25,12 +25,15 @@ SCREENS.session = p => {
   const g = grp(p.gid); if (!g) return bar('الحصة') + empty('🤷', 'المجموعة دي اتحذفت');
   if (!p.date) p.date = bestDate(g);
   const date = p.date, x = sessionOn(g.id, date), marks = x ? x.marks : {}, sts = groupStudents(g.id), done = sts.filter(s => marks[s.id]).length;
-  const cnt = { p: 0, a: 0, x: 0 }; sts.forEach(s => { const k = CODE(marks[s.id]); if (k) cnt[k.att]++; });
-  const mk = monthKey(date), feeDue = s => feeOf(s) > 0 && dueMonths(s).includes(mk), nDue = sts.filter(feeDue).length, nPaid = sts.filter(s => feeDue(s) && paidIn(s.id, mk) >= feeOf(s)).length;
+  const cnt = { p: 0, a: 0, x: 0, e: 0 }; sts.forEach(s => { const k = CODE(marks[s.id]); if (k) cnt[k.att]++; });
+  const mk = monthKey(date), feeDue = s => feeOf(s) > 0 && dueMonths(s).includes(mk) && !exIn(s.id, mk), nDue = sts.filter(feeDue).length, nPaid = sts.filter(s => feeDue(s) && paidIn(s.id, mk) >= feeOf(s)).length;
   const exam = x && Object.values(x.marks).some(c => CODE(c) && CODE(c).att === 'x');
   MOUNT = () => {
     document.querySelectorAll('.score').forEach(inp => { inp.onchange = () => { const v = inp.value.trim(); if (v === '') delete x.scores[inp.dataset.sid]; else x.scores[inp.dataset.sid] = +v; save(); }; });
     const mx = $('#exMax'); if (mx) mx.onchange = () => { x.max = +mx.value || 0; save(); refresh(); };
+    // اسم الدرس والواجب: بيتحفظوا مع الحصة ويظهروا في رسايل ولي الأمر
+    [['#sLesson', 'lesson'], ['#sHw', 'hw']].forEach(([id, k]) => { const el = $(id); if (el) el.onchange = () => { const y = ensureSession(g.id, date); y[k] = el.value.trim(); dropEmptySessions(); save(); toast('اتحفظ ✓'); }; });
+    const q = $('#sq'); if (q) q.oninput = () => filterRows(q.value, '#sl .row');
   };
   const avgScore = exam && x.max ? avg(Object.values(x.scores).filter(v => has(v)).map(Number)) : null;
   return bar(esc(g.name), (date === today() ? 'النهارده · ' : '') + fmtDay(date), `<button class="ib" data-act="sesDate">${ic('cal')}</button>`) +
@@ -38,12 +41,14 @@ SCREENS.session = p => {
     <div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:12px">${ring(sts.length ? done / sts.length : 0, 60, '#7c3aed', 'var(--line)')}
       <div style="flex:1"><b>اتسجل ${ar(done)} من ${ar(sts.length)}</b><div class="muted" style="font-size:13px">دوس على الطالب واختار الرمز، وهينقلك على اللي بعده لوحده ⚡ ولو دفع الشهر دوس 💰 اللي جنب اسمه</div></div></div>
       <div class="chips" style="margin-top:10px;padding-bottom:0"><button class="chip" data-act="allCode" data-c="ح">✅ الكل ح</button><button class="chip" data-act="allCode" data-c="حش">📖 الكل حش</button><button class="chip" data-act="allCode" data-c="حت">✍️ الكل حت</button><button class="chip" data-act="allCode" data-c="أ">📝 امتحان</button><button class="chip" data-act="allCode" data-c="غ">❌ الباقي غايب</button></div></div>
-    ${exam ? `<div class="card" style="display:flex;align-items:center;gap:10px"><b style="flex:1">📝 حصة امتحان${avgScore != null ? ` · المتوسط ${ar(Math.round(avgScore * 10) / 10)}` : ''}</b><span class="muted">الدرجة من</span><input id="exMax" class="score" type="number" inputmode="numeric" value="${x.max || ''}" placeholder="20"></div>` : ''}
-    ${sts.length ? sts.map(s => { const c = marks[s.id], k = CODE(c), fee = feeOf(s), pd = paidIn(s.id, mk);
-      return `<div class="row" id="r-${s.id}" data-act="pickCode" data-sid="${s.id}" role="button">${avatar(s)}<div class="t"><b>${esc(s.name)}</b><small>${k ? esc(k.name) : 'لسه ما اتسجلش'}</small></div>
-      ${k && k.att === 'x' && x.max ? `<input class="score" type="number" inputmode="decimal" data-sid="${s.id}" value="${has(x.scores[s.id]) ? x.scores[s.id] : ''}" placeholder="الدرجة">` : ''}${feeDue(s) ? `<button class="pay${pd >= fee ? ' on' : ''}" data-act="togglePay" data-id="${s.id}" data-mk="${mk}">${pd >= fee ? '✓ دفع' : '💰 ' + ar(fee - pd)}</button>` : ''}${codeChip(c)}</div>`; }).join('')
-      : empty('🎒', 'مفيش طلاب في المجموعة', `<div class="btns" style="justify-content:center;margin-top:12px"><button class="btn" data-act="addStudent" data-gid="${g.id}">${ic('plus')} ضيف طالب</button><button class="btn g" data-act="pickXlsx">${ic('import')} دخّلهم من شيت الإكسل</button></div>`)}
-    <div class="sumbar"><div class="in"><div class="mini"><span>✅ ${ar(cnt.p + cnt.x)}</span><span style="color:var(--bad)">❌ ${ar(cnt.a)}</span><span>⏳ ${ar(sts.length - done)}</span>${nDue ? `<span style="color:var(--ok)">💰 ${ar(nPaid)}</span>` : ''}</div>
+    <div class="card lesson"><div class="lr"><span>📖</span><input id="sLesson" placeholder="اسم الدرس (بيظهر في تقرير ولي الأمر)" value="${esc(x && x.lesson || '')}"></div><div class="lr"><span>✍️</span><input id="sHw" placeholder="الواجب (بيتبعت مع رسالة الغياب)" value="${esc(x && x.hw || '')}"></div></div>
+    ${exam ? `<div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1">📝 حصة امتحان${avgScore != null ? ` · المتوسط ${ar(Math.round(avgScore * 10) / 10)}` : ''}</b><span class="muted">الدرجة من</span><input id="exMax" class="score" type="number" inputmode="numeric" value="${x.max || ''}" placeholder="20">${x.max && Object.values(x.scores).some(has) ? `<button class="btn sm wa" data-go="msgs" data-type="exam" data-xid="${x.id}" data-gid="${g.id}">${ic('send')} ابعت النتايج للأهالي</button>` : ''}</div>` : ''}
+    ${sts.length > 8 ? `<div class="search">${ic('search')}<input id="sq" placeholder="دوّر على طالب في المجموعة" autocomplete="off"></div>` : ''}
+    <div id="sl">${sts.length ? sexSplit(sts, s => { const c = marks[s.id], k = CODE(c), fee = feeOf(s), pd = paidIn(s.id, mk), lt = x && x.late && x.late[s.id];
+      return `<div class="row" id="r-${s.id}" data-n="${esc(norm(s.name))}" data-act="pickCode" data-sid="${s.id}" role="button">${avatar(s)}<div class="t"><b>${esc(s.name)}</b><small>${k ? esc(k.name) : 'لسه ما اتسجلش'}${lt ? ' · <span class="lt">⏰ اتأخر</span>' : ''}</small></div>
+      ${k && k.att === 'x' && x.max ? `<input class="score" type="number" inputmode="decimal" data-sid="${s.id}" value="${has(x.scores[s.id]) ? x.scores[s.id] : ''}" placeholder="الدرجة">` : ''}${feeDue(s) ? `<button class="pay${pd >= fee ? ' on' : ''}" data-act="togglePay" data-id="${s.id}" data-mk="${mk}">${pd >= fee ? '✓ دفع' : '💰 ' + ar(fee - pd)}</button>` : ''}${codeChip(c)}</div>`; })
+      : empty('🎒', 'مفيش طلاب في المجموعة', `<div class="btns" style="justify-content:center;margin-top:12px"><button class="btn" data-act="addStudent" data-gid="${g.id}">${ic('plus')} ضيف طالب</button><button class="btn g" data-act="pickXlsx">${ic('import')} دخّلهم من شيت الإكسل</button></div>`)}</div>
+    <div class="sumbar"><div class="in"><div class="mini"><span>✅ ${ar(cnt.p + cnt.x)}</span><span style="color:var(--bad)">❌ ${ar(cnt.a)}</span><span>⏳ ${ar(sts.length - done)}</span>${cnt.e ? `<span>🙏 ${ar(cnt.e)}</span>` : ''}${nDue ? `<span style="color:var(--ok)">💰 ${ar(nPaid)}</span>` : ''}</div>
     ${cnt.a ? `<button class="btn sm wa" data-go="msgs" data-gid="${g.id}" data-type="abs" data-date="${date}">${ic('chat')} بلّغ الغايبين</button>` : `<button class="btn sm g" data-go="msgs" data-gid="${g.id}">${ic('chat')} التقارير</button>`}</div></div>`;
 };
 ACT.sesMove = a => {
@@ -56,16 +61,18 @@ ACT.sesDate = () => {
   ACT.sesDateOk = () => { const v = $('#sesD').value; if (!v) return; closeSheet(false, () => { cur().p.date = v; refresh(); }); };
 };
 ACT.pickCode = a => codePicker(a.dataset.sid);
+ACT.toggleLate = a => { const p = cur().p, sid = a.dataset.sid, x = ensureSession(p.gid, p.date); if (x.late[sid]) delete x.late[sid]; else x.late[sid] = 1; save(); a.classList.toggle('on', !!x.late[sid]); toast(x.late[sid] ? '⏰ اتعلّم إنه اتأخر — اختار رمزه' : 'اتشال التأخير'); };
 function codePicker(sid) {
   const p = cur().p, s = stu(sid), x = sessionOn(p.gid, p.date), cc = x && x.marks[sid];
   const sets = [['🌟 تسميع وواجب', S.codes.filter(k => k.lvl)], ['✅ حضور', S.codes.filter(k => !k.lvl && k.att === 'p')], ['❌ غياب و📝 امتحان', S.codes.filter(k => !k.lvl && k.att !== 'p')]];
-  openSheet(`<h3 style="display:flex;align-items:center;gap:10px">${avatar(s)}<span>${esc(s.name)}</span></h3><div class="pick">${sets.map(([t, ks]) => `<h4>${t}</h4>` +
+  openSheet(`<h3 style="display:flex;align-items:center;gap:10px">${avatar(s)}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.name)}</span><button class="late ${x && x.late && x.late[sid] ? 'on' : ''}" data-act="toggleLate" data-sid="${sid}">⏰ اتأخر</button></h3><div class="pick">${sets.map(([t, ks]) => `<h4>${t}</h4>` +
     ks.map((k, i) => `<button style="background:${k.color};animation-delay:${i * 18}ms" class="${cc === k.c ? 'on' : ''}" data-act="setCode" data-c="${esc(k.c)}" data-sid="${sid}"><b>${esc(k.c)}</b><small>${esc(k.name)}</small></button>`).join('')).join('')}</div>
     <div class="btns" style="margin-top:14px">${cc ? `<button class="btn g" data-act="setCode" data-c="" data-sid="${sid}">${ic('trash')} مسح الرمز</button>` : ''}<button class="btn g" data-act="closeSheet">قفل</button></div>`);
 }
 ACT.setCode = a => {
   const p = cur().p, sid = a.dataset.sid, c = a.dataset.c, x = ensureSession(p.gid, p.date);
   if (c) x.marks[sid] = c; else { delete x.marks[sid]; delete x.scores[sid]; }
+  const kk = CODE(c); if (!c || (kk && (kk.att === 'a' || kk.att === 'e'))) delete x.late[sid]; // الغايب ما ينفعش يبقى متأخر
   dropEmptySessions(); save(); tap();
   const k = CODE(c); ding(!c ? 440 : k && k.att === 'a' ? 300 : k && k.lvl === 4 ? 1046 : 740);
   const sts = groupStudents(p.gid), i = sts.findIndex(s => s.id === sid);

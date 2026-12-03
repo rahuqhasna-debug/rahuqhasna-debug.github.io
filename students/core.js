@@ -24,6 +24,7 @@ const DEFAULT_CODES = [
   ['حش', 'حاضر (شرح بس)', null, null, 'p', 'حضر الحصة وكانت حصة شرح للدرس 📖', 5, '#7FD1C7', '#D9F2F0'],
   ['حت', 'حاضر (تدريبات بس)', null, null, 'p', 'حضر الحصة وكانت حصة حل تدريبات ✍️', 5, '#7FD1C7', '#D9F2F0'],
   ['غ', 'غايب', null, null, 'a', 'غائب عن الحصة ❌', 0, '#FF6B6B', '#FFC7CE'],
+  ['ع', 'غايب بعذر', null, null, 'e', 'غائب بعذر (تم الاستئذان) 🙏', 0, '#C7D2FE', '#EEF2FF'],
   ['أ', 'حصة امتحان', null, null, 'x', 'حضر الحصة وكانت حصة امتحان 📝 وتم أداء الامتحان', 0, '#B48EDD', '#EADCF4']
 ].map(([c, name, lvl, hw, att, msg, pts, color, bg]) => ({ c, name, lvl, hw, att, msg, pts, color, bg }));
 
@@ -49,6 +50,27 @@ const pct = x => x == null ? '—' : ar(Math.round(x * 100)) + '٪';
 const guessStage = t => /ثانو/.test(t) ? 's' : /إعداد|اعداد/.test(t) ? 'm' : 'p';
 const lvlName = v => v == null ? '—' : v >= 3.5 ? 'ممتاز' : v >= 2.5 ? 'جيد جداً' : v >= 1.5 ? 'متوسط' : 'ضعيف';
 const lvlColor = v => v == null ? '#94a3b8' : v >= 3.5 ? '#16a34a' : v >= 2.5 ? '#2563eb' : v >= 1.5 ? '#ca8a04' : '#ea580c';
+// ترتيب أبجدي صح: «أحمد» و«احمد» جنب بعض
+const byName = (a, b) => norm(a.name).localeCompare(norm(b.name), 'ar') || a.name.localeCompare(b.name, 'ar');
+// بنت ولا ولد: من اسم المجموعة (بنات/بنين) أو من الاسم الأول — والمستر يصحّح اللي يغلط فيه
+const GIRLS = new Set(('مريم زينب هند نور ملك شهد جني جنا جنه روان ريم رنا رهف لمي لما دينا دنيا سما ساره سارا سلمي سندس شروق ضحي تقي هدي ندي مني نهي ليلي رؤي رقيه ياسمين نادين نوران نورهان نيره ' +
+  'هاجر هنا هناء حنين حنان ميرنا مارينا ماريا ماريان مايا يارا لينا لين ليان تالا تاليا لارا داليا رانيا رغد رزان رنيم ريتاج زينه ساندي سجي سهيله شاهنده صبا عزه علا فجر لجين لوجين مرام منار ميرال ميرا ميار ' +
+  'جودي جوري كنزي بسنت بسمله تسنيم بتول امل اماني امنيه ايمان اسراء اسماء الاء دعاء شيماء صفاء وفاء علياء سناء ولاء ايات ايه اروي اريج فرح فريده فاطمه عائشه خديجه حفصه حبيبه رحمه نغم هايدي هيا وعد يمني ' +
+  'اسيل ريناد رودينا روفيده فيروز مها ميسون جيهان منال سعاد سوزان نيفين شيرين ايناس عبير رشا ريهام رحاب سماح نهال نوال هاله احلام ابتسام افنان ميرفت نرمين نسرين كارما مادونا كاترين جومانا جمانه ' +
+  'نورسين روفان سيلين ريماس بريهان شمس جيلان ايلين ارين ريتال يقين ملاك لوجي جوري تولين').split(' '));
+const BOYS = new Set('طه حمزه اسامه عبده جمعه شحاته حماده سلامه خليفه عطيه معاويه حذيفه عبيده طلحه عقبه علاء بهاء ضياء مصطفي موسي عيسي يحيي مرتضي رضا عطا زكريا مينا بولا يوحنا توما حنا ماركو'.split(' '));
+function guessSex(st) {
+  const g = grp(st.gid), gn = g ? norm(g.name) : '';
+  if (/بنات/.test(gn)) return 'f'; if (/بنين|اولاد|ولاد/.test(gn)) return 'm';
+  const nm = norm(st.name), w = nm.split(' ')[0] || '', raw = String(st.name || '').trim().split(/\s+/)[0] || '';
+  if (w.startsWith('عبد') || BOYS.has(w) || /^\S+ الدين/.test(nm)) return 'm';
+  if (GIRLS.has(w)) return 'f';
+  return /ه$|اء$/.test(w) || /ى$/.test(raw) || (/ا$/.test(w) && w.length > 2) ? 'f' : 'm';
+}
+const sexOf = st => st.sex || guessSex(st);
+const tMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const fmtTime = t => { if (!t) return ''; let [h, m] = t.split(':').map(Number); const pm = h >= 12; h = h % 12 || 12; return ar(h) + ':' + (m < 10 ? '٠' : '') + ar(m, false) + (pm ? ' م' : ' ص'); };
 function normPhone(v) {
   if (v == null || v === '') return '';
   let s = String(v).trim();
@@ -77,7 +99,8 @@ function migrate(d) {
   for (const k of ['groups', 'students', 'sessions', 'pays']) if (!Array.isArray(d[k])) d[k] = [];
   if (!Array.isArray(d.codes) || !d.codes.length) d.codes = b.codes;
   if (!d.sent || typeof d.sent !== 'object') d.sent = {};
-  d.sessions.forEach(x => { x.marks = x.marks || {}; x.scores = x.scores || {}; });
+  d.sessions.forEach(x => { x.marks = x.marks || {}; x.scores = x.scores || {}; x.late = x.late || {}; });
+  if (!d.codes.some(k => k.att === 'e')) d.codes.push({ ...DEFAULT_CODES.find(k => k.att === 'e') }); // رمز «غايب بعذر» للنسخ القديمة
   return d;
 }
 const IDB = {
@@ -110,11 +133,12 @@ function refreshCodes() { CODEMAP = {}; S.codes.forEach(k => { CODEMAP[k.c] = k;
 const CODE = c => CODEMAP[c] || null;
 const grp = id => S.groups.find(g => g.id === id);
 const stu = id => S.students.find(s => s.id === id);
-const groupStudents = gid => S.students.filter(s => s.gid === gid).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+// البنات الأول وبعدين الولاد، وكل قسم أبجدي
+const groupStudents = gid => S.students.filter(s => s.gid === gid).sort((a, b) => (sexOf(a) === sexOf(b) ? 0 : sexOf(a) === 'f' ? -1 : 1) || byName(a, b));
 const sessionsOf = (gid, mk) => S.sessions.filter(x => x.gid === gid && (!mk || x.date.startsWith(mk))).sort(byDate);
 const sessionOn = (gid, date) => S.sessions.find(x => x.gid === gid && x.date === date);
-function ensureSession(gid, date) { let x = sessionOn(gid, date); if (!x) { x = { id: uid(), gid, date, marks: {}, scores: {}, max: 0 }; S.sessions.push(x); } return x; }
-function dropEmptySessions() { S.sessions = S.sessions.filter(x => Object.keys(x.marks).length); }
+function ensureSession(gid, date) { let x = sessionOn(gid, date); if (!x) { x = { id: uid(), gid, date, marks: {}, scores: {}, late: {}, max: 0, lesson: '', hw: '' }; S.sessions.push(x); } x.late = x.late || {}; return x; }
+function dropEmptySessions() { S.sessions = S.sessions.filter(x => Object.keys(x.marks).length || x.lesson || x.hw); }
 const groupColor = g => PALETTE[(g && g.color || 0) % PALETTE.length];
 const isGroupDay = (g, date) => (g.days || []).includes(dow(date));
 const todayGroups = () => S.groups.filter(g => isGroupDay(g, today()) || sessionOn(g.id, today())).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -124,16 +148,26 @@ function monthDates(g, mk) { return [...new Set(plannedDates(g, mk).concat(sessi
 /* ---------- المستوى والحضور والنقاط ---------- */
 const examPts = (x, sid) => x.max > 0 && x.scores[sid] != null && x.scores[sid] !== '' ? Math.round(+x.scores[sid] / x.max * 10) : 0;
 function stats(sid, mk) {
-  let n = 0, pres = 0, abs = 0, lv = 0, lvN = 0, hw = 0, hwN = 0, pts = 0; const seq = [], list = [];
+  let n = 0, pres = 0, abs = 0, exc = 0, late = 0, lv = 0, lvN = 0, hw = 0, hwN = 0, pts = 0; const seq = [], list = [];
   S.sessions.filter(x => x.marks[sid] && (!mk || x.date.startsWith(mk))).sort(byDate).forEach(x => {
-    const k = CODE(x.marks[sid]); if (!k) return; n++; list.push({ x, k });
-    if (k.att === 'a') abs++; else pres++;
+    const k = CODE(x.marks[sid]); if (!k) return; list.push({ x, k });
+    if (k.att === 'e') { exc++; return; } // الغياب بعذر ما بيتحسبش عليه
+    n++; if (k.att === 'a') abs++; else pres++;
+    if (x.late && x.late[sid]) late++;
     if (k.lvl) { lv += k.lvl; lvN++; seq.push(k.lvl); }
     if (k.hw != null) { hw += k.hw / 2; hwN++; }
     pts += k.att === 'x' ? examPts(x, sid) : (+k.pts || 0);
   });
-  return { n, pres, abs, att: n ? pres / n : null, lvl: lvN ? lv / lvN : null, hw: hwN ? hw / hwN : null, pts, seq, list };
+  return { n, pres, abs, exc, late, att: n ? pres / n : null, lvl: lvN ? lv / lvN : null, hw: hwN ? hw / hwN : null, pts, seq, list };
 }
+// اتحسّن: مستوى الشهر ده مقارنة باللي قبله، ولو مفيش شهر قبله: آخر الشهر مقارنة بأوله
+function improve(sid, mk) {
+  const a = stats(sid, mk), b = stats(sid, addMonth(mk, -1));
+  if (a.lvl != null && b.lvl != null && a.seq.length >= 2) return a.lvl - b.lvl;
+  if (a.seq.length >= 4) { const h = Math.floor(a.seq.length / 2), sum = l => l.reduce((x, y) => x + y, 0) / h; return sum(a.seq.slice(-h)) - sum(a.seq.slice(0, h)); }
+  return null;
+}
+const regular = (sid, mk) => { const t = stats(sid, mk); return t.n >= 3 && !t.abs; }; // حضر كل الحصص
 function ranking(gid, mk) {
   const sts = gid ? groupStudents(gid) : S.students.slice();
   return sts.map(s => ({ s, st: stats(s.id, mk) })).filter(r => r.st.n).sort((a, b) => b.st.pts - a.st.pts || (b.st.lvl || 0) - (a.st.lvl || 0));
@@ -148,27 +182,64 @@ function dueMonths(st) {
   for (let i = 0; k <= cur && i < 36; i++) { out.push(k); k = addMonth(k, 1); }
   return out;
 }
-function owed(st) { const fee = feeOf(st); if (!fee) return []; return dueMonths(st).map(k => ({ k, due: fee - paidIn(st.id, k) })).filter(x => x.due > 0); }
+const exIn = (sid, mk) => S.pays.some(p => p.sid === sid && p.month === mk && p.ex); // معفي من الشهر ده بس
+function owed(st) { const fee = feeOf(st); if (!fee) return []; return dueMonths(st).filter(k => !exIn(st.id, k)).map(k => ({ k, due: fee - paidIn(st.id, k) })).filter(x => x.due > 0); }
 const owedTotal = st => owed(st).reduce((a, x) => a + x.due, 0);
 const monthIncome = mk => S.pays.filter(p => p.month === mk).reduce((a, p) => a + (+p.amount || 0), 0);
-const monthExpected = mk => S.students.filter(s => dueMonths(s).includes(mk)).reduce((a, s) => a + feeOf(s), 0);
-function payFull(sid, mk) { const st = stu(sid), rest = feeOf(st) - paidIn(sid, mk); if (rest > 0) S.pays.push({ id: uid(), sid, month: mk, amount: rest, date: today() }); save(); }
+const monthExpected = mk => S.students.filter(s => dueMonths(s).includes(mk) && !exIn(s.id, mk)).reduce((a, s) => a + feeOf(s), 0);
+function payFull(sid, mk) { S.pays = S.pays.filter(p => !(p.sid === sid && p.month === mk && p.ex)); const st = stu(sid), rest = feeOf(st) - paidIn(sid, mk); if (rest > 0) S.pays.push({ id: uid(), sid, month: mk, amount: rest, date: today() }); save(); }
 function unpay(sid, mk) { S.pays = S.pays.filter(p => !(p.sid === sid && p.month === mk)); save(); }
+function exMonth(sid, mk) { unpay(sid, mk); S.pays.push({ id: uid(), sid, month: mk, amount: 0, ex: 1, date: today() }); save(); }
+// شهور كارت الفلوس: من أول الحساب لحد آخر السنة الدراسية (يونيو)
+function cardMonths() {
+  const s = S.settings.startMonth, [y, m] = s.split('-').map(Number), end0 = (m >= 7 ? y + 1 : y) + '-06', cur = monthKey(today()), end = cur > end0 ? cur : end0, out = [];
+  for (let k = s, i = 0; k <= end && i < 24; i++, k = addMonth(k, 1)) out.push(k);
+  return out;
+}
+// حالة الشهر للطالب: paid دفع · part جزء · late متأخر · now الشهر ده · soon لسه ما جاش · ex معفي الشهر ده · free معفي خالص · pre قبل ما يبدأ
+function monthState(st, mk) {
+  const fee = feeOf(st), j = st.joined ? monthKey(st.joined) : S.settings.startMonth, cur = monthKey(today());
+  if (mk < S.settings.startMonth || mk < j) return { s: 'pre', fee, paid: 0 };
+  if (!fee) return { s: 'free', fee, paid: 0 };
+  if (exIn(st.id, mk)) return { s: 'ex', fee, paid: 0 };
+  const paid = paidIn(st.id, mk);
+  return { s: paid >= fee ? 'paid' : paid > 0 ? 'part' : mk < cur ? 'late' : mk === cur ? 'now' : 'soon', fee, paid };
+}
 
 /* ---------- رسايل أولياء الأمور ---------- */
 function reportText(sid, mk) {
   const st = stu(sid), L = ['السلام عليكم ورحمة الله وبركاته', 'تقرير متابعة الطالب/ة: ' + st.name, LINE, 'تفاصيل الحصص:'];
   const ss = S.sessions.filter(x => x.marks[sid] && x.date.startsWith(mk)).sort(byDate);
   if (!ss.length) L.push('• لم تُسجّل حصص لهذا الشهر بعد');
-  ss.forEach(x => { const k = CODE(x.marks[sid]); let m = k ? k.msg : 'غير محدد'; if (k && k.att === 'x' && x.max && has(x.scores[sid])) m += ' — الدرجة: ' + x.scores[sid] + ' من ' + x.max; L.push('• ' + fmtSheet(x.date) + ': ' + m); });
+  ss.forEach(x => { const k = CODE(x.marks[sid]); let m = k ? k.msg : 'غير محدد'; if (k && k.att === 'x' && x.max && has(x.scores[sid])) m += ' — الدرجة: ' + x.scores[sid] + ' من ' + x.max;
+    if (x.late && x.late[sid]) m += ' (حضر متأخر ⏰)'; L.push('• ' + fmtSheet(x.date) + (x.lesson ? ' — ' + x.lesson : '') + ': ' + m); });
+  const t = stats(sid, mk);
+  if (t.n) { // الخلاصة + المستوى اتحسّن ولا لأ
+    const b = stats(sid, addMonth(mk, -1)), d = t.lvl != null && b.lvl != null ? t.lvl - b.lvl : null;
+    L.push(LINE, 'الخلاصة: حضر ' + t.pres + ' من ' + t.n + ' حصص' + (t.lvl != null ? ' · المستوى: ' + lvlName(t.lvl) : '') + (d == null ? '' : d >= .25 ? ' 📈 أحسن من الشهر اللي فات' : d <= -.25 ? ' 📉 أقل من الشهر اللي فات' : ' · زي الشهر اللي فات'));
+  }
+  const note = st.mnote && st.mnote[mk]; if (note) L.push('📝 ملاحظة المستر: ' + note);
   L.push(LINE, S.settings.sign);
   return L.join('\n');
 }
-const absenceText = (sid, date) => ['السلام عليكم ورحمة الله وبركاته', 'نحيط علم حضرتك إن الطالب/ة: ' + stu(sid).name, 'غاب/ت عن حصة ' + S.settings.subject + ' النهارده ' + fmtSheet(date) + ' ❌', 'برجاء المتابعة 🌹', LINE, S.settings.sign].join('\n');
-// الطلاب اللي غابوا آخر n حصص ورا بعض
+function absenceText(sid, date) {
+  const st = stu(sid), x = S.sessions.find(y => y.date === date && y.gid === st.gid);
+  const L = ['السلام عليكم ورحمة الله وبركاته', 'نحيط علم حضرتك إن الطالب/ة: ' + st.name, 'غاب/ت عن حصة ' + S.settings.subject + (date === today() ? ' النهارده ' : ' يوم ') + fmtSheet(date) + ' ❌'];
+  if (x && x.lesson) L.push('📖 الدرس اللي فاته: ' + x.lesson); if (x && x.hw) L.push('✍️ الواجب: ' + x.hw);
+  L.push('برجاء المتابعة 🌹', LINE, S.settings.sign);
+  return L.join('\n');
+}
+function examRank(x, sid) { const a = Object.values(x.scores).filter(has).map(Number).sort((p, q) => q - p); return has(x.scores[sid]) && a.length ? { r: a.indexOf(+x.scores[sid]) + 1, n: a.length } : null; }
+function examText(sid, x) {
+  const st = stu(sid), sc = +x.scores[sid], pc = x.max ? sc / x.max : 0, rk = examRank(x, sid);
+  return ['السلام عليكم ورحمة الله وبركاته', 'نتيجة امتحان ' + S.settings.subject + ' يوم ' + fmtSheet(x.date) + (x.lesson ? ' (' + x.lesson + ')' : ''), 'الطالب/ة: ' + st.name,
+    '📝 الدرجة: ' + sc + ' من ' + x.max + (rk && rk.r <= 10 ? ' — الترتيب: ' + rk.r + ' من ' + rk.n + ' في المجموعة 🏅' : ''),
+    pc >= .9 ? 'ممتاز ما شاء الله 🌟' : pc >= .75 ? 'جيد جداً 👏' : pc >= .5 ? 'جيد، ومحتاج مذاكرة أكتر شوية 📖' : 'محتاج متابعة ومذاكرة أكتر في البيت ⚠️', LINE, S.settings.sign].join('\n');
+}
+// الطلاب اللي غابوا آخر n حصص ورا بعض (الغياب بعذر مش محسوب)
 function lastAbsent(n = 2) {
   const by = {};
-  S.sessions.slice().sort(byDate).forEach(x => { for (const sid in x.marks) { const k = CODE(x.marks[sid]); if (k) (by[sid] = by[sid] || []).push({ d: x.date, a: k.att === 'a' }); } });
+  S.sessions.slice().sort(byDate).forEach(x => { for (const sid in x.marks) { const k = CODE(x.marks[sid]); if (k && k.att !== 'e') (by[sid] = by[sid] || []).push({ d: x.date, a: k.att === 'a' }); } });
   return S.students.filter(s => { const l = by[s.id]; return l && l.length >= n && l.slice(-n).every(r => r.a); }).map(s => ({ s, dates: by[s.id].slice(-n).map(r => r.d) }));
 }
 
@@ -269,7 +340,7 @@ function exportBook(mk) {
       rows.push([{ v: i + 1, s: 'n' }, { v: st.name, s: 'n' }, { v: showPhone(st.phone), s: 'n' },
         ...dates.map(d => { const x = sessionOn(g.id, d), c = x && x.marks[st.id]; return c ? { v: c + (CODE(c) && CODE(c).att === 'x' && has(x.scores[st.id]) ? ' ' + x.scores[st.id] : ''), s: CODE(c) ? CODE(c).color : 'n' } : { v: '', s: 'n' }; }),
         { v: t.pres, s: 'n' }, { v: t.abs, s: t.abs ? 'FFC7CE' : 'n' }, { v: lvlName(t.lvl), s: 'n' }, { v: t.pts, s: 'n' },
-        { v: !fee ? 'معفي' : paid >= fee ? 'دفع ✅' : paid ? 'باقي ' + (fee - paid) : 'لسه ' + fee, s: !fee || paid >= fee ? 'E2EFDA' : 'FFC7CE' },
+        { v: !fee ? 'معفي' : exIn(st.id, mk) ? 'معفي الشهر ده' : paid >= fee ? 'دفع ✅' : paid ? 'باقي ' + (fee - paid) : 'لسه ' + fee, s: !fee || exIn(st.id, mk) || paid >= fee ? 'E2EFDA' : 'FFC7CE' },
         { v: reportText(st.id, mk), s: 'w' }]);
       heights.push(20);
     });
@@ -277,7 +348,7 @@ function exportBook(mk) {
   });
   const mrows = [[H('المجموعة'), H('الطالب'), H('رقم ولي الأمر'), H('الاشتراك'), H('المدفوع'), H('الباقي')]]; let tf = 0, tp = 0;
   S.groups.forEach(g => groupStudents(g.id).forEach(st => {
-    const fee = dueMonths(st).includes(mk) ? feeOf(st) : 0, paid = paidIn(st.id, mk); tf += fee; tp += paid;
+    const fee = dueMonths(st).includes(mk) && !exIn(st.id, mk) ? feeOf(st) : 0, paid = paidIn(st.id, mk); tf += fee; tp += paid;
     mrows.push([{ v: g.name, s: 'n' }, { v: st.name, s: 'n' }, { v: showPhone(st.phone), s: 'n' }, { v: fee, s: 'n' }, { v: paid, s: 'n' }, { v: Math.max(0, fee - paid), s: fee - paid > 0 ? 'FFC7CE' : 'E2EFDA' }]);
   }));
   mrows.push([H('الإجمالي'), H(''), H(''), H(tf), H(tp), H(Math.max(0, tf - tp))]);
