@@ -3,7 +3,7 @@
 function applyTheme() {
   const t = S.settings.theme, dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0a1220' : '#0b4f8a';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0c0a1d' : '#6d28d9';
 }
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S) applyTheme(); }); } catch (e) {}
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !MODAL && ['msgs', 'home'].includes(cur().s)) refresh(); });
