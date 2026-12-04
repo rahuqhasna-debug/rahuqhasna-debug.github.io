@@ -10,12 +10,13 @@ SCREENS.pickSession = p => {
     return `<button class="row" style="animation-delay:${i * 35}ms" data-go="session" data-gid="${g.id}" data-date="${d}"><div class="av" style="background:${gradOf(g)}">${done && done >= n ? '✓' : icS('check')}</div>
       <div class="t"><b>${esc(g.name)}</b><small>${g.time ? '⏰ ' + fmtTime(g.time) + ' · ' : ''}${ar(n)} طالب</small></div>${done ? `<span class="chip" style="background:#dcfce7;color:#166534">${ar(done)}/${ar(n)}</span>` : ''}</button>`; };
   const gs = groupsOn(sel), rest = S.groups.filter(g => !gs.includes(g)), pd = pdate(sel);
-  return bar('تحضير الحصة', 'اختار اليوم والمجموعة') +
+  return bar('الحصص والطلاب', 'حضّر الحصة وشوف مجموعاتك وطلابك') + `<div class="btns" style="margin-bottom:10px"><button class="btn g" data-go="students">${ic('search')} كل الطلاب</button><button class="btn g" data-act="timesSheet">⏰ المواعيد</button></div>` +
     `<div class="wk"><button class="ib" data-act="wkMove" data-d="-1">${ic('back')}</button><div class="wd">${days.map(d => { const n = groupsOn(d).length;
       return `<button class="${d === sel ? 'on' : ''}${d === t ? ' now' : ''}" data-act="wkDay" data-d="${d}"><small>${DAYS[dow(d)].replace(/^ال/, '')}</small><b>${ar(pdate(d).getDate())}</b><i>${'•'.repeat(Math.min(n, 3))}</i></button>`; }).join('')}</div><button class="ib" data-act="wkMove" data-d="1">${ic('next')}</button></div>
     <div class="sec">${sel === t ? 'النهارده' : DAYS[dow(sel)] + ' ' + ar(pd.getDate()) + ' ' + MONTHS[pd.getMonth()]} <small>${gs.length ? nOf(gs.length, 'مجموعة', 'مجموعات') : 'مفيش حصص'}</small></div>` +
     (gs.length ? gs.map((g, i) => card(g, i, sel)).join('') : `<div class="card c muted">مفيش مجموعات ليها حصة اليوم ده 😴</div>`) +
-    (rest.length ? `<div class="sec">مجموعة تانية؟ <small>حصة تعويض في اليوم ده</small></div>${rest.map((g, i) => card(g, i + gs.length, sel)).join('')}` : '') + (S.groups.length ? '' : empty('👥', 'اعمل مجموعة الأول'));
+    (S.groups.length ? `<div class="sec">كل المجموعات <small>دوس على المجموعة تفتحها · «حضّر» = حصة زيادة اليوم ده</small></div>` + S.groups.map((g, i) => `<div class="row" style="animation-delay:${Math.min(i, 12) * 30}ms"><div class="av" style="background:${gradOf(g)}">${ar(groupStudents(g.id).length)}</div>
+      <div class="t" data-go="group" data-id="${g.id}" style="cursor:pointer"><b>${esc(g.name)}</b><small>${(g.days || []).map(d => DAYS[d]).join(' و ') || 'من غير أيام'}${g.time ? ' · ⏰ ' + fmtTime(g.time) : ''}</small></div>${gs.includes(g) ? '' : `<button class="btn sm g" data-go="session" data-gid="${g.id}" data-date="${sel}">✓ حضّر</button>`}</div>`).join('') : empty('👥', 'اعمل مجموعة الأول')) + `<button class="fab" data-act="addGroup">${ic('plus')}</button>`;
 };
 ACT.wkDay = a => { cur().p.d = a.dataset.d; refresh(); };
 ACT.wkMove = a => { const p = cur().p, t = today(); p.w = (+p.w || 0) + +a.dataset.d; p.d = p.w ? weekStart(t, p.w) : t; refresh(); };
