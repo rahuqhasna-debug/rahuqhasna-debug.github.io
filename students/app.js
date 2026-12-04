@@ -20,6 +20,7 @@ addEventListener('error', e => { if (Date.now() - errShown > 4000) { errShown = 
   setTimeout(() => autoDrive(), 5000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => autoDrive(), 3000); });
   addEventListener('online', () => setTimeout(() => autoDrive(), 3000));
+  setInterval(() => autoDrive(), 5 * 6e4); // كل ٥ دقايق يبص: عدّت ساعة واتغير حاجة؟
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').then(reg => {
       reg.onupdatefound = () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast('✨ نزل تحديث جديد — اقفل البرنامج وافتحه تاني'); }); };
