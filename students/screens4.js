@@ -13,7 +13,7 @@ SCREENS.files = p => {
   const mk = p.mk || monthKey(today()), lb = S.settings.lastBackup, days = lb ? Math.floor((Date.now() - lb) / 864e5) : null;
   const head = (icn, a, b, t, s) => `<div class="fh"><span class="fi" style="background:linear-gradient(135deg,${a},${b})">${icS(icn, 26)}</span><div><b>${t}</b><small>${s}</small></div></div>`;
   return bar('الإكسل والحفظ', 'طلّع ودخّل واحفظ بياناتك') +
-    `<div class="card up">${head('grid', '#4ade80', '#15803d', 'شيت إكسل بنفس شكل شيتك', 'ورقة لكل مجموعة بالرموز والألوان والحضور والنقاط ونص التقرير، وورقة للفلوس ولوحة الشرف')}
+    `<div class="card up">${head('grid', '#4ade80', '#15803d', 'شيت إكسل بنفس شكل شيتك', 'ورقة لكل مجموعة بالرموز والألوان والحضور والمستوى والاشتراك، وورقة واحدة للفلوس')}
       ${mnav(mk)}<div class="btns"><button class="btn" data-act="xlsDown">${ic('down')} نزّله</button><button class="btn wa" data-act="xlsShare">${ic('share')} ابعته</button></div></div>
     <div class="card up" style="animation-delay:.06s">${head('import', '#2dd4bf', '#0f766e', 'دخّل شيت إكسل', 'كل ورقة فيها «اسم الطالب» بتبقى مجموعة، وعمود «رقم ولي الأمر» بيتاخد، وأي عمود عنوانه تاريخ بيتسجل حصة برموزها')}
       <button class="btn g w" data-act="pickXlsx">${ic('import')} اختار ملف الإكسل</button></div>
