@@ -105,12 +105,12 @@ let S = null;
 function blank() {
   return { v: 1, savedAt: 0, settings: { teacher: 'مستر شريف حشيش', subject: 'دراسات اجتماعية', sign: 'متابعة مستر شريف حشيش', fees: { p: 90, m: 100, s: 150 },
     theme: 'auto', lastBackup: 0, startMonth: monthKey(today()), sound: true }, codes: DEFAULT_CODES.map(c => ({ ...c })),
-    groups: [], students: [], sessions: [], pays: [], sent: {}, notes: [], extras: [], xpays: [] };
+    groups: [], students: [], sessions: [], pays: [], sent: {}, notes: [], extras: [], xpays: [], extraSes: [] };
 }
 function migrate(d) {
   const b = blank();
   d.settings = Object.assign(b.settings, d.settings || {}); d.settings.fees = Object.assign(b.settings.fees, (d.settings && d.settings.fees) || {});
-  for (const k of ['groups', 'students', 'sessions', 'pays', 'notes', 'extras', 'xpays']) if (!Array.isArray(d[k])) d[k] = [];
+  for (const k of ['groups', 'students', 'sessions', 'pays', 'notes', 'extras', 'xpays', 'extraSes']) if (!Array.isArray(d[k])) d[k] = [];
   if (!Array.isArray(d.codes) || !d.codes.length) d.codes = b.codes;
   if (!d.sent || typeof d.sent !== 'object') d.sent = {};
   d.sessions.forEach(x => { x.marks = x.marks || {}; x.scores = x.scores || {}; x.late = x.late || {}; });
@@ -157,7 +157,13 @@ function ensureSession(gid, date) { let x = sessionOn(gid, date); if (!x) { x = 
 function dropEmptySessions() { S.sessions = S.sessions.filter(x => Object.keys(x.marks).length || x.lesson || x.hw); }
 const groupColor = g => PALETTE[(g && g.color || 0) % PALETTE.length];
 const isGroupDay = (g, date) => (g.days || []).includes(dow(date));
-const todayGroups = () => S.groups.filter(g => isGroupDay(g, today()) || sessionOn(g.id, today())).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+// حصص زيادة: يوم وساعة لمجموعة برّه أيامها العادية
+const isExtraOn = (g, d) => S.extraSes.some(e => e.gid === g.id && e.date === d);
+const timeOn = (g, d) => { const x = S.extraSes.find(e => e.gid === g.id && e.date === d); return x ? x.time : g.time; };
+// الميعاد ده فيه مجموعة تانية؟ (الحصة بتاخد S.settings.dur دقيقة)
+function clashes(date, time, gid) { const dur = +S.settings.dur || 90, m = tMin(time); return S.groups.filter(g => g.id !== gid && (isGroupDay(g, date) || isExtraOn(g, date))).filter(g => { const t = timeOn(g, date); return t && Math.abs(tMin(t) - m) < dur; }); }
+function weekClash(g) { if (!g.time) return []; const dur = +S.settings.dur || 90; return S.groups.filter(o => o !== g && o.time && Math.abs(tMin(o.time) - tMin(g.time)) < dur).map(o => [o, (g.days || []).filter(d => (o.days || []).includes(d))]).filter(([, sd]) => sd.length); }
+const todayGroups = () => { const t = today(); return S.groups.filter(g => isGroupDay(g, t) || isExtraOn(g, t) || sessionOn(g.id, t)).sort((a, b) => (timeOn(a, t) || '').localeCompare(timeOn(b, t) || '')); };
 // الحصة الجاية للمجموعة (بعد النهارده) حسب أيامها
 function nextGroupDate(g, from = today()) { for (let i = 1; i <= 14; i++) { const d = addDays(from, i); if (isGroupDay(g, d)) return d; } return addDays(from, 1); }
 // ملاحظات «فكّرني»: اللي ميعادها جه ولسه ما اتعملتش
