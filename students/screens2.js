@@ -39,7 +39,7 @@ SCREENS.session = p => {
   const avgScore = exam && x.max ? avg(Object.values(x.scores).filter(v => has(v)).map(Number)) : null;
   return bar(esc(g.name), (date === today() ? 'النهارده · ' : '') + fmtDay(date), `<button class="ib" data-act="sesDate">${ic('cal')}</button>`) +
     `<div class="mnav"><button class="ib" data-act="sesMove" data-d="-1">${ic('back')}</button><b>${fmtDay(date)}</b><button class="ib" data-act="sesMove" data-d="1">${ic('next')}</button></div>
-    <div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:12px">${ring(sts.length ? done / sts.length : 0, 60, '#7c3aed', 'var(--line)')}
+    <div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:12px">${ring(sts.length ? done / sts.length : 0, 60, '#0b4f8a', 'var(--line)')}
       <div style="flex:1"><b>اتسجل ${ar(done)} من ${ar(sts.length)}</b><div class="muted" style="font-size:13px">دوس على الطالب واختار الرمز، وهينقلك على اللي بعده لوحده ⚡ ولو دفع الشهر دوس 💰 اللي جنب اسمه</div></div></div>
       <div class="chips" style="margin-top:10px;padding-bottom:0"><button class="chip" data-act="allCode" data-c="ح">✅ الكل ح</button><button class="chip" data-act="allCode" data-c="حش">📖 الكل حش</button><button class="chip" data-act="allCode" data-c="حت">✍️ الكل حت</button><button class="chip" data-act="allCode" data-c="أ">📝 امتحان</button><button class="chip" data-act="allCode" data-c="غ">❌ الباقي غايب</button></div></div>
     ${notesCard(g.id, date)}
