@@ -35,11 +35,20 @@ function moneyCard(s, mk = monthKey(today()), i = 0) {
       late: `⚠️ ${mn(k)} متأخر · ${ar(x.fee)}`, ex: `🎁 ${mn(k)} معفي`, free: '🎁 معفي من الدفع' }[x.s];
     return x.s === 'pre' ? '' : `<button class="mp ${x.s}${main ? ' main' : ''}" ${x.s === 'free' ? 'disabled' : ''} data-act="mbox" data-id="${s.id}" data-mk="${k}">${T}</button>`;
   };
-  return `<div class="mcard${OPENC.has(s.id) ? ' open' : ''}" id="mc-${s.id}" style="animation-delay:${Math.min(i, 12) * 20}ms" data-n="${esc(norm(s.name))}"><div class="mh">${avatar(s)}<div class="t" data-act="payHist" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc(g ? g.name : '')} · ${lt ? `<span class="bad">متأخر عليه ${money(lt)}</span>` : 'سجل الدفع ‹'}</small></div>
+  return `<div class="mcard${OPENC.has(s.id) ? ' open' : ''}" id="mc-${s.id}" style="animation-delay:${Math.min(i, 12) * 20}ms" data-n="${esc(norm(s.name))}"><div class="mh">${avatar(s)}<div class="t" data-act="payHist" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc(g ? g.name : '')}${sibs(s).length ? ' · 👨‍👩‍👧 ' + ar(sibs(s).length + 1) + ' إخوات' : ''} · ${lt ? `<span class="bad">متأخر عليه ${money(lt)}</span>` : 'سجل الدفع ‹'}</small></div>
     <button class="ftype${!fee ? ' ex' : has(s.fee) ? ' dis' : ''}" data-act="feeType" data-id="${s.id}">${!fee ? 'معفي 🎁' : has(s.fee) ? 'تخفيض ' + ar(fee) : 'عادي ' + ar(fee)} ▾</button></div>
     <div class="mrow">${lates.map(([k, x]) => pill(k, x)).join('')}${pill(mk, m, true)}${fee ? `<button class="mx" data-act="mexp" data-id="${s.id}" aria-label="الشهور الجاية">${ic('chev')}</button>` : ''}</div>
     ${fee ? `<div class="mfut"><small>ادفع مقدّم:</small>${fut.map(([k, x]) => pill(k, x)).join('')}</div>` : ''}</div>`;
 }
+// بعد ما واحد يدفع: لو ليه إخوات ما دفعوش نفس الشهر، يسأل تدفعلهم كمان
+const unpaidSt = ['now', 'late', 'soon', 'part'];
+function offerSibs(sid, mk) {
+  const L = sibs(stu(sid)).filter(s => unpaidSt.includes(monthState(s, mk).s)); if (!L.length) return false;
+  openSheet(`<h3>👨‍👩‍👧 تدفع ${monthName(mk)} لإخواته كمان؟</h3>${L.map(s => `<div class="row">${avatar(s)}<div class="t"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')} · ${money(feeOf(s) - paidIn(s.id, mk))}</small></div></div>`).join('')}
+    <div class="btns" style="margin-top:12px"><button class="btn ok" data-act="sibPayAll" data-id="${sid}" data-mk="${mk}">✓ أيوه، ادفعلهم كلهم</button><button class="btn g" data-act="closeSheet">لأ</button></div>`);
+  return true;
+}
+ACT.sibPayAll = a => { const mk = a.dataset.mk; sibs(stu(a.dataset.id)).filter(s => unpaidSt.includes(monthState(s, mk).s)).forEach(s => payFull(s.id, mk)); ding(1046); toast('💰 اتسجل للإخوات كلهم'); closeSheet(false, refresh); };
 ACT.mexp = a => { const id = a.dataset.id, c = document.getElementById('mc-' + id); if (OPENC.has(id)) OPENC.delete(id); else OPENC.add(id); if (c) c.classList.toggle('open', OPENC.has(id)); };
 // سجل الدفع: كل شهر من أول ما بدأ (والشهور اللي دفعها مقدّم)، وحضر كام حصة فيه، ودفع إمتى
 function histRows(s) {
@@ -58,7 +67,7 @@ ACT.payHist = a => {
 // دوسة على الشهر: لو مش مدفوع يتدفع كامل، ولو مدفوع تفتح الاختيارات
 ACT.mbox = a => {
   const s = stu(a.dataset.id), mk = a.dataset.mk, m = monthState(s, mk), inSheet = !!a.closest('#sheetBody');
-  if (['now', 'late', 'soon'].includes(m.s)) { payFull(s.id, mk); coin(a, '+' + ar(m.fee)); ding(1046); toast('💰 اتسجل دفع ' + monthName(mk)); return setTimeout(() => { if (inSheet && MODAL) ACT.payHist(a); refresh(); }, 250); }
+  if (['now', 'late', 'soon'].includes(m.s)) { payFull(s.id, mk); coin(a, '+' + ar(m.fee)); ding(1046); toast('💰 اتسجل دفع ' + monthName(mk)); return setTimeout(() => { if (inSheet && MODAL) ACT.payHist(a); refresh(); if (!inSheet) offerSibs(s.id, mk); }, 250); }
   openSheet(`<h3 style="display:flex;align-items:center;gap:10px">${avatar(s)}<span>${esc(s.name)}<small class="muted" style="display:block;font-size:13px">${monthName(mk)} · الاشتراك ${money(m.fee)}${m.paid ? ' · دفع ' + money(m.paid) : ''}${m.s === 'ex' ? ' · معفي الشهر ده 🎁' : ''}</small></span></h3>
     ${m.s !== 'paid' ? `<button class="btn ok w" data-act="mFull">✅ دفع الشهر كامل (${money(m.fee)})</button>` : ''}
     <label class="f">المبلغ اللي دفعه في ${MONTHS[+mk.slice(5) - 1]}</label><div style="display:flex;gap:8px"><input id="mAmt" type="number" inputmode="numeric" value="${m.paid || ''}" placeholder="مثلاً ٥٠"><button class="btn" data-act="mAmtOk">سجّل</button></div>
