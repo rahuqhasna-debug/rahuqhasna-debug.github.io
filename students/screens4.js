@@ -19,7 +19,7 @@ SCREENS.files = p => {
       <button class="btn g w" data-act="pickXlsx">${ic('import')} اختار ملف الإكسل</button></div>
     <div class="card up" style="animation-delay:.12s">${head('shield', '#60a5fa', '#1d4ed8', 'النسخة الاحتياطية', (lb ? (days ? 'آخر نسخة من ' + ar(days) + ' يوم' : 'عملت نسخة النهارده ✓') : 'لسه ما عملتش نسخة') + ' · لو الموبايل ضاع أو اتمسح بترجّع كل حاجة')}
       ${driveKey() ? `<div class="btns" style="margin-bottom:6px"><button class="btn" data-act="driveSave">☁️ احفظ على الدرايف</button><button class="btn g" data-act="driveList">📂 النسخ اللي على الدرايف</button></div>
-        <p class="muted" style="font-size:12.5px;margin:0 0 10px">☁️ ${driveStat()} · وبتتعمل نسخة لوحدها بعد تحضير كل مجموعة ومرة كل يوم</p>`
+        <p class="muted" style="font-size:12.5px;margin:0 0 10px">☁️ ${driveStat()} · وبتتعمل نسخة لوحدها كل ساعة وبعد تحضير كل مجموعة، بس لو فيه جديد</p>`
         : `<p class="muted" style="font-size:13px;margin:0 0 10px">☁️ الدرايف لسه مش متربط: افتح لينك الربط اللي اتبعتلك مرة واحدة</p>`}
       <div class="btns"><button class="btn wa" data-act="bkShare">${ic('share')} ابعتها لنفسك</button><button class="btn g" data-act="bkDown">${ic('down')} احفظها</button></div>
       <button class="btn g w" style="margin-top:10px" data-act="restorePick">${ic('import')} رجّع نسخة قديمة</button></div>
@@ -83,8 +83,8 @@ function driveStat() {
   return (st.drivePending ? '⏳ مستنية النت · ' : '') + 'آخر نسخة' + (st.driveN ? ' ' + ar(st.driveN) : '') + ': ' + (di === today() ? 'النهارده' : di === addDays(today(), -1) ? 'امبارح' : fmtDay(di)) + ' ' + t;
 }
 const driveHow = () => openSheet(`<h3>☁️ الدرايف لسه مش متربط</h3><p class="muted" style="margin-top:0">افتح لينك الربط اللي اتبعتلك مرة واحدة بس على الموبايل ده، وبعدها النسخ هتترفع على الدرايف بدوسة ولوحدها كمان.</p><button class="btn g w" data-act="closeSheet">تمام</button>`);
-let DRV_BUSY = false, DRV_T = 0;
-const DRV_GAP = 10 * 6e4; // أقل وقت بين نسختين تلقائي ورا بعض
+let DRV_BUSY = false;
+const DRV_GAP = 10 * 6e4, DRV_HOUR = 60 * 6e4; // بعد خلصان التحضير: أقل فرق ١٠ دقايق · وغير كده: نسخة كل ساعة
 async function driveUp(auto) {
   const k = driveKey(); if (!k) return auto ? false : driveHow();
   if (!S.students.length) return auto ? false : toast('لسه مفيش طلاب في البرنامج');
@@ -102,15 +102,14 @@ async function driveUp(auto) {
   finally { DRV_BUSY = false; const b = btn(); if (b) { b.disabled = false; b.textContent = '☁️ نسخة على الدرايف'; } const s = $('#drvS'); if (s) s.textContent = driveStat(); }
 }
 ACT.driveSave = () => driveUp(false);
-// النسخة التلقائية: بعد ما تحضير أي مجموعة يخلص، وأول مرة كل يوم يتفتح فيها البرنامج والنت شغال — ولو مفيش حاجة اتغيرت ما بيرفعش
+// النسخة التلقائية: كل ساعة، وبعد ما تحضير أي مجموعة يخلص — ولو مفيش حاجة اتغيرت ما بيرفعش (app.js بيبص كل ٥ دقايق)
 function autoDrive(why) {
   const st = S && S.settings; if (!st || !driveKey() || !S.students.length) return;
   if (why === 'session' && !st.drivePending) { st.drivePending = true; save(); }
   if (DRV_BUSY || document.hidden || navigator.onLine === false) return;
   if (dataSig() === st.driveSig) { if (st.drivePending) { st.drivePending = false; save(); } return; }
-  const wait = (st.driveAt || 0) + DRV_GAP - Date.now(), newDay = !st.driveAt || iso(new Date(st.driveAt)) !== today();
-  if (newDay || (st.drivePending && wait <= 0)) return driveUp(true);
-  if (st.drivePending) { clearTimeout(DRV_T); DRV_T = setTimeout(() => autoDrive(), wait + 1500); }
+  const since = Date.now() - (st.driveAt || 0);
+  if (since < 0 || since >= DRV_HOUR || (st.drivePending && since >= DRV_GAP)) return driveUp(true);
 }
 ACT.driveList = async () => {
   const k = driveKey(); if (!k) return driveHow(); toast('📂 بجيب النسخ…');
