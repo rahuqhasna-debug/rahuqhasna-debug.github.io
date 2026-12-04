@@ -18,6 +18,9 @@ SCREENS.files = p => {
     <div class="card up" style="animation-delay:.06s">${head('import', '#2dd4bf', '#0f766e', 'دخّل شيت إكسل', 'كل ورقة فيها «اسم الطالب» بتبقى مجموعة، وعمود «رقم ولي الأمر» بيتاخد، وأي عمود عنوانه تاريخ بيتسجل حصة برموزها')}
       <button class="btn g w" data-act="pickXlsx">${ic('import')} اختار ملف الإكسل</button></div>
     <div class="card up" style="animation-delay:.12s">${head('shield', '#60a5fa', '#1d4ed8', 'النسخة الاحتياطية', (lb ? (days ? 'آخر نسخة من ' + ar(days) + ' يوم' : 'عملت نسخة النهارده ✓') : 'لسه ما عملتش نسخة') + ' · لو الموبايل ضاع أو اتمسح بترجّع كل حاجة')}
+      ${driveKey() ? `<div class="btns" style="margin-bottom:6px"><button class="btn" data-act="driveSave">☁️ احفظ على الدرايف</button><button class="btn g" data-act="driveList">📂 النسخ اللي على الدرايف</button></div>
+        <p class="muted" style="font-size:12.5px;margin:0 0 10px">☁️ ${driveStat()} · وبتتعمل نسخة لوحدها بعد تحضير كل مجموعة ومرة كل يوم</p>`
+        : `<p class="muted" style="font-size:13px;margin:0 0 10px">☁️ الدرايف لسه مش متربط: افتح لينك الربط اللي اتبعتلك مرة واحدة</p>`}
       <div class="btns"><button class="btn wa" data-act="bkShare">${ic('share')} ابعتها لنفسك</button><button class="btn g" data-act="bkDown">${ic('down')} احفظها</button></div>
       <button class="btn g w" style="margin-top:10px" data-act="restorePick">${ic('import')} رجّع نسخة قديمة</button></div>
     <p class="muted c" style="font-size:13px">💡 ابعت النسخة لنفسك على الواتساب مرة كل أسبوع</p>`;
@@ -50,15 +53,78 @@ const backupName = () => 'طلابي_نسخة_' + today() + '.json';
 const markBackup = () => { S.settings.lastBackup = Date.now(); save(); };
 ACT.bkShare = async () => { if (await shareFile(backupBlob(), backupName(), 'نسخة طلابي')) { markBackup(); refresh(); toast('✅ تمام'); } };
 ACT.bkDown = () => { download(backupBlob(), backupName()); markBackup(); refresh(); toast('✅ النسخة نزلت في التنزيلات'); };
-ACT.restorePick = () => pickFile('.json,application/json', async f => {
+function restoreText(text) {
   try {
-    const j = JSON.parse(await f.text()), d = j && j.app === 'tlaby' ? j.data : j;
+    const j = JSON.parse(text), d = j && j.app === 'tlaby' ? j.data : j;
     if (!d || !Array.isArray(d.groups) || !Array.isArray(d.students)) return toast('الملف ده مش نسخة من البرنامج');
+    const key = S.settings.driveKey;
     ask('ترجّع النسخة دي؟', `فيها ${ar(d.groups.length)} مجموعة و${ar(d.students.length)} طالب. البيانات اللي على الموبايل دلوقتي هتتبدل بيها.`, 'رجّعها', () => {
-      S = migrate(d); refreshCodes(); save(true); applyTheme(); NAV = [{ s: 'home', p: {} }]; render('fwd'); confetti(); toast('✅ النسخة رجعت');
+      S = migrate(d); if (key && !S.settings.driveKey) S.settings.driveKey = key; refreshCodes(); save(true); applyTheme(); NAV = [{ s: 'home', p: {} }]; render('fwd'); confetti(); toast('✅ النسخة رجعت');
     });
   } catch (e) { toast('الملف بايظ أو مش نسخة'); }
-});
+}
+ACT.restorePick = () => pickFile('.json,application/json', async f => restoreText(await f.text()));
+/* ---------- الدرايف: نسخ مرقّمة بالتاريخ والوقت (آخر ٥٠) على درايف المستر ---------- */
+const DRIVE_URL = 'https://script.google.com/macros/s/AKfycbxB_Bzy0YRGs58YJdWbOgveIFcKb3bg1ioVDv4iZpf-a6kqwe9lvatRO6TmU_2XRSaK/exec';
+// كود الربط بيتحفظ كمان لوحده على الموبايل، عشان ما يضيعش لو البرنامج كان مفتوح في مكانين أو اتمسحت البيانات
+function driveKey() {
+  let l = ''; try { l = localStorage.getItem('tlaby-drive') || ''; } catch (e) {}
+  const k = l || S.settings.driveKey || ''; if (k && S.settings.driveKey !== k) S.settings.driveKey = k;
+  if (k && !l) try { localStorage.setItem('tlaby-drive', k); } catch (e) {}
+  return k;
+}
+// بصمة البيانات: عشان النسخة التلقائية ما تترفعش تاني لو مفيش حاجة اتغيرت (توفير نت)
+const DRV_SKIP = new Set(['savedAt', 'lastBackup', 'driveAt', 'driveN', 'driveSig', 'drivePending']);
+function dataSig() { const s = JSON.stringify(S, (k, v) => DRV_SKIP.has(k) ? undefined : v); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length.toString(36); }
+function driveStat() {
+  if (!driveKey()) return 'لسه مش متربط';
+  const st = S.settings; if (!st.driveAt) return st.drivePending ? '⏳ هتترفع أول ما النت يشتغل' : 'لسه ما اترفعتش نسخة';
+  const d = new Date(st.driveAt), di = iso(d), t = fmtTime(pad(d.getHours()) + ':' + pad(d.getMinutes()));
+  return (st.drivePending ? '⏳ مستنية النت · ' : '') + 'آخر نسخة' + (st.driveN ? ' ' + ar(st.driveN) : '') + ': ' + (di === today() ? 'النهارده' : di === addDays(today(), -1) ? 'امبارح' : fmtDay(di)) + ' ' + t;
+}
+const driveHow = () => openSheet(`<h3>☁️ الدرايف لسه مش متربط</h3><p class="muted" style="margin-top:0">افتح لينك الربط اللي اتبعتلك مرة واحدة بس على الموبايل ده، وبعدها النسخ هتترفع على الدرايف بدوسة ولوحدها كمان.</p><button class="btn g w" data-act="closeSheet">تمام</button>`);
+let DRV_BUSY = false, DRV_T = 0;
+const DRV_GAP = 10 * 6e4; // أقل وقت بين نسختين تلقائي ورا بعض
+async function driveUp(auto) {
+  const k = driveKey(); if (!k) return auto ? false : driveHow();
+  if (!S.students.length) return auto ? false : toast('لسه مفيش طلاب في البرنامج');
+  if (DRV_BUSY) return auto ? false : toast('☁️ النسخة بتترفع دلوقتي…');
+  DRV_BUSY = true; const sig = dataSig(), btn = () => $('#dvb');
+  if (!auto) { toast('☁️ بترفع النسخة على الدرايف…'); if (btn()) { btn().disabled = true; btn().textContent = '☁️ بترفع…'; } }
+  try {
+    const r = await fetch(DRIVE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: k, data: JSON.stringify({ app: 'tlaby', v: 1, at: Date.now(), data: S }) }) });
+    const j = await r.json(); if (!j.ok) { if (!auto) toast(j.err === 'key' ? '❌ كود ربط الدرايف غلط' : '❌ الدرايف ما قبلش النسخة'); return false; }
+    Object.assign(S.settings, { driveAt: Date.now(), driveN: j.n, driveSig: sig, drivePending: false }); markBackup();
+    if (!MODAL && cur().s === 'files') refresh();
+    if (!auto) confetti(60); toast((auto ? '☁️ اتحفظت لوحدها «نسخة ' : '✅ اتحفظت «نسخة ') + ar(j.n) + '» على الدرايف');
+    return true;
+  } catch (e) { if (auto) { S.settings.drivePending = true; save(); } else toast('❌ ما اترفعتش — اتأكد إن النت شغال'); return false; }
+  finally { DRV_BUSY = false; const b = btn(); if (b) { b.disabled = false; b.textContent = '☁️ نسخة على الدرايف'; } const s = $('#drvS'); if (s) s.textContent = driveStat(); }
+}
+ACT.driveSave = () => driveUp(false);
+// النسخة التلقائية: بعد ما تحضير أي مجموعة يخلص، وأول مرة كل يوم يتفتح فيها البرنامج والنت شغال — ولو مفيش حاجة اتغيرت ما بيرفعش
+function autoDrive(why) {
+  const st = S && S.settings; if (!st || !driveKey() || !S.students.length) return;
+  if (why === 'session' && !st.drivePending) { st.drivePending = true; save(); }
+  if (DRV_BUSY || document.hidden || navigator.onLine === false) return;
+  if (dataSig() === st.driveSig) { if (st.drivePending) { st.drivePending = false; save(); } return; }
+  const wait = (st.driveAt || 0) + DRV_GAP - Date.now(), newDay = !st.driveAt || iso(new Date(st.driveAt)) !== today();
+  if (newDay || (st.drivePending && wait <= 0)) return driveUp(true);
+  if (st.drivePending) { clearTimeout(DRV_T); DRV_T = setTimeout(() => autoDrive(), wait + 1500); }
+}
+ACT.driveList = async () => {
+  const k = driveKey(); if (!k) return driveHow(); toast('📂 بجيب النسخ…');
+  try {
+    const j = await (await fetch(DRIVE_URL + '?key=' + encodeURIComponent(k))).json(); if (!j.ok) return toast('❌ كود ربط الدرايف غلط');
+    openSheet(`<h3>📂 النسخ اللي على الدرايف</h3><p class="muted" style="margin-top:0">في فولدر «طلابي» ← «النسخة الاحتياطية» · آخر ٥٠ نسخة</p>` + (j.list.length ? j.list.map(x => {
+      const d = new Date(x.at); return `<div class="hrow" data-act="driveGet" data-id="${x.id}"><div><b>نسخة ${ar(x.n)}</b><small>${fmtDay(iso(d))} · الساعة ${fmtTime(pad(d.getHours()) + ':' + pad(d.getMinutes()))}</small></div><span>رجّعها ›</span></div>`; }).join('') : '<p class="muted c">لسه مفيش نسخ على الدرايف</p>'));
+  } catch (e) { toast('❌ محتاج نت'); }
+};
+ACT.driveGet = async a => {
+  toast('📥 بجيب النسخة…');
+  try { const j = await (await fetch(DRIVE_URL + '?key=' + encodeURIComponent(driveKey()) + '&id=' + encodeURIComponent(a.dataset.id))).json(); if (!j.ok) return toast('❌ ما قدرتش أجيبها'); closeSheet(false, () => restoreText(j.data)); }
+  catch (e) { toast('❌ محتاج نت'); }
+};
 
 /* ---------- الإعدادات ---------- */
 SCREENS.settings = () => {
