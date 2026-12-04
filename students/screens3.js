@@ -290,7 +290,7 @@ SCREENS.msgs = p => {
   list.sort(byName);
   // الكلام اللي المستر بيكتبه فوق: بيتضاف لرسالة كل طالب، وفي «للكل» هو الرسالة نفسها
   const note = ((S.settings.msgX || {})[type] || '').trim(), base = make;
-  make = s => { if (type === 'free') return note ? note + '\n' + LINE + '\n' + S.settings.sign : ''; const t = base(s); if (!note) return t; const i = t.lastIndexOf(LINE); return i < 0 ? t + '\n📌 ' + note : t.slice(0, i) + '📌 ' + note + '\n' + t.slice(i); };
+  make = s => { const nt = withName(note, s.name); if (type === 'free') return note ? nt + '\n' + LINE + '\n' + S.settings.sign : ''; const t = base(s); if (!note) return t; const i = t.lastIndexOf(LINE); return i < 0 ? t + '\n📌 ' + nt : t.slice(0, i) + '📌 ' + nt + '\n' + t.slice(i); };
   MSGMAKE = make; MSGKEY = key;
   // التحديد: كله متحدد لوحده، وزرار «الكل» يحدد ويشيل
   const off = new Set((p.off || '').split(',').filter(Boolean)), on = s => !off.has(s.id), selL = list.filter(on);
@@ -299,7 +299,7 @@ SCREENS.msgs = p => {
   MOUNT = () => { const t = $('#mTxt'); if (t) t.onchange = () => { S.settings.msgX = S.settings.msgX || {}; S.settings.msgX[type] = t.value; save(); refresh(); }; };
   return bar('رسايل الأهالي', p.gid ? esc((grp(p.gid) || {}).name || '') : 'كل المجموعات') +
     `<div class="seg" style="margin-bottom:10px">${[['rep', '📋 التقرير'], ['abs', '❌ الغياب'], ['exam', '📝 الامتحان'], ['free', '✍️ للكل']].map(([v, t]) => `<button class="${type === v ? 'on' : ''}" data-act="mtype" data-v="${v}">${t}</button>`).join('')}</div>
-    <div class="card mtxt"><textarea id="mTxt" placeholder="${type === 'free' ? 'اكتب الرسالة اللي تروح للكل… مثلاً: الحصة الجاية يوم السبت بدل الجمعة' : 'اكتب كلام يتضاف لرسالة كل طالب (لو حابب)… مثلاً: الحصة الجاية امتحان'}">${esc(note)}</textarea>
+    <div class="card mtxt"><textarea id="mTxt" placeholder="${type === 'free' ? 'اكتب الرسالة اللي تروح للكل… واكتب كلمة الاسم مكان اسم الطالب. مثلاً: الاسم عنده امتحان يوم السبت' : 'اكتب كلام يتضاف لرسالة كل طالب (لو حابب)… وكلمة الاسم بتتبدل باسم الطالب'}">${esc(note)}</textarea>
       ${(type === 'free' || type === 'abs') && nums > 1 ? `<div class="btns" style="margin-top:8px"><button class="btn sm" data-act="allSms">📩 رسالة نصية واحدة للمحددين (${ar(nums)})</button>${type === 'free' ? `<button class="btn sm wa" data-act="freeWa">${ic('chat')} واتساب لقروب</button>` : ''}</div>` : ''}</div>
     ${type === 'exam' && exs.length ? `<div class="chips">${exs.slice(0, 12).map(x => `<button class="chip ${x === ex ? 'on' : ''}" data-act="mxid" data-v="${x.id}">📝 ${esc((grp(x.gid) || {}).name || '')} · ${ar(pdate(x.date).getDate())}/${ar(pdate(x.date).getMonth() + 1)}</button>`).join('')}</div>` : ''}
     ${type === 'rep' ? mnav(mk) : type === 'abs' ? `<div class="mnav"><span class="muted" style="padding:0 10px">يوم الحصة</span><input type="date" id="mDate" value="${date}" style="width:auto;border:0;background:transparent;font-weight:900"></div>` : ''}
@@ -314,16 +314,19 @@ SCREENS.msgs = p => {
 ACT.mxid = a => { cur().p.xid = a.dataset.v; refresh(); };
 // رسالة نصية واحدة لكل الأرقام بدوسة (الواتساب ما بيسمحش بده)
 let MSGMAKE = () => '', MSGKEY = '';
+// كلمة «الاسم» في رسالة المستر بتتبدل باسم كل طالب
+const withName = (t, name) => String(t || '').replace(/(^|[^ء-ي])الاسم(?=$|[^ء-ي])/g, (m, a) => a + name);
 const msgNote = () => { const t = $('#mTxt'); const v = t ? t.value.trim() : ''; S.settings.msgX = S.settings.msgX || {}; S.settings.msgX[cur().p.type || 'rep'] = v; save(); return v; };
 // رسالة نصية واحدة لكل المحددين بدوسة (الواتساب ما بيسمحش بده)
 ACT.allSms = () => {
   const p = cur().p, date = p.date || today(), note = msgNote(), L = [...document.querySelectorAll('[data-act=mSel].on')].map(b => stu(b.dataset.id)).filter(s => s && s.phone);
-  let text; if ((p.type || 'rep') === 'free') { if (!note) return toast('اكتب الرسالة الأول'); text = note; }
-  else text = 'نحيط علم حضرتك إن ابن/بنت حضرتك غاب/ت عن حصة ' + S.settings.subject + (date === today() ? ' النهارده ' : ' يوم ') + fmtSheet(date) + ' ❌' + (note ? '\n📌 ' + note : '') + '\nبرجاء المتابعة 🌹';
+  const gen = withName(note, 'ابن/بنت حضرتك');
+  let text; if ((p.type || 'rep') === 'free') { if (!note) return toast('اكتب الرسالة الأول'); text = gen; }
+  else text = 'نحيط علم حضرتك إن ابن/بنت حضرتك غاب/ت عن حصة ' + S.settings.subject + (date === today() ? ' النهارده ' : ' يوم ') + fmtSheet(date) + ' ❌' + (note ? '\n📌 ' + gen : '') + '\nبرجاء المتابعة 🌹';
   const nums = [...new Set(L.map(s => '+' + s.phone))]; if (!nums.length) return toast('مفيش أرقام متحددة');
   location.href = 'sms:' + nums.join(',') + '?body=' + encodeURIComponent(text + '\n' + S.settings.sign);
 };
-ACT.freeWa = () => { const t = msgNote(); if (!t) return toast('اكتب الرسالة الأول'); window.open('https://wa.me/?text=' + encodeURIComponent(t + '\n' + LINE + '\n' + S.settings.sign), '_blank'); };
+ACT.freeWa = () => { const t = withName(msgNote(), 'ابن/بنت حضرتك'); if (!t) return toast('اكتب الرسالة الأول'); window.open('https://wa.me/?text=' + encodeURIComponent(t + '\n' + LINE + '\n' + S.settings.sign), '_blank'); };
 ACT.mSel = a => { const p = cur().p, off = new Set((p.off || '').split(',').filter(Boolean)), id = a.dataset.id; if (off.has(id)) off.delete(id); else off.add(id); p.off = [...off].join(','); refresh(); };
 ACT.mAll = () => { const p = cur().p; p.off = p.off ? '' : [...document.querySelectorAll('[data-act=mSel]')].map(b => b.dataset.id).join(','); refresh(); };
 ACT.noWa = a => { const s = stu(a.dataset.id); s.noWa = !s.noWa; save(); toast(s.noWa ? '📵 رسايله هتروح رسالة نصية على طول' : '💬 رجعت رسايله واتساب'); refresh(); };
