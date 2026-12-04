@@ -161,7 +161,7 @@ function payBtn(st, mk) {
 ACT.togglePay = a => {
   const st = stu(a.dataset.id), mk = a.dataset.mk, fee = feeOf(st), paid = paidIn(st.id, mk);
   if (paid >= fee) return ask('إلغاء الدفع؟', `هيتشال دفع ${monthName(mk)} بتاع ${esc(st.name)}`, 'إلغاء الدفع', () => { unpay(st.id, mk); refresh(); toast('اتلغى'); }, true);
-  payFull(st.id, mk); coin(a, '+' + ar(fee - paid)); ding(1046); toast('💰 اتسجل الدفع'); setTimeout(refresh, 250);
+  payFull(st.id, mk); coin(a, '+' + ar(fee - paid)); ding(1046); toast('💰 اتسجل الدفع'); setTimeout(() => { refresh(); offerSibs(st.id, mk); }, 250);
 };
 SCREENS.student = p => {
   const st = stu(p.id); if (!st) return bar('الطالب') + empty('🤷', 'الطالب ده اتحذف');
@@ -172,6 +172,7 @@ SCREENS.student = p => {
     <h2 style="margin:10px 0 0;font-weight:900">${esc(st.name)}</h2><p class="muted" style="margin:0">${esc(g ? g.name : '')}${st.phone ? ' · ' + showPhone(st.phone) : ''}${st.note ? ' · ' + esc(st.note) : ''}</p>${joinedTxt(st) ? `<p class="muted" style="margin:3px 0 0;font-size:13px">📅 ${joinedTxt(st)}</p>` : ''}
     <div class="bdg"><button class="chip" data-act="flipSex" data-id="${st.id}">${girl ? '👧 بنت' : '👦 ولد'}</button>${regular(st.id, mk) ? '<span class="chip">🔥 منتظم</span>' : ''}${imp != null && imp >= .3 ? '<span class="chip">🌟 اتحسّن</span>' : ''}${t.late ? `<span class="chip">⏰ اتأخر ${ar(t.late)}</span>` : ''}${t.exc ? `<span class="chip">🙏 غاب بعذر ${ar(t.exc)}</span>` : ''}</div>
     ${st.phone ? `<div class="btns" style="margin-top:12px"><a class="btn sm g" href="tel:+${st.phone}">${ic('phone')} اتصال</a><a class="btn sm wa" href="https://wa.me/${st.phone}" target="_blank" rel="noopener">${ic('chat')} واتساب</a></div>` : `<p class="muted">مفيش رقم ولي أمر — <button class="chip" data-act="editStudent" data-id="${st.id}">ضيفه</button></p>`}</div>
+    ${sibsCard(st)}
     ${mnav(mk)}<div class="stats">
     <div class="stat"><i>📅</i><b>${pct(t.att)}</b><small>الحضور ${ar(t.pres)} من ${ar(t.n)}</small></div>
     <div class="stat" style="animation-delay:.05s"><i>⭐</i><b style="color:${lvlColor(t.lvl)}">${lvlName(t.lvl)}</b><small>المستوى</small></div>
@@ -183,6 +184,24 @@ SCREENS.student = p => {
     <div class="card"><b>📝 ملاحظة لولي الأمر في تقرير ${monthName(mk)}</b><textarea id="mnote" placeholder="مثلاً: محتاج يركّز في الخرائط شوية" style="margin-top:10px;min-height:76px">${esc((st.mnote || {})[mk] || '')}</textarea><small class="muted">بتظهر في آخر تقرير الشهر اللي بيتبعت لولي الأمر</small></div>
     <div class="btns"><button class="btn wa" data-act="sendReport" data-id="${st.id}" data-mk="${mk}">${ic('send')} ابعت تقرير الشهر</button></div>`;
 };
+
+/* ---------- الإخوات ---------- */
+function sibsCard(st) {
+  const L = sibs(st);
+  return `<div class="card notes"><div class="nh"><b>👨‍👩‍👧 الإخوات</b><button class="btn sm g" data-act="sibAdd" data-id="${st.id}">${ic('plus')} اربط أخ/أخت</button></div>${L.length ? L.map(s =>
+    `<div class="nrow"><div class="t" data-go="student" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')}</small></div><button class="ib" data-act="sibDel" data-id="${s.id}" aria-label="فك الربط">${ic('x')}</button></div>`).join('')
+    : '<p class="muted" style="margin:8px 0 0;font-size:13.5px">لو ليه إخوات عندك اربطهم، وتدفع للكل بدوسة واحدة</p>'}</div>`;
+}
+ACT.sibAdd = a => {
+  const st = stu(a.dataset.id);
+  const rows = q => { const n = norm(q), L = S.students.filter(s => s !== st && (!st.fam || s.fam !== st.fam) && (n ? norm(s.name).includes(n) : st.phone && s.phone === st.phone)).sort(byName).slice(0, 8);
+    return L.length ? L.map(s => `<button class="row" data-act="sibPick" data-a="${st.id}" data-b="${s.id}">${avatar(s)}<div class="t"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')}${st.phone && s.phone === st.phone ? ' · نفس رقم ولي الأمر 👍' : ''}</small></div></button>`).join('')
+      : `<p class="muted c">${n ? 'مفيش طالب بالاسم ده' : 'اكتب اسم الأخ أو الأخت'}</p>`; };
+  openSheet(`<h3>اربط إخوات ${esc(st.name)}</h3><div class="search">${ic('search')}<input id="sbq" placeholder="اكتب اسم الأخ أو الأخت" autocomplete="off"></div><div id="sbl">${rows('')}</div>`,
+    root => { const i = root.querySelector('#sbq'); i.oninput = () => { root.querySelector('#sbl').innerHTML = rows(i.value); }; });
+};
+ACT.sibPick = a => { linkSibs(stu(a.dataset.a), stu(a.dataset.b)); toast('👨‍👩‍👧 اتربطوا إخوات'); closeSheet(false, refresh); };
+ACT.sibDel = a => { unlinkSib(stu(a.dataset.id)); toast('اتفك الربط'); refresh(); };
 
 /* ---------- إرسال رسالة لولي الأمر ---------- */
 function msgSheet(st, text, key) {
