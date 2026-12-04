@@ -185,7 +185,7 @@ async function boardImage(mk, f) {
   try { await Promise.all(['900 84px Cairo', '800 36px Cairo', '700 30px Cairo'].map(v => document.fonts.load(v))); } catch (e) {}
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.direction = 'rtl'; x.textBaseline = 'middle'; x.textAlign = 'center';
-  const bg = x.createLinearGradient(W, 0, 0, H); bg.addColorStop(0, '#6d28d9'); bg.addColorStop(.55, '#a21caf'); bg.addColorStop(1, '#db2777'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const bg = x.createLinearGradient(W, 0, 0, H); bg.addColorStop(0, '#0a2f5c'); bg.addColorStop(.55, '#0b4f8a'); bg.addColorStop(1, '#0e7490'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
   x.fillStyle = 'rgba(255,255,255,.08)'; [[90, 110, 240], [1010, 1260, 330], [1000, 120, 120], [60, 980, 150]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
   const cc = ['#fde68a', '#fbcfe8', '#a5f3fc', '#bbf7d0', '#ffffff'];
   for (let i = 0; i < 46; i++) { const side = i % 2, px = side ? 830 + Math.random() * 230 : 20 + Math.random() * 230, py = 30 + Math.random() * 270;
@@ -227,22 +227,22 @@ async function certImage(s, kind, rank, mk) {
   const x = c.getContext('2d'); x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
   const girl = sexOf(s) === 'f', g = grp(s.gid) || { name: '' }, mn = monthName(mk), R = ['الأول', 'الثاني', 'الثالث'];
   x.fillStyle = '#fffaf2'; x.fillRect(0, 0, W, H);
-  x.fillStyle = 'rgba(162,28,175,.06)'; [[160, 160, 180], [W - 160, H - 150, 200], [W - 130, 170, 110], [150, H - 150, 120]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
-  const fr = x.createLinearGradient(0, 0, W, H); fr.addColorStop(0, '#6d28d9'); fr.addColorStop(.5, '#a21caf'); fr.addColorStop(1, '#db2777');
+  x.fillStyle = 'rgba(11,79,138,.06)'; [[160, 160, 180], [W - 160, H - 150, 200], [W - 130, 170, 110], [150, H - 150, 120]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
+  const fr = x.createLinearGradient(0, 0, W, H); fr.addColorStop(0, '#0a2f5c'); fr.addColorStop(.5, '#0b4f8a'); fr.addColorStop(1, '#0e7490');
   x.lineWidth = 26; x.strokeStyle = fr; x.strokeRect(13, 13, W - 26, H - 26); x.lineWidth = 3; x.strokeStyle = '#d4a017'; x.strokeRect(48, 48, W - 96, H - 96);
   x.fillStyle = 'rgba(0,0,0,.6)'; x.font = '50px sans-serif'; [[105, 105], [W - 105, 105], [105, H - 105], [W - 105, H - 105]].forEach(([a, b]) => x.fillText('⭐', a, b));
   x.fillStyle = '#000'; x.font = '118px sans-serif'; x.fillText(kind === 'top' ? ['🥇', '🥈', '🥉'][rank - 1] || '🏅' : kind === 'imp' ? '🌟' : '🔥', W / 2, 160);
-  const tg = x.createLinearGradient(W / 2 - 300, 0, W / 2 + 300, 0); tg.addColorStop(0, '#6d28d9'); tg.addColorStop(1, '#db2777');
+  const tg = x.createLinearGradient(W / 2 - 300, 0, W / 2 + 300, 0); tg.addColorStop(0, '#0a2f5c'); tg.addColorStop(1, '#0e7490');
   x.fillStyle = tg; x.font = `900 96px ${CF}`; x.fillText('شهادة تقدير', W / 2, 295);
-  x.fillStyle = '#6b5b7b'; x.font = `700 36px ${CF}`; x.fillText(girl ? 'تُمنح هذه الشهادة للطالبة المتميزة' : 'تُمنح هذه الشهادة للطالب المتميز', W / 2, 380);
-  x.fillStyle = '#1e1b4b'; x.fillText(fitTxt(x, s.name, 1000, 80, 44, 900), W / 2, 475);
+  x.fillStyle = '#5b6b7d'; x.font = `700 36px ${CF}`; x.fillText(girl ? 'تُمنح هذه الشهادة للطالبة المتميزة' : 'تُمنح هذه الشهادة للطالب المتميز', W / 2, 380);
+  x.fillStyle = '#0f2135'; x.fillText(fitTxt(x, s.name, 1000, 80, 44, 900), W / 2, 475);
   x.strokeStyle = '#d4a017'; x.lineWidth = 3; x.beginPath(); x.moveTo(W / 2 - 340, 532); x.lineTo(W / 2 + 340, 532); x.stroke();
   const why = kind === 'top' ? (girl ? 'لحصولها على المركز ' : 'لحصوله على المركز ') + (R[rank - 1] || '') + ' في مجموعة ' + g.name + ' — ' + mn
     : kind === 'imp' ? (girl ? 'لتحسّن مستواها الملحوظ في شهر ' : 'لتحسّن مستواه الملحوظ في شهر ') + mn : (girl ? 'لانتظامها في حضور كل الحصص في شهر ' : 'لانتظامه في حضور كل الحصص في شهر ') + mn;
-  x.fillStyle = '#3b2f52'; x.fillText(fitTxt(x, why, 1140, 42, 26, 800), W / 2, 605);
-  x.fillStyle = '#a21caf'; x.font = `800 36px ${CF}`; x.fillText('مع أطيب التمنيات بدوام التفوق والنجاح ✨', W / 2, 685);
-  x.fillStyle = '#1e1b4b'; x.font = `900 42px ${CF}`; x.fillText(S.settings.teacher, W / 2, 815);
-  x.fillStyle = '#6b5b7b'; x.font = `700 30px ${CF}`; x.fillText(S.settings.subject, W / 2, 868);
+  x.fillStyle = '#23364d'; x.fillText(fitTxt(x, why, 1140, 42, 26, 800), W / 2, 605);
+  x.fillStyle = '#b7791f'; x.font = `800 36px ${CF}`; x.fillText('مع أطيب التمنيات بدوام التفوق والنجاح ✨', W / 2, 685);
+  x.fillStyle = '#0f2135'; x.font = `900 42px ${CF}`; x.fillText(S.settings.teacher, W / 2, 815);
+  x.fillStyle = '#5b6b7d'; x.font = `700 30px ${CF}`; x.fillText(S.settings.subject, W / 2, 868);
   return new Promise(ok => c.toBlob(ok, 'image/jpeg', .92));
 }
 ACT.cert = async a => {
