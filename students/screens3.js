@@ -286,41 +286,48 @@ SCREENS.msgs = p => {
   let exs = [], ex = null; // نتايج الامتحانات
   if (type === 'exam') { exs = S.sessions.filter(x => inG(x) && x.max && Object.values(x.marks).some(c => CODE(c) && CODE(c).att === 'x')).sort(byDate).reverse(); ex = exs.find(x => x.id === p.xid) || exs[0];
     if (ex) { p.xid = ex.id; key = 'x' + ex.id; make = s => examText(s.id, ex); list = S.students.filter(s => s.gid === ex.gid && has(ex.scores[s.id])); } }
-  // رسالة واحدة يكتبها المستر وتروح للكل
-  if (type === 'free') { key = 'w' + today(); const txt = (S.settings.freeMsg || '').trim(); make = () => txt + '\n' + LINE + '\n' + S.settings.sign; list = S.students.filter(inG);
-    MOUNT = () => { const t = $('#fTxt'); if (t) t.onchange = () => { S.settings.freeMsg = t.value; save(); refresh(); }; }; }
+  if (type === 'free') { key = 'w' + today(); make = () => ''; list = S.students.filter(inG); }
   list.sort(byName);
-  const nums = [...new Set(list.filter(s => s.phone).map(s => s.phone))];
-  const sent = s => S.sent[key + ':' + s.id], withPhone = list.filter(s => s.phone), done = withPhone.filter(sent).length, nxt = withPhone.find(s => !sent(s));
+  // الكلام اللي المستر بيكتبه فوق: بيتضاف لرسالة كل طالب، وفي «للكل» هو الرسالة نفسها
+  const note = ((S.settings.msgX || {})[type] || '').trim(), base = make;
+  make = s => { if (type === 'free') return note ? note + '\n' + LINE + '\n' + S.settings.sign : ''; const t = base(s); if (!note) return t; const i = t.lastIndexOf(LINE); return i < 0 ? t + '\n📌 ' + note : t.slice(0, i) + '📌 ' + note + '\n' + t.slice(i); };
+  MSGMAKE = make; MSGKEY = key;
+  // التحديد: كله متحدد لوحده، وزرار «الكل» يحدد ويشيل
+  const off = new Set((p.off || '').split(',').filter(Boolean)), on = s => !off.has(s.id), selL = list.filter(on);
+  const sent = s => S.sent[key + ':' + s.id], withPhone = selL.filter(s => s.phone), done = withPhone.filter(sent).length, nxt = type === 'free' && !note ? null : withPhone.find(s => !sent(s));
+  const sendLink = s => s.noWa ? smsLink(s.phone, make(s)) : waLink(s.phone, make(s)), nums = new Set(withPhone.map(s => s.phone)).size;
+  MOUNT = () => { const t = $('#mTxt'); if (t) t.onchange = () => { S.settings.msgX = S.settings.msgX || {}; S.settings.msgX[type] = t.value; save(); refresh(); }; };
   return bar('رسايل الأهالي', p.gid ? esc((grp(p.gid) || {}).name || '') : 'كل المجموعات') +
     `<div class="seg" style="margin-bottom:10px">${[['rep', '📋 التقرير'], ['abs', '❌ الغياب'], ['exam', '📝 الامتحان'], ['free', '✍️ للكل']].map(([v, t]) => `<button class="${type === v ? 'on' : ''}" data-act="mtype" data-v="${v}">${t}</button>`).join('')}</div>
-    ${type === 'free' ? `<div class="card"><b>✍️ اكتب رسالة تروح للكل</b><textarea id="fTxt" placeholder="مثلاً: الحصة الجاية يوم السبت بدل الجمعة، وفيها امتحان على الدرس التاني" style="min-height:110px;margin-top:10px">${esc(S.settings.freeMsg || '')}</textarea>
-      <div class="btns" style="margin-top:10px"><button class="btn" data-act="allSms" data-k="free">📩 رسالة نصية للكل (${ar(nums.length)})</button><button class="btn wa" data-act="freeWa">${ic('chat')} واتساب لقروب</button></div>
-      <p class="muted" style="font-size:12.5px;margin:8px 0 0;line-height:1.7">📩 بيفتح الرسايل وفيها كل الأرقام، تدوس «إرسال» مرة واحدة · 💬 بيفتح الواتساب وتختار قروب الأهالي · أو ابعت لكل واحد لوحده من تحت · اختار المجموعة من فوق</p></div>` : ''}
-    ${type === 'abs' && nums.length > 1 ? `<button class="btn w" style="margin-bottom:10px" data-act="allSms" data-k="abs">📩 رسالة نصية واحدة لكل الغايبين (${ar(nums.length)})</button>` : ''}
+    <div class="card mtxt"><textarea id="mTxt" placeholder="${type === 'free' ? 'اكتب الرسالة اللي تروح للكل… مثلاً: الحصة الجاية يوم السبت بدل الجمعة' : 'اكتب كلام يتضاف لرسالة كل طالب (لو حابب)… مثلاً: الحصة الجاية امتحان'}">${esc(note)}</textarea>
+      ${(type === 'free' || type === 'abs') && nums > 1 ? `<div class="btns" style="margin-top:8px"><button class="btn sm" data-act="allSms">📩 رسالة نصية واحدة للمحددين (${ar(nums)})</button>${type === 'free' ? `<button class="btn sm wa" data-act="freeWa">${ic('chat')} واتساب لقروب</button>` : ''}</div>` : ''}</div>
     ${type === 'exam' && exs.length ? `<div class="chips">${exs.slice(0, 12).map(x => `<button class="chip ${x === ex ? 'on' : ''}" data-act="mxid" data-v="${x.id}">📝 ${esc((grp(x.gid) || {}).name || '')} · ${ar(pdate(x.date).getDate())}/${ar(pdate(x.date).getMonth() + 1)}</button>`).join('')}</div>` : ''}
     ${type === 'rep' ? mnav(mk) : type === 'abs' ? `<div class="mnav"><span class="muted" style="padding:0 10px">يوم الحصة</span><input type="date" id="mDate" value="${date}" style="width:auto;border:0;background:transparent;font-weight:900"></div>` : ''}
     <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.gid || '') === id ? 'on' : ''}" data-act="mgroup" data-f="${id}">${esc(n)}</button>`).join('')}</div>
     ${list.length ? `<div class="card"><div style="display:flex;justify-content:space-between;font-weight:900"><span>اتبعت ${ar(done)} من ${ar(withPhone.length)}</span>${list.length - withPhone.length ? `<span class="muted" style="font-size:13px" data-go="students" data-k="nophone">${ar(list.length - withPhone.length)} من غير رقم ›</span>` : ''}</div><div class="prog" style="margin-top:8px"><i style="width:${withPhone.length ? Math.round(done / withPhone.length * 100) : 0}%"></i></div>
-      ${nxt ? `<a class="btn wa w" style="margin-top:12px" href="${waLink(nxt.phone, make(nxt))}" target="_blank" rel="noopener" data-act="markSent" data-id="${nxt.id}" data-k="${key}">${ic('send')} ابعت لـ ${esc(nxt.name)}</a>` : '<p class="ok b9 c" style="margin:12px 0 0">🎉 خلصت الكل</p>'}</div>` +
-      list.map((s, i) => `<div class="row" style="animation-delay:${Math.min(i, 12) * 20}ms">${avatar(s)}<div class="t" data-act="previewMsg" data-id="${s.id}"><b>${esc(s.name)}</b><small>${s.phone ? (sent(s) ? '✅ اتبعتت' : 'دوس هنا تشوف الرسالة') : '⚠️ مفيش رقم'}</small></div>
-        ${s.phone ? `<a class="ib" style="color:#128c7e" href="${waLink(s.phone, make(s))}" target="_blank" rel="noopener" data-act="markSent" data-id="${s.id}" data-k="${key}">${ic('chat')}</a>` : ''}</div>`).join('')
+      ${nxt ? `<a class="btn ${nxt.noWa ? '' : 'wa'} w" style="margin-top:12px" href="${sendLink(nxt)}" target="_blank" rel="noopener" data-act="markSent" data-id="${nxt.id}" data-k="${key}">${ic('send')} ابعت لـ ${esc(nxt.name)}${nxt.noWa ? ' (رسالة نصية)' : ''}</a>` : type === 'free' && !note ? '<p class="muted c" style="margin:12px 0 0">✍️ اكتب الرسالة فوق الأول</p>' : '<p class="ok b9 c" style="margin:12px 0 0">🎉 خلصت كل المحددين</p>'}</div>
+      <div class="selbar"><button class="chip${off.size ? '' : ' on'}" data-act="mAll">${off.size ? '☐' : '☑'} الكل</button><small class="muted">متحدد ${ar(selL.length)} من ${ar(list.length)} · 📵 = مالوش واتساب (تروحله رسالة نصية)</small></div>` +
+      list.map((s, i) => `<div class="row${on(s) ? '' : ' dim'}" style="animation-delay:${Math.min(i, 12) * 20}ms"><button class="ck${on(s) ? ' on' : ''}" data-act="mSel" data-id="${s.id}">${on(s) ? '✓' : ''}</button>${avatar(s)}<div class="t" data-act="previewMsg" data-id="${s.id}"><b>${esc(s.name)}</b><small>${s.phone ? (sent(s) ? '✅ اتبعتت' : s.noWa ? '📩 بتروحله رسالة نصية' : 'دوس هنا تشوف الرسالة') : '⚠️ مفيش رقم'}</small></div>
+        ${s.phone ? `<button class="ib nw${s.noWa ? ' on' : ''}" data-act="noWa" data-id="${s.id}" aria-label="مالوش واتساب">📵</button><a class="ib" style="color:${s.noWa ? '#2563eb' : '#128c7e'}" href="${sendLink(s)}" target="_blank" rel="noopener" data-act="markSent" data-id="${s.id}" data-k="${key}">${ic(s.noWa ? 'sms' : 'chat')}</a>` : ''}</div>`).join('')
       : empty(type === 'abs' ? '🙌' : '📭', type === 'abs' ? 'مفيش غياب في اليوم ده' : type === 'exam' ? 'مفيش امتحانات متسجل لها درجات' : 'مفيش حصص متسجلة الشهر ده', type === 'exam' ? '<p>في شاشة الحصة: دوس «📝 امتحان» واكتب «الدرجة من» ودرجة كل طالب</p>' : '')}`;
 };
 ACT.mxid = a => { cur().p.xid = a.dataset.v; refresh(); };
 // رسالة نصية واحدة لكل الأرقام بدوسة (الواتساب ما بيسمحش بده)
-ACT.allSms = a => {
-  const p = cur().p, date = p.date || today(), inG = s => !p.gid || s.gid === p.gid; let text, sts;
-  if (a.dataset.k === 'free') { text = ($('#fTxt').value || '').trim(); if (!text) return toast('اكتب الرسالة الأول'); S.settings.freeMsg = text; save(); sts = S.students.filter(inG); }
-  else { text = 'نحيط علم حضرتك إن ابن/بنت حضرتك غاب/ت عن حصة ' + S.settings.subject + (date === today() ? ' النهارده ' : ' يوم ') + fmtSheet(date) + ' ❌\nبرجاء المتابعة 🌹';
-    sts = S.students.filter(s => inG(s) && S.sessions.some(x => x.date === date && x.gid === s.gid && CODE(x.marks[s.id]) && CODE(x.marks[s.id]).att === 'a')); }
-  const nums = [...new Set(sts.filter(s => s.phone).map(s => '+' + s.phone))]; if (!nums.length) return toast('مفيش أرقام');
+let MSGMAKE = () => '', MSGKEY = '';
+const msgNote = () => { const t = $('#mTxt'); const v = t ? t.value.trim() : ''; S.settings.msgX = S.settings.msgX || {}; S.settings.msgX[cur().p.type || 'rep'] = v; save(); return v; };
+// رسالة نصية واحدة لكل المحددين بدوسة (الواتساب ما بيسمحش بده)
+ACT.allSms = () => {
+  const p = cur().p, date = p.date || today(), note = msgNote(), L = [...document.querySelectorAll('[data-act=mSel].on')].map(b => stu(b.dataset.id)).filter(s => s && s.phone);
+  let text; if ((p.type || 'rep') === 'free') { if (!note) return toast('اكتب الرسالة الأول'); text = note; }
+  else text = 'نحيط علم حضرتك إن ابن/بنت حضرتك غاب/ت عن حصة ' + S.settings.subject + (date === today() ? ' النهارده ' : ' يوم ') + fmtSheet(date) + ' ❌' + (note ? '\n📌 ' + note : '') + '\nبرجاء المتابعة 🌹';
+  const nums = [...new Set(L.map(s => '+' + s.phone))]; if (!nums.length) return toast('مفيش أرقام متحددة');
   location.href = 'sms:' + nums.join(',') + '?body=' + encodeURIComponent(text + '\n' + S.settings.sign);
 };
-ACT.freeWa = () => { const t = ($('#fTxt').value || '').trim(); if (!t) return toast('اكتب الرسالة الأول'); S.settings.freeMsg = t; save(); window.open('https://wa.me/?text=' + encodeURIComponent(t + '\n' + LINE + '\n' + S.settings.sign), '_blank'); };
-ACT.mtype = a => { cur().p.type = a.dataset.v; refresh(); };
-ACT.mgroup = a => { cur().p.gid = a.dataset.f; refresh(); };
-ACT.previewMsg = a => { const p = cur().p, s = stu(a.dataset.id), type = p.type || 'rep', mk = p.mk || monthKey(today()), date = p.date || today();
-  if (type === 'exam') { const ex = S.sessions.find(x => x.id === p.xid); if (ex) return msgSheet(s, examText(s.id, ex), 'x' + ex.id); }
-  msgSheet(s, type === 'abs' ? absenceText(s.id, date) : reportText(s.id, mk), type === 'abs' ? 'a' + date : 'r' + mk); };
+ACT.freeWa = () => { const t = msgNote(); if (!t) return toast('اكتب الرسالة الأول'); window.open('https://wa.me/?text=' + encodeURIComponent(t + '\n' + LINE + '\n' + S.settings.sign), '_blank'); };
+ACT.mSel = a => { const p = cur().p, off = new Set((p.off || '').split(',').filter(Boolean)), id = a.dataset.id; if (off.has(id)) off.delete(id); else off.add(id); p.off = [...off].join(','); refresh(); };
+ACT.mAll = () => { const p = cur().p; p.off = p.off ? '' : [...document.querySelectorAll('[data-act=mSel]')].map(b => b.dataset.id).join(','); refresh(); };
+ACT.noWa = a => { const s = stu(a.dataset.id); s.noWa = !s.noWa; save(); toast(s.noWa ? '📵 رسايله هتروح رسالة نصية على طول' : '💬 رجعت رسايله واتساب'); refresh(); };
+ACT.mtype = a => { const p = cur().p; p.type = a.dataset.v; p.off = ''; refresh(); };
+ACT.mgroup = a => { const p = cur().p; p.gid = a.dataset.f; p.off = ''; refresh(); };
+ACT.previewMsg = a => { const s = stu(a.dataset.id); msgSheet(s, MSGMAKE(s), MSGKEY); };
 document.addEventListener('change', e => { if (e.target.id === 'mDate' && e.target.value) { cur().p.date = e.target.value; refresh(); } });
