@@ -74,11 +74,16 @@ SCREENS.settings = () => {
     <label class="f">التوقيع في آخر رسايل الأهالي</label><input data-set="sign" value="${esc(s.sign)}"></div>
     <div class="card up"><b>سعر الشهر</b>${Object.entries(STAGES).map(([k, v]) => `<label class="f">${v.n}</label><input type="number" inputmode="numeric" data-set="fee.${k}" value="${s.fees[k]}">`).join('')}
     <label class="f">بداية حساب الاشتراكات من شهر</label><input type="month" data-set="startMonth" value="${s.startMonth}"></div>
+    <button class="row up" data-go="files"><div class="av" style="background:linear-gradient(135deg,#60a5fa,#1d4ed8)">${icS('grid')}</div><div class="t"><b>الإكسل والحفظ</b><small>شيت إكسل · دخّل شيت · النسخة الاحتياطية</small></div><span class="chev">${ic('next')}</span></button>
+    <button class="row up" data-act="timesSheet"><div class="av" style="background:linear-gradient(135deg,#34d399,#047857)">⏰</div><div class="t"><b>مواعيد المجموعات</b><small>الأيام والساعة لكل مجموعة</small></div><span class="chev">${ic('next')}</span></button>
+    <button class="row up" data-act="pinReset"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>الرقم السري للحسابات</b><small>${s.pin ? 'متحطّ · دوس تغيّره' : 'لسه ما اتحطّش'}</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-go="codes"><div class="av" style="background:linear-gradient(135deg,#e879f9,#a21caf)">${icS('tag')}</div><div class="t"><b>دليل الرموز</b><small>معنى كل رمز ونقطه ورسالته لولي الأمر</small></div><span class="chev">${ic('next')}</span></button>
     <div class="card up"><b>الشكل</b><select data-set="theme" style="margin-top:10px"><option value="auto" ${s.theme === 'auto' ? 'selected' : ''}>تلقائي مع الموبايل</option><option value="light" ${s.theme === 'light' ? 'selected' : ''}>فاتح ☀️</option><option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>غامق 🌙</option></select></div>
     ${tg('sound', '🔔 أصوات خفيفة مع التسجيل')}    <button class="btn bad w" style="margin-top:16px" data-act="wipe">${ic('trash')} مسح كل البيانات</button>
     <p class="muted c" style="font-size:12.5px;margin-top:18px">طلابي · نسخة ٤ · شغال من غير نت 💜</p>`;
 };
+// تغيير الرقم السري: لازم الأول تكون فاتح بالرقم القديم
+ACT.pinReset = () => { if (S.settings.pin && !unlocked()) { toast('اكتب الرقم القديم الأول'); return ACT.unlock(); } delete S.settings.pin; save(); ACT.unlock(); };
 ACT.wipe = () => {
   openSheet(`<h3>مسح كل البيانات ⚠️</h3><p class="muted" style="margin-top:0">كل المجموعات والطلاب والحصص والفلوس هتتمسح من الموبايل. اعمل نسخة احتياطية الأول. اكتب كلمة <b>امسح</b> للتأكيد:</p><input id="wipeTxt" placeholder="امسح"><div class="btns" style="margin-top:14px"><button class="btn bad" data-act="wipeOk">امسح نهائي</button><button class="btn g" data-act="closeSheet">رجوع</button></div>`);
   ACT.wipeOk = () => { if ($('#wipeTxt').value.trim() !== 'امسح') return toast('اكتب «امسح» الأول'); const keep = S.settings; S = blank(); S.settings = Object.assign(S.settings, { teacher: keep.teacher, subject: keep.subject, sign: keep.sign, fees: keep.fees, theme: keep.theme }); refreshCodes(); save(true); closeSheet(false, () => { NAV = [{ s: 'home', p: {} }]; render('fwd'); toast('اتمسح كل حاجة'); }); };
