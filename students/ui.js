@@ -108,7 +108,7 @@ function spark(seq, w = 140, h = 40) {
   if (!seq || seq.length < 2) return '';
   const pts = seq.map((v, i) => [4 + i * (w - 8) / (seq.length - 1), h - 4 - (v - 1) / 3 * (h - 8)]);
   const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#0b4f8a"/></linearGradient></defs><path d="${d} L${pts[pts.length - 1][0]} ${h} L${pts[0][0]} ${h}Z" fill="rgba(11,79,138,.1)"/><path d="${d}" fill="none" stroke="url(#sg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#0b4f8a"/>`).join('')}</svg>`;
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#a21caf"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><path d="${d} L${pts[pts.length - 1][0]} ${h} L${pts[0][0]} ${h}Z" fill="rgba(109,40,217,.1)"/><path d="${d}" fill="none" stroke="url(#sg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#a21caf"/>`).join('')}</svg>`;
 }
 const codeChip = (c, extra = '') => { const k = CODE(c); return c ? `<span class="code on" style="background:${k ? k.color : '#e5e7eb'}" ${extra}>${esc(c)}</span>` : `<span class="code" ${extra}>＋</span>`; };
 function mnav(mk) { return `<div class="mnav"><button class="ib" data-act="mprev">${ic('back')}</button><b>${monthName(mk)}</b><button class="ib" data-act="mnext">${ic('next')}</button></div>`; }
@@ -128,10 +128,10 @@ function filterRows(q, sel) { const n = norm(q); document.querySelectorAll(sel).
 
 /* ---------- الصفحة الرئيسية ---------- */
 const icS = (n, s = 22) => ic(n).replace('<svg', `<svg width="${s}" height="${s}"`);
-// [الشاشة، الاسم، الأيقونة، اللون] — الأولى كارت كبير، والباقي مربعات ٢×٢
+// [الشاشة، الاسم، الأيقونة، لونين] — الأولى كارت كبير، والباقي مربعات ٢×٢ بألوان فرايحي
 const APPS = [
-  ['pickSession', 'الحصص والطلاب', 'check', ''], ['money', 'الحساب', 'wallet', '#c58a00'], ['msgs', 'رسايل الأهالي', 'chat', '#15803d'],
-  ['board', 'الأوائل والإحصائيات', 'trophy', '#ea580c'], ['settings', 'الإعدادات', 'gear', '#475569']
+  ['pickSession', 'الحصص والطلاب', 'check'], ['money', 'الحساب', 'wallet', '#f59e0b', '#ea580c'], ['msgs', 'رسايل الأهالي', 'chat', '#34d399', '#128c7e'],
+  ['board', 'الأوائل والإحصائيات', 'trophy', '#fbbf24', '#d97706'], ['settings', 'الإعدادات', 'gear', '#94a3b8', '#334155']
 ];
 // الرقم السري: أرقام الفلوس مستخبية لحد ما يتكتب
 let UNLOCK = 0; const unlocked = () => Date.now() - UNLOCK < 5 * 6e4;
@@ -188,14 +188,14 @@ SCREENS.home = () => {
       return `<button class="tcard up" style="background:${gradOf(g)}" data-go="session" data-gid="${g.id}" data-date="${t}">${ring(n ? done / n : 0, 54)}${g === curG ? '<span class="tb">دلوقتي</span>' : g === nxtG ? '<span class="tb">الجاية</span>' : ''}<h3>${esc(g.name)}</h3><p>${isExtraOn(g, t) ? '➕ حصة زيادة · ' : ''}${TT(g) ? '⏰ ' + fmtTime(TT(g)) + ' · ' : ''}${ar(n)} طالب</p><span class="go">${done ? (done >= n ? 'خلصت ✓' : 'كمّل التحضير') : 'ابدأ التحضير'} ${icS('next', 16)}</span></button>`;
     }).join('')}</div>` : next}
     <div class="sec">كل حاجة في مكان واحد</div>
-    <div class="apps">${APPS.map(([k, tt, i, c], n) => `<button class="app${n ? '' : ' big'}" style="animation-delay:${n * 45}ms" data-go="${k}">${badges[k] ? `<span class="bd">${ar(badges[k])}</span>` : ''}<div class="ic"${c ? ` style="background:${c}1c;color:${c}"` : ''}>${ic(i)}</div><div class="tx"><b>${tt}</b><small>${subs[k]}</small></div>${n ? '' : `<span class="chev">${ic('next')}</span>`}</button>`).join('')}</div>
+    <div class="apps">${APPS.map(([k, tt, i, a, b], n) => `<button class="app${n ? '' : ' big'}" style="animation-delay:${n * 45}ms" data-go="${k}">${badges[k] ? `<span class="bd">${ar(badges[k])}</span>` : ''}<div class="ic"${a ? ` style="background:linear-gradient(145deg,${a},${b});box-shadow:0 10px 18px -10px ${b}"` : ''}>${ic(i)}</div><div class="tx"><b>${tt}</b><small>${subs[k]}</small></div>${n ? '' : `<span class="chev">${ic('next')}</span>`}</button>`).join('')}</div>
     <p class="c muted" style="font-size:12.5px;margin-top:28px">🔒 كل البيانات محفوظة على الموبايل ده بس · شغال من غير نت</p>`;
 };
 ACT.absSheet = () => openSheet(`<h3>📵 غابوا آخر حصتين ورا بعض</h3><p class="muted" style="margin-top:0">اطمّن عليهم أو كلّم ولي الأمر</p>` + lastAbsent(2).map(({ s, dates }) =>
   `<div class="row">${avatar(s)}<div class="t" data-go="student" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')} · ${dates.map(d => ar(pdate(d).getDate()) + '/' + ar(pdate(d).getMonth() + 1)).join(' و ')}</small></div>${s.phone ? `<a class="ib" href="tel:+${s.phone}">${ic('phone')}</a><a class="ib" style="color:#128c7e" href="https://wa.me/${s.phone}" target="_blank" rel="noopener">${ic('chat')}</a>` : ''}</div>`).join(''));
 function welcome() {
   return `<div style="min-height:92vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px">
-    <div style="width:120px;height:120px;margin:0 auto;border-radius:50%;overflow:hidden;border:4px solid var(--gold2);box-shadow:0 24px 48px -18px rgba(10,47,92,.8);animation:pop .7s both"><img src="icon-512.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+    <div style="width:120px;height:120px;margin:0 auto;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 24px 48px -18px rgba(162,28,175,.8);animation:pop .7s both"><img src="icon-512.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>
     <h1 style="margin:8px 0 0;font-size:30px;font-weight:900" class="up">أهلاً يا مستر شريف 👋</h1>
     <p class="muted up" style="margin:0 0 10px;animation-delay:.1s">البرنامج اللي هيشيل عنك الغياب والمستويات والفلوس.<br>هات الشيت بتاعك وكل مجموعاتك هتتنقل في ثانية.</p>
     <button class="btn w up" style="animation-delay:.2s" data-act="pickXlsx">${ic('import')} استورد شيت الإكسل بتاعك</button>
