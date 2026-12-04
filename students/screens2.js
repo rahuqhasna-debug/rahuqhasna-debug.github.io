@@ -3,12 +3,12 @@
 
 /* ---------- اختيار الحصة ---------- */
 const weekStart = (d, w = 0) => addDays(addDays(d, -((dow(d) + 1) % 7)), w * 7); // الأسبوع بيبدأ السبت
-const groupsOn = d => S.groups.filter(g => isGroupDay(g, d) || sessionOn(g.id, d)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+const groupsOn = d => S.groups.filter(g => isGroupDay(g, d) || isExtraOn(g, d) || sessionOn(g.id, d)).sort((a, b) => (timeOn(a, d) || '').localeCompare(timeOn(b, d) || ''));
 SCREENS.pickSession = p => {
   const t = today(), w = +p.w || 0, sel = p.d || t, days = Array.from({ length: 7 }, (_, i) => addDays(weekStart(t, w), i));
   const card = (g, i, d) => { const n = groupStudents(g.id).length, x = sessionOn(g.id, d), done = x ? Object.keys(x.marks).length : 0;
     return `<button class="row" style="animation-delay:${i * 35}ms" data-go="session" data-gid="${g.id}" data-date="${d}"><div class="av" style="background:${gradOf(g)}">${done && done >= n ? '✓' : icS('check')}</div>
-      <div class="t"><b>${esc(g.name)}</b><small>${g.time ? '⏰ ' + fmtTime(g.time) + ' · ' : ''}${ar(n)} طالب</small></div>${done ? `<span class="chip" style="background:#dcfce7;color:#166534">${ar(done)}/${ar(n)}</span>` : ''}</button>`; };
+      <div class="t"><b>${esc(g.name)}</b><small>${isExtraOn(g, d) ? '➕ زيادة · ' : ''}${timeOn(g, d) ? '⏰ ' + fmtTime(timeOn(g, d)) + ' · ' : ''}${ar(n)} طالب</small></div>${done ? `<span class="chip" style="background:#dcfce7;color:#166534">${ar(done)}/${ar(n)}</span>` : ''}</button>`; };
   const gs = groupsOn(sel), rest = S.groups.filter(g => !gs.includes(g)), pd = pdate(sel);
   return bar('الحصص والطلاب', 'حضّر الحصة وشوف مجموعاتك وطلابك') + `<div class="btns" style="margin-bottom:10px"><button class="btn g" data-go="students">${ic('search')} كل الطلاب</button><button class="btn g" data-act="timesSheet">⏰ المواعيد</button></div>` +
     `<div class="wk"><button class="ib" data-act="wkMove" data-d="-1">${ic('back')}</button><div class="wd">${days.map(d => { const n = groupsOn(d).length;
