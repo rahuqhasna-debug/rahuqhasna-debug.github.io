@@ -10,8 +10,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S 
 let errShown = 0;
 addEventListener('error', e => { if (Date.now() - errShown > 4000) { errShown = Date.now(); try { toast('حصلت مشكلة صغيرة: ' + (e.message || '')); } catch (x) {} } });
 (async () => {
-  await loadDB(); applyTheme(); render();
+  await loadDB(); applyTheme();
+  // لينك ربط الدرايف: ...#drive=الكود — بيتحفظ على الموبايل بس ويتمسح من العنوان
+  const hm = location.hash.match(/^#drive=([0-9a-f]{16,})$/i);
+  if (hm) { S.settings.driveKey = hm[1]; try { localStorage.setItem('tlaby-drive', hm[1]); } catch (e) {} save(true); history.replaceState(null, '', location.pathname); setTimeout(() => toast('☁️ البرنامج اتربط بالدرايف'), 900); }
+  render();
   setTimeout(() => $('#splash').classList.add('hide'), 700);
+  // النسخة التلقائية على الدرايف: لما البرنامج يتفتح، ولما يرجعله، ولما النت يرجع
+  setTimeout(() => autoDrive(), 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => autoDrive(), 3000); });
+  addEventListener('online', () => setTimeout(() => autoDrive(), 3000));
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').then(reg => {
       reg.onupdatefound = () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast('✨ نزل تحديث جديد — اقفل البرنامج وافتحه تاني'); }); };
