@@ -68,6 +68,15 @@ function guessSex(st) {
   return /ه$|اء$/.test(w) || /ى$/.test(raw) || (/ا$/.test(w) && w.length > 2) ? 'f' : 'm';
 }
 const sexOf = st => st.sex || guessSex(st);
+// الإخوات: طلاب ليهم نفس رقم العيلة (fam)، ورقم ولي الأمر بيبقى واحد
+const sibs = st => st && st.fam ? S.students.filter(s => s.fam === st.fam && s !== st) : [];
+function linkSibs(a, b) {
+  const f = a.fam || b.fam || uid(), old = [a.fam, b.fam].filter(x => x && x !== f);
+  S.students.forEach(s => { if (old.includes(s.fam)) s.fam = f; }); a.fam = b.fam = f;
+  const ph = a.phone || b.phone; if (ph) S.students.filter(s => s.fam === f && !s.phone).forEach(s => { s.phone = ph; });
+  save();
+}
+function unlinkSib(s) { const f = s.fam; delete s.fam; const rest = S.students.filter(x => x.fam === f); if (rest.length === 1) delete rest[0].fam; save(); }
 // اتضاف إمتى وبدأ من إمتى (اللي جم من الشيت: أول حصة ليهم)
 function joinedTxt(s) {
   if (s.added) return 'اتضاف يوم ' + fmtDay(s.added) + (s.joined && s.joined !== s.added ? ' · بدأ من ' + fmtDay(s.joined) : '');
