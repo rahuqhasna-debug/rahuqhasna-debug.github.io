@@ -13,7 +13,7 @@ SCREENS.groups = () => bar('المجموعات', ar(S.groups.length) + ' مجم�
   }).join('') : empty('👥', 'لسه مفيش مجموعات', '<p>دوس ＋ وضيف أول مجموعة</p>')) + `<button class="fab" data-act="addGroup">${ic('plus')}</button>`;
 // مواعيد كل المجموعات في مكان واحد
 ACT.timesSheet = () => openSheet(`<h3>⏰ مواعيد المجموعات</h3><p class="muted" style="margin-top:0">حط ميعاد كل مجموعة، والبرنامج هيقولّك الحصة اللي عليها الدور</p>` +
-  S.groups.map(g => `<div class="row" style="padding:8px 12px"><div class="av" style="background:${gradOf(g)};width:34px;height:34px;border-radius:11px"></div><div class="t"><b>${esc(g.name)}</b><small>${(g.days || []).map(d => DAYS[d]).join(' و ') || '—'}</small></div><input type="time" data-tg="${g.id}" value="${esc(g.time || '')}" style="width:128px;padding:8px"></div>`).join('') +
+  S.groups.map(g => `<div class="row" style="padding:8px 12px"><div class="av" style="background:${gradOf(g)};width:34px;height:34px;border-radius:11px"></div><div class="t"><b>${esc(g.name)}</b><small>${(g.days || []).map(d => DAYS[d]).join(' و ') || '—'}</small></div><input type="time" data-tg="${g.id}" value="${esc(g.time || '')}" style="width:128px;padding:8px">${g.time && (g.days || []).length ? `<a class="ib" target="_blank" rel="noopener" aria-label="حطها في التقويم كل أسبوع" href="${calLink('حصة ' + g.name, 'من برنامج طلابي', nextGroupDate(g, addDays(today(), -1)), g.time, 90, 'FREQ=WEEKLY;BYDAY=' + g.days.map(d => BYDAY[d]).join(','))}">📅</a>` : ''}</div>`).join('') + '<p class="muted" style="font-size:12.5px;margin:8px 2px 0">📅 = تحط حصص المجموعة في تقويم موبايلك كل أسبوع، والتقويم يفكّرك بيها</p>' +
   `<button class="btn w" style="margin-top:8px" data-act="sheetDone">تم ✓</button>`, root => root.querySelectorAll('[data-tg]').forEach(i => { i.onchange = () => { const g = grp(i.dataset.tg); if (g) { g.time = i.value; save(); toast('اتحفظ ✓'); } }; }));
 ACT.sheetDone = () => closeSheet(false, refresh);
 
@@ -25,6 +25,7 @@ SCREENS.group = p => {
     `<div class="hero" style="background:${gradOf(g)};margin-top:4px"><div class="top"><div><h1>${esc(g.name)}</h1><p>${(g.days || []).map(d => DAYS[d]).join(' و ') || 'من غير أيام ثابتة'}${g.time ? ' · ⏰ ' + esc(g.time) : ''}</p></div></div>
     <div class="kpis"><div class="kpi"><b>${ar(sts.length)}</b><small>طالب</small></div><div class="kpi"><b>${ar(ses.length)}</b><small>حصة</small></div><div class="kpi"><b>${pct(att)}</b><small>حضور</small></div><div class="kpi"><b>${ar(paid)}</b><small>دفعوا</small></div></div></div>
     <div class="btns" style="margin-bottom:12px"><button class="btn" data-go="session" data-gid="${g.id}" data-date="${bestDate(g)}">${ic('check')} تحضير الحصة</button><button class="btn wa" data-go="msgs" data-gid="${g.id}">${ic('chat')} التقارير</button></div>
+    ${notesCard(g.id)}
     ${mnav(mk)}${rows.length ? `<button class="chip sxr" data-act="sexSheet" data-gid="${g.id}">👧👦 راجع البنات والولاد</button>` + sexSplit(rows, (r, i) => `<button class="row" style="animation-delay:${Math.min(i, 15) * 25}ms" data-go="student" data-id="${r.s.id}">${avatar(r.s)}
       <div class="t"><b>${esc(r.s.name)}${regular(r.s.id, mk) ? ' 🔥' : ''}</b><small style="color:${lvlColor(r.t.lvl)}">${lvlName(r.t.lvl)} · حضور ${pct(r.t.att)} · ${ar(r.t.pts)} نقطة</small></div>
       <div style="display:flex;gap:3px">${r.t.list.slice(-3).map(({ x }) => smallChip(x.marks[r.s.id])).join('')}</div></button>`, r => r.s)
@@ -41,6 +42,27 @@ ACT.sexSheet = a => {
 };
 ACT.setSex = a => { const s = stu(a.dataset.id); s.sex = a.dataset.v; save(); a.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === a)); };
 ACT.flipSex = a => { const s = stu(a.dataset.id); s.sex = sexOf(s) === 'f' ? 'm' : 'f'; save(); refresh(); toast(s.sex === 'f' ? '👧 اتعلّمت بنت' : '👦 اتعلّم ولد'); };
+
+/* ---------- فكّرني: ملاحظات المجموعة للحصة الجاية ---------- */
+function noteRow(n, showG) {
+  const g = grp(n.gid) || { name: '' }, t = today();
+  return `<div class="nrow${n.date < t ? ' old' : n.date === t ? ' now' : ''}"><div class="t"><b>${esc(n.text)}</b><small>${showG ? esc(g.name) + ' · ' : ''}${n.date === t ? 'النهارده' : (n.date < t ? 'فات ميعادها: ' : '') + fmtDay(n.date)}</small></div>
+    <a class="ib" target="_blank" rel="noopener" href="${calLink('📌 ' + g.name + ': ' + n.text, 'تذكير من برنامج طلابي', n.date, '08:00', 120)}" aria-label="تنبيه في التقويم">⏰</a><button class="ib ok" data-act="noteDone" data-id="${n.id}" aria-label="اتعملت">✓</button></div>`;
+}
+function notesCard(gid, due) {
+  const list = due ? notesDue(due, gid) : S.notes.filter(n => n.gid === gid && !n.done).sort((a, b) => a.date < b.date ? -1 : 1);
+  if (due && !list.length) return `<button class="chip sxr" data-act="noteAdd" data-gid="${gid}">📌 فكّرني بحاجة الحصة الجاية</button>`;
+  return `<div class="card notes${due ? ' now' : ''}"><div class="nh"><b>${due ? '📌 افتكر في الحصة دي' : '📌 فكّرني الحصة الجاية'}</b><button class="btn sm g" data-act="noteAdd" data-gid="${gid}">${ic('plus')} ملاحظة</button></div>
+    ${list.length ? list.map(n => noteRow(n)).join('') : '<p class="muted" style="margin:8px 0 0;font-size:13.5px">اكتب أي حاجة قلتها للطلاب (امتحان، مراجعة…) وأنا أفكّرك بيها يوم الحصة</p>'}</div>`;
+}
+ACT.noteAdd = a => {
+  const g = grp(a.dataset.gid), d = nextGroupDate(g);
+  openSheet(`<h3>📌 فكّرني في «${esc(g.name)}»</h3><textarea id="nTxt" placeholder="مثلاً: امتحان على الدرس التاني · مراجعة الوحدة الأولى" style="min-height:90px"></textarea>
+    <label class="f">يفكّرني يوم</label><input id="nDate" type="date" value="${d}"><p class="muted" style="font-size:13px;margin:6px 0 0">اخترت لوحدي الحصة الجاية: ${fmtDay(d)}</p>
+    <div class="btns" style="margin-top:14px"><button class="btn" data-act="noteSave">حفظ</button></div>`, () => setTimeout(() => { const x = $('#nTxt'); if (x) x.focus(); }, 300));
+  ACT.noteSave = () => { const text = $('#nTxt').value.trim(), dd = $('#nDate').value || d; if (!text) return toast('اكتب الملاحظة'); S.notes.push({ id: uid(), gid: g.id, date: dd, text, done: 0, at: today() }); save(); toast('📌 هفكّرك يوم ' + fmtDay(dd)); closeSheet(false, refresh); };
+};
+ACT.noteDone = a => { const n = S.notes.find(x => x.id === a.dataset.id); if (!n) return; n.done = today(); save(); ding(880); toast('✓ تمام، اتعملت'); refresh(); };
 
 ACT.addGroup = () => groupForm(null);
 ACT.editGroup = a => groupForm(grp(a.dataset.id));
@@ -105,6 +127,7 @@ function studentForm(s, gid) {
     <label class="f">اسم الطالب</label><input id="sName" value="${esc(v.name)}" placeholder="الاسم">
     <label class="f">رقم ولي الأمر</label><input id="sPhone" type="tel" inputmode="tel" value="${esc(showPhone(v.phone))}" placeholder="01xxxxxxxxx">
     <label class="f">المجموعة</label><select id="sGroup">${S.groups.map(g => `<option value="${g.id}" ${g.id === v.gid ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+    <label class="f">تاريخ الانضمام (جه من إمتى)</label><input id="sJoin" type="date" value="${esc(v.joined || today())}">
     <label class="f">النوع ${s ? '' : '<small>(لو سبته البرنامج هيعرف من الاسم)</small>'}</label><div class="seg" id="sSex"><button data-x="f" class="${st.sx === 'f' ? 'on' : ''}">👧 بنت</button><button data-x="m" class="${st.sx === 'm' ? 'on' : ''}">👦 ولد</button></div>
     <label class="f">الاشتراك</label><div class="seg" id="sFeeM"><button data-m="n" class="${st.mode === 'n' ? 'on' : ''}">عادي</button><button data-m="c" class="${st.mode === 'c' ? 'on' : ''}">سعر مخصوص</button><button data-m="z" class="${st.mode === 'z' ? 'on' : ''}">معفي</button></div>
     <input id="sFee" type="number" inputmode="numeric" placeholder="السعر في الشهر" value="${st.mode === 'c' ? v.fee : ''}" style="margin-top:8px;${st.mode === 'c' ? '' : 'display:none'}">
@@ -116,8 +139,8 @@ function studentForm(s, gid) {
   });
   ACT.saveStudent = () => {
     const name = $('#sName').value.replace(/\s+/g, ' ').trim(); if (!name) return toast('اكتب اسم الطالب');
-    const o = s || { id: uid(), joined: today() }, fee = st.mode === 'n' ? null : st.mode === 'z' ? 0 : +$('#sFee').value || 0;
-    Object.assign(o, { name, phone: normPhone($('#sPhone').value), gid: $('#sGroup').value, fee, note: $('#sNote').value.trim() }); if (st.sx) o.sex = st.sx;
+    const o = s || { id: uid(), joined: today(), added: today() }, fee = st.mode === 'n' ? null : st.mode === 'z' ? 0 : +$('#sFee').value || 0;
+    Object.assign(o, { name, phone: normPhone($('#sPhone').value), gid: $('#sGroup').value, fee, note: $('#sNote').value.trim() }); if (st.sx) o.sex = st.sx; o.joined = $('#sJoin').value || o.joined || today();
     if (!s) S.students.push(o); save();
     toast(s ? 'اتحفظ ✓' : 'الطالب اتضاف 🎉');
     closeSheet(false, () => refresh());
@@ -146,7 +169,7 @@ SCREENS.student = p => {
   MOUNT = () => { const n = $('#mnote'); if (n) n.onchange = () => { st.mnote = st.mnote || {}; const v = n.value.trim(); if (v) st.mnote[mk] = v; else delete st.mnote[mk]; save(); toast('الملاحظة اتحفظت ✓'); }; };
   return bar(esc(st.name), esc(g ? g.name : ''), `<button class="ib" data-act="editStudent" data-id="${st.id}">${ic('edit')}</button>`) +
     `<div class="card c up" style="padding-top:20px">${avatar(st, 1)}
-    <h2 style="margin:10px 0 0;font-weight:900">${esc(st.name)}</h2><p class="muted" style="margin:0">${esc(g ? g.name : '')}${st.phone ? ' · ' + showPhone(st.phone) : ''}${st.note ? ' · ' + esc(st.note) : ''}</p>
+    <h2 style="margin:10px 0 0;font-weight:900">${esc(st.name)}</h2><p class="muted" style="margin:0">${esc(g ? g.name : '')}${st.phone ? ' · ' + showPhone(st.phone) : ''}${st.note ? ' · ' + esc(st.note) : ''}</p>${joinedTxt(st) ? `<p class="muted" style="margin:3px 0 0;font-size:13px">📅 ${joinedTxt(st)}</p>` : ''}
     <div class="bdg"><button class="chip" data-act="flipSex" data-id="${st.id}">${girl ? '👧 بنت' : '👦 ولد'}</button>${regular(st.id, mk) ? '<span class="chip">🔥 منتظم</span>' : ''}${imp != null && imp >= .3 ? '<span class="chip">🌟 اتحسّن</span>' : ''}${t.late ? `<span class="chip">⏰ اتأخر ${ar(t.late)}</span>` : ''}${t.exc ? `<span class="chip">🙏 غاب بعذر ${ar(t.exc)}</span>` : ''}</div>
     ${st.phone ? `<div class="btns" style="margin-top:12px"><a class="btn sm g" href="tel:+${st.phone}">${ic('phone')} اتصال</a><a class="btn sm wa" href="https://wa.me/${st.phone}" target="_blank" rel="noopener">${ic('chat')} واتساب</a></div>` : `<p class="muted">مفيش رقم ولي أمر — <button class="chip" data-act="editStudent" data-id="${st.id}">ضيفه</button></p>`}</div>
     ${mnav(mk)}<div class="stats">
@@ -156,7 +179,7 @@ SCREENS.student = p => {
     <div class="stat" style="animation-delay:.15s"><i>🏆</i><b>${ar(t.pts)}</b><small>نقطة${pos >= 0 ? ' · الـ' + ar(pos + 1) + (girl ? ' في مجموعتها' : ' في مجموعته') : ''}</small></div></div>
     ${t.seq.length > 1 ? `<div class="card"><b>منحنى المستوى</b>${spark(t.seq, 320, 74)}</div>` : ''}
     <div class="card"><b>حصص ${monthName(mk)}</b><div class="tl" style="margin-top:10px">${t.list.map(({ x }) => `<div class="d">${smallChip(x.marks[st.id])}${ar(pdate(x.date).getDate())}/${ar(pdate(x.date).getMonth() + 1)}</div>`).join('') || '<span class="muted">مفيش حصص متسجلة الشهر ده</span>'}</div></div>
-    <div class="sec">💰 كارت الفلوس</div>${moneyCard(st, cardMonths())}
+    <div class="sec">💰 الفلوس</div>${moneyCard(st)}<div class="card"><b>سجل الدفع</b><div style="margin-top:10px">${histRows(st)}</div></div>
     <div class="card"><b>📝 ملاحظة لولي الأمر في تقرير ${monthName(mk)}</b><textarea id="mnote" placeholder="مثلاً: محتاج يركّز في الخرائط شوية" style="margin-top:10px;min-height:76px">${esc((st.mnote || {})[mk] || '')}</textarea><small class="muted">بتظهر في آخر تقرير الشهر اللي بيتبعت لولي الأمر</small></div>
     <div class="btns"><button class="btn wa" data-act="sendReport" data-id="${st.id}" data-mk="${mk}">${ic('send')} ابعت تقرير الشهر</button></div>`;
 };

@@ -68,6 +68,11 @@ function guessSex(st) {
   return /ه$|اء$/.test(w) || /ى$/.test(raw) || (/ا$/.test(w) && w.length > 2) ? 'f' : 'm';
 }
 const sexOf = st => st.sex || guessSex(st);
+// اتضاف إمتى وبدأ من إمتى (اللي جم من الشيت: أول حصة ليهم)
+function joinedTxt(s) {
+  if (s.added) return 'اتضاف يوم ' + fmtDay(s.added) + (s.joined && s.joined !== s.added ? ' · بدأ من ' + fmtDay(s.joined) : '');
+  const f = S.sessions.filter(x => x.marks[s.id]).map(x => x.date).sort()[0]; return f ? (sexOf(s) === 'f' ? 'أول حصة ليها ' : 'أول حصة ليه ') + fmtDay(f) : '';
+}
 const tMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 const fmtTime = t => { if (!t) return ''; let [h, m] = t.split(':').map(Number); const pm = h >= 12; h = h % 12 || 12; return ar(h) + ':' + (m < 10 ? '٠' : '') + ar(m, false) + (pm ? ' م' : ' ص'); };
@@ -91,16 +96,18 @@ let S = null;
 function blank() {
   return { v: 1, savedAt: 0, settings: { teacher: 'مستر شريف حشيش', subject: 'دراسات اجتماعية', sign: 'متابعة مستر شريف حشيش', fees: { p: 90, m: 100, s: 150 },
     theme: 'auto', lastBackup: 0, startMonth: monthKey(today()), sound: true }, codes: DEFAULT_CODES.map(c => ({ ...c })),
-    groups: [], students: [], sessions: [], pays: [], sent: {} };
+    groups: [], students: [], sessions: [], pays: [], sent: {}, notes: [] };
 }
 function migrate(d) {
   const b = blank();
   d.settings = Object.assign(b.settings, d.settings || {}); d.settings.fees = Object.assign(b.settings.fees, (d.settings && d.settings.fees) || {});
-  for (const k of ['groups', 'students', 'sessions', 'pays']) if (!Array.isArray(d[k])) d[k] = [];
+  for (const k of ['groups', 'students', 'sessions', 'pays', 'notes']) if (!Array.isArray(d[k])) d[k] = [];
   if (!Array.isArray(d.codes) || !d.codes.length) d.codes = b.codes;
   if (!d.sent || typeof d.sent !== 'object') d.sent = {};
   d.sessions.forEach(x => { x.marks = x.marks || {}; x.scores = x.scores || {}; x.late = x.late || {}; });
   if (!d.codes.some(k => k.att === 'e')) d.codes.push({ ...DEFAULT_CODES.find(k => k.att === 'e') }); // رمز «غايب بعذر» للنسخ القديمة
+  // المستر بدأ يحسب الفلوس على البرنامج من ديسمبر ٢٠٢٦: نوفمبر ما يتحسبش لو مفيش فيه دفع متسجل
+  if (!d.m3) { if (d.settings.startMonth < '2026-12' && !d.pays.some(p => p.month < '2026-12')) d.settings.startMonth = '2026-12'; d.m3 = 1; }
   return d;
 }
 const IDB = {
@@ -142,6 +149,18 @@ function dropEmptySessions() { S.sessions = S.sessions.filter(x => Object.keys(x
 const groupColor = g => PALETTE[(g && g.color || 0) % PALETTE.length];
 const isGroupDay = (g, date) => (g.days || []).includes(dow(date));
 const todayGroups = () => S.groups.filter(g => isGroupDay(g, today()) || sessionOn(g.id, today())).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+// الحصة الجاية للمجموعة (بعد النهارده) حسب أيامها
+function nextGroupDate(g, from = today()) { for (let i = 1; i <= 14; i++) { const d = addDays(from, i); if (isGroupDay(g, d)) return d; } return addDays(from, 1); }
+// ملاحظات «فكّرني»: اللي ميعادها جه ولسه ما اتعملتش
+const notesDue = (date, gid) => S.notes.filter(n => !n.done && n.date <= date && (!gid || n.gid === gid)).sort((a, b) => a.date < b.date ? -1 : 1);
+// رابط يضيف حدث في تقويم الموبايل (أندرويد: تطبيق التقويم نفسه، غيره: تقويم جوجل)
+function calLink(title, details, date, time, mins, rrule) {
+  const [h, m] = time.split(':').map(Number), d = pdate(date); d.setHours(h, m || 0, 0, 0);
+  const e = new Date(d.getTime() + mins * 6e4), z = x => x.toISOString().replace(/[-:]|\.\d{3}/g, ''), E = encodeURIComponent;
+  if (/Android/i.test(navigator.userAgent)) return 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title=' + E(title) + ';S.description=' + E(details) + ';l.beginTime=' + d.getTime() + ';l.endTime=' + e.getTime() + (rrule ? ';S.rrule=' + E(rrule) : '') + ';end';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + E(title) + '&details=' + E(details) + '&dates=' + z(d) + '/' + z(e) + (rrule ? '&recur=' + E('RRULE:' + rrule) : '');
+}
+const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 function plannedDates(g, mk) { const out = []; let d = mk + '-01'; while (d.startsWith(mk)) { if (isGroupDay(g, d)) out.push(d); d = addDays(d, 1); } return out; }
 function monthDates(g, mk) { return [...new Set(plannedDates(g, mk).concat(sessionsOf(g.id, mk).map(x => x.date)))].sort(); }
 
@@ -183,7 +202,8 @@ function dueMonths(st) {
   return out;
 }
 const exIn = (sid, mk) => S.pays.some(p => p.sid === sid && p.month === mk && p.ex); // معفي من الشهر ده بس
-function owed(st) { const fee = feeOf(st); if (!fee) return []; return dueMonths(st).filter(k => !exIn(st.id, k)).map(k => ({ k, due: fee - paidIn(st.id, k) })).filter(x => x.due > 0); }
+// المتأخر: شهور فاتت وما اتدفعتش (الشهر اللي احنا فيه بيتدفع في آخره، فمش متأخر)
+function owed(st) { const fee = feeOf(st), cm = monthKey(today()); if (!fee) return []; return dueMonths(st).filter(k => k < cm && !exIn(st.id, k)).map(k => ({ k, due: fee - paidIn(st.id, k) })).filter(x => x.due > 0); }
 const owedTotal = st => owed(st).reduce((a, x) => a + x.due, 0);
 const monthIncome = mk => S.pays.filter(p => p.month === mk).reduce((a, p) => a + (+p.amount || 0), 0);
 const monthExpected = mk => S.students.filter(s => dueMonths(s).includes(mk) && !exIn(s.id, mk)).reduce((a, s) => a + feeOf(s), 0);
@@ -320,8 +340,7 @@ function applyImport(data, replace) {
     });
   });
   if (data.codes) mergeCodes(data.codes);
-  const first = S.sessions.map(x => x.date).sort()[0];
-  if (first && (replace || monthKey(first) < S.settings.startMonth)) S.settings.startMonth = monthKey(first);
+  if (replace) S.settings.startMonth = monthKey(today()); // حساب الفلوس بيبدأ من الشهر اللي بدأ فيه البرنامج
   save(true);
   return { ng, ns, nm };
 }

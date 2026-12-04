@@ -6,7 +6,7 @@ ACT.pshow = a => { cur().p.show = a.dataset.v; refresh(); };
 
 /* ---------- الفلوس ---------- */
 SCREENS.money = p => {
-  const mk = p.mk || monthKey(today()), show = p.show || 'all', cm = monthKey(today()), months = cardMonths();
+  const mk = p.mk || monthKey(today()), show = p.show || 'all', cm = monthKey(today());
   const base = S.students.filter(s => (!p.f || s.gid === p.f) && (!p.sx || sexOf(s) === p.sx));
   const ms = new Map(base.map(s => [s.id, monthState(s, mk).s])), sOf = s => ms.get(s.id);
   const T = { all: () => true, no: s => ['now', 'late', 'part', 'soon'].includes(sOf(s)), late: s => owed(s).some(x => x.k < cm), paid: s => sOf(s) === 'paid', ex: s => ['free', 'ex'].includes(sOf(s)) };
@@ -15,27 +15,50 @@ SCREENS.money = p => {
   MOUNT = () => { const q = $('#mq'); if (q) q.oninput = () => filterRows(q.value, '#ml .mcard'); };
   return bar('الفلوس', monthName(mk)) + mnav(mk) +
     `<div class="card donut up">${ring(exp ? got / exp : 0, 112, '#16a34a', 'var(--line)')}<div class="legend"><div><i style="background:#16a34a"></i>اتحصّل: <b>${money(got)}</b></div><div><i style="background:#e11d48"></i>باقي: <b>${money(Math.max(0, exp - got))}</b></div><div><i style="background:var(--line)"></i>المتوقع: <b>${money(exp)}</b></div><div class="muted" style="font-size:13px">دفعوا ${ar(nPaid)} من ${ar(due.length)} طالب</div></div></div>
-    ${owing.length ? `<div class="banner">💸 عليهم فلوس من كل الشهور: ${nOf(owing.length, 'طالب', 'طلاب')} · ${money(owing.reduce((a, t) => a + t, 0))}<button class="btn sm" data-go="debts" data-f="${p.f || ''}">شوفهم</button></div>` : ''}${filterChips(p)}
+    ${owing.length ? `<div class="banner red">⚠️ متأخرين من الشهور اللي فاتت: ${nOf(owing.length, 'طالب', 'طلاب')} · ${money(owing.reduce((a, t) => a + t, 0))}<button class="btn sm" data-go="debts" data-f="${p.f || ''}">شوفهم</button></div>` : ''}${filterChips(p)}
     <div class="chips">${[['all', 'الكل'], ['no', 'ما دفعوش ' + mn], ['late', 'عليهم متأخرات'], ['paid', 'دفعوا ' + mn], ['ex', 'معفيين 🎁']].map(([v, t]) => `<button class="chip ${show === v ? 'on' : ''}" data-act="pshow" data-v="${v}">${t} <small>${ar(base.filter(T[v]).length)}</small></button>`).join('')}</div>
     <div class="srow"><div class="search">${ic('search')}<input id="mq" placeholder="دوّر على طالب" autocomplete="off"></div><div class="seg">${[['', 'الكل'], ['f', '👧'], ['m', '👦']].map(([v, t]) => `<button class="${(p.sx || '') === v ? 'on' : ''}" data-act="psx" data-v="${v}">${t}</button>`).join('')}</div></div>
-    <p class="hint">👆 دوسة على مربع الشهر = دفع كامل · ودوسة تانية تعدّل المبلغ أو تلغيه أو تعفيه من الشهر ده</p>
+    <p class="hint">👆 دوسة على الشهر = دفع · والسهم بيفتح الشهور الجاية لو حد بيدفع مقدّم · ودوس على اسم الطالب تشوف كل اللي دفعه</p>
     ${p.f && nPaid < due.length ? `<button class="btn g w" style="margin-bottom:12px" data-act="payGroup">✓ علّم «${esc((grp(p.f) || {}).name || '')}» كلها دفعت ${mn}</button>` : ''}
-    <div id="ml">${list.length ? list.slice(0, 400).map((s, i) => moneyCard(s, months, i)).join('') : empty('🎉', show === 'no' ? 'كله دفع!' : 'مفيش حد هنا')}</div>`;
+    <div id="ml">${list.length ? list.slice(0, 400).map((s, i) => moneyCard(s, mk, i)).join('') : empty('🎉', show === 'no' ? 'كله دفع!' : 'مفيش حد هنا')}</div>`;
 };
 ACT.psx = a => { cur().p.sx = a.dataset.v; refresh(); };
-// كارت الطالب: مربع لكل شهر، ولونه بيقول دفع ولا لأ
-function moneyCard(s, months, i = 0) {
-  const g = grp(s.gid), fee = feeOf(s), cm = monthKey(today()), lt = owed(s).filter(x => x.k < cm).reduce((a, x) => a + x.due, 0);
-  const L = { paid: '✓', late: '!', now: '⏳', soon: '', ex: '🎁', free: '🎁', pre: '—' };
-  return `<div class="mcard" style="animation-delay:${Math.min(i, 12) * 20}ms" data-n="${esc(norm(s.name))}"><div class="mh">${avatar(s)}<div class="t" data-go="student" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc(g ? g.name : '')}${lt ? ` · <span class="bad">متأخر ${money(lt)}</span>` : ''}</small></div>
+// كارت الطالب: الشهر ده بس — والمتأخر بس اللي يظهرله الشهر اللي فات — والشهور الجاية مستخبية ورا السهم
+const OPENC = new Set();
+function moneyCard(s, mk = monthKey(today()), i = 0) {
+  const g = grp(s.gid), fee = feeOf(s), m = monthState(s, mk), mn = k => MONTHS[+k.slice(5) - 1];
+  const lates = dueMonths(s).filter(k => k < mk).map(k => [k, monthState(s, k)]).filter(([, x]) => x.s === 'late' || x.s === 'part');
+  const lt = lates.reduce((a, [, x]) => a + x.fee - x.paid, 0), fut = [];
+  for (let k = addMonth(mk, 1), n = 0; n < 7; n++, k = addMonth(k, 1)) fut.push([k, monthState(s, k)]);
+  const pill = (k, x, main) => {
+    const T = { now: `💰 ادفع ${mn(k)} · ${ar(x.fee)}`, soon: main ? `💰 ادفع ${mn(k)} · ${ar(x.fee)}` : mn(k), paid: (main ? '✓ دفع ' : '✓ ') + mn(k), part: `${mn(k)}: دفع ${ar(x.paid)} من ${ar(x.fee)}`,
+      late: `⚠️ ${mn(k)} متأخر · ${ar(x.fee)}`, ex: `🎁 ${mn(k)} معفي`, free: '🎁 معفي من الدفع' }[x.s];
+    return x.s === 'pre' ? '' : `<button class="mp ${x.s}${main ? ' main' : ''}" ${x.s === 'free' ? 'disabled' : ''} data-act="mbox" data-id="${s.id}" data-mk="${k}">${T}</button>`;
+  };
+  return `<div class="mcard${OPENC.has(s.id) ? ' open' : ''}" id="mc-${s.id}" style="animation-delay:${Math.min(i, 12) * 20}ms" data-n="${esc(norm(s.name))}"><div class="mh">${avatar(s)}<div class="t" data-act="payHist" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc(g ? g.name : '')} · ${lt ? `<span class="bad">متأخر عليه ${money(lt)}</span>` : 'سجل الدفع ‹'}</small></div>
     <button class="ftype${!fee ? ' ex' : has(s.fee) ? ' dis' : ''}" data-act="feeType" data-id="${s.id}">${!fee ? 'معفي 🎁' : has(s.fee) ? 'تخفيض ' + ar(fee) : 'عادي ' + ar(fee)} ▾</button></div>
-    <div class="mboxes">${months.map(k => { const m = monthState(s, k);
-      return `<button class="mb ${m.s}" ${m.s === 'pre' || m.s === 'free' ? 'disabled' : ''} data-act="mbox" data-id="${s.id}" data-mk="${k}"><b>${ar(+k.slice(5))}</b><i>${m.s === 'part' ? ar(m.paid) : L[m.s]}</i></button>`; }).join('')}</div></div>`;
+    <div class="mrow">${lates.map(([k, x]) => pill(k, x)).join('')}${pill(mk, m, true)}${fee ? `<button class="mx" data-act="mexp" data-id="${s.id}" aria-label="الشهور الجاية">${ic('chev')}</button>` : ''}</div>
+    ${fee ? `<div class="mfut"><small>ادفع مقدّم:</small>${fut.map(([k, x]) => pill(k, x)).join('')}</div>` : ''}</div>`;
 }
+ACT.mexp = a => { const id = a.dataset.id, c = document.getElementById('mc-' + id); if (OPENC.has(id)) OPENC.delete(id); else OPENC.add(id); if (c) c.classList.toggle('open', OPENC.has(id)); };
+// سجل الدفع: كل شهر من أول ما بدأ (والشهور اللي دفعها مقدّم)، وحضر كام حصة فيه، ودفع إمتى
+function histRows(s) {
+  const months = [...new Set(dueMonths(s).concat(S.pays.filter(p => p.sid === s.id).map(p => p.month)))].sort().reverse();
+  if (!months.length) return '<p class="muted c">لسه مفيش شهور</p>';
+  return months.map(k => { const m = monthState(s, k), t = stats(s.id, k), pd = S.pays.filter(p => p.sid === s.id && p.month === k && !p.ex).map(p => p.date).sort().pop();
+    const st = { paid: '✅ دفع ' + money(m.paid), part: '🟡 دفع ' + money(m.paid) + ' من ' + money(m.fee), late: '🔴 ما دفعش', now: '⏳ لسه', soon: '⏳ لسه', ex: '🎁 معفي الشهر ده', free: '🎁 معفي', pre: '—' }[m.s];
+    return `<div class="hrow ${m.s}" data-act="mbox" data-id="${s.id}" data-mk="${k}"><div><b>${monthName(k)}</b><small>${t.n ? 'حضر ' + ar(t.pres) + ' من ' + ar(t.n) + ' حصص' : 'مفيش حصص متسجلة'}${pd ? ' · دفع يوم ' + ar(pdate(pd).getDate()) + '/' + ar(pdate(pd).getMonth() + 1) : ''}</small></div><span>${st}</span></div>`; }).join('');
+}
+ACT.payHist = a => {
+  const s = stu(a.dataset.id), tot = S.pays.filter(p => p.sid === s.id).reduce((x, p) => x + (+p.amount || 0), 0), ow = owedTotal(s), jt = joinedTxt(s);
+  openSheet(`<h3 style="display:flex;align-items:center;gap:10px">${avatar(s)}<span>${esc(s.name)}<small class="muted" style="display:block;font-size:13px">${esc((grp(s.gid) || {}).name || '')}${jt ? ' · ' + jt : ''}</small></span></h3>
+    <div class="hsum"><span class="ok">✅ دفع لحد دلوقتي ${money(tot)}</span>${ow ? `<span class="bad">⚠️ متأخر ${money(ow)}</span>` : '<span>مفيش عليه متأخرات 👌</span>'}</div>
+    ${histRows(s)}<p class="muted c" style="font-size:12.5px;margin:8px 0">دوس على أي شهر تدفعه أو تعدّله</p><button class="btn g w" data-go="student" data-id="${s.id}">صفحة الطالب</button>`);
+};
 // دوسة على الشهر: لو مش مدفوع يتدفع كامل، ولو مدفوع تفتح الاختيارات
 ACT.mbox = a => {
-  const s = stu(a.dataset.id), mk = a.dataset.mk, m = monthState(s, mk);
-  if (['now', 'late', 'soon'].includes(m.s)) { payFull(s.id, mk); coin(a, '+' + ar(m.fee)); ding(1046); toast('💰 اتسجل دفع ' + monthName(mk)); return setTimeout(refresh, 250); }
+  const s = stu(a.dataset.id), mk = a.dataset.mk, m = monthState(s, mk), inSheet = !!a.closest('#sheetBody');
+  if (['now', 'late', 'soon'].includes(m.s)) { payFull(s.id, mk); coin(a, '+' + ar(m.fee)); ding(1046); toast('💰 اتسجل دفع ' + monthName(mk)); return setTimeout(() => { if (inSheet && MODAL) ACT.payHist(a); refresh(); }, 250); }
   openSheet(`<h3 style="display:flex;align-items:center;gap:10px">${avatar(s)}<span>${esc(s.name)}<small class="muted" style="display:block;font-size:13px">${monthName(mk)} · الاشتراك ${money(m.fee)}${m.paid ? ' · دفع ' + money(m.paid) : ''}${m.s === 'ex' ? ' · معفي الشهر ده 🎁' : ''}</small></span></h3>
     ${m.s !== 'paid' ? `<button class="btn ok w" data-act="mFull">✅ دفع الشهر كامل (${money(m.fee)})</button>` : ''}
     <label class="f">المبلغ اللي دفعه في ${MONTHS[+mk.slice(5) - 1]}</label><div style="display:flex;gap:8px"><input id="mAmt" type="number" inputmode="numeric" value="${m.paid || ''}" placeholder="مثلاً ٥٠"><button class="btn" data-act="mAmtOk">سجّل</button></div>
