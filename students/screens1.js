@@ -26,7 +26,7 @@ SCREENS.group = p => {
     <div class="kpis"><div class="kpi"><b>${ar(sts.length)}</b><small>طالب</small></div><div class="kpi"><b>${ar(ses.length)}</b><small>حصة</small></div><div class="kpi"><b>${pct(att)}</b><small>حضور</small></div><div class="kpi"><b>${ar(paid)}</b><small>دفعوا</small></div></div></div>
     <div class="btns" style="margin-bottom:12px"><button class="btn" data-go="session" data-gid="${g.id}" data-date="${bestDate(g)}">${ic('check')} تحضير الحصة</button><button class="btn wa" data-go="msgs" data-gid="${g.id}">${ic('chat')} التقارير</button></div>
     ${notesCard(g.id)}
-    ${mnav(mk)}${rows.length ? `<button class="chip sxr" data-act="sexSheet" data-gid="${g.id}">👧👦 راجع البنات والولاد</button>` + sexSplit(rows, (r, i) => `<button class="row" style="animation-delay:${Math.min(i, 15) * 25}ms" data-go="student" data-id="${r.s.id}">${avatar(r.s)}
+    ${mnav(mk)}${rows.length ? payEye(p) + `<button class="chip sxr" data-act="sexSheet" data-gid="${g.id}">👧👦 راجع البنات والولاد</button>` + sexSplit(rows.filter(r => eyeOk(r.s, p)), (r, i) => `<button class="row" style="animation-delay:${Math.min(i, 15) * 25}ms" data-go="student" data-id="${r.s.id}">${avatar(r.s)}
       <div class="t"><b>${esc(r.s.name)}${regular(r.s.id, mk) ? ' 🔥' : ''}</b><small style="color:${lvlColor(r.t.lvl)}">${lvlName(r.t.lvl)} · حضور ${pct(r.t.att)} · ${ar(r.t.pts)} نقطة</small></div>
       <div style="display:flex;gap:3px">${r.t.list.slice(-3).map(({ x }) => smallChip(x.marks[r.s.id])).join('')}</div></button>`, r => r.s)
       : empty('🎒', 'مفيش طلاب في المجموعة دي', '<p>دوس ＋ وضيف الطلاب، أو دخّلهم من شيت الإكسل</p><button class="btn g" data-act="pickXlsx">' + ic('import') + ' استيراد شيت</button>')}
@@ -101,16 +101,28 @@ SCREENS.students = p => {
   MOUNT = () => { const i = $('#q'); i.value = p.q || ''; i.oninput = () => { p.q = i.value; $('#slist').innerHTML = studentRows(p); }; };
   return bar('الطلاب', ar(S.students.length) + ' طالب') + `<div class="search">${ic('search')}<input id="q" placeholder="دوّر باسم الطالب أو رقم التليفون" autocomplete="off"></div>
     <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.f || '') === id ? 'on' : ''}" data-act="sfilter" data-f="${id}">${esc(n)}</button>`).join('')}</div>
-    <div class="chips">${[['', 'الكل'], ['f', '👧 بنات'], ['m', '👦 ولاد'], ['today', '📅 عندهم حصة النهارده'], ['nophone', '☎️ مفيش رقم']].map(([k, t]) => `<button class="chip ${(p.k || '') === k ? 'on' : ''}" data-act="skind" data-k="${k}">${t}</button>`).join('')}</div>
+    <div class="chips">${[['', 'الكل'], ['f', '👧 بنات'], ['m', '👦 ولاد'], ['today', '📅 عندهم حصة النهارده'], ['nophone', '☎️ مفيش رقم']].map(([k, t]) => `<button class="chip ${(p.k || '') === k ? 'on' : ''}" data-act="skind" data-k="${k}">${t}</button>`).join('')}</div>${payEye(p)}
     <div id="slist">${studentRows(p)}</div><button class="fab" data-act="addStudent" data-gid="${p.f || ''}">${ic('plus')}</button>`;
 };
 ACT.sfilter = a => { cur().p.f = a.dataset.f; refresh(); };
 ACT.skind = a => { cur().p.k = a.dataset.k; refresh(); };
+// زرار العين 👁: الكل ← ما دفعوش ← دفعوا، وجنبه الشهور (الشهر ده متعلّم لوحده)
+const eyeMonths = p => (p.ms || monthKey(today())).split(',').filter(Boolean);
+function payEye(p) {
+  const ms = eyeMonths(p), opts = []; for (let k = S.settings.startMonth, i = 0; k <= monthKey(today()) && i < 24; i++, k = addMonth(k, 1)) opts.push(k);
+  return `<div class="chips"><button class="chip eye${p.eye ? ' on' : ''}" data-act="eyeCycle">${{ '': '👁 الكل', no: '👁 ما دفعوش', yes: '👁 دفعوا' }[p.eye || '']}</button>${opts.map(k => `<button class="chip${ms.includes(k) ? ' on' : ''}" data-act="eyeMonth" data-k="${k}">${MONTHS[+k.slice(5) - 1]}</button>`).join('')}</div>`;
+}
+function eyeOk(s, p) {
+  if (!p || !p.eye) return true; const st = eyeMonths(p).map(k => monthState(s, k).s), un = st.some(x => ['late', 'now', 'part', 'soon'].includes(x));
+  return p.eye === 'no' ? un : !un && st.some(x => ['paid', 'ex', 'free'].includes(x));
+}
+ACT.eyeCycle = () => { const p = cur().p; p.eye = { '': 'no', no: 'yes', yes: '' }[p.eye || '']; refresh(); };
+ACT.eyeMonth = a => { const p = cur().p, ms = eyeMonths(p), i = ms.indexOf(a.dataset.k); if (i >= 0) { if (ms.length > 1) ms.splice(i, 1); } else ms.push(a.dataset.k); p.ms = ms.sort().join(','); refresh(); };
 const hasToday = (s, t = today()) => { const g = grp(s.gid); return !!g && (isGroupDay(g, t) || !!sessionOn(g.id, t)); };
 function studentRows(p) {
   const q = norm(p.q), qd = (p.q || '').replace(/\D/g, '').replace(/^0/, '');
   const kf = { f: s => sexOf(s) === 'f', m: s => sexOf(s) !== 'f', today: s => hasToday(s), nophone: s => !s.phone }[p.k] || (() => true);
-  const list = S.students.filter(s => (!p.f || s.gid === p.f) && kf(s) && (!q || norm(s.name).includes(q) || (qd.length > 3 && (s.phone || '').includes(qd)))).sort(byName);
+  const list = S.students.filter(s => (!p.f || s.gid === p.f) && kf(s) && eyeOk(s, p) && (!q || norm(s.name).includes(q) || (qd.length > 3 && (s.phone || '').includes(qd)))).sort(byName);
   if (!list.length) return p.lim ? '<p class="muted c" style="margin:6px 0 14px">مفيش طالب بالاسم ده</p>' : empty('🔍', 'مفيش نتايج');
   return (p.lim ? '' : `<p class="muted" style="margin:0 4px 8px;font-size:13px">${nOf(list.length, 'طالب', 'طلاب')}</p>`) + list.slice(0, p.lim || 400).map((s, i) => { const g = grp(s.gid), o = owedTotal(s);
     return `<button class="row" style="animation-delay:${Math.min(i, 12) * 20}ms" data-go="student" data-id="${s.id}">${avatar(s)}<div class="t"><b>${esc(s.name)}${hasToday(s) ? ' <span class="tday">النهارده</span>' : ''}</b><small>${esc(g ? g.name : '')} · ${s.phone ? showPhone(s.phone) : '<span class="bad">مفيش رقم</span>'}</small></div>${o ? `<span class="chip" style="background:#ffe4e6;color:#be123c">${money(o)}</span>` : ''}</button>`;
