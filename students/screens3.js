@@ -244,10 +244,18 @@ SCREENS.msgs = p => {
   let exs = [], ex = null; // نتايج الامتحانات
   if (type === 'exam') { exs = S.sessions.filter(x => inG(x) && x.max && Object.values(x.marks).some(c => CODE(c) && CODE(c).att === 'x')).sort(byDate).reverse(); ex = exs.find(x => x.id === p.xid) || exs[0];
     if (ex) { p.xid = ex.id; key = 'x' + ex.id; make = s => examText(s.id, ex); list = S.students.filter(s => s.gid === ex.gid && has(ex.scores[s.id])); } }
+  // رسالة واحدة يكتبها المستر وتروح للكل
+  if (type === 'free') { key = 'w' + today(); const txt = (S.settings.freeMsg || '').trim(); make = () => txt + '\n' + LINE + '\n' + S.settings.sign; list = S.students.filter(inG);
+    MOUNT = () => { const t = $('#fTxt'); if (t) t.onchange = () => { S.settings.freeMsg = t.value; save(); refresh(); }; }; }
   list.sort(byName);
+  const nums = [...new Set(list.filter(s => s.phone).map(s => s.phone))];
   const sent = s => S.sent[key + ':' + s.id], withPhone = list.filter(s => s.phone), done = withPhone.filter(sent).length, nxt = withPhone.find(s => !sent(s));
   return bar('رسايل الأهالي', p.gid ? esc((grp(p.gid) || {}).name || '') : 'كل المجموعات') +
-    `<div class="seg" style="margin-bottom:10px">${[['rep', '📋 تقرير الشهر'], ['abs', '❌ الغياب'], ['exam', '📝 الامتحانات']].map(([v, t]) => `<button class="${type === v ? 'on' : ''}" data-act="mtype" data-v="${v}">${t}</button>`).join('')}</div>
+    `<div class="seg" style="margin-bottom:10px">${[['rep', '📋 التقرير'], ['abs', '❌ الغياب'], ['exam', '📝 الامتحان'], ['free', '✍️ للكل']].map(([v, t]) => `<button class="${type === v ? 'on' : ''}" data-act="mtype" data-v="${v}">${t}</button>`).join('')}</div>
+    ${type === 'free' ? `<div class="card"><b>✍️ اكتب رسالة تروح للكل</b><textarea id="fTxt" placeholder="مثلاً: الحصة الجاية يوم السبت بدل الجمعة، وفيها امتحان على الدرس التاني" style="min-height:110px;margin-top:10px">${esc(S.settings.freeMsg || '')}</textarea>
+      <div class="btns" style="margin-top:10px"><button class="btn" data-act="allSms" data-k="free">📩 رسالة نصية للكل (${ar(nums.length)})</button><button class="btn wa" data-act="freeWa">${ic('chat')} واتساب لقروب</button></div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0;line-height:1.7">📩 بيفتح الرسايل وفيها كل الأرقام، تدوس «إرسال» مرة واحدة · 💬 بيفتح الواتساب وتختار قروب الأهالي · أو ابعت لكل واحد لوحده من تحت · اختار المجموعة من فوق</p></div>` : ''}
+    ${type === 'abs' && nums.length > 1 ? `<button class="btn w" style="margin-bottom:10px" data-act="allSms" data-k="abs">📩 رسالة نصية واحدة لكل الغايبين (${ar(nums.length)})</button>` : ''}
     ${type === 'exam' && exs.length ? `<div class="chips">${exs.slice(0, 12).map(x => `<button class="chip ${x === ex ? 'on' : ''}" data-act="mxid" data-v="${x.id}">📝 ${esc((grp(x.gid) || {}).name || '')} · ${ar(pdate(x.date).getDate())}/${ar(pdate(x.date).getMonth() + 1)}</button>`).join('')}</div>` : ''}
     ${type === 'rep' ? mnav(mk) : type === 'abs' ? `<div class="mnav"><span class="muted" style="padding:0 10px">يوم الحصة</span><input type="date" id="mDate" value="${date}" style="width:auto;border:0;background:transparent;font-weight:900"></div>` : ''}
     <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.gid || '') === id ? 'on' : ''}" data-act="mgroup" data-f="${id}">${esc(n)}</button>`).join('')}</div>
@@ -258,6 +266,16 @@ SCREENS.msgs = p => {
       : empty(type === 'abs' ? '🙌' : '📭', type === 'abs' ? 'مفيش غياب في اليوم ده' : type === 'exam' ? 'مفيش امتحانات متسجل لها درجات' : 'مفيش حصص متسجلة الشهر ده', type === 'exam' ? '<p>في شاشة الحصة: دوس «📝 امتحان» واكتب «الدرجة من» ودرجة كل طالب</p>' : '')}`;
 };
 ACT.mxid = a => { cur().p.xid = a.dataset.v; refresh(); };
+// رسالة نصية واحدة لكل الأرقام بدوسة (الواتساب ما بيسمحش بده)
+ACT.allSms = a => {
+  const p = cur().p, date = p.date || today(), inG = s => !p.gid || s.gid === p.gid; let text, sts;
+  if (a.dataset.k === 'free') { text = ($('#fTxt').value || '').trim(); if (!text) return toast('اكتب الرسالة الأول'); S.settings.freeMsg = text; save(); sts = S.students.filter(inG); }
+  else { text = 'نحيط علم حضرتك إن ابن/بنت حضرتك غاب/ت عن حصة ' + S.settings.subject + (date === today() ? ' النهارده ' : ' يوم ') + fmtSheet(date) + ' ❌\nبرجاء المتابعة 🌹';
+    sts = S.students.filter(s => inG(s) && S.sessions.some(x => x.date === date && x.gid === s.gid && CODE(x.marks[s.id]) && CODE(x.marks[s.id]).att === 'a')); }
+  const nums = [...new Set(sts.filter(s => s.phone).map(s => '+' + s.phone))]; if (!nums.length) return toast('مفيش أرقام');
+  location.href = 'sms:' + nums.join(',') + '?body=' + encodeURIComponent(text + '\n' + S.settings.sign);
+};
+ACT.freeWa = () => { const t = ($('#fTxt').value || '').trim(); if (!t) return toast('اكتب الرسالة الأول'); S.settings.freeMsg = t; save(); window.open('https://wa.me/?text=' + encodeURIComponent(t + '\n' + LINE + '\n' + S.settings.sign), '_blank'); };
 ACT.mtype = a => { cur().p.type = a.dataset.v; refresh(); };
 ACT.mgroup = a => { cur().p.gid = a.dataset.f; refresh(); };
 ACT.previewMsg = a => { const p = cur().p, s = stu(a.dataset.id), type = p.type || 'rep', mk = p.mk || monthKey(today()), date = p.date || today();
