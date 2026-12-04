@@ -117,6 +117,8 @@ function migrate(d) {
   if (!d.codes.some(k => k.att === 'e')) d.codes.push({ ...DEFAULT_CODES.find(k => k.att === 'e') }); // رمز «غايب بعذر» للنسخ القديمة
   // المستر بدأ يحسب الفلوس على البرنامج من ديسمبر ٢٠٢٦: نوفمبر ما يتحسبش لو مفيش فيه دفع متسجل
   if (!d.m3) { if (d.settings.startMonth < '2026-12' && !d.pays.some(p => p.month < '2026-12')) d.settings.startMonth = '2026-12'; d.m3 = 1; }
+  // رسالة الغياب بقت رسالة المستر هو بس (٤ ديسمبر ٢٠٢٦) — بتتحط مرة واحدة، وبعدها بيعدّلها من خانة الكلام
+  if (!d.m4) { d.settings.msgX = d.settings.msgX || {}; d.settings.msgX.abs = ABS_MSG; d.m4 = 1; }
   return d;
 }
 const IDB = {
@@ -263,13 +265,24 @@ function reportText(sid, mk) {
   L.push(LINE, S.settings.sign);
   return L.join('\n');
 }
-function absenceText(sid, date) {
-  const st = stu(sid), x = S.sessions.find(y => y.date === date && y.gid === st.gid);
-  const L = ['السلام عليكم ورحمة الله وبركاته', 'نحيط علم حضرتك إن الطالب/ة: ' + st.name, 'غاب/ت عن حصة ' + S.settings.subject + (date === today() ? ' النهارده ' : ' يوم ') + fmtSheet(date) + ' ❌'];
-  if (x && x.lesson) L.push('📖 الدرس اللي فاته: ' + x.lesson); if (x && x.hw) L.push('✍️ الواجب: ' + x.hw);
-  L.push('برجاء المتابعة 🌹', LINE, S.settings.sign);
-  return L.join('\n');
-}
+// رسالة الغياب: نص المستر بالحرف، و{{اسم الطالب}} بيتبدل باسم كل طالب
+const ABS_MSG = `🌹 ولي أمر الطالب / {{اسم الطالب}} المحترم ❤️
+
+حرصًا منا على مصلحة ابننا الطالب، وعدم فوات أي جزء من المنهج عليه 📚، نود إبلاغ حضراتكم بأنه نظرًا لعدم تمكنه من حضور حصة اليوم بسبب تغيير الموعد، فقد تقرر إعادة الحصة غدًا بإذن الله 🥰
+
+🕗 موعد الحصة: غدًا الساعة 8:00 صباحًا
+
+نرجو من حضراتكم التكرم بالتأكيد على الطالب بالالتزام بالحضور، حتى يتمكن من متابعة الدرس والاستفادة منه بشكل كامل 💪📖
+
+❤️ نسعد دائمًا بتعاونكم وحرصكم على مستقبل أبنائنا.
+
+🌟 مع أطيب تمنياتنا لابننا بدوام التفوق والنجاح 🌟
+
+مستر شريف حشيش 👨‍🏫
+📚 الدراسات أسهل ❤️`;
+const NAME_TAG = /\{\{\s*(?:اسم الطالب|اسم الطالبة|الاسم)\s*\}\}/g;
+// في الرسالة النصية الواحدة للكل: مفيش أسامي، فـ«/ {{اسم الطالب}}» بتتشال
+const noNameTag = t => String(t || '').replace(/\s*\/?\s*\{\{\s*(?:اسم الطالب|اسم الطالبة|الاسم)\s*\}\}/g, '');
 function examRank(x, sid) { const a = Object.values(x.scores).filter(has).map(Number).sort((p, q) => q - p); return has(x.scores[sid]) && a.length ? { r: a.indexOf(+x.scores[sid]) + 1, n: a.length } : null; }
 function examText(sid, x) {
   const st = stu(sid), sc = +x.scores[sid], pc = x.max ? sc / x.max : 0, rk = examRank(x, sid);
