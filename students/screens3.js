@@ -13,8 +13,9 @@ SCREENS.money = p => {
   const due = base.filter(s => !['pre', 'free', 'ex'].includes(sOf(s))), exp = due.reduce((a, s) => a + feeOf(s), 0), got = due.reduce((a, s) => a + Math.min(paidIn(s.id, mk), feeOf(s)), 0), nPaid = due.filter(s => sOf(s) === 'paid').length;
   const list = base.filter(T[show] || T.all).sort(byName), owing = base.map(owedTotal).filter(t => t > 0), mn = MONTHS[+mk.slice(5) - 1];
   MOUNT = () => { const q = $('#mq'); if (q) q.oninput = () => filterRows(q.value, '#ml .mcard'); };
-  return bar('الفلوس', monthName(mk)) + mnav(mk) +
-    `<div class="card donut up">${ring(exp ? got / exp : 0, 112, '#16a34a', 'var(--line)')}<div class="legend"><div><i style="background:#16a34a"></i>اتحصّل: <b>${money(got)}</b></div><div><i style="background:#e11d48"></i>باقي: <b>${money(Math.max(0, exp - got))}</b></div><div><i style="background:var(--line)"></i>المتوقع: <b>${money(exp)}</b></div><div class="muted" style="font-size:13px">دفعوا ${ar(nPaid)} من ${ar(due.length)} طالب</div></div></div>
+  return bar('الحساب', monthName(mk)) +
+    `<div class="ktiles up"><button class="kt" data-act="dayList"><small>💰 اتجمع النهارده</small><b>${secret(dayIncome(today()))}</b><i>كل يوم اتجمع كام ›</i></button><button class="kt" data-act="dayList"><small>📊 الإجمالي لحد النهارده</small><b>${secret(monthIncome(mk))}</b><i>اشتراك ${mn} · دفعوا ${ar(nPaid)} من ${ar(due.length)}</i></button>${S.extras.length ? `<button class="kt" data-act="dayList"><small>📝 الامتحانات والتحصيلات</small><b>${secret(xIncome(mk))}</b><i>بعيد عن الاشتراك</i></button>` : ''}</div>` + mnav(mk) +
+    `<div class="chips"><span class="muted" style="align-self:center;font-size:13px;white-space:nowrap">📝 تحصيلات:</span>${S.extras.filter(e => !e.closed && (!p.f || !e.gid || e.gid === p.f)).map(e => `<button class="chip" data-act="xMenu" data-e="${e.id}">${esc(e.name)} · ${ar(e.amount)}</button>`).join('')}<button class="chip" data-act="xNew">➕ تحصيل جديد</button></div>
     ${owing.length ? `<div class="banner red">⚠️ متأخرين من الشهور اللي فاتت: ${nOf(owing.length, 'طالب', 'طلاب')} · ${money(owing.reduce((a, t) => a + t, 0))}<button class="btn sm" data-go="debts" data-f="${p.f || ''}">شوفهم</button></div>` : ''}${filterChips(p)}
     <div class="chips">${[['all', 'الكل'], ['no', 'ما دفعوش ' + mn], ['late', 'عليهم متأخرات'], ['paid', 'دفعوا ' + mn], ['ex', 'معفيين 🎁']].map(([v, t]) => `<button class="chip ${show === v ? 'on' : ''}" data-act="pshow" data-v="${v}">${t} <small>${ar(base.filter(T[v]).length)}</small></button>`).join('')}</div>
     <div class="srow"><div class="search">${ic('search')}<input id="mq" placeholder="دوّر على طالب" autocomplete="off"></div><div class="seg">${[['', 'الكل'], ['f', '👧'], ['m', '👦']].map(([v, t]) => `<button class="${(p.sx || '') === v ? 'on' : ''}" data-act="psx" data-v="${v}">${t}</button>`).join('')}</div></div>
@@ -38,8 +39,37 @@ function moneyCard(s, mk = monthKey(today()), i = 0) {
   return `<div class="mcard${OPENC.has(s.id) ? ' open' : ''}" id="mc-${s.id}" style="animation-delay:${Math.min(i, 12) * 20}ms" data-n="${esc(norm(s.name))}"><div class="mh">${avatar(s)}<div class="t" data-act="payHist" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc(g ? g.name : '')}${sibs(s).length ? ' · 👨‍👩‍👧 ' + ar(sibs(s).length + 1) + ' إخوات' : ''} · ${lt ? `<span class="bad">متأخر عليه ${money(lt)}</span>` : 'سجل الدفع ‹'}</small></div>
     <button class="ftype${!fee ? ' ex' : has(s.fee) ? ' dis' : ''}" data-act="feeType" data-id="${s.id}">${!fee ? 'معفي 🎁' : has(s.fee) ? 'تخفيض ' + ar(fee) : 'عادي ' + ar(fee)} ▾</button></div>
     <div class="mrow">${lates.map(([k, x]) => pill(k, x)).join('')}${pill(mk, m, true)}${fee ? `<button class="mx" data-act="mexp" data-id="${s.id}" aria-label="الشهور الجاية">${ic('chev')}</button>` : ''}</div>
-    ${fee ? `<div class="mfut"><small>ادفع مقدّم:</small>${fut.map(([k, x]) => pill(k, x)).join('')}</div>` : ''}</div>`;
+    ${fee ? `<div class="mfut"><small>ادفع مقدّم:</small>${fut.map(([k, x]) => pill(k, x)).join('')}</div>` : ''}
+    ${activeExtras(s).length ? `<div class="mrow">${activeExtras(s).map(e => { const pd = xPaid(e.id, s.id); return `<button class="mp ${pd ? 'paid' : 'part'}" data-act="xpay" data-e="${e.id}" data-id="${s.id}">${pd ? '✓ ' + esc(e.name) : '📝 ' + esc(e.name) + ' · ' + ar(e.amount)}</button>`; }).join('')}</div>` : ''}</div>`;
 }
+// تحصيل إضافي (امتحان، ملزمة…): بيظهر جنب كل طالب لحد ما تقفله
+ACT.xNew = () => { const p = cur().p;
+  openSheet(`<h3>➕ تحصيل جديد</h3><label class="f">اسمه</label><input id="xN" placeholder="مثلاً: امتحان ديسمبر"><label class="f">المبلغ</label><input id="xA" type="number" inputmode="numeric" placeholder="٢٠">
+    <label class="f">لمين؟</label><select id="xG"><option value="">كل المجموعات</option>${S.groups.map(g => `<option value="${g.id}" ${p.f === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select><div class="btns" style="margin-top:14px"><button class="btn" data-act="xSave">حفظ</button></div>`);
+  ACT.xSave = () => { const name = $('#xN').value.trim(), amount = +$('#xA').value; if (!name || !(amount > 0)) return toast('اكتب الاسم والمبلغ');
+    S.extras.push({ id: uid(), name, amount, gid: $('#xG').value, date: today() }); save(); toast('📝 اتعمل — هتلاقيه جنب كل طالب'); closeSheet(false, refresh); };
+};
+ACT.xpay = a => { const e = S.extras.find(x => x.id === a.dataset.e), sid = a.dataset.id, pd = e && xPaid(e.id, sid); if (!e) return;
+  if (pd) return ask('إلغاء الدفع؟', `هيتشال دفع «${esc(e.name)}» بتاع ${esc(stu(sid).name)}`, 'إلغاء الدفع', () => { S.xpays = S.xpays.filter(x => x !== pd); save(); refresh(); }, true);
+  S.xpays.push({ id: uid(), eid: e.id, sid, amount: e.amount, date: today() }); save(); coin(a, '+' + ar(e.amount)); ding(1046); toast('📝 اتسجل ' + e.name); setTimeout(refresh, 250); };
+ACT.xMenu = a => { const e = S.extras.find(x => x.id === a.dataset.e), paid = S.xpays.filter(x => x.eid === e.id);
+  openSheet(`<h3>📝 ${esc(e.name)}</h3><p class="muted" style="margin-top:0">${ar(e.amount)} ج · ${e.gid ? esc((grp(e.gid) || {}).name || '') : 'كل المجموعات'} · دفعوا ${ar(paid.length)} · اتجمع ${secret(paid.reduce((x, y) => x + y.amount, 0))}</p>
+    <div class="btns"><button class="btn g" data-act="xClose">✔ خلص (يختفي من جنب الطلاب)</button><button class="btn bad" data-act="xDel">${ic('trash')} امسحه</button></div>`);
+  ACT.xClose = () => { e.closed = today(); save(); toast('اتقفل وحسابه محفوظ'); closeSheet(false, refresh); };
+  ACT.xDel = () => closeSheet(false, () => ask('تمسح التحصيل؟', 'هيتمسح هو وكل الدفع اللي اتسجل فيه.', 'امسح', () => { S.extras = S.extras.filter(x => x !== e); S.xpays = S.xpays.filter(x => x.eid !== e.id); save(); refresh(); }, true));
+};
+// كل يوم اتجمع فيه كام، ودوسة على اليوم تشوف مين دفع
+ACT.dayList = () => {
+  if (!unlocked()) return ACT.unlock();
+  const mk = cur().p.mk || monthKey(today()), days = {}, add = (d, v) => { days[d] = (days[d] || 0) + v; };
+  S.pays.filter(x => x.date && x.date.startsWith(mk) && x.amount).forEach(x => add(x.date, +x.amount)); S.xpays.filter(x => x.date.startsWith(mk)).forEach(x => add(x.date, +x.amount));
+  const ks = Object.keys(days).sort().reverse();
+  openSheet(`<h3>💰 اللي اتجمع في ${monthName(mk)}</h3>${ks.length ? ks.map(d => `<div class="hrow" data-act="dayOne" data-d="${d}"><div><b>${d === today() ? 'النهارده · ' : ''}${fmtDay(d)}</b><small>دوس تشوف مين دفع</small></div><span>${money(days[d])}</span></div>`).join('') +
+    `<p class="muted c" style="margin:10px 0 0">الإجمالي ${money(ks.reduce((a, d) => a + days[d], 0))}</p>` : '<p class="muted c">مفيش فلوس اتجمعت الشهر ده</p>'}`);
+};
+ACT.dayOne = a => { const d = a.dataset.d;
+  const L = S.pays.filter(x => x.date === d && x.amount).map(x => [stu(x.sid), 'اشتراك ' + MONTHS[+x.month.slice(5) - 1], +x.amount]).concat(S.xpays.filter(x => x.date === d).map(x => [stu(x.sid), (S.extras.find(e => e.id === x.eid) || {}).name || 'تحصيل', +x.amount])).filter(r => r[0]);
+  openSheet(`<h3>${fmtDay(d)} · ${money(L.reduce((a, r) => a + r[2], 0))}</h3>${L.map(([s, w, v]) => `<div class="row">${avatar(s)}<div class="t"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')} · ${w}</small></div><b>${money(v)}</b></div>`).join('')}<button class="btn g w" style="margin-top:8px" data-act="dayList">‹ رجوع للأيام</button>`); };
 // بعد ما واحد يدفع: لو ليه إخوات ما دفعوش نفس الشهر، يسأل تدفعلهم كمان
 const unpaidSt = ['now', 'late', 'soon', 'part'];
 function offerSibs(sid, mk) {
@@ -106,7 +136,7 @@ ACT.payMenu = a => {
 SCREENS.debts = p => {
   const rows = S.students.filter(s => !p.f || s.gid === p.f).map(s => ({ s, o: owed(s) })).filter(r => r.o.length).sort((a, b) => b.o.reduce((x, y) => x + y.due, 0) - a.o.reduce((x, y) => x + y.due, 0));
   const tot = rows.reduce((a, r) => a + r.o.reduce((x, y) => x + y.due, 0), 0);
-  return bar('عليهم فلوس', ar(rows.length) + ' طالب') + `<div class="hero" style="background:linear-gradient(135deg,#e11d48,#f97316);margin-top:4px;padding:18px"><div class="top"><div><p>إجمالي اللي برّه</p><h1 style="font-size:30px">${money(tot)}</h1></div><div class="wx">💸</div></div></div>
+  return bar('عليهم فلوس', ar(rows.length) + ' طالب') + `<div class="hero" style="background:linear-gradient(135deg,#e11d48,#f97316);margin-top:4px;padding:18px"><div class="top"><div><p>إجمالي اللي برّه</p><h1 style="font-size:30px">${secret(tot)}</h1></div><div class="wx">💸</div></div></div>
     ${filterChips(p)}${rows.length ? rows.slice(0, 300).map((r, i) => {
       const g = grp(r.s.gid), t = r.o.reduce((x, y) => x + y.due, 0);
       return `<div class="row" style="animation-delay:${Math.min(i, 12) * 20}ms">${avatar(r.s)}<div class="t" data-go="student" data-id="${r.s.id}"><b>${esc(r.s.name)}</b><small>${esc(g ? g.name : '')} · ${r.o.map(x => MONTHS[+x.k.slice(5) - 1]).join('، ')}</small></div>
@@ -120,12 +150,15 @@ ACT.payAll = a => {
   });
 };
 
+// الأوائل والإحصائيات في أيقونة واحدة: اختيار فوق
+const brTabs = a => `<div class="seg" style="margin-bottom:12px"><button class="${a === 'board' ? 'on' : ''}" data-act="brTab" data-v="board">🏆 الأوائل</button><button class="${a === 'reports' ? 'on' : ''}" data-act="brTab" data-v="reports">📊 الإحصائيات</button></div>`;
+ACT.brTab = a => { const c = cur(); if (c.s !== a.dataset.v) { c.s = a.dataset.v; render(); } };
 /* ---------- لوحة الشرف ---------- */
 SCREENS.board = p => {
   const mk = p.mk || monthKey(today()), rk = ranking(p.f || null, mk), top = rk.slice(0, 3), rest = rk.slice(3, 30), mx = rk.length ? rk[0].st.pts || 1 : 1;
   if (top.length) MOUNT = () => setTimeout(() => { if (cur().s === 'board') { confetti(110); ding(1318); } }, 700);
   const pod = (r, cls, medal) => r ? `<div class="pod ${cls}" data-go="student" data-id="${r.s.id}">${avatar(r.s)}<b>${esc(r.s.name)}</b><div class="st">${medal}<small>${ar(r.st.pts)} نقطة</small></div></div>` : '<div class="pod"></div>';
-  return bar('لوحة الشرف 🏆', monthName(mk)) + mnav(mk) + filterChips(p) +
+  return bar('الأوائل والإحصائيات', monthName(mk)) + brTabs('board') + mnav(mk) + filterChips(p) +
     (top.length ? `<button class="btn w" style="margin-bottom:4px" data-act="boardImg">${ic('share')} ابعتها صورة على الواتساب 📸</button><div class="podium">${pod(top[1], 'p2', '🥈')}${pod(top[0], 'p1', '🥇')}${pod(top[2], 'p3', '🥉')}</div>` +
       rest.map((r, i) => `<button class="row" style="animation-delay:${i * 25}ms" data-go="student" data-id="${r.s.id}"><b style="width:28px;text-align:center;color:var(--mut)">${ar(i + 4)}</b>${avatar(r.s)}<div class="t"><b>${esc(r.s.name)}${regular(r.s.id, mk) ? ' 🔥' : ''}</b><div class="prog" style="margin-top:6px"><i style="width:${Math.round(r.st.pts / mx * 100)}%"></i></div></div><span class="chip">${ar(r.st.pts)} ن</span></button>`).join('')
       + certSection(p, mk, rk) : empty('🏆', 'لسه مفيش نقاط الشهر ده', '<p>النقاط بتتحسب لوحدها من رموز الحصص</p>'));
@@ -231,10 +264,10 @@ SCREENS.reports = p => {
   const gAtt = S.groups.map(g => { let a = 0, b = 0; sessionsOf(g.id, mk).forEach(x => Object.values(x.marks).forEach(c => { const k = CODE(c); if (k) { b++; if (k.att !== 'a') a++; } })); return { g, v: b ? a / b : null }; });
   const watch = S.students.map(s => ({ s, t: stats(s.id, mk) })).filter(r => r.t.abs >= 2 || (r.t.lvl != null && r.t.lvl < 1.7)).sort((a, b) => b.t.abs - a.t.abs || (a.t.lvl || 9) - (b.t.lvl || 9)).slice(0, 12);
   const nEx = S.sessions.filter(x => Object.values(x.marks).some(c => CODE(c) && CODE(c).att === 'x')).length;
-  return bar('الإحصائيات', monthName(mk)) + mnav(mk) + `<div class="stats">
+  return bar('الأوائل والإحصائيات', monthName(mk)) + brTabs('reports') + mnav(mk) + `<div class="stats">
     <div class="stat"><i>🎓</i><b>${ar(S.students.length)}</b><small>طالب في ${ar(S.groups.length)} مجموعة</small></div>
     <div class="stat" style="animation-delay:.05s"><i>📅</i><b>${pct(pres + abs ? pres / (pres + abs) : null)}</b><small>نسبة الحضور (${ar(ses.length)} حصة)</small></div>
-    <div class="stat" style="animation-delay:.1s"><i>💰</i><b>${money(got)}</b><small>اتحصّل من ${money(exp)}</small></div>
+    <div class="stat" style="animation-delay:.1s"><i>💰</i><b>${secret(got)}</b><small>اتحصّل من اشتراكات الشهر</small></div>
     <div class="stat" style="animation-delay:.15s"><i>⭐</i><b>${pct(lvT ? (lv[4] + lv[3]) / lvT : null)}</b><small>تسميع ممتاز وجيد جداً</small></div></div>
     <button class="row" data-go="exams"><div class="av" style="background:linear-gradient(135deg,#c084fc,#7e22ce)">📝</div><div class="t"><b>الامتحانات</b><small>${ar(nEx)} امتحان · الدرجات والمتوسطات</small></div><span class="chev">${ic('next')}</span></button>
     <div class="card"><b>الحضور في كل مجموعة</b><div class="bars" style="margin-top:12px">${gAtt.map(({ g, v }) => `<div class="br"><span>${esc(g.name)}</span><div class="prog"><i style="width:${Math.round((v || 0) * 100)}%;background:${gradOf(g)}"></i></div><b>${pct(v)}</b></div>`).join('')}</div></div>
