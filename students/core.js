@@ -369,22 +369,20 @@ function applyImport(data, replace) {
 /* ---------- تصدير إكسل بنفس شكل الشيت ---------- */
 function exportBook(mk) {
   const H = v => ({ v, s: 'h' }), sheets = [];
-  sheets.push({ name: '📋 دليل الرموز', cols: [10, 26, 64, 12], freeze: [0, 1],
-    rows: [[H('الرمز'), H('المعنى'), H('الرسالة لولي الأمر'), H('النقاط')], ...S.codes.map(k => [{ v: k.c, s: k.color }, { v: k.name, s: 'n' }, { v: k.msg, s: 'w' }, { v: k.att === 'x' ? 'حسب الدرجة' : k.pts, s: 'n' }])] });
+  // ورقة لكل مجموعة + ورقة الفلوس بس (من غير الأوراق المكررة)
   S.groups.forEach(g => {
     const sts = groupStudents(g.id), dates = monthDates(g, mk);
-    const head = [H('م'), H('اسم الطالب'), H('رقم ولي الأمر'), ...dates.map(d => ({ v: fmtSheet(d), s: 'd' })), H('حضور'), H('غياب'), H('المستوى'), H('النقاط'), H('الاشتراك'), H('نص التقرير')];
+    const head = [H('م'), H('اسم الطالب'), H('رقم ولي الأمر'), ...dates.map(d => ({ v: fmtSheet(d), s: 'd' })), H('حضور'), H('غياب'), H('المستوى'), H('النقاط'), H('الاشتراك')];
     const rows = [head], heights = [34];
     sts.forEach((st, i) => {
       const t = stats(st.id, mk), fee = feeOf(st), paid = paidIn(st.id, mk);
       rows.push([{ v: i + 1, s: 'n' }, { v: st.name, s: 'n' }, { v: showPhone(st.phone), s: 'n' },
         ...dates.map(d => { const x = sessionOn(g.id, d), c = x && x.marks[st.id]; return c ? { v: c + (CODE(c) && CODE(c).att === 'x' && has(x.scores[st.id]) ? ' ' + x.scores[st.id] : ''), s: CODE(c) ? CODE(c).color : 'n' } : { v: '', s: 'n' }; }),
         { v: t.pres, s: 'n' }, { v: t.abs, s: t.abs ? 'FFC7CE' : 'n' }, { v: lvlName(t.lvl), s: 'n' }, { v: t.pts, s: 'n' },
-        { v: !fee ? 'معفي' : exIn(st.id, mk) ? 'معفي الشهر ده' : paid >= fee ? 'دفع ✅' : paid ? 'باقي ' + (fee - paid) : 'لسه ' + fee, s: !fee || exIn(st.id, mk) || paid >= fee ? 'E2EFDA' : 'FFC7CE' },
-        { v: reportText(st.id, mk), s: 'w' }]);
+        { v: !fee ? 'معفي' : exIn(st.id, mk) ? 'معفي الشهر ده' : paid >= fee ? 'دفع ✅' : paid ? 'باقي ' + (fee - paid) : 'لسه ' + fee, s: !fee || exIn(st.id, mk) || paid >= fee ? 'E2EFDA' : 'FFC7CE' }]);
       heights.push(20);
     });
-    sheets.push({ name: g.name, rows, heights, freeze: [3, 1], cols: [5, 26, 15, ...dates.map(() => 17), 7, 7, 10, 8, 12, 70] });
+    sheets.push({ name: g.name, rows, heights, freeze: [3, 1], cols: [5, 26, 15, ...dates.map(() => 17), 7, 7, 10, 8, 12] });
   });
   const mrows = [[H('المجموعة'), H('الطالب'), H('رقم ولي الأمر'), H('الاشتراك'), H('المدفوع'), H('الباقي')]]; let tf = 0, tp = 0;
   S.groups.forEach(g => groupStudents(g.id).forEach(st => {
@@ -393,8 +391,5 @@ function exportBook(mk) {
   }));
   mrows.push([H('الإجمالي'), H(''), H(''), H(tf), H(tp), H(Math.max(0, tf - tp))]);
   sheets.push({ name: '💰 فلوس ' + MONTHS[+mk.slice(5) - 1], rows: mrows, freeze: [0, 1], cols: [20, 26, 15, 11, 11, 11] });
-  const rk = ranking(null, mk).slice(0, 50);
-  sheets.push({ name: '🏆 لوحة الشرف', freeze: [0, 1], cols: [9, 26, 20, 9, 11, 9],
-    rows: [[H('الترتيب'), H('الطالب'), H('المجموعة'), H('النقاط'), H('المستوى'), H('الحضور')], ...rk.map((r, i) => [{ v: i + 1, s: i < 3 ? 'FFD966' : 'n' }, { v: r.s.name, s: 'n' }, { v: (grp(r.s.gid) || {}).name || '', s: 'n' }, { v: r.st.pts, s: 'n' }, { v: lvlName(r.st.lvl), s: 'n' }, { v: r.st.pres + '/' + r.st.n, s: 'n' }])] });
   return XLSX.build(sheets);
 }
