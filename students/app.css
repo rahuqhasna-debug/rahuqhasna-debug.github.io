@@ -236,6 +236,13 @@ label.f{display:block;margin:12px 0 6px;font-weight:700;font-size:14px;color:var
 .nrow .t{flex:1;min-width:0}.nrow .t b{display:block;font-weight:800;line-height:1.5}.nrow .t small{color:var(--mut);font-size:12.5px}
 .nrow.now .t small{color:#b45309;font-weight:800}.nrow.old .t small{color:var(--bad);font-weight:800}
 .nrow .ib{width:38px;height:38px;font-size:18px}.ib.ok{color:var(--ok);font-weight:900}
+/* الحساب: أرقام فوق مستخبية بالرقم السري */
+.ktiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:4px 0 12px}
+.kt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2);text-align:right}
+.kt small{color:var(--mut);font-weight:800;font-size:13px}.kt b{font-size:22px;font-weight:900}.kt i{font-style:normal;color:var(--mut);font-size:12px}
+.kt:first-child{background:var(--grad);color:#fff;border:0}.kt:first-child small,.kt:first-child i{color:rgba(255,255,255,.88)}
+.lk{cursor:pointer;letter-spacing:1px;white-space:nowrap}
+.chip.eye{font-weight:900}
 /* سجل الدفع */
 .hsum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.hsum span{padding:6px 12px;border-radius:12px;background:var(--line);font-weight:800;font-size:13.5px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:6px;cursor:pointer}
