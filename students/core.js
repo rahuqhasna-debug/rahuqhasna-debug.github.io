@@ -105,12 +105,12 @@ let S = null;
 function blank() {
   return { v: 1, savedAt: 0, settings: { teacher: 'مستر شريف حشيش', subject: 'دراسات اجتماعية', sign: 'متابعة مستر شريف حشيش', fees: { p: 90, m: 100, s: 150 },
     theme: 'auto', lastBackup: 0, startMonth: monthKey(today()), sound: true }, codes: DEFAULT_CODES.map(c => ({ ...c })),
-    groups: [], students: [], sessions: [], pays: [], sent: {}, notes: [] };
+    groups: [], students: [], sessions: [], pays: [], sent: {}, notes: [], extras: [], xpays: [] };
 }
 function migrate(d) {
   const b = blank();
   d.settings = Object.assign(b.settings, d.settings || {}); d.settings.fees = Object.assign(b.settings.fees, (d.settings && d.settings.fees) || {});
-  for (const k of ['groups', 'students', 'sessions', 'pays', 'notes']) if (!Array.isArray(d[k])) d[k] = [];
+  for (const k of ['groups', 'students', 'sessions', 'pays', 'notes', 'extras', 'xpays']) if (!Array.isArray(d[k])) d[k] = [];
   if (!Array.isArray(d.codes) || !d.codes.length) d.codes = b.codes;
   if (!d.sent || typeof d.sent !== 'object') d.sent = {};
   d.sessions.forEach(x => { x.marks = x.marks || {}; x.scores = x.scores || {}; x.late = x.late || {}; });
@@ -218,6 +218,12 @@ const monthIncome = mk => S.pays.filter(p => p.month === mk).reduce((a, p) => a 
 const monthExpected = mk => S.students.filter(s => dueMonths(s).includes(mk) && !exIn(s.id, mk)).reduce((a, s) => a + feeOf(s), 0);
 function payFull(sid, mk) { S.pays = S.pays.filter(p => !(p.sid === sid && p.month === mk && p.ex)); const st = stu(sid), rest = feeOf(st) - paidIn(sid, mk); if (rest > 0) S.pays.push({ id: uid(), sid, month: mk, amount: rest, date: today() }); save(); }
 function unpay(sid, mk) { S.pays = S.pays.filter(p => !(p.sid === sid && p.month === mk)); save(); }
+// فلوس بتتلم بالتاريخ (اشتراكات + تحصيلات زي الامتحان)
+const dayIncome = d => S.pays.filter(p => p.date === d).reduce((a, p) => a + (+p.amount || 0), 0) + S.xpays.filter(x => x.date === d).reduce((a, x) => a + (+x.amount || 0), 0);
+const xIncome = mk => S.xpays.filter(x => x.date.startsWith(mk)).reduce((a, x) => a + (+x.amount || 0), 0);
+// تحصيلات إضافية (امتحان، ملزمة…): منفصلة عن الاشتراك
+const xPaid = (eid, sid) => S.xpays.find(x => x.eid === eid && x.sid === sid);
+const activeExtras = s => S.extras.filter(e => !e.closed && (!e.gid || e.gid === s.gid));
 function exMonth(sid, mk) { unpay(sid, mk); S.pays.push({ id: uid(), sid, month: mk, amount: 0, ex: 1, date: today() }); save(); }
 // شهور كارت الفلوس: من أول الحساب لحد آخر السنة الدراسية (يونيو)
 function cardMonths() {
