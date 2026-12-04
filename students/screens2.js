@@ -82,12 +82,12 @@ ACT.setCode = a => {
   closeSheet(false, () => {
     refresh();
     if (nxt) { const el = document.getElementById('r-' + nxt.id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('hl'); } setTimeout(() => { if (!MODAL && cur().s === 'session') codePicker(nxt.id); }, 420); }
-    else if (c && sts.length && sts.every(s => x.marks[s.id])) { confetti(); ding(1318); toast('🎉 تحضير الحصة خلص'); }
+    else if (c && sts.length && sts.every(s => x.marks[s.id])) { confetti(); ding(1318); toast('🎉 تحضير الحصة خلص'); setTimeout(() => autoDrive('session'), 2500); }
   });
 };
 ACT.allCode = a => {
   const p = cur().p, c = a.dataset.c, sts = groupStudents(p.gid), x = ensureSession(p.gid, p.date), left = sts.filter(s => !x.marks[s.id]);
-  const apply = list => { list.forEach(s => { x.marks[s.id] = c; }); dropEmptySessions(); save(); refresh(); toast('اتسجل «' + c + '» لـ ' + ar(list.length) + ' طالب'); if (sts.every(s => x.marks[s.id])) confetti(80); };
+  const apply = list => { list.forEach(s => { x.marks[s.id] = c; }); dropEmptySessions(); save(); refresh(); toast('اتسجل «' + c + '» لـ ' + ar(list.length) + ' طالب'); if (sts.every(s => x.marks[s.id])) { confetti(80); setTimeout(() => autoDrive('session'), 2500); } };
   if (left.length) return apply(left);
   dropEmptySessions();
   if (c === 'غ') return toast('كل الطلاب متسجلين خلاص');
