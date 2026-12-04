@@ -12,9 +12,30 @@ SCREENS.groups = () => bar('المجموعات', ar(S.groups.length) + ' مجم�
       <div class="t"><b>${esc(g.name)}</b><small>${STAGES[g.stage].n} · ${(g.days || []).map(d => DAYS[d]).join(' و ') || 'من غير أيام'}${g.time ? ' · ⏰ ' + fmtTime(g.time) : ''}</small></div><span class="chip">${money(fee)}</span></button>`;
   }).join('') : empty('👥', 'لسه مفيش مجموعات', '<p>دوس ＋ وضيف أول مجموعة</p>')) + `<button class="fab" data-act="addGroup">${ic('plus')}</button>`;
 // مواعيد كل المجموعات في مكان واحد
-ACT.timesSheet = () => openSheet(`<h3>⏰ مواعيد المجموعات</h3><p class="muted" style="margin-top:0">حط ميعاد كل مجموعة، والبرنامج هيقولّك الحصة اللي عليها الدور</p>` +
-  S.groups.map(g => `<div class="row" style="padding:8px 12px"><div class="av" style="background:${gradOf(g)};width:34px;height:34px;border-radius:11px"></div><div class="t"><b>${esc(g.name)}</b><small>${(g.days || []).map(d => DAYS[d]).join(' و ') || '—'}</small></div><input type="time" data-tg="${g.id}" value="${esc(g.time || '')}" style="width:128px;padding:8px">${g.time && (g.days || []).length ? `<a class="ib" target="_blank" rel="noopener" aria-label="حطها في التقويم كل أسبوع" href="${calLink('حصة ' + g.name, 'من برنامج طلابي', nextGroupDate(g, addDays(today(), -1)), g.time, 90, 'FREQ=WEEKLY;BYDAY=' + g.days.map(d => BYDAY[d]).join(','))}">📅</a>` : ''}</div>`).join('') + '<p class="muted" style="font-size:12.5px;margin:8px 2px 0">📅 = تحط حصص المجموعة في تقويم موبايلك كل أسبوع، والتقويم يفكّرك بيها</p>' +
-  `<button class="btn w" style="margin-top:8px" data-act="sheetDone">تم ✓</button>`, root => root.querySelectorAll('[data-tg]').forEach(i => { i.onchange = () => { const g = grp(i.dataset.tg); if (g) { g.time = i.value; save(); toast('اتحفظ ✓'); } }; }));
+// الساعة وتحتها الأيام لكل مجموعة، ولو الميعاد جه على مجموعة تانية يتكتب تنبيه
+ACT.timesSheet = () => openSheet(`<h3>⏰ مواعيد المجموعات</h3><p class="muted" style="margin-top:0">اختار الساعة والأيام لكل مجموعة · الحصة بتاخد <input id="durI" type="number" inputmode="numeric" value="${+S.settings.dur || 90}" style="width:72px;padding:4px 8px;display:inline-block"> دقيقة</p>` +
+  S.groups.map(g => { const cl = weekClash(g);
+    return `<div class="tsg"><div class="tsh"><div class="av" style="background:${gradOf(g)};width:30px;height:30px;border-radius:10px"></div><b>${esc(g.name)}</b><input type="time" data-tg="${g.id}" value="${esc(g.time || '')}">${g.time && (g.days || []).length ? `<a class="ib" target="_blank" rel="noopener" aria-label="حطها في التقويم كل أسبوع" href="${calLink('حصة ' + g.name, 'من برنامج طلابي', nextGroupDate(g, addDays(today(), -1)), g.time, +S.settings.dur || 90, 'FREQ=WEEKLY;BYDAY=' + g.days.map(d => BYDAY[d]).join(','))}">📅</a>` : ''}</div>
+    <div class="dayc">${DAYS.map((d, i) => `<button data-act="tsDay" data-g="${g.id}" data-d="${i}" class="${(g.days || []).includes(i) ? 'on' : ''}">${d.replace(/^ال/, '')}</button>`).join('')}</div>
+    ${cl.length ? `<p class="clash">⚠️ ${cl.map(([o, sd]) => sd.map(d => DAYS[d]).join(' و ') + ' الساعة ' + fmtTime(o.time) + ' عندك «' + esc(o.name) + '»').join(' · ')}</p>` : ''}</div>`; }).join('') +
+  '<p class="muted" style="font-size:12.5px;margin:8px 2px 0">📅 = تحط حصص المجموعة في تقويم موبايلك كل أسبوع، والتقويم يفكّرك بيها</p><button class="btn w" style="margin-top:8px" data-act="sheetDone">تم ✓</button>',
+  root => { root.querySelectorAll('[data-tg]').forEach(i => { i.onchange = () => { const g = grp(i.dataset.tg); if (g) { g.time = i.value; save(); ACT.timesSheet(); } }; });
+    const du = root.querySelector('#durI'); du.onchange = () => { S.settings.dur = +du.value || 90; save(); ACT.timesSheet(); }; });
+ACT.tsDay = a => { const g = grp(a.dataset.g), d = +a.dataset.d; g.days = (g.days || []).includes(d) ? g.days.filter(x => x !== d) : (g.days || []).concat(d).sort(); save(); ACT.timesSheet(); };
+// حصة زيادة: يوم وساعة، والبرنامج يقول فوراً الميعاد فاضي ولا فيه مجموعة تانية
+function extraCard(g) {
+  const t = today(), L = S.extraSes.filter(e => e.gid === g.id && e.date >= t).sort((a, b) => (a.date + a.time) < (b.date + b.time) ? -1 : 1);
+  return `<div class="card notes"><div class="nh"><b>➕ حصص زيادة</b><button class="btn sm g" data-act="exAdd" data-gid="${g.id}">${ic('plus')} حصة زيادة</button></div>${L.map(e => `<div class="nrow"><div class="t"><b>${e.date === t ? 'النهارده · ' : ''}${fmtDay(e.date)}</b><small>الساعة ${fmtTime(e.time)}</small></div><button class="ib" data-act="exDel" data-id="${e.id}" aria-label="إلغاء">${ic('x')}</button></div>`).join('')}</div>`;
+}
+ACT.exAdd = a => {
+  const g = grp(a.dataset.gid);
+  const chk = () => { const d = $('#exD').value, tm = $('#exT').value, el = $('#exChk'); if (!el) return; if (!d || !tm) { el.className = ''; el.innerHTML = ''; return; } const c = clashes(d, tm, g.id);
+    el.className = 'clash' + (c.length ? '' : ' ok'); el.innerHTML = c.length ? '⚠️ ' + DAYS[dow(d)] + ' الساعة ' + fmtTime(tm) + ' عندك ' + c.map(o => '«' + esc(o.name) + '» ' + fmtTime(timeOn(o, d))).join(' و') : '✅ ' + DAYS[dow(d)] + ' الساعة ' + fmtTime(tm) + ' فاضي'; };
+  openSheet(`<h3>➕ حصة زيادة لـ«${esc(g.name)}»</h3><label class="f">اليوم</label><input id="exD" type="date" value="${addDays(today(), 1)}"><label class="f">الساعة</label><input id="exT" type="time" value="${esc(g.time || '')}"><p id="exChk"></p>
+    <div class="btns" style="margin-top:10px"><button class="btn" data-act="exSave">حفظ</button></div>`, root => { root.querySelector('#exD').oninput = chk; root.querySelector('#exT').oninput = chk; chk(); });
+  ACT.exSave = () => { const d = $('#exD').value, tm = $('#exT').value; if (!d || !tm) return toast('اختار اليوم والساعة'); S.extraSes.push({ id: uid(), gid: g.id, date: d, time: tm }); save(); toast('➕ اتحطت حصة زيادة ' + fmtDay(d)); closeSheet(false, refresh); };
+};
+ACT.exDel = a => { S.extraSes = S.extraSes.filter(e => e.id !== a.dataset.id); save(); toast('اتلغت الحصة الزيادة'); refresh(); };
 ACT.sheetDone = () => closeSheet(false, refresh);
 
 SCREENS.group = p => {
@@ -25,7 +46,7 @@ SCREENS.group = p => {
     `<div class="hero" style="background:${gradOf(g)};margin-top:4px"><div class="top"><div><h1>${esc(g.name)}</h1><p>${(g.days || []).map(d => DAYS[d]).join(' و ') || 'من غير أيام ثابتة'}${g.time ? ' · ⏰ ' + esc(g.time) : ''}</p></div></div>
     <div class="kpis"><div class="kpi"><b>${ar(sts.length)}</b><small>طالب</small></div><div class="kpi"><b>${ar(ses.length)}</b><small>حصة</small></div><div class="kpi"><b>${pct(att)}</b><small>حضور</small></div><div class="kpi"><b>${ar(paid)}</b><small>دفعوا</small></div></div></div>
     <div class="btns" style="margin-bottom:12px"><button class="btn" data-go="session" data-gid="${g.id}" data-date="${bestDate(g)}">${ic('check')} تحضير الحصة</button><button class="btn wa" data-go="msgs" data-gid="${g.id}">${ic('chat')} التقارير</button></div>
-    ${notesCard(g.id)}
+    ${notesCard(g.id)}${extraCard(g)}
     ${mnav(mk)}${rows.length ? payEye(p) + `<button class="chip sxr" data-act="sexSheet" data-gid="${g.id}">👧👦 راجع البنات والولاد</button>` + sexSplit(rows.filter(r => eyeOk(r.s, p)), (r, i) => `<button class="row" style="animation-delay:${Math.min(i, 15) * 25}ms" data-go="student" data-id="${r.s.id}">${avatar(r.s)}
       <div class="t"><b>${esc(r.s.name)}${regular(r.s.id, mk) ? ' 🔥' : ''}</b><small style="color:${lvlColor(r.t.lvl)}">${lvlName(r.t.lvl)} · حضور ${pct(r.t.att)} · ${ar(r.t.pts)} نقطة</small></div>
       <div style="display:flex;gap:3px">${r.t.list.slice(-3).map(({ x }) => smallChip(x.marks[r.s.id])).join('')}</div></button>`, r => r.s)
