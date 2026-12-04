@@ -129,10 +129,22 @@ function filterRows(q, sel) { const n = norm(q); document.querySelectorAll(sel).
 /* ---------- الصفحة الرئيسية ---------- */
 const icS = (n, s = 22) => ic(n).replace('<svg', `<svg width="${s}" height="${s}"`);
 const APPS = [
-  ['pickSession', 'تحضير الحصة', 'check', '#10b981', '#047857'], ['groups', 'المجموعات', 'users', '#6366f1', '#4338ca'], ['students', 'الطلاب', 'cap', '#8b5cf6', '#6d28d9'],
-  ['money', 'الفلوس', 'wallet', '#f59e0b', '#ea580c'], ['msgs', 'رسايل الأهالي', 'chat', '#34d399', '#128c7e'], ['board', 'لوحة الشرف', 'trophy', '#fbbf24', '#d97706'],
-  ['reports', 'الإحصائيات', 'chart', '#22d3ee', '#0369a1'], ['files', 'الإكسل والحفظ', 'grid', '#60a5fa', '#1d4ed8'], ['settings', 'الإعدادات', 'gear', '#94a3b8', '#334155']
+  ['pickSession', 'الحصص والطلاب', 'users', '#10b981', '#047857'], ['money', 'الحساب', 'wallet', '#f59e0b', '#ea580c'], ['msgs', 'رسايل الأهالي', 'chat', '#34d399', '#128c7e'],
+  ['board', 'الأوائل والإحصائيات', 'trophy', '#fbbf24', '#d97706'], ['settings', 'الإعدادات', 'gear', '#94a3b8', '#334155']
 ];
+// الرقم السري: أرقام الفلوس مستخبية لحد ما يتكتب
+let UNLOCK = 0; const unlocked = () => Date.now() - UNLOCK < 5 * 6e4;
+addEventListener('visibilitychange', () => { if (document.hidden) UNLOCK = 0; });
+const secret = n => unlocked() ? money(n) : '<span class="lk" data-act="unlock">🔒 •••• ج</span>';
+ACT.unlock = () => {
+  const has0 = !!S.settings.pin;
+  openSheet(`<h3>🔒 ${has0 ? 'اكتب الرقم السري' : 'حط رقم سري للحسابات'}</h3><p class="muted" style="margin-top:0">${has0 ? 'عشان أرقام الفلوس تظهر' : '٤ أرقام — هتكتبه كل ما تحب تشوف أرقام الفلوس'}</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:30px;text-align:center;letter-spacing:14px"><div class="btns" style="margin-top:12px"><button class="btn" data-act="pinOk">${has0 ? 'افتح' : 'حفظ'}</button></div>`,
+    () => setTimeout(() => { const i = $('#pin'); if (i) { i.focus(); i.oninput = () => { if (i.value.replace(/\D/g, '').length === 4) ACT.pinOk(); }; } }, 250));
+  ACT.pinOk = () => { const i = $('#pin'); if (!i) return; const v = i.value.replace(/\D/g, ''); if (v.length !== 4) return toast('اكتب ٤ أرقام');
+    if (!has0) { S.settings.pin = v; save(); toast('🔒 اتحفظ الرقم السري'); } else if (v !== S.settings.pin) { i.value = ''; return toast('❌ الرقم غلط'); }
+    UNLOCK = Date.now(); closeSheet(false, refresh); };
+};
 SCREENS.home = () => {
   if (!S.groups.length) return welcome();
   const h = new Date().getHours(), greet = h < 12 ? 'صباح الخير' : h < 18 ? 'نهارك سعيد' : 'مساء الخير', wx = h >= 5 && h < 17 ? '☀️' : '🌙';
@@ -146,7 +158,7 @@ SCREENS.home = () => {
   let dp = 0, da = 0, dl = 0;
   S.sessions.filter(x => x.date === t).forEach(x => Object.entries(x.marks).forEach(([sid, c]) => { const k = CODE(c); if (!k) return; if (k.att === 'a') da++; else if (k.att !== 'e') dp++; if (x.late && x.late[sid]) dl++; }));
   const dMoney = S.pays.filter(p => p.date === t).reduce((a, p) => a + (+p.amount || 0), 0);
-  const dsum = dp + da ? `<div class="card dsum up"><b>📋 ملخص النهارده</b><div class="dl"><span>✅ حضر ${ar(dp)}</span><span class="bad">❌ غاب ${ar(da)}</span>${dl ? `<span>⏰ اتأخر ${ar(dl)}</span>` : ''}${dMoney ? `<span class="ok">💰 ${money(dMoney)}</span>` : ''}</div>${da ? `<button class="btn sm wa" data-go="msgs" data-type="abs" data-date="${t}">${ic('chat')} بلّغ أهالي الغايبين</button>` : ''}</div>` : '';
+  const dsum = dp + da ? `<div class="card dsum up"><b>📋 ملخص النهارده</b><div class="dl"><span>✅ حضر ${ar(dp)}</span><span class="bad">❌ غاب ${ar(da)}</span>${dl ? `<span>⏰ اتأخر ${ar(dl)}</span>` : ''}${dMoney ? `<span class="ok">💰 ${secret(dMoney)}</span>` : ''}</div>${da ? `<button class="btn sm wa" data-go="msgs" data-type="abs" data-date="${t}">${ic('chat')} بلّغ أهالي الغايبين</button>` : ''}</div>` : '';
   MOUNT = () => { const i = $('#hq'); i.oninput = () => { $('#hres').innerHTML = i.value.trim() ? studentRows({ q: i.value, lim: 6 }) : ''; }; };
   // تنبيهات ذكية: بتظهر بس لما يكون فيه حاجة محتاجة تتعمل
   const alerts = [];
@@ -161,7 +173,7 @@ SCREENS.home = () => {
   if (!tg.length) for (let i = 1; i <= 7; i++) { const d = addDays(t, i), gs = S.groups.filter(g => isGroupDay(g, d)); if (gs.length) { next = `<div class="card nextc up"><span>😴</span><div><b>النهارده مفيش حصص</b><small>الجاية ${i === 1 ? 'بكرة' : 'يوم ' + DAYS[dow(d)]}: ${gs.map(g => esc(g.name) + (g.time ? ' ' + fmtTime(g.time) : '')).join('، ')}</small></div></div>`; break; } }
   return `<div class="hero"><div class="top"><div class="logo">${LOGO}</div><div><h1>${greet} يا مستر ${esc(name)}</h1><p>${fmtDay(t)} · ${esc(S.settings.subject)}</p>${curG ? `<p class="nx">🔔 دلوقتي: حصة ${esc(curG.name)}</p>` : nxtG ? `<p class="nx">⏰ الحصة الجاية: ${esc(nxtG.name)} الساعة ${fmtTime(nxtG.time)}</p>` : ''}</div><div class="wx">${wx}</div></div>
     <div class="kpis"><div class="kpi" data-go="students" role="button"><b>${ar(S.students.length)}</b><small>طالب</small></div><div class="kpi" data-go="pickSession" role="button"><b>${ar(tg.length)}</b><small>حصص النهارده</small></div>
-    <div class="kpi" data-go="money" role="button"><b>${ar(monthIncome(mk))}</b><small>جنيه اتحصّل</small></div><div class="kpi" data-go="debts" role="button"><b>${ar(debtors)}</b><small>عليهم فلوس</small></div></div>
+    <div class="kpi" data-go="money" role="button"><b>${unlocked() ? ar(dayIncome(t)) : '<span data-act="unlock">🔒</span>'}</b><small>اتجمع النهارده</small></div><div class="kpi" data-go="debts" role="button"><b>${ar(debtors)}</b><small>عليهم فلوس</small></div></div>
     <div class="hsearch">${ic('search')}<input id="hq" placeholder="دوّر على أي طالب بالاسم أو الرقم" autocomplete="off" enterkeyhint="search"></div></div>
     <div id="hres"></div>
     ${notesDue(t).length ? `<div class="card notes now up"><div class="nh"><b>📌 افتكر النهارده</b></div>${notesDue(t).map(n => noteRow(n, true)).join('')}</div>` : ''}
