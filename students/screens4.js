@@ -17,6 +17,8 @@ SCREENS.files = p => {
       ${mnav(mk)}<div class="btns"><button class="btn" data-act="xlsDown">${ic('down')} نزّله</button><button class="btn wa" data-act="xlsShare">${ic('share')} ابعته</button></div></div>
     <div class="card up" style="animation-delay:.06s">${head('import', '#2dd4bf', '#0f766e', 'دخّل شيت إكسل', 'كل ورقة فيها «اسم الطالب» بتبقى مجموعة، وعمود «رقم ولي الأمر» بيتاخد، وأي عمود عنوانه تاريخ بيتسجل حصة برموزها')}
       <button class="btn g w" data-act="pickXlsx">${ic('import')} اختار ملف الإكسل</button></div>
+    <div class="card up" style="animation-delay:.09s">${head('exam', '#f472b6', '#c026d3', 'ارفع شيت الدرجات', 'درجات أسئلة شاشة الشرح: تتحفظ لكل طالب وتتبعت لأولياء الأمور واحد ورا التاني')}
+      <button class="btn g w" data-act="qzSheet">📥 ارفع شيت الدرجات</button></div>
     <div class="card up" style="animation-delay:.12s">${head('shield', '#60a5fa', '#1d4ed8', 'النسخة الاحتياطية', (lb ? (days ? 'آخر نسخة من ' + ar(days) + ' يوم' : 'عملت نسخة النهارده ✓') : 'لسه ما عملتش نسخة') + ' · لو الموبايل ضاع أو اتمسح بترجّع كل حاجة')}
       ${driveKey() ? `<div class="btns" style="margin-bottom:6px"><button class="btn" data-act="driveSave">☁️ احفظ على الدرايف</button><button class="btn g" data-act="driveList">📂 النسخ اللي على الدرايف</button></div>
         <p class="muted" style="font-size:12.5px;margin:0 0 10px">☁️ ${driveStat()} · وبتتعمل نسخة لوحدها كل ساعة وبعد تحضير كل مجموعة، بس لو فيه جديد</p>`
@@ -46,6 +48,97 @@ ACT.pickXlsx = () => pickFile('.xlsx,application/vnd.openxmlformats-officedocume
     };
   } catch (e) { toast('مقدرتش أقرا الملف: ' + (e && e.message || e)); }
 });
+
+/* ---------- ارفع شيت الدرجات (درجات أسئلة شاشة الشرح) ← تتحفظ لكل طالب وتتبعت لولي الأمر ---------- */
+const numOf = v => { if (typeof v === 'number') return isFinite(v) ? v : null; if (typeof v !== 'string') return null;
+  const s = v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').trim(); return /^-?\d+(\.\d+)?$/.test(s) ? +s : null; };
+const NUMS = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+// يقرا الشيت: عمود فيه الأسامي، وعمود «الدرجة/المجموع»، ولو مفيش: يجمع كل أعمدة الأسئلة اللي فيها أرقام
+function parseQz(sheets) {
+  const out = [];
+  for (const sh of sheets) {
+    const rows = sh.rows || []; let hr = -1, nc = -1;
+    for (let r = 0; r < Math.min(rows.length, 12) && hr < 0; r++) { const i = (rows[r] || []).findIndex(v => typeof v === 'string' && /اسم|الطالب|الاسم/.test(v)); if (i >= 0) { hr = r; nc = i; } }
+    if (hr < 0) continue;
+    const hdr = rows[hr] || [], body = rows.slice(hr + 1).filter(r => r && typeof r[nc] === 'string' && /[ء-ي]/.test(r[nc]));
+    if (!body.length) continue;
+    const w = Math.max(hdr.length, ...body.map(r => r.length)), cols = [];
+    for (let c = 0; c < w; c++) {
+      if (c === nc) continue; const h = String(hdr[c] == null ? '' : hdr[c]).trim();
+      if (/^(م|مسلسل|#|الرقم|رقم|ن)$/.test(h) || /تليفون|موبايل|هاتف|ولي|كود|الكود|واتس|مجموعة|المجموعة|ملاحظ/.test(h)) continue;
+      const vals = body.map(r => numOf(r[c])).filter(v => v != null); if (!vals.length || Math.max(...vals) > 1000) continue;
+      cols.push({ c, h, top: Math.max(...vals), mx: (NUMS(h).match(/(?:من|\/)\s*(\d+(?:\.\d+)?)/) || [])[1] });
+    }
+    if (!cols.length) continue;
+    const tot = cols.find(x => /الدرجة|درجة|المجموع|مجموع|النتيجة|نتيجة|الإجمالي|اجمالي|total|score/i.test(x.h)), use = tot ? [tot] : cols;
+    const items = body.map(r => { const v = use.map(x => numOf(r[x.c])).filter(v => v != null); return { name: r[nc].replace(/\s+/g, ' ').trim(), v: v.length ? Math.round(v.reduce((a, b) => a + b, 0) * 10) / 10 : null }; }).filter(i => i.v != null);
+    if (!items.length) continue;
+    // الدرجة من كام: من العنوان («الدرجة من ١٠»)، ولو مش مكتوبة: أقرب رقم مدوّر فوق أعلى درجة
+    let max = use.every(x => x.mx) ? use.reduce((a, x) => a + +x.mx, 0) : 0;
+    if (!max) { const top = tot ? tot.top : use.reduce((a, x) => a + x.top, 0); max = [1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 40, 50, 60, 100].find(n => n >= top) || Math.ceil(top); }
+    out.push({ sheet: sh.name, items, max, qs: tot ? 0 : use.length });
+  }
+  return out.sort((a, b) => b.items.length - a.items.length);
+}
+// يلاقي الطالب في المجموعة: نفس الاسم، أو الاسم بيبدأ بيه، أو أول اسمين
+function matchStu(name, gid) {
+  const n = norm(name).replace(/^[\d.\-\s]+/, ''), pool = S.students.filter(s => !gid || s.gid === gid); if (!n) return null;
+  const one = L => L.length === 1 ? L[0] : null;
+  return one(pool.filter(s => norm(s.name) === n)) || one(pool.filter(s => norm(s.name).startsWith(n + ' ') || n.startsWith(norm(s.name) + ' ')))
+    || (n.split(' ').length >= 2 ? one(pool.filter(s => norm(s.name).split(' ').slice(0, 2).join(' ') === n.split(' ').slice(0, 2).join(' '))) : null);
+}
+const presentCode = () => (S.codes.find(k => k.c === 'ح') || S.codes.find(k => k.att === 'p' && !k.lvl) || {}).c;
+ACT.qzSheet = () => {
+  if (!S.groups.length) return toast('اعمل مجموعة الأول');
+  const g0 = (cur().p.gid && grp(cur().p.gid)) || todayGroups()[0] || S.groups[0];
+  openSheet(`<h3>📥 ارفع شيت الدرجات</h3><p class="muted" style="margin-top:0">الشيت اللي كتبت فيه درجات الطلاب على الشاشة: عمود فيه <b>اسم الطالب</b> وعمود فيه <b>الدرجة</b>. ولو عامل عمود لكل سؤال، البرنامج بيجمعهم لوحده.</p>
+    <button class="btn w" data-act="qzPick">${ic('import')} اختار ملف الإكسل</button>
+    <div class="card" style="margin-top:14px"><b>📄 شيت فاضي جاهز بأسامي المجموعة</b><p class="muted" style="font-size:13px;margin:4px 0 8px">افتحه على الشاشة، اكتب درجة كل طالب جنب اسمه، واحفظه، وارفعه هنا</p>
+      <select id="qzG">${S.groups.map(g => `<option value="${g.id}" ${g === g0 ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+      <div class="btns" style="margin-top:8px"><button class="btn g" data-act="qzTpl">${ic('down')} نزّله</button><button class="btn wa" data-act="qzTpl" data-share="1">${ic('share')} ابعته</button></div></div>`);
+};
+ACT.qzTpl = async a => {
+  const g = grp($('#qzG').value); if (!g) return; const H = v => ({ v, s: 'h' }), rows = [[H('م'), H('اسم الطالب'), H('الدرجة')]];
+  groupStudents(g.id).forEach((s, i) => rows.push([{ v: i + 1, s: 'n' }, { v: s.name, s: 'n' }, { v: '', s: 'n' }]));
+  const b = XLSX.build([{ name: g.name.slice(0, 30), rows, freeze: [0, 1], cols: [5, 30, 12] }]), nm = 'درجات_' + g.name.replace(/\s+/g, '_') + '.xlsx';
+  if (a.dataset.share) await shareFile(b, nm, 'شيت الدرجات'); else { download(b, nm); toast('✅ الشيت نزل في التنزيلات'); }
+};
+ACT.qzPick = () => pickFile('.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', async f => {
+  toast('بقرا الشيت…');
+  let found; try { found = parseQz(await XLSX.read(await f.arrayBuffer())); } catch (e) { return toast('مقدرتش أقرا الملف: ' + (e && e.message || e)); }
+  if (!found.length) return toast('مالقيتش في الشيت عمود فيه أسامي وجنبه درجات');
+  const d = found[0];
+  // المجموعة: اللي أسامي الشيت متطابقة معاها أكتر
+  const score = gid => d.items.filter(i => matchStu(i.name, gid)).length;
+  const gBest = S.groups.map(g => [g, score(g.id)]).sort((a, b) => b[1] - a[1])[0], Q = { gid: gBest && gBest[1] ? gBest[0].id : ((cur().p.gid && grp(cur().p.gid)) || S.groups[0]).id, date: today(), max: d.max, t: 'أسئلة الحصة' };
+  qzReview(d, Q);
+});
+function qzReview(d, Q) {
+  d.items.forEach(i => { i.sid = (matchStu(i.name, Q.gid) || {}).id || ''; delete i.pick; });
+  const g = grp(Q.gid), ok = d.items.filter(i => i.sid), bad = d.items.filter(i => !i.sid), used = new Set(ok.map(i => i.sid)), free = groupStudents(Q.gid).filter(s => !used.has(s.id));
+  openSheet(`<h3>📥 لقيت ${nOf(d.items.length, 'درجة', 'درجات')} في الشيت</h3>
+    <p class="${bad.length ? 'bad' : 'ok'} b9" style="margin-top:0">${bad.length ? `✅ عرفت ${ar(ok.length)} · ⚠️ ${ar(bad.length)} مش عارفهم — اختارهم بإيدك تحت` : `✅ عرفت كل الطلاب (${ar(ok.length)})`}</p>
+    <label class="f">المجموعة</label><select id="qzGg">${S.groups.map(x => `<option value="${x.id}" ${x === g ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+    <div style="display:flex;gap:8px"><div style="flex:1"><label class="f">يوم الحصة</label><input id="qzD" type="date" value="${Q.date}"></div><div style="width:110px"><label class="f">الدرجة من</label><input id="qzM" type="number" inputmode="decimal" value="${Q.max}"></div></div>
+    <label class="f">اسمها في رسالة ولي الأمر</label><input id="qzT" value="${esc(Q.t)}">
+    ${d.qs ? `<p class="muted" style="font-size:12.5px;margin:6px 0 0">🧮 جمعت ${ar(d.qs)} عمود أسئلة لكل طالب</p>` : ''}
+    <div class="qzl">${bad.map((i, n) => `<div class="row nf"><div class="t"><b>${esc(i.name)}</b><small>الدرجة ${ar(i.v)} · مين ده؟</small></div><select data-qb="${n}"><option value="">— سيبه —</option>${free.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>`).join('')}
+      ${ok.map(i => { const s = stu(i.sid); return `<div class="row"><div class="t"><b>${esc(s.name)}</b>${norm(s.name) !== norm(i.name) ? `<small>في الشيت: ${esc(i.name)}</small>` : ''}</div><span class="chip">${ar(i.v)}</span></div>`; }).join('')}</div>
+    <button class="btn w" style="margin-top:12px" data-act="qzSave">✅ احفظ الدرجات وابعتها للأهالي</button>`, root => {
+    const keep = () => { Q.date = root.querySelector('#qzD').value || Q.date; Q.max = +root.querySelector('#qzM').value || Q.max; Q.t = root.querySelector('#qzT').value.trim() || Q.t; };
+    root.querySelector('#qzGg').onchange = e => { keep(); Q.gid = e.target.value; qzReview(d, Q); };
+    root.querySelectorAll('[data-qb]').forEach(sel => { sel.onchange = () => { bad[+sel.dataset.qb].pick = sel.value; }; });
+    ACT.qzSave = () => {
+      keep(); if (!(Q.max > 0)) return toast('اكتب الدرجة من كام');
+      const L = ok.concat(bad.filter(i => i.pick).map(i => Object.assign({}, i, { sid: i.pick }))); if (!L.length) return toast('مفيش ولا طالب متعرّف عليه');
+      const x = ensureSession(Q.gid, Q.date), pc = presentCode(); let np = 0;
+      x.qz = { max: Q.max, t: Q.t, s: {} };
+      L.forEach(i => { x.qz.s[i.sid] = i.v; if (!x.marks[i.sid] && pc) { x.marks[i.sid] = pc; np++; } }); // اللي جاب درجة يبقى حضر
+      save(true); ding(1318);
+      closeSheet(false, () => { go('msgs', { type: 'exam', xid: 'q' + x.id, gid: Q.gid }); confetti(70); toast('🎯 اتحفظت ' + nOf(L.length, 'درجة', 'درجات') + (np ? ' · واتسجل حضور ' + ar(np) : '')); });
+    };
+  });
+}
 
 /* ---------- النسخة الاحتياطية ---------- */
 const backupBlob = () => new Blob([JSON.stringify({ app: 'tlaby', v: 1, at: Date.now(), data: S })], { type: 'application/json' });
@@ -139,13 +232,14 @@ SCREENS.settings = () => {
     <label class="f">التوقيع في آخر رسايل الأهالي</label><input data-set="sign" value="${esc(s.sign)}"></div>
     <div class="card up"><b>سعر الشهر</b>${Object.entries(STAGES).map(([k, v]) => `<label class="f">${v.n}</label><input type="number" inputmode="numeric" data-set="fee.${k}" value="${s.fees[k]}">`).join('')}
     <label class="f">بداية حساب الاشتراكات من شهر</label><input type="month" data-set="startMonth" value="${s.startMonth}"></div>
+    <button class="row up" data-act="qzSheet"><div class="av" style="background:linear-gradient(135deg,#f472b6,#c026d3)">📥</div><div class="t"><b>ارفع شيت الدرجات</b><small>درجات أسئلة شاشة الشرح ← تتبعت لكل ولي أمر</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-go="files"><div class="av" style="background:linear-gradient(135deg,#60a5fa,#1d4ed8)">${icS('grid')}</div><div class="t"><b>الإكسل والحفظ</b><small>شيت إكسل · دخّل شيت · النسخة الاحتياطية</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-act="timesSheet"><div class="av" style="background:linear-gradient(135deg,#34d399,#047857)">⏰</div><div class="t"><b>مواعيد المجموعات</b><small>الأيام والساعة لكل مجموعة</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-act="pinReset"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>الرقم السري للحسابات</b><small>${s.pin ? 'متحطّ · دوس تغيّره' : 'لسه ما اتحطّش'}</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-go="codes"><div class="av" style="background:linear-gradient(135deg,#e879f9,#a21caf)">${icS('tag')}</div><div class="t"><b>دليل الرموز</b><small>معنى كل رمز ونقطه ورسالته لولي الأمر</small></div><span class="chev">${ic('next')}</span></button>
     <div class="card up"><b>الشكل</b><select data-set="theme" style="margin-top:10px"><option value="auto" ${s.theme === 'auto' ? 'selected' : ''}>تلقائي مع الموبايل</option><option value="light" ${s.theme === 'light' ? 'selected' : ''}>فاتح ☀️</option><option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>غامق 🌙</option></select></div>
     ${tg('sound', '🔔 أصوات خفيفة مع التسجيل')}    <button class="btn bad w" style="margin-top:16px" data-act="wipe">${ic('trash')} مسح كل البيانات</button>
-    <p class="muted c" style="font-size:12.5px;margin-top:18px">طلابي · نسخة ٤ · شغال من غير نت 💜</p>`;
+    <p class="muted c" style="font-size:12.5px;margin-top:18px">طلابي · نسخة ٥ · شغال من غير نت 💜</p>`;
 };
 // تغيير الرقم السري: لازم الأول تكون فاتح بالرقم القديم
 ACT.pinReset = () => { if (S.settings.pin && !unlocked()) { toast('اكتب الرقم القديم الأول'); return ACT.unlock(); } delete S.settings.pin; save(); ACT.unlock(); };
