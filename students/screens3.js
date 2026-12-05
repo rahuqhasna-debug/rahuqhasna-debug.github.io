@@ -1,6 +1,7 @@
 /* طلابي — الفلوس ولوحة الشرف والإحصائيات والرسايل */
 'use strict';
-const filterChips = (p, act = 'pfilter') => `<div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.f || '') === id ? 'on' : ''}" data-act="${act}" data-f="${id}">${esc(n)}</button>`).join('')}</div>`;
+// شرايح المجموعات — ولو اتبعت cnt بيتكتب جنب كل مجموعة العدد اللي فيها
+const filterChips = (p, act = 'pfilter', cnt) => `<div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.f || '') === id ? 'on' : ''}" data-act="${act}" data-f="${id}">${esc(n)}${cnt ? ' <small>' + ar(cnt(id)) + '</small>' : ''}</button>`).join('')}</div>`;
 ACT.pfilter = a => { cur().p.f = a.dataset.f; refresh(); };
 ACT.pshow = a => { cur().p.show = a.dataset.v; refresh(); };
 
@@ -13,15 +14,25 @@ SCREENS.money = p => {
   const due = base.filter(s => !['pre', 'free', 'ex'].includes(sOf(s))), exp = due.reduce((a, s) => a + feeOf(s), 0), got = due.reduce((a, s) => a + Math.min(paidIn(s.id, mk), feeOf(s)), 0), nPaid = due.filter(s => sOf(s) === 'paid').length;
   const list = base.filter(T[show] || T.all).sort(byName), owing = base.map(owedTotal).filter(t => t > 0), mn = MONTHS[+mk.slice(5) - 1];
   MOUNT = () => { const q = $('#mq'); if (q) q.oninput = () => filterRows(q.value, '#ml .mcard'); };
+  // العدد على كل مجموعة وعلى بنات/ولاد (بنفس الاختيار اللي فوق: ما دفعوش/دفعوا…)
+  const T2 = { all: () => true, no: s => ['now', 'late', 'part', 'soon'].includes(monthState(s, mk).s), late: T.late, paid: s => monthState(s, mk).s === 'paid', ex: s => ['free', 'ex'].includes(monthState(s, mk).s) }[show] || (() => true);
+  const gCnt = id => S.students.filter(s => (!id || s.gid === id) && (!p.sx || sexOf(s) === p.sx) && T2(s)).length, sxCnt = v => base.filter(s => (!v || sexOf(s) === v) && T2(s)).length;
+  // سطر العدد والفلوس فوق القايمة
+  const lsum = f => list.reduce((a, s) => a + f(s), 0), nn = nOf(list.length, 'طالب', 'طلاب');
+  const head = { all: cntLine(`<b>👥 ${nn}</b>`, `<span class="ok">✅ دفعوا ${ar(nPaid)}</span>`, `<span class="bad">⏳ ما دفعوش ${ar(list.filter(T.no).length)}</span>`),
+    no: cntLine(`<b class="bad">⏳ ${nn} ما دفعوش ${mn}</b>`, 'فاضل ' + secret(lsum(s => Math.max(0, feeOf(s) - paidIn(s.id, mk))))),
+    late: cntLine(`<b class="bad">⚠️ ${nn} عليهم متأخرات</b>`, secret(lsum(owedTotal))),
+    paid: cntLine(`<b class="ok">✅ ${nn} دفعوا ${mn}</b>`, secret(lsum(s => paidIn(s.id, mk)))),
+    ex: cntLine(`<b>🎁 ${nn} معفيين</b>`) }[show] || '';
   return bar('الحساب', monthName(mk)) +
     `<div class="ktiles up"><button class="kt" data-act="dayList"><small>💰 اتجمع النهارده</small><b>${secret(dayIncome(today()))}</b><i>كل يوم اتجمع كام ›</i></button><button class="kt" data-act="dayList"><small>📊 الإجمالي لحد النهارده</small><b>${secret(monthIncome(mk))}</b><i>اشتراك ${mn} · دفعوا ${ar(nPaid)} من ${ar(due.length)}</i></button>${S.extras.length ? `<button class="kt" data-act="dayList"><small>📝 الامتحانات والتحصيلات</small><b>${secret(xIncome(mk))}</b><i>بعيد عن الاشتراك</i></button>` : ''}</div>` + mnav(mk) +
     `<div class="chips"><span class="muted" style="align-self:center;font-size:13px;white-space:nowrap">📝 تحصيلات:</span>${S.extras.filter(e => !e.closed && (!p.f || !e.gid || e.gid === p.f)).map(e => `<button class="chip" data-act="xMenu" data-e="${e.id}">${esc(e.name)} · ${ar(e.amount)}</button>`).join('')}<button class="chip" data-act="xNew">➕ تحصيل جديد</button></div>
-    ${owing.length ? `<div class="banner red">⚠️ متأخرين من الشهور اللي فاتت: ${nOf(owing.length, 'طالب', 'طلاب')} · ${money(owing.reduce((a, t) => a + t, 0))}<button class="btn sm" data-go="debts" data-f="${p.f || ''}">شوفهم</button></div>` : ''}${filterChips(p)}
+    ${owing.length ? `<div class="banner red">⚠️ متأخرين من الشهور اللي فاتت: ${nOf(owing.length, 'طالب', 'طلاب')} · ${money(owing.reduce((a, t) => a + t, 0))}<button class="btn sm" data-go="debts" data-f="${p.f || ''}">شوفهم</button></div>` : ''}${filterChips(p, 'pfilter', gCnt)}
     <div class="chips">${[['all', 'الكل'], ['no', 'ما دفعوش ' + mn], ['late', 'عليهم متأخرات'], ['paid', 'دفعوا ' + mn], ['ex', 'معفيين 🎁']].map(([v, t]) => `<button class="chip ${show === v ? 'on' : ''}" data-act="pshow" data-v="${v}">${t} <small>${ar(base.filter(T[v]).length)}</small></button>`).join('')}</div>
-    <div class="srow"><div class="search">${ic('search')}<input id="mq" placeholder="دوّر على طالب" autocomplete="off"></div><div class="seg">${[['', 'الكل'], ['f', '👧'], ['m', '👦']].map(([v, t]) => `<button class="${(p.sx || '') === v ? 'on' : ''}" data-act="psx" data-v="${v}">${t}</button>`).join('')}</div></div>
+    <div class="srow"><div class="search">${ic('search')}<input id="mq" placeholder="دوّر على طالب" autocomplete="off"></div><div class="seg">${[['', 'الكل'], ['f', '👧'], ['m', '👦']].map(([v, t]) => `<button class="${(p.sx || '') === v ? 'on' : ''}" data-act="psx" data-v="${v}">${t} <small>${ar(sxCnt(v))}</small></button>`).join('')}</div></div>
     <p class="hint">👆 دوسة على الشهر = دفع · والسهم بيفتح الشهور الجاية لو حد بيدفع مقدّم · ودوس على اسم الطالب تشوف كل اللي دفعه</p>
     ${p.f && nPaid < due.length ? `<button class="btn g w" style="margin-bottom:12px" data-act="payGroup">✓ علّم «${esc((grp(p.f) || {}).name || '')}» كلها دفعت ${mn}</button>` : ''}
-    <div id="ml">${list.length ? list.slice(0, 400).map((s, i) => moneyCard(s, mk, i)).join('') : empty('🎉', show === 'no' ? 'كله دفع!' : 'مفيش حد هنا')}</div>`;
+    ${head}<div id="ml">${list.length ? list.slice(0, 400).map((s, i) => moneyCard(s, mk, i)).join('') : empty('🎉', show === 'no' ? 'كله دفع!' : 'مفيش حد هنا')}</div>`;
 };
 ACT.psx = a => { cur().p.sx = a.dataset.v; refresh(); };
 // كارت الطالب: الشهر ده بس — والمتأخر بس اللي يظهرله الشهر اللي فات — والشهور الجاية مستخبية ورا السهم
@@ -37,7 +48,7 @@ function moneyCard(s, mk = monthKey(today()), i = 0) {
     return x.s === 'pre' ? '' : `<button class="mp ${x.s}${main ? ' main' : ''}" ${x.s === 'free' ? 'disabled' : ''} data-act="mbox" data-id="${s.id}" data-mk="${k}">${T}</button>`;
   };
   return `<div class="mcard${OPENC.has(s.id) ? ' open' : ''}" id="mc-${s.id}" style="animation-delay:${Math.min(i, 12) * 20}ms" data-n="${esc(norm(s.name))}"><div class="mh">${avatar(s)}<div class="t" data-act="payHist" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc(g ? g.name : '')}${sibs(s).length ? ' · 👨‍👩‍👧 ' + ar(sibs(s).length + 1) + ' إخوات' : ''} · ${lt ? `<span class="bad">متأخر عليه ${money(lt)}</span>` : 'سجل الدفع ‹'}</small></div>
-    <button class="ftype${!fee ? ' ex' : has(s.fee) ? ' dis' : ''}" data-act="feeType" data-id="${s.id}">${!fee ? 'معفي 🎁' : has(s.fee) ? 'تخفيض ' + ar(fee) : 'عادي ' + ar(fee)} ▾</button></div>
+    ${contactBtns(s, 1)}<button class="ftype${!fee ? ' ex' : has(s.fee) ? ' dis' : ''}" data-act="feeType" data-id="${s.id}">${!fee ? 'معفي 🎁' : has(s.fee) ? 'تخفيض ' + ar(fee) : 'عادي ' + ar(fee)} ▾</button></div>
     <div class="mrow">${lates.map(([k, x]) => pill(k, x)).join('')}${pill(mk, m, true)}${fee ? `<button class="mx" data-act="mexp" data-id="${s.id}" aria-label="الشهور الجاية">${ic('chev')}</button>` : ''}</div>
     ${fee ? `<div class="mfut"><small>ادفع مقدّم:</small>${fut.map(([k, x]) => pill(k, x)).join('')}</div>` : ''}
     ${activeExtras(s).length ? `<div class="mrow">${activeExtras(s).map(e => { const pd = xPaid(e.id, s.id); return `<button class="mp ${pd ? 'paid' : 'part'}" data-act="xpay" data-e="${e.id}" data-id="${s.id}">${pd ? '✓ ' + esc(e.name) : '📝 ' + esc(e.name) + ' · ' + ar(e.amount)}</button>`; }).join('')}</div>` : ''}</div>`;
@@ -137,10 +148,10 @@ SCREENS.debts = p => {
   const rows = S.students.filter(s => !p.f || s.gid === p.f).map(s => ({ s, o: owed(s) })).filter(r => r.o.length).sort((a, b) => b.o.reduce((x, y) => x + y.due, 0) - a.o.reduce((x, y) => x + y.due, 0));
   const tot = rows.reduce((a, r) => a + r.o.reduce((x, y) => x + y.due, 0), 0);
   return bar('عليهم فلوس', ar(rows.length) + ' طالب') + `<div class="hero" style="background:linear-gradient(135deg,#e11d48,#f97316);margin-top:4px;padding:18px"><div class="top"><div><p>إجمالي اللي برّه</p><h1 style="font-size:30px">${secret(tot)}</h1></div><div class="wx">💸</div></div></div>
-    ${filterChips(p)}${rows.length ? rows.slice(0, 300).map((r, i) => {
+    ${filterChips(p, 'pfilter', id => S.students.filter(s => (!id || s.gid === id) && owed(s).length).length)}${rows.length ? cntLine(`<b class="bad">⚠️ ${nOf(rows.length, 'طالب', 'طلاب')} عليهم فلوس</b>`, p.f ? esc((grp(p.f) || {}).name || '') : '', secret(tot)) + rows.slice(0, 300).map((r, i) => {
       const g = grp(r.s.gid), t = r.o.reduce((x, y) => x + y.due, 0);
       return `<div class="row" style="animation-delay:${Math.min(i, 12) * 20}ms">${avatar(r.s)}<div class="t" data-go="student" data-id="${r.s.id}"><b>${esc(r.s.name)}</b><small>${esc(g ? g.name : '')} · ${r.o.map(x => MONTHS[+x.k.slice(5) - 1]).join('، ')}</small></div>
-        <b class="bad">${money(t)}</b><button class="ib" data-act="payAll" data-id="${r.s.id}" style="color:#16a34a">${ic('wallet')}</button></div>`;
+        ${contactBtns(r.s, 1)}<b class="bad">${money(t)}</b><button class="ib" data-act="payAll" data-id="${r.s.id}" style="color:#16a34a">${ic('wallet')}</button></div>`;
     }).join('') : empty('🥳', 'مفيش حد عليه فلوس', '<p>كله دافع — عاش يا مستر</p>')}`;
 };
 ACT.payAll = a => {
@@ -158,7 +169,7 @@ SCREENS.board = p => {
   const mk = p.mk || monthKey(today()), rk = ranking(p.f || null, mk), top = rk.slice(0, 3), rest = rk.slice(3, 30), mx = rk.length ? rk[0].st.pts || 1 : 1;
   if (top.length) MOUNT = () => setTimeout(() => { if (cur().s === 'board') { confetti(110); ding(1318); } }, 700);
   const pod = (r, cls, medal) => r ? `<div class="pod ${cls}" data-go="student" data-id="${r.s.id}">${avatar(r.s)}<b>${esc(r.s.name)}</b><div class="st">${medal}<small>${ar(r.st.pts)} نقطة</small></div></div>` : '<div class="pod"></div>';
-  return bar('الأوائل والإحصائيات', monthName(mk)) + brTabs('board') + mnav(mk) + filterChips(p) +
+  return bar('الأوائل والإحصائيات', monthName(mk)) + brTabs('board') + mnav(mk) + filterChips(p, 'pfilter', id => id === (p.f || '') ? rk.length : ranking(id || null, mk).length) +
     (top.length ? `<button class="btn w" style="margin-bottom:4px" data-act="boardImg">${ic('share')} ابعتها صورة على الواتساب 📸</button><div class="podium">${pod(top[1], 'p2', '🥈')}${pod(top[0], 'p1', '🥇')}${pod(top[2], 'p3', '🥉')}</div>` +
       rest.map((r, i) => `<button class="row" style="animation-delay:${i * 25}ms" data-go="student" data-id="${r.s.id}"><b style="width:28px;text-align:center;color:var(--mut)">${ar(i + 4)}</b>${avatar(r.s)}<div class="t"><b>${esc(r.s.name)}${regular(r.s.id, mk) ? ' 🔥' : ''}</b><div class="prog" style="margin-top:6px"><i style="width:${Math.round(r.st.pts / mx * 100)}%"></i></div></div><span class="chip">${ar(r.st.pts)} ن</span></button>`).join('')
       + certSection(p, mk, rk) : empty('🏆', 'لسه مفيش نقاط الشهر ده', '<p>النقاط بتتحسب لوحدها من رموز الحصص</p>'));
@@ -273,20 +284,27 @@ SCREENS.reports = p => {
     <div class="card"><b>الحضور في كل مجموعة</b><div class="bars" style="margin-top:12px">${gAtt.map(({ g, v }) => `<div class="br"><span>${esc(g.name)}</span><div class="prog"><i style="width:${Math.round((v || 0) * 100)}%;background:${gradOf(g)}"></i></div><b>${pct(v)}</b></div>`).join('')}</div></div>
     <div class="card"><b>مستوى التسميع</b><div class="bars" style="margin-top:12px">${[[4, 'ممتاز', '#16a34a'], [3, 'جيد جداً', '#2563eb'], [2, 'متوسط', '#ca8a04'], [1, 'ضعيف', '#ea580c']].map(([k, t, c]) => `<div class="br"><span>${t}</span><div class="prog"><i style="width:${lvT ? Math.round(lv[k] / lvT * 100) : 0}%;background:${c}"></i></div><b>${ar(lv[k])}</b></div>`).join('')}</div></div>
     <div class="sec">محتاجين متابعة 👀 <small>غياب كتير أو مستوى ضعيف</small></div>
-    ${watch.length ? watch.map((r, i) => `<button class="row" style="animation-delay:${i * 25}ms" data-go="student" data-id="${r.s.id}">${avatar(r.s)}<div class="t"><b>${esc(r.s.name)}</b><small>${esc((grp(r.s.gid) || {}).name || '')}</small></div>${r.t.abs ? `<span class="chip" style="background:#ffe4e6;color:#be123c">غاب ${ar(r.t.abs)}</span>` : ''}<span class="chip" style="color:${lvlColor(r.t.lvl)}">${lvlName(r.t.lvl)}</span></button>`).join('') : empty('💪', 'كله تمام الشهر ده')}`;
+    ${watch.length ? watch.map((r, i) => `<div class="row" role="button" style="animation-delay:${i * 25}ms" data-go="student" data-id="${r.s.id}">${avatar(r.s)}<div class="t"><b>${esc(r.s.name)}</b><small>${esc((grp(r.s.gid) || {}).name || '')}${r.t.abs ? ' · <span class="bad">غاب ' + ar(r.t.abs) + '</span>' : ''}</small></div><span class="chip" style="color:${lvlColor(r.t.lvl)}">${lvlName(r.t.lvl)}</span>${contactBtns(r.s, 1)}</div>`).join('') : empty('💪', 'كله تمام الشهر ده')}`;
 };
 
 /* ---------- رسايل الأهالي (واحد ورا التاني) ---------- */
 SCREENS.msgs = p => {
   const type = p.type || 'rep', mk = p.mk || monthKey(today()), date = p.date || today();
-  let list = [], key = '', make = null;
+  let list = [], key = '', make = null, gCnt = null;
   const inG = s => !p.gid || s.gid === p.gid;
-  if (type === 'rep') { key = 'r' + mk; make = s => reportText(s.id, mk); list = S.students.filter(s => inG(s) && S.sessions.some(x => x.marks[s.id] && x.date.startsWith(mk))); }
-  if (type === 'abs') { key = 'a' + date; make = () => ''; list = S.students.filter(s => inG(s) && S.sessions.some(x => x.date === date && x.gid === s.gid && CODE(x.marks[s.id]) && CODE(x.marks[s.id]).att === 'a')); }
-  let exs = [], ex = null; // نتايج الامتحانات
-  if (type === 'exam') { exs = S.sessions.filter(x => inG(x) && x.max && Object.values(x.marks).some(c => CODE(c) && CODE(c).att === 'x')).sort(byDate).reverse(); ex = exs.find(x => x.id === p.xid) || exs[0];
-    if (ex) { p.xid = ex.id; key = 'x' + ex.id; make = s => examText(s.id, ex); list = S.students.filter(s => s.gid === ex.gid && has(ex.scores[s.id])); } }
-  if (type === 'free') { key = 'w' + today(); make = () => ''; list = S.students.filter(inG); }
+  if (type === 'rep') { key = 'r' + mk; make = s => reportText(s.id, mk); list = S.students.filter(s => S.sessions.some(x => x.marks[s.id] && x.date.startsWith(mk))); }
+  if (type === 'abs') { key = 'a' + date; make = () => ''; list = S.students.filter(s => S.sessions.some(x => x.date === date && x.gid === s.gid && CODE(x.marks[s.id]) && CODE(x.marks[s.id]).att === 'a')); }
+  let exs = [], ex = null; // الدرجات: الامتحانات (📝) + أسئلة الشاشة اللي اترفعت من الشيت (🎯)
+  if (type === 'exam') {
+    const allEx = S.sessions.flatMap(x => { const o = []; if (x.max && Object.values(x.marks).some(c => CODE(c) && CODE(c).att === 'x')) o.push({ id: 'x' + x.id, x, q: 0 });
+      if (x.qz && x.qz.max && Object.keys(x.qz.s || {}).length) o.push({ id: 'q' + x.id, x, q: 1 }); return o; }).sort((a, b) => byDate(b.x, a.x));
+    gCnt = id => allEx.filter(e => !id || e.x.gid === id).length; exs = allEx.filter(e => inG(e.x));
+    ex = exs.find(e => e.id === p.xid || e.x.id === p.xid) || exs[0];
+    if (ex) { const x = ex.x; p.xid = ex.id; key = ex.id; make = ex.q ? s => quizText(s.id, x) : s => examText(s.id, x); list = S.students.filter(s => s.gid === x.gid && has(ex.q ? x.qz.s[s.id] : x.scores[s.id])); }
+  }
+  if (type === 'free') { key = 'w' + today(); make = () => ''; list = S.students.slice(); }
+  // العدد جنب كل مجموعة، وبعدين القايمة بتاعة المجموعة المختارة بس
+  if (!gCnt) { const all = list; gCnt = id => all.filter(s => !id || s.gid === id).length; list = all.filter(inG); }
   list.sort(byName);
   // الكلام اللي المستر بيكتبه فوق: بيتضاف لرسالة كل طالب، وفي «للكل» هو الرسالة نفسها، وفي «الغياب» هو الرسالة كلها بالحرف (من غير أي كلام تاني)
   const note = ((S.settings.msgX || {})[type] || '').trim(), base = make;
@@ -298,19 +316,19 @@ SCREENS.msgs = p => {
   const sendLink = s => s.noWa ? smsLink(s.phone, make(s)) : waLink(s.phone, make(s)), nums = new Set(withPhone.map(s => s.phone)).size;
   MOUNT = () => { const t = $('#mTxt'); if (t) t.onchange = () => { S.settings.msgX = S.settings.msgX || {}; S.settings.msgX[type] = t.value; save(); refresh(); }; };
   return bar('رسايل الأهالي', p.gid ? esc((grp(p.gid) || {}).name || '') : 'كل المجموعات') +
-    `<div class="seg" style="margin-bottom:10px">${[['rep', '📋 التقرير'], ['abs', '❌ الغياب'], ['exam', '📝 الامتحان'], ['free', '✍️ للكل']].map(([v, t]) => `<button class="${type === v ? 'on' : ''}" data-act="mtype" data-v="${v}">${t}</button>`).join('')}</div>
+    `<div class="seg" style="margin-bottom:10px">${[['rep', '📋 التقرير'], ['abs', '❌ الغياب'], ['exam', '📝 الدرجات'], ['free', '✍️ للكل']].map(([v, t]) => `<button class="${type === v ? 'on' : ''}" data-act="mtype" data-v="${v}">${t}</button>`).join('')}</div>
     <div class="card mtxt">${type === 'abs' ? `<p class="muted" style="font-size:12.5px;margin:0 0 6px">✍️ دي رسالة الغياب اللي هتروح بالحرف، و{{اسم الطالب}} بيتبدل باسم كل طالب. عدّل فيها اللي تحبه (زي الميعاد) وهتتحفظ.</p>` : ''}<textarea id="mTxt"${type === 'abs' ? ' style="min-height:300px"' : ''} placeholder="${type === 'free' ? 'اكتب الرسالة اللي تروح للكل… واكتب كلمة الاسم مكان اسم الطالب. مثلاً: الاسم عنده امتحان يوم السبت' : type === 'abs' ? 'اكتب رسالة الغياب… واكتب {{اسم الطالب}} مكان اسم الطالب' : 'اكتب كلام يتضاف لرسالة كل طالب (لو حابب)… وكلمة الاسم بتتبدل باسم الطالب'}">${esc(note)}</textarea>
       ${type === 'abs' && note !== ABS_MSG ? `<button class="btn sm g" style="margin-top:8px" data-act="absReset">↩️ رجّع رسالتي الأصلية</button>` : ''}
       ${(type === 'free' || type === 'abs') && nums > 1 ? `<div class="btns" style="margin-top:8px"><button class="btn sm" data-act="allSms">📩 رسالة نصية واحدة للمحددين (${ar(nums)})</button>${type === 'free' ? `<button class="btn sm wa" data-act="freeWa">${ic('chat')} واتساب لقروب</button>` : ''}</div>` : ''}</div>
-    ${type === 'exam' && exs.length ? `<div class="chips">${exs.slice(0, 12).map(x => `<button class="chip ${x === ex ? 'on' : ''}" data-act="mxid" data-v="${x.id}">📝 ${esc((grp(x.gid) || {}).name || '')} · ${ar(pdate(x.date).getDate())}/${ar(pdate(x.date).getMonth() + 1)}</button>`).join('')}</div>` : ''}
+    ${type === 'exam' ? `<div class="chips"><button class="chip up2" data-act="qzSheet">📥 ارفع شيت الدرجات</button>${exs.slice(0, 12).map(e => `<button class="chip ${e === ex ? 'on' : ''}" data-act="mxid" data-v="${e.id}">${e.q ? '🎯' : '📝'} ${esc((grp(e.x.gid) || {}).name || '')} · ${ar(pdate(e.x.date).getDate())}/${ar(pdate(e.x.date).getMonth() + 1)}</button>`).join('')}</div>` : ''}
     ${type === 'rep' ? mnav(mk) : type === 'abs' ? `<div class="mnav"><span class="muted" style="padding:0 10px">يوم الحصة</span><input type="date" id="mDate" value="${date}" style="width:auto;border:0;background:transparent;font-weight:900"></div>` : ''}
-    <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.gid || '') === id ? 'on' : ''}" data-act="mgroup" data-f="${id}">${esc(n)}</button>`).join('')}</div>
+    <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.gid || '') === id ? 'on' : ''}" data-act="mgroup" data-f="${id}">${esc(n)} <small>${ar(gCnt(id))}</small></button>`).join('')}</div>
     ${list.length ? `<div class="card"><div style="display:flex;justify-content:space-between;font-weight:900"><span>اتبعت ${ar(done)} من ${ar(withPhone.length)}</span>${list.length - withPhone.length ? `<span class="muted" style="font-size:13px" data-go="students" data-k="nophone">${ar(list.length - withPhone.length)} من غير رقم ›</span>` : ''}</div><div class="prog" style="margin-top:8px"><i style="width:${withPhone.length ? Math.round(done / withPhone.length * 100) : 0}%"></i></div>
       ${nxt ? `<a class="btn ${nxt.noWa ? '' : 'wa'} w" style="margin-top:12px" href="${sendLink(nxt)}" target="_blank" rel="noopener" data-act="markSent" data-id="${nxt.id}" data-k="${key}">${ic('send')} ابعت لـ ${esc(nxt.name)}${nxt.noWa ? ' (رسالة نصية)' : ''}</a>` : (type === 'free' || type === 'abs') && !note ? '<p class="muted c" style="margin:12px 0 0">✍️ اكتب الرسالة فوق الأول</p>' : '<p class="ok b9 c" style="margin:12px 0 0">🎉 خلصت كل المحددين</p>'}</div>
       <div class="selbar"><button class="chip${off.size ? '' : ' on'}" data-act="mAll">${off.size ? '☐' : '☑'} الكل</button><small class="muted">متحدد ${ar(selL.length)} من ${ar(list.length)} · 📵 = مالوش واتساب (تروحله رسالة نصية)</small></div>` +
       list.map((s, i) => `<div class="row${on(s) ? '' : ' dim'}" style="animation-delay:${Math.min(i, 12) * 20}ms"><button class="ck${on(s) ? ' on' : ''}" data-act="mSel" data-id="${s.id}">${on(s) ? '✓' : ''}</button>${avatar(s)}<div class="t" data-act="previewMsg" data-id="${s.id}"><b>${esc(s.name)}</b><small>${s.phone ? (sent(s) ? '✅ اتبعتت' : s.noWa ? '📩 بتروحله رسالة نصية' : 'دوس هنا تشوف الرسالة') : '⚠️ مفيش رقم'}</small></div>
-        ${s.phone ? `<button class="ib nw${s.noWa ? ' on' : ''}" data-act="noWa" data-id="${s.id}" aria-label="مالوش واتساب">📵</button><a class="ib" style="color:${s.noWa ? '#2563eb' : '#128c7e'}" href="${sendLink(s)}" target="_blank" rel="noopener" data-act="markSent" data-id="${s.id}" data-k="${key}">${ic(s.noWa ? 'sms' : 'chat')}</a>` : ''}</div>`).join('')
-      : empty(type === 'abs' ? '🙌' : '📭', type === 'abs' ? 'مفيش غياب في اليوم ده' : type === 'exam' ? 'مفيش امتحانات متسجل لها درجات' : 'مفيش حصص متسجلة الشهر ده', type === 'exam' ? '<p>في شاشة الحصة: دوس «📝 امتحان» واكتب «الدرجة من» ودرجة كل طالب</p>' : '')}`;
+        ${s.phone ? `${contactBtns(s, 1, 1)}<button class="ib nw${s.noWa ? ' on' : ''}" data-act="noWa" data-id="${s.id}" aria-label="مالوش واتساب">📵</button><a class="ib" style="color:${s.noWa ? '#2563eb' : '#128c7e'}" href="${sendLink(s)}" target="_blank" rel="noopener" data-act="markSent" data-id="${s.id}" data-k="${key}">${ic(s.noWa ? 'sms' : 'chat')}</a>` : ''}</div>`).join('')
+      : empty(type === 'abs' ? '🙌' : '📭', type === 'abs' ? 'مفيش غياب في اليوم ده' : type === 'exam' ? 'مفيش درجات متسجلة لسه' : 'مفيش حصص متسجلة الشهر ده', type === 'exam' ? '<p>ارفع شيت درجات أسئلة الشاشة من «📥 ارفع شيت الدرجات» فوق، أو في شاشة الحصة دوس «📝 امتحان» واكتب الدرجات</p>' : '')}`;
 };
 ACT.mxid = a => { cur().p.xid = a.dataset.v; refresh(); };
 // رسالة نصية واحدة لكل الأرقام بدوسة (الواتساب ما بيسمحش بده)
