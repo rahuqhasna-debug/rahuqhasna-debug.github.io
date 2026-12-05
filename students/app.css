@@ -305,3 +305,6 @@ label.f{display:block;margin:12px 0 6px;font-weight:700;font-size:14px;color:var
 .qzl .row.nf{border-color:rgba(244,63,94,.45);background:rgba(244,63,94,.07)}.qzl select{width:150px;flex:none;padding:6px 8px}
 .cb.mini.v{flex-direction:column;gap:4px}.cb.mini.v .ib{width:30px;height:25px;border-radius:8px}.cb.mini.v .ib svg{width:14px;height:14px}
 #sl .row{gap:9px}#sl .row .pay{padding-inline:8px}
+
+/* دايرة الحرفين بتفتح صفحة الطالب */
+.av.lnk{cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(124,58,237,.35);transition:transform .12s}.av.lnk:active{transform:scale(.9)}
