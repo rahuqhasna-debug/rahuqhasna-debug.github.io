@@ -230,8 +230,13 @@ SCREENS.student = p => {
     <div class="card"><b>حصص ${monthName(mk)}</b><div class="tl" style="margin-top:10px">${t.list.map(({ x }) => `<div class="d">${smallChip(x.marks[st.id])}${ar(pdate(x.date).getDate())}/${ar(pdate(x.date).getMonth() + 1)}</div>`).join('') || '<span class="muted">مفيش حصص متسجلة الشهر ده</span>'}</div></div>
     <div class="sec">💰 الفلوس</div>${moneyCard(st)}<div class="card"><b>سجل الدفع</b><div style="margin-top:10px">${histRows(st)}</div></div>
     <div class="card"><b>📝 ملاحظة لولي الأمر في تقرير ${monthName(mk)}</b><textarea id="mnote" placeholder="مثلاً: محتاج يركّز في الخرائط شوية" style="margin-top:10px;min-height:76px">${esc((st.mnote || {})[mk] || '')}</textarea><small class="muted">بتظهر في آخر تقرير الشهر اللي بيتبعت لولي الأمر</small></div>
-    <div class="btns"><button class="btn wa" data-act="sendReport" data-id="${st.id}" data-mk="${mk}">${ic('send')} ابعت تقرير الشهر</button></div>`;
+    <div class="btns"><button class="btn wa" data-act="sendReport" data-id="${st.id}" data-mk="${mk}">${ic('send')} ابعت تقرير الشهر</button></div>
+    <button class="btn bad w" style="margin-top:26px" data-act="delStuPage" data-id="${st.id}">${ic('trash')} امسح الطالب</button>`;
 };
+// المسح من صفحة الطالب نفسها (نفس التأكيد بتاع شاشة التعديل)
+ACT.delStuPage = a => { const s = stu(a.dataset.id); if (!s) return; ask('🗑️ متأكد تمسح الطالب؟', `هيتمسح <b>«${esc(s.name)}»</b> من البرنامج خالص: حضوره وغيابه ودرجاته وفلوسه وملاحظاته، وربطه بإخواته.<br><br>💰 الفلوس اللي دفعها هتتشال كمان من أرقام «الحساب».<br>☁️ لو مسحته بالغلط تقدر ترجّعه من نسخة الدرايف.`, '🗑️ أيوه امسحه', () => {
+  removeStudent(s); save(); toast('🗑️ اتمسح ' + s.name); ['student', 'record'].includes(cur().s) ? back() : refresh();
+}, true); };
 
 /* ---------- السجل: كل حصص الطالب (حضر إمتى وغاب إمتى ومستواه ودرجاته) ويتبعت لولي الأمر ---------- */
 SCREENS.record = p => {
@@ -272,7 +277,7 @@ function sibsCard(st) {
 ACT.sibAdd = a => {
   const st = stu(a.dataset.id);
   const rows = q => { const n = norm(q), L = S.students.filter(s => s !== st && (!st.fam || s.fam !== st.fam) && (n ? norm(s.name).includes(n) : st.phone && s.phone === st.phone)).sort(byName).slice(0, 8);
-    return L.length ? L.map(s => `<button class="row" data-act="sibPick" data-a="${st.id}" data-b="${s.id}">${avatar(s)}<div class="t"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')}${st.phone && s.phone === st.phone ? ' · نفس رقم ولي الأمر 👍' : ''}</small></div></button>`).join('')
+    return L.length ? L.map(s => `<button class="row" data-act="sibPick" data-a="${st.id}" data-b="${s.id}">${avatar(s, 0, 1)}<div class="t"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')}${st.phone && s.phone === st.phone ? ' · نفس رقم ولي الأمر 👍' : ''}</small></div></button>`).join('')
       : `<p class="muted c">${n ? 'مفيش طالب بالاسم ده' : 'اكتب اسم الأخ أو الأخت'}</p>`; };
   openSheet(`<h3>اربط إخوات ${esc(st.name)}</h3><div class="search">${ic('search')}<input id="sbq" placeholder="اكتب اسم الأخ أو الأخت" autocomplete="off"></div><div id="sbl">${rows('')}</div>`,
     root => { const i = root.querySelector('#sbq'); i.oninput = () => { root.querySelector('#sbl').innerHTML = rows(i.value); }; });
