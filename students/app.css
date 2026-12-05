@@ -285,3 +285,23 @@ label.f{display:block;margin:12px 0 6px;font-weight:700;font-size:14px;color:var
 .dsum>b{display:block;font-weight:900;margin-bottom:8px}.dsum .dl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.dsum .dl span{padding:4px 10px;border-radius:10px;background:var(--line);font-weight:800;font-size:13.5px}
 .sec small a{color:var(--pri);font-weight:800;cursor:pointer}
 @media (min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+
+/* ---------- نسخة ٥: 📞💬 جنب الطالب · العدد على الفلاتر · السجل · شيت الدرجات ---------- */
+[role=button]{cursor:pointer}
+.cb{display:flex;gap:6px;flex:none}
+.cb .ib{width:36px;height:36px;border-radius:12px;color:#7c3aed}.cb .ib svg{width:18px;height:18px}.cb .ib.wa{color:#128c7e}
+.cb.mini{gap:5px}.cb.mini .ib{width:32px;height:32px;border-radius:10px;box-shadow:none;background:rgba(124,58,237,.11)}.cb.mini .ib.wa{background:rgba(37,211,102,.15)}.cb.mini .ib svg{width:16px;height:16px}
+[data-theme=dark] .cb .ib{color:#c4b5fd}[data-theme=dark] .cb .ib.wa{color:#4ade80}
+.chip small{font-size:11.5px;font-weight:900;opacity:.72}.seg button small{font-size:11px;font-weight:900;opacity:.7}
+.cntl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin:2px 4px 10px;font-size:13.5px;font-weight:800;color:var(--mut)}
+.cntl>b{font-weight:900;color:var(--ink)}.cntl>b.bad{color:var(--bad)}.cntl>b.ok{color:var(--ok)}.cntl i{font-style:normal;opacity:.45}
+.recb{flex-direction:column;gap:0;margin:0 0 12px;padding:12px 16px;font-size:17px;background:linear-gradient(135deg,#7c3aed,#db2777)}
+.recb small{font-weight:700;font-size:12.5px;opacity:.92}
+.row.rec{padding:9px 12px}.row.rec .code{min-width:42px;height:34px;font-size:14px;border-radius:11px;flex:none}
+.row.rec .chip{flex:none}
+.abd{border:1.5px solid rgba(225,29,72,.25)}.abd p{margin:6px 0 0;font-size:13.5px;line-height:1.9;color:var(--bad);font-weight:800}
+.stat b small{font-size:14px;color:var(--mut)}
+.qzl{max-height:36vh;overflow:auto;margin-top:12px}.qzl .row{padding:8px 12px}
+.qzl .row.nf{border-color:rgba(244,63,94,.45);background:rgba(244,63,94,.07)}.qzl select{width:150px;flex:none;padding:6px 8px}
+.cb.mini.v{flex-direction:column;gap:4px}.cb.mini.v .ib{width:30px;height:25px;border-radius:8px}.cb.mini.v .ib svg{width:14px;height:14px}
+#sl .row{gap:9px}#sl .row .pay{padding-inline:8px}
