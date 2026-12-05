@@ -156,7 +156,19 @@ const groupStudents = gid => S.students.filter(s => s.gid === gid).sort((a, b) =
 const sessionsOf = (gid, mk) => S.sessions.filter(x => x.gid === gid && (!mk || x.date.startsWith(mk))).sort(byDate);
 const sessionOn = (gid, date) => S.sessions.find(x => x.gid === gid && x.date === date);
 function ensureSession(gid, date) { let x = sessionOn(gid, date); if (!x) { x = { id: uid(), gid, date, marks: {}, scores: {}, late: {}, max: 0, lesson: '', hw: '' }; S.sessions.push(x); } x.late = x.late || {}; return x; }
-function dropEmptySessions() { S.sessions = S.sessions.filter(x => Object.keys(x.marks).length || x.lesson || x.hw); }
+function dropEmptySessions() { S.sessions = S.sessions.filter(x => Object.keys(x.marks).length || x.lesson || x.hw || (x.qz && Object.keys(x.qz.s || {}).length)); }
+// درجة أسئلة الشاشة (من «ارفع الشيت») للطالب في الحصة دي
+const qzOf = (x, sid) => x && x.qz && x.qz.s && has(x.qz.s[sid]) ? { v: +x.qz.s[sid], max: +x.qz.max || 0, t: x.qz.t || 'أسئلة الحصة' } : null;
+// مسح الطالب بكل حاجة تخصه: حضوره ودرجاته وفلوسه وتحصيلاته والرسايل اللي اتعلّمت إنها اتبعتت وربطه بإخواته
+function removeStudent(s) {
+  if (!s) return; const id = s.id;
+  if (s.fam) { const f = s.fam; delete s.fam; const rest = S.students.filter(x => x.fam === f); if (rest.length === 1) delete rest[0].fam; }
+  S.students = S.students.filter(x => x.id !== id);
+  S.pays = S.pays.filter(p => p.sid !== id); S.xpays = S.xpays.filter(x => x.sid !== id);
+  S.sessions.forEach(x => { delete x.marks[id]; delete x.scores[id]; if (x.late) delete x.late[id]; if (x.qz && x.qz.s) delete x.qz.s[id]; });
+  for (const k in S.sent) if (k.endsWith(':' + id)) delete S.sent[k];
+  dropEmptySessions();
+}
 const groupColor = g => PALETTE[(g && g.color || 0) % PALETTE.length];
 const isGroupDay = (g, date) => (g.days || []).includes(dow(date));
 // حصص زيادة: يوم وساعة لمجموعة برّه أيامها العادية
@@ -255,6 +267,7 @@ function reportText(sid, mk) {
   const ss = S.sessions.filter(x => x.marks[sid] && x.date.startsWith(mk)).sort(byDate);
   if (!ss.length) L.push('• لم تُسجّل حصص لهذا الشهر بعد');
   ss.forEach(x => { const k = CODE(x.marks[sid]); let m = k ? k.msg : 'غير محدد'; if (k && k.att === 'x' && x.max && has(x.scores[sid])) m += ' — الدرجة: ' + x.scores[sid] + ' من ' + x.max;
+    const q = qzOf(x, sid); if (q) m += ' — 🎯 ' + q.t + ': ' + q.v + ' من ' + q.max;
     if (x.late && x.late[sid]) m += ' (حضر متأخر ⏰)'; L.push('• ' + fmtSheet(x.date) + (x.lesson ? ' — ' + x.lesson : '') + ': ' + m); });
   const t = stats(sid, mk);
   if (t.n) { // الخلاصة + المستوى اتحسّن ولا لأ
@@ -284,11 +297,35 @@ const NAME_TAG = /\{\{\s*(?:اسم الطالب|اسم الطالبة|الاسم
 // في الرسالة النصية الواحدة للكل: مفيش أسامي، فـ«/ {{اسم الطالب}}» بتتشال
 const noNameTag = t => String(t || '').replace(/\s*\/?\s*\{\{\s*(?:اسم الطالب|اسم الطالبة|الاسم)\s*\}\}/g, '');
 function examRank(x, sid) { const a = Object.values(x.scores).filter(has).map(Number).sort((p, q) => q - p); return has(x.scores[sid]) && a.length ? { r: a.indexOf(+x.scores[sid]) + 1, n: a.length } : null; }
+const praiseLine = pc => pc >= .9 ? 'ممتاز ما شاء الله 🌟' : pc >= .75 ? 'جيد جداً 👏' : pc >= .5 ? 'جيد، ومحتاج مذاكرة أكتر شوية 📖' : 'محتاج متابعة ومذاكرة أكتر في البيت ⚠️';
 function examText(sid, x) {
   const st = stu(sid), sc = +x.scores[sid], pc = x.max ? sc / x.max : 0, rk = examRank(x, sid);
   return ['السلام عليكم ورحمة الله وبركاته', 'نتيجة امتحان ' + S.settings.subject + ' يوم ' + fmtSheet(x.date) + (x.lesson ? ' (' + x.lesson + ')' : ''), 'الطالب/ة: ' + st.name,
-    '📝 الدرجة: ' + sc + ' من ' + x.max + (rk && rk.r <= 10 ? ' — الترتيب: ' + rk.r + ' من ' + rk.n + ' في المجموعة 🏅' : ''),
-    pc >= .9 ? 'ممتاز ما شاء الله 🌟' : pc >= .75 ? 'جيد جداً 👏' : pc >= .5 ? 'جيد، ومحتاج مذاكرة أكتر شوية 📖' : 'محتاج متابعة ومذاكرة أكتر في البيت ⚠️', LINE, S.settings.sign].join('\n');
+    '📝 الدرجة: ' + sc + ' من ' + x.max + (rk && rk.r <= 10 ? ' — الترتيب: ' + rk.r + ' من ' + rk.n + ' في المجموعة 🏅' : ''), praiseLine(pc), LINE, S.settings.sign].join('\n');
+}
+// درجة أسئلة الشاشة (اللي اترفعت من الشيت)
+function quizText(sid, x) {
+  const st = stu(sid), q = qzOf(x, sid), a = Object.values(x.qz.s).filter(has).map(Number).sort((p, r) => r - p), r = a.indexOf(q.v) + 1;
+  return ['السلام عليكم ورحمة الله وبركاته', '🎯 ' + q.t + ' — ' + S.settings.subject + ' يوم ' + fmtSheet(x.date) + (x.lesson ? ' (' + x.lesson + ')' : ''), 'الطالب/ة: ' + st.name,
+    '📝 الدرجة: ' + q.v + ' من ' + q.max + (r && r <= 10 && a.length > 1 ? ' — الترتيب: ' + r + ' من ' + a.length + ' في المجموعة 🏅' : ''), praiseLine(q.max ? q.v / q.max : 0), LINE, S.settings.sign].join('\n');
+}
+// السجل من أول ما بدأ: الخلاصة + كل شهر + أيام الغياب + الدرجات
+function recordText(sid) {
+  const st = stu(sid), t = stats(sid), L = ['السلام عليكم ورحمة الله وبركاته', 'سجل متابعة الطالب/ة: ' + st.name + ' من أول ما بدأ', LINE];
+  if (!t.list.length) L.push('• لم تُسجّل حصص بعد');
+  else {
+    L.push('الخلاصة: حضر ' + t.pres + ' من ' + t.n + (t.n >= 3 && t.n <= 10 ? ' حصص' : ' حصة') +(t.abs ? ' · غاب ' + t.abs : '') + (t.exc ? ' · غاب بعذر ' + t.exc : '') + (t.late ? ' · اتأخر ' + t.late : '') + (t.lvl != null ? ' · المستوى: ' + lvlName(t.lvl) : ''));
+    L.push(LINE, '📅 كل شهر:');
+    [...new Set(t.list.map(r => monthKey(r.x.date)))].forEach(k => { const m = stats(sid, k); L.push('• ' + monthName(k) + ': حضر ' + m.pres + ' من ' + m.n + (m.abs ? ' · غاب ' + m.abs : '') + (m.lvl != null ? ' · المستوى ' + lvlName(m.lvl) : '') + (m.hw != null ? ' · الواجب ' + Math.round(m.hw * 100) + '%' : '')); });
+    const ab = t.list.filter(r => r.k.att === 'a');
+    if (ab.length) L.push(LINE, '❌ أيام الغياب: ' + ab.map(r => fmtSheet(r.x.date)).join('، '));
+    const sc = [];
+    t.list.forEach(({ x, k }) => { if (k.att === 'x' && x.max && has(x.scores[sid])) sc.push('• ' + fmtSheet(x.date) + ' امتحان' + (x.lesson ? ' (' + x.lesson + ')' : '') + ': ' + x.scores[sid] + ' من ' + x.max);
+      const q = qzOf(x, sid); if (q) sc.push('• ' + fmtSheet(x.date) + ' ' + q.t + ': ' + q.v + ' من ' + q.max); });
+    if (sc.length) L.push(LINE, '📝 الدرجات:', ...sc);
+  }
+  L.push(LINE, S.settings.sign);
+  return L.join('\n');
 }
 // الطلاب اللي غابوا آخر n حصص ورا بعض (الغياب بعذر مش محسوب)
 function lastAbsent(n = 2) {
