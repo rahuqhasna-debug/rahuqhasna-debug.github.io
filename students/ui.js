@@ -98,7 +98,8 @@ function confetti(n = 140) {
 
 /* ---------- قطع جاهزة ---------- */
 const bar = (title, sub, right = '') => `<div class="bar"><button class="ib" data-act="back" aria-label="رجوع">${ic('back')}</button><h2>${title}${sub ? `<small>${sub}</small>` : ''}</h2>${right}</div>`;
-function avatar(st, big) { const [a, b] = groupColor(grp(st.gid)); return `<div class="av" style="background:linear-gradient(135deg,${a},${b})${big ? ';width:76px;height:76px;border-radius:26px;font-size:24px;margin:0 auto' : ''}">${esc(initials(st.name))}</div>`; }
+// دايرة الحرفين: الدوسة عليها في أي مكان بتفتح صفحة الطالب (ماعدا الكبيرة اللي في صفحته، وnoLink)
+function avatar(st, big, noLink) { const [a, b] = groupColor(grp(st.gid)); return `<div class="av${big || noLink ? '' : ' lnk'}" ${big || noLink ? '' : `data-go="student" data-id="${st.id}" role="button" aria-label="صفحة ${esc(st.name)}"`} style="background:linear-gradient(135deg,${a},${b})${big ? ';width:76px;height:76px;border-radius:26px;font-size:24px;margin:0 auto' : ''}">${esc(initials(st.name))}</div>`; }
 const gradOf = g => { const [a, b] = groupColor(g); return `linear-gradient(135deg,${a},${b})`; };
 function ring(v, size = 54, col = '#fff', track = 'rgba(255,255,255,.25)', label) {
   const r = size / 2 - 5, C = 2 * Math.PI * r, off = C * (1 - Math.max(0, Math.min(1, v || 0)));
