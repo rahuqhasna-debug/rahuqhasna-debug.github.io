@@ -116,6 +116,12 @@ ACT.mprev = () => { const p = cur().p; p.mk = addMonth(p.mk || monthKey(today())
 ACT.mnext = () => { const p = cur().p; p.mk = addMonth(p.mk || monthKey(today()), 1); refresh(); };
 const empty = (emo, t, s) => `<div class="empty"><div>${emo}</div><b>${t}</b>${s || ''}</div>`;
 const money = n => ar(n) + ' ج';
+// 📞 و💬 جنب الطالب في أي قايمة: بيفتحوا الاتصال أو شات الواتس على طول، من غير ما يفتحوا صفحة الطالب
+// (data-act="link" عشان الدوسة ما توصلش للصف نفسه، واللينك يشتغل عادي)
+const contactBtns = (s, mini, noWa) => s && s.phone ? `<span class="cb${mini ? ' mini' : ''}${mini === 2 ? ' v' : ''}"><a class="ib" href="tel:+${s.phone}" data-act="link" aria-label="اتصال">${ic('phone')}</a>${noWa ? '' : `<a class="ib wa" href="https://wa.me/${s.phone}" target="_blank" rel="noopener" data-act="link" aria-label="واتساب">${ic('chat')}</a>`}</span>` : '';
+ACT.link = () => {};
+// سطر العدد فوق أي قايمة متفلترة
+const cntLine = (...parts) => `<p class="cntl">${parts.filter(Boolean).join('<i>·</i>')}</p>`;
 const nOf = (n, one, few) => ar(n) + ' ' + (n >= 3 && n <= 10 ? few : one); // ٤ طلاب · ١٥ طالب
 // البنات في قسم والولاد في قسم (لو المجموعة فيها الاتنين)
 function sexSplit(list, row, get = x => x) {
@@ -192,7 +198,7 @@ SCREENS.home = () => {
     <p class="c muted" style="font-size:12.5px;margin-top:28px">🔒 كل البيانات محفوظة على الموبايل ده بس · شغال من غير نت</p>`;
 };
 ACT.absSheet = () => openSheet(`<h3>📵 غابوا آخر حصتين ورا بعض</h3><p class="muted" style="margin-top:0">اطمّن عليهم أو كلّم ولي الأمر</p>` + lastAbsent(2).map(({ s, dates }) =>
-  `<div class="row">${avatar(s)}<div class="t" data-go="student" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')} · ${dates.map(d => ar(pdate(d).getDate()) + '/' + ar(pdate(d).getMonth() + 1)).join(' و ')}</small></div>${s.phone ? `<a class="ib" href="tel:+${s.phone}">${ic('phone')}</a><a class="ib" style="color:#128c7e" href="https://wa.me/${s.phone}" target="_blank" rel="noopener">${ic('chat')}</a>` : ''}</div>`).join(''));
+  `<div class="row">${avatar(s)}<div class="t" data-go="student" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')} · ${dates.map(d => ar(pdate(d).getDate()) + '/' + ar(pdate(d).getMonth() + 1)).join(' و ')}</small></div>${contactBtns(s)}</div>`).join(''));
 function welcome() {
   return `<div style="min-height:92vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px">
     <div style="width:120px;height:120px;margin:0 auto;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 24px 48px -18px rgba(162,28,175,.8);animation:pop .7s both"><img src="icon-512.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>
