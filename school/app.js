@@ -86,6 +86,12 @@
   function lessonUrl(name) {
     return new URL('lessons/' + encodeURIComponent(name), location.href).href;
   }
+  var UNITS = { 1: '🧭 الوحدة الأولى: اتجاهاتنا ترسم خطواتنا', 2: '🏙️ الوحدة الثانية: مدينتنا وحياتنا اليومية', 3: '🌍 الوحدة الثالثة' };
+  // اسم الملف: «١.٢ عنوان الدرس.html» ← رقم الوحدة ثم رقم الدرس
+  function parseName(name) {
+    var m = name.match(/^(\d+)\.(\d+)\s+(.+?)\.html?$/i);
+    return m ? { u: +m[1], n: +m[2], t: m[3].replace(/_/g, ' ') } : null;
+  }
   function setStatus(t) { $('status').textContent = t || ''; }
 
   function render() {
@@ -95,10 +101,16 @@
       box.appendChild(el('div', 'empty', 'لسه مفيش دروس. دوس «تحديث الدروس» وإنت معاك نت.'));
       return;
     }
+    var lastU = null;
     list.forEach(function (l, i) {
+      var pr = parseName(l.name), gu = pr ? pr.u : 0;
+      if (gu !== lastU) {
+        lastU = gu;
+        box.appendChild(el('div', 'unit', gu ? (UNITS[gu] || ('الوحدة ' + gu)) : '📚 دروس تانية'));
+      }
       var b = el('button', 'lesson' + (l.ok ? '' : ' wait'));
-      b.appendChild(el('span', 'num', String(i + 1)));
-      b.appendChild(el('span', 'lt', title(l.name)));
+      b.appendChild(el('span', 'num', pr ? String(pr.n) : String(i + 1)));
+      b.appendChild(el('span', 'lt', pr ? pr.t : title(l.name)));
       b.appendChild(el('span', 'tag', l.ok ? '✔ جاهز بدون نت' : '⬇ لسه ماتنزلش'));
       b.onclick = function () { openLesson(l); };
       box.appendChild(b);
@@ -113,7 +125,7 @@
   var viewing = false;
   function openLesson(l) {
     if (!l.ok && !navigator.onLine) { setStatus('الدرس ده لسه ماتنزلش. افتح النت ودوس «تحديث الدروس».'); return; }
-    $('vtitle').textContent = title(l.name);
+    var pn = parseName(l.name); $('vtitle').textContent = pn ? pn.t : title(l.name);
     frameGo(lessonUrl(l.name));
     $('viewer').classList.remove('hide');
     if (!viewing) { viewing = true; history.pushState({ lesson: 1 }, ''); }
@@ -163,7 +175,12 @@
     list.forEach(function (l) { old[l.name] = l; });
     return Promise.all([fetchList(), caches.open(CACHE)]).then(function (res) {
       remote = res[0]; cache = res[1];
-      remote.sort(function (a, b) { return a.name.localeCompare(b.name, 'ar', { numeric: true }); });
+      remote.sort(function (a, b) {
+        var pa = parseName(a.name), pb = parseName(b.name);
+        if (pa && pb) return pa.u - pb.u || pa.n - pb.n;
+        if (pa) return -1; if (pb) return 1;
+        return a.name.localeCompare(b.name, 'ar', { numeric: true });
+      });
       var todo = [], fail = 0, done = 0;
       // نتأكد إن الدرس لسه محفوظ فعلًا (برامج تانية على نفس الموقع ممكن تمسح المحفوظ)
       return Promise.all(remote.map(function (r) {
