@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>تحدي الحشائش والنظم الصحراوية</title>
+<style>
+:root{--bg:#e9f0ef;--card:#fff;--ink:#14282b;--line:#cbd9d6;--a:#1f63d1;--b:#a85f00;--ok:#238a52;--no:#c93a35;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1d;--card:#182a2e;--ink:#eaf2f0;--line:#2e4a4f;--a:#5b9bff;--b:#f0a63a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a1d;--card:#182a2e;--ink:#eaf2f0;--line:#2e4a4f;--a:#5b9bff;--b:#f0a63a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,Arial,sans-serif}
+h1{margin:0;padding:12px;text-align:center;font-size:22px;font-weight:900}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px 10px}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.panel{--c:var(--a);position:relative;overflow:hidden;background:var(--card);border:4px solid var(--c);border-radius:18px;padding:14px;min-height:430px}
+.panel.B{--c:var(--b)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.name{font-weight:900;font-size:18px;color:var(--c)}.hint{font-size:13px;opacity:.8}
+.score{font-size:34px;font-weight:900;color:var(--c);line-height:1}
+.bar{height:9px;background:var(--line);border-radius:9px;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--c);border-radius:9px;transition:width .4s}
+.q{font-size:20px;line-height:1.7;font-weight:700;min-height:90px;margin:8px 0}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:right;padding:11px;margin:7px 0;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.opt:focus-visible{outline:3px solid var(--c)}
+.B .opt{cursor:default}
+.opt b{background:var(--c);color:#fff;border-radius:8px;min-width:28px;height:28px;display:grid;place-items:center}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.no{background:var(--no);color:#fff;border-color:var(--no)}
+.msg{min-height:34px;margin-top:8px;text-align:center;font-weight:900;font-size:18px}
+.shake{animation:sh .45s}@keyframes sh{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+.glow{animation:gl .7s}@keyframes gl{50%{box-shadow:0 0 0 10px var(--ok)}}
+.p{position:absolute;font-size:26px;pointer-events:none;animation:fl 1.3s forwards}@keyframes fl{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+.ov{position:fixed;inset:0;background:rgba(8,18,20,.9);display:grid;place-items:center;z-index:9;text-align:center;color:#fff;padding:20px}
+.ov div{max-width:560px}.ov h2{font-size:30px;margin:0 0 10px}.ov p{font-size:18px;line-height:1.8}
+.ov button{font:inherit;font-size:20px;font-weight:900;padding:12px 30px;border:0;border-radius:14px;background:#f0b429;color:#14282b;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.shake,.glow,.p{animation:none}}
+</style></head><body>
+<h1>🌿 تحدي الحشائش والنظم الصحراوية 🏜️</h1>
+<div class="split" id="sp"></div>
+<div class="ov" id="ov"><div><h2>جاهزين للتحدي؟</h2><p>الشاشة مقسومة نصين، ولكل مجموعة أسئلتها الخاصة.<br>🖱️ المجموعة أ تجاوب بالماوس.<br>⌨️ المجموعة ب تجاوب بأزرار الكيبورد 1 و2 و3 و4.<br>كل إجابة صح = 10 نقاط، و3 إجابات صح ورا بعض تكسّبكم 5 نقاط زيادة.</p><button id="go">ابدأ التحدي 🚀</button></div></div>
+<script>
+const SF=["صواب","خطأ"];
+const A=[
+["أيّ النظم التالية لا يقع في قارة أوروبا؟","حشائش السافانا","حشائش الإستبس","حشائش التندرا","الصحراري المعتدلة"],
+["يُعَد طائر الترمجان أحد الطيور المنتشرة في نظام:","الحشائش الباردة","الحشائش الحارة","الحشائش المعتدلة","الصحراري الباردة"],
+["يقع نظام الحشائش الحارة في آسيا في دولتي:","الهند وباكستان","الصين وروسيا","اليابان والهند","روسيا وباكستان"],
+["صواب أم خطأ: يختفي نظام الحشائش الحارة من قارة أوروبا.","صواب","خطأ"],
+["صواب أم خطأ: يفتقر نظام السافانا في آسيا إلى الحيوانات آكلة اللحوم.","خطأ","صواب"],
+["صواب أم خطأ: تتميز الصحراري المعتدلة بالتربة الخصبة الصالحة للزراعة.","خطأ","صواب"],
+["بم تفسر: اختلاف الخصائص النباتية للحشائش الحارة بآسيا عن مثيلتها في إفريقيا؟","لأن كمية الأمطار في آسيا أكبر من إفريقيا","لأن آسيا أقرب إلى القطب الشمالي","لأن تربة آسيا قطبية متجمدة","بسبب انخفاض الحرارة طوال العام"],
+["بم تفسر: قصر جذور النباتات في نظام التندرا؟","لأن الجليد يذوب في الطبقة السطحية فقط وتبقى السفلى متجمدة","لأن التربة رملية خشنة","لأن الأمطار غزيرة جداً","لأن الحرارة مرتفعة طوال العام"],
+["ما نتيجة انخفاض درجات الحرارة طوال العام في تربة التندرا؟","تراكم المواد العضوية غير المتحللة وبطء التحلل","زيادة خصوبة التربة","كثرة الأمطار","نمو الغابات الكثيفة"],
+["ما نتيجة قيام الإنسان بالأنشطة الاقتصادية في الحشائش الباردة؟","تلوث البيئة وتهديد الحياة البرية","زيادة الأمطار","زيادة حيوانات الرنة","زيادة خصوبة التربة"],
+["ما العلاقة بين مظاهر السطح ومناخ الصحراري المعتدلة؟","وقوعها خلف السلاسل الجبلية يمنع وصول الأمطار الموسمية","السهول المنبسطة تجلب لها الأمطار الغزيرة","الجليد على سطحها يرفع حرارتها","قربها من خط الاستواء يزيد أمطارها"],
+["ماذا يحدث لو انخفضت كمية الأمطار الساقطة على السافانا في آسيا؟","سيقل طول الأشجار وكثافتها","ستتعمق جذور النباتات","ستزداد كثافة الغابات","ستتحول إلى تندرا"],
+["دلّ على صحة العبارة: تتنوع الحياة البرية في الحشائش الحارة بآسيا.","وجود الظباء والأبقار والطاووس الهندي والنمور","وجود الدببة القطبية والذئاب فقط","وجود الجمال والجاموس البري فقط","وجود الرنة وطائر الترمجان فقط"],
+["يمر بنظام حشائش الإستبس طريق تجاري قديم هو:","طريق الحرير","طريق التوابل","طريق الحج","طريق الملح"],
+["يقترب نظام الصحراري المعتدلة من بحر:","قزوين","العرب","الشمال","الصين"]
+];
+const B=[
+["يقع بقارتي آسيا وأوروبا أكبر نطاق في العالم من نظام:","الحشائش المعتدلة","الحشائش الحارة","الحشائش الباردة","الصحراري الحار"],
+["تتنوع الحيوانات التي تعيش في حشائش السافانا، ومنها:","النمور","الرنة","الدب القطبي","الجاموس البري"],
+["تقع صحراء جوبي شمال دولة:","الصين","روسيا","الهند","باكستان"],
+["صواب أم خطأ: ينعدم وجود نظام الصحراري الحار بقارة أوروبا.","صواب","خطأ"],
+["صواب أم خطأ: يخلو نظام حشائش التندرا من النباتات بسبب قسوة الظروف.","خطأ","صواب"],
+["صواب أم خطأ: يتسم مناخ الصحراري الباردة بالبرودة الشديدة طوال العام.","خطأ","صواب"],
+["بم تفسر: اختفاء نظامي السافانا والصحراري الحار من قارة أوروبا؟","بسبب موقعها الفلكي","لأنها دائمة التجمد","بسبب كثرة الصحاري بها","بسبب غزارة الأمطار الاستوائية"],
+["بم تفسر: قلة الأمطار في نظام الصحراري المعتدلة؟","لأنها تقع خلف سلاسل جبلية تمنع وصول الأمطار الموسمية","لأنها تقع عند خط الاستواء","لأنها قريبة من البحر","لأن حرارتها منخفضة طوال العام"],
+["ما نتيجة تجمد الطبقات السفلى في تربة التندرا بشكل دائم؟","عدم تعمق الجذور فتصبح سطحية وقصيرة","زيادة طول الأشجار","غزارة الأمطار","ارتفاع الحرارة"],
+["ما نتيجة النمو العمراني والرعي الجائر في الحشائش الحارة؟","تهديد الحياة البرية وتحول الأراضي للزراعة","زيادة التنوع الحيوي","كثرة الأمطار","اختفاء الأنشطة البشرية"],
+["ما العلاقة بين انخفاض درجات الحرارة والتربة في التندرا؟","الانخفاض يؤدي إلى تراكم المواد غير المتحللة وبطء التحلل","الانخفاض يزيد خصوبة التربة","الانخفاض يزيد غزارة الأمطار","لا علاقة بينهما"],
+["ماذا يحدث لو كان الصحراري المعتدلة بعيدًا عن السلاسل الجبلية؟","ستسقط عليه كميات كبيرة من الأمطار","سيزداد جفافه","ستتجمد تربته","سيصبح بارداً طوال العام"],
+["دلّ على صحة العبارة: تتنوع النباتات الطبيعية في الصحراري المعتدلة.","انتشار أشجار السدر وحشائش الشيح","انتشار الأشجار الضخمة الكثيفة فقط","انتشار الطحالب فقط","انتشار حشائش التندرا فقط"],
+["نظام بيئي يتركز بشكل رئيسي في شبه الجزيرة العربية:","الصحراري الحار","الصحراري البارد","التندرا","السافانا"],
+["تقع حشائش التندرا بوسط آسيا فوق:","هضبة التبت","هضبة الدكن","جبال الألب","هضبة إيران"]
+];
+const G=["أحسنت يا بطل! 🌟","ممتاز! كمّل كده 🔥","إجابة جامدة! 👏","برافو عليك! 🎉","عبقري! 🧠","الله عليك! 💪"];
+const W=["غلط! ركّز شوية يا بطل 😅","لا لا لا! ده مش كده 🙈","إيه ده؟! المذاكرة فين؟ 📚😜","قريب بس غلط… الدرس مستنيك! ⏰","يا خسارة! كده هتضيّعوا الفوز 😬","هو إنت مذاكرت ولا لأ؟ 🤨"];
+const R=a=>a[Math.random()*a.length|0],sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+let AC;const S=[{q:A,n:"المجموعة أ",ic:"🖱️",h:"تجاوب بالماوس"},{q:B,n:"المجموعة ب",ic:"⌨️",h:"تجاوب بأزرار 1 2 3 4"}];
+function tone(f,d,t=0,ty="sine",v=.16){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}
+const sfx={ok(){[523,659,784,1047].forEach((f,k)=>tone(f,.18,k*.08))},no(){tone(190,.4,0,"sawtooth",.18);tone(140,.4,.12,"sawtooth",.18)},win(){[523,659,784,1047,784,1047,1319].forEach((f,k)=>tone(f,.25,k*.13))}};
+const sp=document.getElementById("sp");
+S.forEach((s,k)=>{s.sc=0;s.st=0;s.i=0;s.lock=1;s.el=document.createElement("section");s.el.className="panel "+"AB"[k];
+s.el.innerHTML=`<div class="top"><div><div class="name">${s.ic} ${s.n}</div><div class="hint">${s.h}</div></div><div class="score">0</div></div><div class="bar"><i></i></div><div class="q"></div><div class="opts"></div><div class="msg"></div>`;sp.appendChild(s.el)});
+function $(s,c){return s.el.querySelector(c)}
+function show(k){const s=S[k];if(s.i>=s.q.length){s.done=(Date.now()-s.t0)/1000;$(s,".q").textContent="🏁 خلّصتوا كل أسئلتكم!";$(s,".opts").innerHTML="";$(s,".msg").textContent="استنوا المجموعة التانية تخلّص...";$(s,".bar i").style.width="100%";if(S.every(x=>x.done))end();return}
+const d=s.q[s.i],r=d[1];let o=d.length==3?SF.slice():sh(d.slice(1));s.ans=o.indexOf(r);s.lock=0;
+$(s,".q").textContent=`(${s.i+1}/${s.q.length}) ${d[0]}`;$(s,".bar i").style.width=s.i/s.q.length*100+"%";$(s,".msg").textContent="";
+const c=$(s,".opts");c.innerHTML="";o.forEach((t,j)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=`<b>${j+1}</b><span>${t}</span>`;if(k==0)b.onclick=()=>pick(0,j);else b.tabIndex=-1;c.appendChild(b)})}
+function burst(s,em){for(let i=0;i<16;i++){const p=document.createElement("span");p.className="p";p.textContent=R(em);p.style.left="50%";p.style.top="45%";p.style.setProperty("--x",(Math.random()*500-250)+"px");p.style.setProperty("--y",(Math.random()*400-250)+"px");s.el.appendChild(p);setTimeout(()=>p.remove(),1400)}}
+function pick(k,j){const s=S[k];const bs=s.el.querySelectorAll(".opt");if(s.lock||!bs[j])return;s.lock=1;const ok=j==s.ans;
+bs[s.ans].classList.add("ok");if(!ok)bs[j].classList.add("no");
+if(ok){s.st++;let p=10+(s.st>=3?5:0);s.sc+=p;$(s,".score").textContent=s.sc;$(s,".msg").style.color="var(--ok)";$(s,".msg").textContent=(s.st>=3?`🔥 ${s.st} ورا بعض! +${p} نقطة — `:"")+R(G);sfx.ok();burst(s,["🎉","⭐","✨","🌟"]);s.el.classList.remove("glow");void s.el.offsetWidth;s.el.classList.add("glow")}
+else{s.st=0;$(s,".msg").style.color="var(--no)";$(s,".msg").textContent=R(W);sfx.no();burst(s,["💥","😅","❌"]);s.el.classList.remove("shake");void s.el.offsetWidth;s.el.classList.add("shake")}
+setTimeout(()=>{s.i++;show(k)},ok?1500:2300)}
+document.addEventListener("keydown",e=>{const j="1234".indexOf(e.key.replace(/[١-٤]/,m=>"١٢٣٤".indexOf(m)+1));if(j>=0&&started)pick(1,j)});
+let started=0;
+document.getElementById("go").onclick=()=>{AC=new(window.AudioContext||window.webkitAudioContext)();started=1;document.getElementById("ov").style.display="none";S.forEach((s,k)=>{s.t0=Date.now();show(k)})};
+function end(){const [a,b]=S,t=x=>Math.round(x.done)+" ثانية";let w;if(a.sc!=b.sc)w=a.sc>b.sc?a:b;else if(Math.round(a.done)!=Math.round(b.done))w=a.done<b.done?a:b;
+const ov=document.getElementById("ov");ov.style.display="grid";sfx.win();
+ov.innerHTML=`<div><h2>${w?"🏆 الفائزة: "+w.n+"!":"🤝 تعادل!"}</h2><p>${a.n}: ${a.sc} نقطة في ${t(a)}<br>${b.n}: ${b.sc} نقطة في ${t(b)}</p><p>${w?(a.sc==b.sc?"تعادلتوا في النقاط، والأسرع كسبت! ⚡":"مبروك للفايزين، وللتانيين: المرة الجاية بإذن الله! 💪"):"مستوى واحد بالظبط! 👏"}</p><button onclick="location.reload()">نلعب تاني 🔄</button></div>`;
+const sd=w||a;for(let i=0;i<3;i++)setTimeout(()=>burst(sd,["🎉","🏆","⭐"]),i*500)}
+</script></body></html>
