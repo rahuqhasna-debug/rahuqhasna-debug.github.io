@@ -335,8 +335,16 @@
 
   /* ---------- القفل: رقم سري لكل جهاز ----------
      كود الجهاز عشوائي ومحفوظ في الموبايل (لو التطبيق اتمسح أو اتثبت على موبايل تاني = كود جديد).
-     مستر شريف من تطبيق الإدارة بيطلّع رقم سري ويسجّل في devices.json بصمة (الصف + كود الجهاز + الرقم).
-     التطبيق بيتفتح لو البصمة موجودة؛ ولو اتشالت (إلغاء) بيتقفل أول ما يتفتح بالنت. */
+     الرقم السري (٦ أرقام) بيتحسب من (الصف + كود الجهاز + سر التطبيق) — نفس الحساب في تطبيق الإدارة،
+     فمستر شريف بيطلّعه في لحظتها من غير نت ومن غير أي تسجيل، والتطبيق بيتأكد منه في الموبايل نفسه.
+     الإلغاء: تطبيق الإدارة بيحط بصمة الجهاز في devices.json (revoked) والتطبيق بيتقفل أول ما يتفتح بالنت. */
+  var SECRET = '98ccb47d862b6330ee502f321e9002fe';
+  function hmacCode(dev) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+      .then(function (k) { return crypto.subtle.sign('HMAC', k, enc.encode(G + ':' + dev)); })
+      .then(function (sig) { return String(100000 + new DataView(sig).getUint32(0) % 900000); });
+  }
   function deviceId() {
     var d = null;
     try { d = localStorage.getItem('school-device'); } catch (e) {}
@@ -354,26 +362,31 @@
       return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 32);
     });
   }
-  function fetchKeys() {
+  // قائمة الأجهزة الملغية (بصمة الصف + كود الجهاز) — من النت دايمًا
+  function fetchRevoked() {
     var path = ROOT + '/' + G + '/devices.json';
-    var parse = function (r) { if (r.status === 404) return { keys: [] }; if (!r.ok) throw new Error('keys'); return r.json(); };
+    var parse = function (r) { if (r.status === 404) return {}; if (!r.ok) throw new Error('keys'); return r.json(); };
     return fetch(API + path + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } })
       .then(parse)
       .catch(function () { return fetch('devices.json?t=' + Date.now(), { cache: 'no-store' }).then(parse); })
-      .then(function (j) { return (j && j.keys) || []; });
+      .then(function (j) { return (j && j.revoked) || []; });
   }
-  function digits(s) {
+  function devKey() { return sha(G + ':' + DEV); }  function digits(s) {
     return String(s).replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
       .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); }).replace(/\D/g, '');
   }
 
   var DEV = deviceId();
   var act = load('act', null);
+  if (act && act.d !== DEV) act = null;   // تفعيل قديم أو لجهاز تاني
+  var tries = 0, lockUntil = 0;
 
   function lockMsg(t) { $('lockMsg').textContent = t || ''; }
   function setWa() {
     var name = $('sname').value.trim();
-    var txt = 'السلام عليكم يا مستر شريف' + (name ? '، أنا ' + name : '') + '\nعايز رقم سري لتطبيق ' + info[0] + '\nكود جهازي: ' + DEV;
+    var link = 'https://' + OWNER + '.github.io/' + ROOT + '/admin/#g=' + G + '&d=' + DEV + (name ? '&n=' + encodeURIComponent(name) : '');
+    var txt = 'السلام عليكم يا مستر شريف' + (name ? '، أنا ' + name : '') + '\nعايز رقم سري لتطبيق ' + info[0] + '\nكود جهازي: ' + DEV +
+      '\n\n(لمستر شريف: افتح اللينك ده يطلعلك الرقم على طول)\n' + link;
     $('waBtn').href = 'https://wa.me/' + TEACHER_WA + '?text=' + encodeURIComponent(txt);
   }
   function showLock(msg) {
@@ -392,29 +405,33 @@
   $('actBtn').onclick = function () {
     var c = digits($('code').value);
     if (c.length !== 6) { lockMsg('الرقم السري ٦ أرقام. اكتبه زي ما مستر شريف بعته.'); return; }
-    if (!navigator.onLine) { lockMsg('محتاج نت أول مرة بس عشان التطبيق يتأكد من الرقم.'); return; }
+    if (Date.now() < lockUntil) { lockMsg('جرّبت غلط كتير. استنى دقيقة وجرّب تاني.'); return; }
     $('actBtn').disabled = true;
     lockMsg('جاري التأكد من الرقم…');
-    sha(G + ':' + DEV + ':' + c).then(function (h) {
-      return fetchKeys().then(function (keys) {
-        if (keys.indexOf(h) >= 0) {
-          act = { h: h, t: Date.now() };
-          save('act', act);
-          $('code').value = '';
-          lockMsg('');
-          unlock();
-        } else {
-          lockMsg('الرقم ده مش لجهازك أو لسه ماتسجلش. اتأكد منه، أو استنى دقيقتين وجرّب تاني.');
-        }
+    hmacCode(DEV).then(function (exp) {
+      if (c !== exp) {
+        if (++tries >= 5) { tries = 0; lockUntil = Date.now() + 60000; lockMsg('جرّبت غلط كتير. استنى دقيقة وجرّب تاني.'); }
+        else lockMsg('الرقم ده مش لجهازك. الرقم بيشتغل على الكود اللي مكتوب فوق (' + DEV + ') بس. اتأكد إن مستر شريف بعتلك رقم الكود ده بالذات.');
+        return;
+      }
+      // لو فيه نت نتأكد إن الجهاز مش ملغي (لو النت ضعيف بنسمح، الأهم إنه يشتغل)
+      return Promise.all([devKey(), navigator.onLine ? fetchRevoked().catch(function () { return []; }) : []]).then(function (r) {
+        if (r[1].indexOf(r[0]) >= 0) { lockMsg('مستر شريف لغى الرقم السري ده. كلّمه عشان يبعتلك رقم جديد.'); return; }
+        act = { d: DEV, t: Date.now() };
+        save('act', act);
+        tries = 0;
+        $('code').value = '';
+        lockMsg('');
+        unlock();
       });
     }).catch(function () {
-      lockMsg('مقدرتش أتأكد دلوقتي. اتأكد إن النت شغال وجرّب تاني.');
+      lockMsg('حصلت مشكلة. جرّب تاني.');
     }).then(function () { $('actBtn').disabled = false; });
   };
   function recheck() {
     if (!act || !navigator.onLine) return;
-    fetchKeys().then(function (keys) {
-      if (keys.indexOf(act.h) < 0) {
+    Promise.all([devKey(), fetchRevoked()]).then(function (r) {
+      if (r[1].indexOf(r[0]) >= 0) {
         act = null;
         save('act', null);
         closeLesson();
@@ -422,7 +439,6 @@
       }
     }).catch(function () {});
   }
-
   /* ---------- تشغيل ---------- */
   render();
   if (window.caches && list.length) {
