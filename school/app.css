@@ -45,3 +45,5 @@ textarea { display: block; width: 100%; margin: 10px 0; padding: 12px; border: 1
 .warn { background: #fef9c3; border: 1px solid #fde68a; border-radius: 12px; padding: 10px; font-size: 14px; color: #713f12 !important; }
 .btn.wa { background: #16a34a; text-decoration: none; margin: 6px 0 4px; }
 .lockbox .btn { margin-top: 8px; }
+
+.unit { font-size: 18px; font-weight: 800; color: #fff; background: linear-gradient(135deg,#7b2ff7,#e6399b); border-radius: 14px; padding: 10px 14px; margin: 16px 0 10px; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
