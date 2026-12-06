@@ -237,10 +237,13 @@ SCREENS.settings = () => {
     <button class="row up" data-act="timesSheet"><div class="av" style="background:linear-gradient(135deg,#34d399,#047857)">⏰</div><div class="t"><b>مواعيد المجموعات</b><small>الأيام والساعة لكل مجموعة</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-act="pinReset"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>الرقم السري للحسابات</b><small>${s.pin ? 'متحطّ · دوس تغيّره' : 'لسه ما اتحطّش'}</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-go="codes"><div class="av" style="background:linear-gradient(135deg,#e879f9,#a21caf)">${icS('tag')}</div><div class="t"><b>دليل الرموز</b><small>معنى كل رمز ونقطه ورسالته لولي الأمر</small></div><span class="chev">${ic('next')}</span></button>
+    <button class="row up" data-act="schoolApp"><div class="av" style="background:linear-gradient(135deg,#2dd4bf,#0f766e)">📚</div><div class="t"><b>تطبيق الطلبة «مستر شريف»</b><small>ابعت للطالب لينك الدروس ورقمه السري من أسمائهم هنا</small></div><span class="chev">${ic('next')}</span></button>
     <div class="card up"><b>الشكل</b><select data-set="theme" style="margin-top:10px"><option value="auto" ${s.theme === 'auto' ? 'selected' : ''}>تلقائي مع الموبايل</option><option value="light" ${s.theme === 'light' ? 'selected' : ''}>فاتح ☀️</option><option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>غامق 🌙</option></select></div>
     ${tg('sound', '🔔 أصوات خفيفة مع التسجيل')}    <button class="btn bad w" style="margin-top:16px" data-act="wipe">${ic('trash')} مسح كل البيانات</button>
     <p class="muted c" style="font-size:12.5px;margin-top:18px">طلابي · نسخة ٥ · شغال من غير نت 💜</p>`;
 };
+// تطبيق الطلبة (دروس + اسأل مستر شريف): تطبيق الإدارة بيقرا أسماء وأرقام الطلبة من هنا (نفس الموقع ← نفس تخزين الموبايل)
+ACT.schoolApp = () => { window.open('../school/admin/', '_blank'); };
 // تغيير الرقم السري: لازم الأول تكون فاتح بالرقم القديم
 ACT.pinReset = () => { if (S.settings.pin && !unlocked()) { toast('اكتب الرقم القديم الأول'); return ACT.unlock(); } delete S.settings.pin; save(); ACT.unlock(); };
 ACT.wipe = () => {
