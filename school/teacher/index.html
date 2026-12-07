@@ -177,8 +177,8 @@ function detail(s) {
     call({ a: 'del', g: grade, d: s.d }, function (j) { if (j && j.ok) load(); else alert('ما اتمسحش. اتأكد من النت.'); });
   };
 }
-function top(on) { return '<div class="row"><button class="tabb' + (on === 's' ? ' on' : '') + '" id="ts">👨‍🎓 الطلاب</button><button class="tabb' + (on === 'x' ? ' on' : '') + '" id="tx">📝 الامتحانات والواجب</button><button class="tabb' + (on === 'n' ? ' on' : '') + '" id="tn">📣 الحصة الجاية</button><button class="tabb' + (on === 'p' ? ' on' : '') + '" id="tp">👨‍👩‍👦 أولياء الأمور</button></div>'; }
-function wireTop() { document.getElementById('ts').onclick = load; document.getElementById('tx').onclick = examsHome; document.getElementById('tn').onclick = newsHome; document.getElementById('tp').onclick = parentsHome; }
+function top(on) { return '<div class="row"><button class="tabb' + (on === 's' ? ' on' : '') + '" id="ts">👨‍🎓 الطلاب</button><button class="tabb' + (on === 'x' ? ' on' : '') + '" id="tx">📝 الامتحانات والواجب</button><button class="tabb' + (on === 'n' ? ' on' : '') + '" id="tn">📣 الحصة الجاية</button><button class="tabb' + (on === 'p' ? ' on' : '') + '" id="tp">👨‍👩‍👦 أولياء الأمور</button><button class="tabb' + (on === 'c' ? ' on' : '') + '" id="tc">🔑 الأكواد</button><button class="tabb' + (on === 't' ? ' on' : '') + '" id="tt">💰 طلابي</button></div>'; }
+function wireTop() { document.getElementById('ts').onclick = load; document.getElementById('tx').onclick = examsHome; document.getElementById('tn').onclick = newsHome; document.getElementById('tp').onclick = parentsHome; document.getElementById('tc').onclick = codesHome; document.getElementById('tt').onclick = tlabyHome; }
 /* ---------- الامتحانات والواجب ---------- */
 var BANK = {}, EX = { exams: [], results: [] }, draft = null;
 var KIND = { exam: '📝 امتحان', hw: '📚 واجب' };
@@ -382,6 +382,66 @@ function newExam() {
     });
   };
 }
+/* ---------- أكواد الطلاب ---------- */
+function nz(s) {
+  return String(s || '').replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+    .replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').replace(/^ | $/g, '').toLowerCase();
+}
+function gradeOfGroup(g) {
+  var n = nz(g.name);
+  if (/اعداد/.test(n) || g.stage === 'm') return /اول|\b1\b/.test(n) ? 'm1' : /تاني|ثاني|\b2\b/.test(n) ? 'm2' : /تالت|ثالث|\b3\b/.test(n) ? 'm3' : '';
+  if (/ثانو|تانو/.test(n) || g.stage === 's') return /اول|\b1\b/.test(n) ? 's1' : '';
+  return /رابع|\b4\b/.test(n) ? 'g4' : /خامس|\b5\b/.test(n) ? 'g5' : /سادس|\b6\b/.test(n) ? 'g6' : '';
+}
+// أسماء وأرقام طلاب الصف من برنامج «طلابي» على نفس الموبايل
+function tlaby() {
+  var d = null, gm = {};
+  try { d = JSON.parse(localStorage.getItem('tlaby-db-v1') || 'null'); } catch (e) {}
+  if (!d || !d.students) return [];
+  (d.groups || []).forEach(function (g) { gm[g.id] = g; });
+  return d.students.filter(function (s) { return s.name && gm[s.gid] && gradeOfGroup(gm[s.gid]) === grade; });
+}
+function waCode(name, code) {
+  var s = tlaby().filter(function (x) { return nz(x.name) === nz(name); })[0];
+  var p = s ? String(s.phone || '').replace(/\D/g, '') : '';
+  if (/^01\d{9}$/.test(p)) p = '2' + p;
+  var txt = 'يا ' + name + '، ده الكود الخاص بيك (ما تديهوش لحد):\n\n' + code + '\n\nافتح التطبيق والصق الكود:\nhttps://rahuqhasna-debug.github.io/school/' + grade + '/\nالكود شغال شهر.\nمستر شريف حشيش';
+  return 'https://wa.me/' + (/^\d{11,15}$/.test(p) ? p : '') + '?text=' + encodeURIComponent(txt);
+}
+function codesHome() {
+  m.innerHTML = top('c') + gradeBar() +
+    '<div class="card"><h3>كود لطالب</h3><input id="cn" list="cl" placeholder="اسم الطالب"><datalist id="cl">' + tlaby().map(function (s) { return '<option value="' + esc(s.name) + '">'; }).join('') + '</datalist><button id="cm" class="big">🔑 اعمل الكود</button></div>' +
+    '<div id="out"><div class="msg">⏳ لحظة…</div></div>';
+  pickGrade(codesHome);
+  var g = grade;
+  function make(name) {
+    call({ a: 'codenew', g: g, n: name }, function (j) {
+      if (!j || !j.ok) { alert('ما اتعملش. اكتب الاسم (٣ حروف على الأقل) واتأكد من النت.'); return; }
+      codesHome();
+    });
+  }
+  $('cm').onclick = function () { var n = $('cn').value.replace(/^\s+|\s+$/g, ''); if (n.length < 3) { $('cn').focus(); return; } $('cm').disabled = true; make(n); };
+  call({ a: 'codes', g: g }, function (j) {
+    if (g !== grade || !$('out')) return;
+    if (!j || !j.ok) { $('out').innerHTML = '<div class="msg">مفيش اتصال دلوقتي.</div>'; return; }
+    var list = j.rows.sort(function (a, b) { return a.n < b.n ? -1 : 1; });
+    $('out').innerHTML = list.length ? list.map(function (r, i) {
+      var left = Math.ceil((r.until - j.now) / 86400000);
+      var st = r.off ? '⛔ مقفول' : !r.d ? '⏳ لسه ما دخلش' : left > 0 ? '✅ شغال، فاضل ' + left + ' يوم' : '⏰ الشهر خلص';
+      return '<div class="card"><h3>' + esc(r.n) + '</h3><div>' + st + '</div><div dir="ltr" style="font:700 22px monospace;user-select:all;-webkit-user-select:all">' + esc(r.c) + '</div><div class="row">' +
+        '<a href="' + esc(waCode(r.n, r.c)) + '" target="_blank" rel="noopener"><button>📲 ابعته واتساب</button></a><button data-new="' + i + '">🔄 كود جديد</button><button data-off="' + i + '">' + (r.off ? '🔓 افتحه' : '⛔ اقفله') + '</button><button data-rm="' + i + '">🗑️ امسح</button></div></div>';
+    }).join('') : '<div class="msg">لسه مفيش أكواد للصف ده.</div>';
+    each('[data-new]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-new')]; if (confirm('كود جديد لـ ' + r.n + '؟ القديم هيقف.')) make(r.n); }; });
+    each('[data-off]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-off')]; call({ a: 'codeoff', g: g, n: r.n, off: r.off ? 0 : 1 }, codesHome); }; });
+    each('[data-rm]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-rm')]; if (confirm('تمسح ' + r.n + '؟ التطبيق هيقف عنده.')) call({ a: 'codedel', g: g, n: r.n }, codesHome); }; });
+  });
+}
+/* ---------- طلابي (المجموعات والفلوس) جوه نفس الصفحة ---------- */
+function tlabyHome() {
+  m.innerHTML = top('t') + '<iframe src="../../students/" style="width:100%;height:82vh;border:0;border-radius:14px;background:#fff"></iframe>';
+  wireTop();
+}
+
 /* ---------- الحصة الجاية ---------- */
 var newsDraft = null;
 function pickGrade(again) {
