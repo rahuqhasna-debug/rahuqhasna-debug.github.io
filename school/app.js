@@ -61,13 +61,11 @@
     '<div id="exam" class="hide"></div>' +
     '<div id="lock" class="hide"><div class="lockbox">' +
       '<div class="lh1">🔒 مستر شريف حشيش</div><div class="lh2" id="lgname"></div>' +
-      '<p>عشان تفتح التطبيق محتاج <b>رقم سري</b> من مستر شريف. ابعتله كود جهازك، وهو يبعتلك الرقم.</p>' +
-      '<p id="instHint" class="warn hide">💡 الأحسن تثبّت التطبيق الأول (من الـ٣ نقط ⋮ ← «تثبيت التطبيق») وتفتحه من الأيقونة، وبعدين تبعت الكود. كده الرقم يفضل شغال.</p>' +
-      '<div class="lbl">كود جهازك</div><div id="dev" class="dev"></div>' +
-      '<input id="sname" placeholder="اكتب اسمك (عشان مستر شريف يعرفك)">' +
-      '<a id="waBtn" class="btn wa" target="_blank" rel="noopener">📲 ابعت الكود لمستر شريف على واتساب</a>' +
-      '<div class="lbl">الرقم السري</div>' +
-      '<input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="٦ أرقام">' +
+      '<p>عشان تفتح التطبيق محتاج <b>كود</b> من مستر شريف. اكتب اسمك واطلب الكود على واتساب.</p>' +
+      '<input id="sname" placeholder="اكتب اسمك ثلاثي">' +
+      '<a id="waBtn" class="btn wa" target="_blank" rel="noopener">📲 اطلب الكود من مستر شريف</a>' +
+      '<div class="lbl">الكود (انسخه من الرسالة والصقه هنا)</div>' +
+      '<input id="code" dir="ltr" maxlength="20" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الكود">' +
       '<button id="actBtn" class="btn">🔓 فتح التطبيق</button>' +
       '<div id="lockMsg" class="status"></div>' +
     '</div></div>';
@@ -374,18 +372,7 @@
     window.addEventListener('appinstalled', function () { $('install').classList.add('hide'); });
   }
 
-  /* ---------- القفل: رقم سري لكل جهاز ----------
-     كود الجهاز عشوائي ومحفوظ في الموبايل (لو التطبيق اتمسح أو اتثبت على موبايل تاني = كود جديد).
-     الرقم السري (٦ أرقام) بيتحسب من (الصف + كود الجهاز + سر التطبيق) — نفس الحساب في تطبيق الإدارة،
-     فمستر شريف بيطلّعه في لحظتها من غير نت ومن غير أي تسجيل، والتطبيق بيتأكد منه في الموبايل نفسه.
-     الإلغاء: تطبيق الإدارة بيحط بصمة الجهاز في devices.json (revoked) والتطبيق بيتقفل أول ما يتفتح بالنت. */
-  var SECRET = '98ccb47d862b6330ee502f321e9002fe';
-  function hmacCode(dev) {
-    var enc = new TextEncoder();
-    return crypto.subtle.importKey('raw', enc.encode(SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-      .then(function (k) { return crypto.subtle.sign('HMAC', k, enc.encode(G + ':' + dev)); })
-      .then(function (sig) { return String(100000 + new DataView(sig).getUint32(0) % 900000); });
-  }
+  /* ---------- القفل: كود من مستر شريف، شهر، موبايل واحد. الخادم هو اللي بيتأكد ---------- */
   function deviceId() {
     var d = null;
     try { d = localStorage.getItem('school-device'); } catch (e) {}
@@ -398,42 +385,29 @@
     }
     return d;
   }
-  function sha(text) {
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (b) {
-      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 32);
-    });
-  }
-  // قائمة الأجهزة الملغية (بصمة الصف + كود الجهاز) — من النت دايمًا
-  function fetchRevoked() {
-    var path = ROOT + '/' + G + '/devices.json';
-    var parse = function (r) { if (r.status === 404) return {}; if (!r.ok) throw new Error('keys'); return r.json(); };
-    return fetch(API + path + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } })
-      .then(parse)
-      .catch(function () { return fetch('devices.json?t=' + Date.now(), { cache: 'no-store' }).then(parse); })
-      .then(function (j) { return (j && j.revoked) || []; });
-  }
-  function devKey() { return sha(G + ':' + DEV); }  function digits(s) {
+  var DEV = deviceId();
+  var act = load('act', null);
+  if (act && (act.d !== DEV || !act.c)) act = null;   // تفعيل بالنظام القديم أو لجهاز تاني
+  var WHY = {
+    bad: 'الكود ده مش صحيح. انسخه من رسالة مستر شريف زي ما هو (الحروف الكبيرة والصغيرة بتفرق).',
+    off: 'مستر شريف قفل التطبيق على الكود ده. كلّمه.',
+    taken: 'الكود ده شغال على موبايل تاني. اطلب من مستر شريف كود جديد.',
+    old: 'الشهر خلص ⏰ اطلب من مستر شريف كود جديد.'
+  };
+  // شغال لو الشهر ما خلصش وتاريخ الموبايل ما اترجعش لورا
+  function valid() { return !!act && Date.now() < act.until && Date.now() > act.seen - 2 * 86400000; }
+  function lockMsg(t) { $('lockMsg').textContent = t || ''; }
+  function digits(s) {
     return String(s).replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
       .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); }).replace(/\D/g, '');
   }
-
-  var DEV = deviceId();
-  var act = load('act', null);
-  if (act && act.d !== DEV) act = null;   // تفعيل قديم أو لجهاز تاني
-  var tries = 0, lockUntil = 0;
-
-  function lockMsg(t) { $('lockMsg').textContent = t || ''; }
   function setWa() {
     var name = $('sname').value.trim();
-    var link = 'https://' + OWNER + '.github.io/' + ROOT + '/admin/#g=' + G + '&d=' + DEV + (name ? '&n=' + encodeURIComponent(name) : '');
-    var txt = 'السلام عليكم يا مستر شريف' + (name ? '، أنا ' + name : '') + '\nعايز رقم سري لتطبيق ' + info[0] + '\nكود جهازي: ' + DEV +
-      '\n\n(لمستر شريف: افتح اللينك ده يطلعلك الرقم على طول)\n' + link;
+    var txt = 'السلام عليكم يا مستر شريف' + (name ? '، أنا ' + name : '') + '\nعايز كود لتطبيق ' + info[0];
     $('waBtn').href = 'https://wa.me/' + TEACHER_WA + '?text=' + encodeURIComponent(txt);
   }
   function showLock(msg) {
-    $('dev').textContent = DEV;
-    var hint = $('instHint');
-    if (hint) hint.classList.toggle('hide', !!standalone);
+    if (!$('sname').value) $('sname').value = myName();
     setWa();
     $('lock').classList.remove('hide');
     lockMsg(msg);
@@ -447,46 +421,44 @@
     inbox();
     if (navigator.onLine) update(false);
   }
+  function relock(why) {
+    act = null;
+    save('act', null);
+    closeLesson();
+    showLock(why);
+  }
+  function keep(c, j) {
+    act = { d: DEV, c: c, until: Date.now() + j.left, seen: Date.now() };
+    save('act', act);
+    setName(j.n);
+  }
   $('sname').oninput = setWa;
   $('actBtn').onclick = function () {
-    var c = digits($('code').value);
-    if (c.length !== 6) { lockMsg('الرقم السري ٦ أرقام. اكتبه زي ما مستر شريف بعته.'); return; }
-    if ($('sname').value.trim().length < 3) { lockMsg('اكتب اسمك الأول في خانة الاسم.'); return; }
-    if (Date.now() < lockUntil) { lockMsg('جرّبت غلط كتير. استنى دقيقة وجرّب تاني.'); return; }
+    var c = $('code').value.replace(/\s/g, '');
+    if (c.length < 8) { lockMsg('اكتب الكود كله زي ما مستر شريف بعته.'); return; }
     $('actBtn').disabled = true;
-    lockMsg('جاري التأكد من الرقم…');
-    hmacCode(DEV).then(function (exp) {
-      if (c !== exp) {
-        if (++tries >= 5) { tries = 0; lockUntil = Date.now() + 60000; lockMsg('جرّبت غلط كتير. استنى دقيقة وجرّب تاني.'); }
-        else lockMsg('الرقم ده مش لجهازك. الرقم بيشتغل على الكود اللي مكتوب فوق (' + DEV + ') بس. اتأكد إن مستر شريف بعتلك رقم الكود ده بالذات.');
-        return;
-      }
-      // لو فيه نت نتأكد إن الجهاز مش ملغي (لو النت ضعيف بنسمح، الأهم إنه يشتغل)
-      return Promise.all([devKey(), navigator.onLine ? fetchRevoked().catch(function () { return []; }) : []]).then(function (r) {
-        if (r[1].indexOf(r[0]) >= 0) { lockMsg('مستر شريف لغى الرقم السري ده. كلّمه عشان يبعتلك رقم جديد.'); return; }
-        act = { d: DEV, t: Date.now() };
-        save('act', act);
-        setName($('sname').value);
-        tries = 0;
-        $('code').value = '';
-        lockMsg('');
-        unlock();
-      });
-    }).catch(function () {
-      lockMsg('حصلت مشكلة. جرّب تاني.');
-    }).then(function () { $('actBtn').disabled = false; });
+    lockMsg('جاري التأكد من الكود…');
+    post({ a: 'use', g: G, d: DEV, c: c }, function (j) {
+      $('actBtn').disabled = false;
+      if (j && j.ok) { keep(c, j); $('code').value = ''; lockMsg(''); unlock(); }
+      else lockMsg((j && WHY[j.e]) || 'مفيش اتصال دلوقتي. افتح النت وجرّب تاني.');
+    });
   };
+  // كل ما التطبيق يتفتح بالنت بيتأكد إن الكود لسه شغال
   function recheck() {
     if (!act || !navigator.onLine) return;
-    Promise.all([devKey(), fetchRevoked()]).then(function (r) {
-      if (r[1].indexOf(r[0]) >= 0) {
-        act = null;
-        save('act', null);
-        closeLesson();
-        showLock('مستر شريف لغى الرقم السري ده. كلّمه عشان يبعتلك رقم جديد.');
-      }
-    }).catch(function () {});
+    var c = act.c;
+    post({ a: 'use', g: G, d: DEV, c: c }, function (j) {
+      if (!act || act.c !== c) return;
+      if (j && j.ok) { keep(c, j); $('lock').classList.add('hide'); }
+      else if (j && WHY[j.e]) relock(WHY[j.e]);
+    });
   }
+  setInterval(function () {
+    if (!act) return;
+    if (!valid()) relock(WHY.old);
+    else if (Date.now() > act.seen) { act.seen = Date.now(); save('act', act); }
+  }, 60000);
   /* ---------- اسم الطالب ومتابعة مذاكرته ---------- */
   function myName() { try { return localStorage.getItem('school-name') || ''; } catch (e) { return 'x'; } }
   function setName(n) { try { localStorage.setItem('school-name', String(n).trim().slice(0, 60)); } catch (e) {} }
@@ -739,10 +711,14 @@
       if (digits(p.value) === pin()) next(); else msg.textContent = 'الرقم غلط.';
     });
     button(c, 'نسيت الرقم؟', function () {
-      var code = prompt('اكتب الرقم السري بتاع التطبيق (الـ٦ أرقام اللي مستر شريف بعتهم):');
+      var code = prompt('اطلب من مستر شريف كود جديد للطالب، واكتبه هنا:');
       if (!code) return;
-      hmacCode(DEV).then(function (exp) {
-        if (digits(code) !== exp) { msg.textContent = 'الرقم مش صحيح.'; return; }
+      code = code.replace(/\s/g, '');
+      if (act && code === act.c) { msg.textContent = 'ده الكود القديم. اطلب من مستر شريف كود جديد.'; return; }
+      msg.textContent = 'جاري التأكد…';
+      post({ a: 'use', g: G, d: DEV, c: code }, function (j) {
+        if (!j || !j.ok) { msg.textContent = (j && WHY[j.e]) || 'مفيش اتصال دلوقتي.'; return; }
+        keep(code, j);
         try { localStorage.removeItem('school-ppin'); } catch (e) {}
         askPin(why, next);
       });
@@ -960,5 +936,5 @@
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
-  if (act) { unlock(); recheck(); } else showLock();
+  if (valid()) { unlock(); recheck(); } else if (act) { showLock(WHY.old); recheck(); } else showLock();
 })();
