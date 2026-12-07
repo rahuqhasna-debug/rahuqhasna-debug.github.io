@@ -43,7 +43,9 @@
       '<section id="secL">' +
         '<div id="nameCard" class="card hide"><b>✍️ اكتب اسمك الثلاثي</b><p>عشان مستر شريف يعرف مذاكرتك ودرجاتك.</p><input id="nm" maxlength="60" placeholder="اسمك الثلاثي" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid #ccc;margin-bottom:8px"><button id="nmBtn" class="btn">حفظ</button></div>' +
         '<div id="install" class="card hide"><b>📲 ثبّت التطبيق على موبايلك</b><p id="installTxt"></p><button id="installBtn" class="btn hide">تثبيت</button></div>' +
+        '<div id="news"></div>' +
         '<div id="exams"></div>' +
+        '<button id="parentBtn" class="exbtn par"><b>👨‍👩‍👦 ولي الأمر: امتحن ابنك</b><span>اختار الدروس، وشوف نتيجته بنفسك</span></button>' +
         '<button id="upd" class="btn">🔄 تحديث الدروس</button>' +
         '<div id="status" class="status"></div>' +
         '<div id="lessons"></div>' +
@@ -74,7 +76,9 @@
   css.textContent = '.exbtn{display:block;width:100%;text-align:right;font:inherit;border:3px solid #7b2ff7;border-radius:18px;background:#f1e6ff;color:#2a1650;padding:12px 14px;margin:0 0 12px;cursor:pointer}.exbtn b{display:block;font-size:19px}.exbtn.new{background:#fff3c4;border-color:#ff7a1a}' +
     '#exam{position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;background:#f4eefc;color:#2a1650;overflow:auto;-webkit-overflow-scrolling:touch}#exam.hide{display:none}.exbody{max-width:700px;margin:0 auto;padding:12px 12px 40px}#exam .card b{display:block;font-size:19px;line-height:1.7}' +
     '#exam textarea{width:100%;box-sizing:border-box;font:inherit;border:3px solid #b98af0;border-radius:14px;padding:10px;margin-top:8px}.exopt{display:block;width:100%;text-align:right;font:inherit;background:#fff;color:#2a1650;border:3px solid #d9c2fb;border-radius:14px;padding:10px 12px;margin-top:8px;cursor:pointer}.exopt.on{background:#7b2ff7;border-color:#7b2ff7;color:#fff;font-weight:700}' +
-    '.exscore{font-size:22px;font-weight:800;text-align:center}.exgood,.exbad,.exwait{display:inline-block;border-radius:10px;padding:2px 12px;font-weight:700}.exgood{background:#d7f9e0;color:#0d7a35}.exbad{background:#ffe0e5;color:#b3122f}.exwait{background:#fff3c4;color:#8a5a00}';
+    '.exscore{font-size:22px;font-weight:800;text-align:center}.exgood,.exbad,.exwait{display:inline-block;border-radius:10px;padding:2px 12px;font-weight:700}.exgood{background:#d7f9e0;color:#0d7a35}.exbad{background:#ffe0e5;color:#b3122f}.exwait{background:#fff3c4;color:#8a5a00}' +
+    '.exbtn.par{background:#e3fbef;border-color:#12a866}.news{background:#ffe3f3;border:3px solid #e6399b;border-radius:18px;color:#2a1650;padding:12px 14px;margin:0 0 12px}.news b{display:block;font-size:19px;color:#b0126e}' +
+    '#exam input.pin{width:100%;box-sizing:border-box;font:inherit;font-size:24px;text-align:center;border:3px solid #b98af0;border-radius:14px;padding:10px;margin-top:8px}.chk{display:block;padding:8px 2px;border-bottom:2px dashed #e5d5fb}.chk input{width:22px;height:22px;vertical-align:middle;margin:0 0 0 8px}#exam summary{font-weight:700;padding:8px 0;cursor:pointer}';
   document.head.appendChild(css);
   $('gname').textContent = info[0];
   $('lgname').textContent = info[0];
@@ -438,6 +442,7 @@
     $('lock').classList.add('hide');
     if (!myName()) askName();
     flush();
+    renderNews();
     renderExams();
     inbox();
     if (navigator.onLine) update(false);
@@ -496,7 +501,7 @@
   function flush() {
     if (sending || !TRACK_URL || navigator.onLine === false) return;
     var keys = [], i;
-    try { for (i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf('trkq:') === 0) keys.push(localStorage.key(i)); } catch (e) { return; }
+    try { for (i = 0; i < localStorage.length; i++) if (/^trk[qp]:/.test(localStorage.key(i))) keys.push(localStorage.key(i)); } catch (e) { return; }
     sending = true;
     (function next() {
       var k = keys.shift();
@@ -513,7 +518,7 @@
         next();
       };
       x.onerror = x.ontimeout = function () { sending = false; };
-      x.send(JSON.stringify({ a: 'save', r: r }));
+      x.send(JSON.stringify({ a: k.indexOf('trkp:') === 0 ? 'parent' : 'save', r: r }));
     })();
   }
   window.addEventListener('online', flush);
@@ -553,6 +558,7 @@
       post({ a: 'inbox', g: G, d: DEV, have: exams.filter(function (x) { return x.qs; }).map(function (x) { return x.id; }) }, function (j) {
         asking = false;
         if (!j || !j.ok) return;
+        if (j.news !== undefined) { save('news', j.news); renderNews(); }
         exams = j.exams.map(function (n) {
           var o = findExam(n.id);
           if (o && !n.res) { n.qs = n.qs || o.qs; n.draft = o.draft; n.send = o.send; }
@@ -662,6 +668,284 @@
     });
   }
   window.addEventListener('online', inbox);
+
+  /* ---------- إعلان مراجعة الحصة الجاية ---------- */
+  function renderNews() {
+    var box = $('news'), n = load('news', null);
+    box.innerHTML = '';
+    // الإعلان القديم (أكتر من أسبوعين) بيختفي لوحده
+    if (!n || Date.now() - n.at > 14 * 86400000) return;
+    var c = el('div', 'news');
+    c.appendChild(el('b', null, '📣 مراجعة الحصة الجاية'));
+    (n.lessons || []).forEach(function (name) {
+      var l = list.filter(function (x) { return x.name.replace(/\.html?$/i, '') === name; })[0];
+      if (!l) { c.appendChild(el('div', null, '📌 ' + name)); return; }
+      var b = el('button', 'exopt', '📌 ' + name);
+      b.onclick = function () { openLesson(l); };
+      c.appendChild(b);
+    });
+    if (n.note) c.appendChild(el('div', null, n.note));
+    box.appendChild(c);
+  }
+
+  /* ---------- امتحان ولي الأمر ---------- */
+  var bank = null;
+  var KIND = { c: 'اختيار', t: 'صواب وخطأ', e: 'مقالي' };
+  function sheet(titleText) {
+    var o = $('exam'), body = el('div', 'exbody'), bar = el('div', 'vbar'), back = el('button', null, '➡ رجوع');
+    o.setAttribute('data-id', 'parent');
+    o.innerHTML = '';
+    back.onclick = closeExam;
+    bar.appendChild(back);
+    bar.appendChild(el('span', null, titleText));
+    o.appendChild(bar);
+    o.appendChild(body);
+    o.classList.remove('hide');
+    o.scrollTop = 0;
+    return body;
+  }
+  function button(body, text, fn, cls) { var b = el('button', cls || 'btn', text); b.onclick = fn; body.appendChild(b); return b; }
+  function pinBox(c, hint) {
+    var i = el('input', 'pin');
+    i.type = 'password';
+    i.setAttribute('inputmode', 'numeric');
+    i.maxLength = 4;
+    i.placeholder = hint;
+    c.appendChild(i);
+    return i;
+  }
+  function pin() { try { return localStorage.getItem('school-ppin') || ''; } catch (e) { return ''; } }
+  // يتأكد إنه ولي الأمر قبل ما يكمل
+  function askPin(why, next) {
+    var body = sheet('👨‍👩‍👦 ولي الأمر'), c = el('div', 'card'), msg = el('div', 'status');
+    body.appendChild(c);
+    if (!pin()) {
+      c.appendChild(el('b', null, 'اعمل رقم سري لولي الأمر (٤ أرقام)'));
+      c.appendChild(el('p', null, 'عشان ابنك ما يشوفش الإجابات. ما تقولوش لحد.'));
+      var a = pinBox(c, 'الرقم'), b = pinBox(c, 'اكتبه تاني');
+      c.appendChild(msg);
+      button(c, 'حفظ', function () {
+        var v = digits(a.value);
+        if (v.length !== 4 || v !== digits(b.value)) { msg.textContent = 'اكتب ٤ أرقام، ونفس الرقم في الخانتين.'; return; }
+        try { localStorage.setItem('school-ppin', v); } catch (e) {}
+        next();
+      });
+      return;
+    }
+    c.appendChild(el('b', null, why));
+    var p = pinBox(c, 'رقم ولي الأمر');
+    c.appendChild(msg);
+    button(c, 'دخول', function () {
+      if (digits(p.value) === pin()) next(); else msg.textContent = 'الرقم غلط.';
+    });
+    button(c, 'نسيت الرقم؟', function () {
+      var code = prompt('اكتب الرقم السري بتاع التطبيق (الـ٦ أرقام اللي مستر شريف بعتهم):');
+      if (!code) return;
+      hmacCode(DEV).then(function (exp) {
+        if (digits(code) !== exp) { msg.textContent = 'الرقم مش صحيح.'; return; }
+        try { localStorage.removeItem('school-ppin'); } catch (e) {}
+        askPin(why, next);
+      });
+    }, 'exopt');
+  }
+  function openParent() {
+    if (!myName()) { askName(); return; }
+    var cur = load('pex', null);
+    if (!cur) { askPin('اكتب رقم ولي الأمر', setupParent); return; }
+    if (cur.done) { askPin('ابنك خلّص. اكتب رقم ولي الأمر عشان تصحح', function () { gradeParent(cur); }); return; }
+    var body = sheet('👨‍👩‍👦 امتحان ولي الأمر');
+    body.appendChild(el('div', 'card', 'فيه امتحان لسه ما خلصش.'));
+    button(body, '✍️ كمّل الحل', function () { solveParent(cur); });
+    button(body, '🗑️ إلغاء الامتحان (ولي الأمر)', function () {
+      askPin('اكتب رقم ولي الأمر عشان تلغي', function () { save('pex', null); setupParent(); });
+    }, 'exopt');
+  }
+  $('parentBtn').onclick = openParent;
+
+  function setupParent() {
+    var body = sheet('👨‍👩‍👦 امتحان جديد');
+    if (bank) { chooseParent(body); return; }
+    body.appendChild(el('div', 'card', '⏳ بجيب الأسئلة…'));
+    fetch('../teacher/bank/' + G + '.json').then(function (r) { if (!r.ok) throw new Error('bank'); return r.json(); }).then(function (j) {
+      bank = j;
+      if ($('exam').getAttribute('data-id') === 'parent' && !$('exam').classList.contains('hide')) chooseParent(sheet('👨‍👩‍👦 امتحان جديد'));
+    }).catch(function () {
+      body.innerHTML = '';
+      body.appendChild(el('div', 'card', 'افتح النت أول مرة عشان الأسئلة تنزل.'));
+    });
+  }
+  function radio(box, name, items, value, change) {
+    var btns = items.map(function (it) {
+      var b = el('button', 'exopt' + (it[0] === value ? ' on' : ''), it[1]);
+      b.onclick = function () { btns.forEach(function (z) { z.className = 'exopt'; }); b.className = 'exopt on'; change(it[0]); };
+      box.appendChild(b);
+      return b;
+    });
+  }
+  function check(box, text, on, change) {
+    var l = el('label', 'chk'), i = el('input');
+    i.type = 'checkbox';
+    i.checked = on;
+    i.onchange = function () { change(i.checked); };
+    l.appendChild(i);
+    l.appendChild(document.createTextNode(' ' + text));
+    box.appendChild(l);
+  }
+  function chooseParent(body) {
+    var s = { scope: 'l', lessons: {}, unit: 0, way: 'auto', n: 10, picked: {} };
+    var c1 = el('div', 'card'), scopeBox = el('div'), c2 = el('div', 'card'), wayBox = el('div'), msg = el('div', 'status');
+    c1.appendChild(el('b', null, '١) هتمتحنه في إيه؟'));
+    radio(c1, 'scope', [['l', 'دروس أختارها'], ['u', 'وحدة كاملة'], ['a', 'المنهج كله']], s.scope, function (v) { s.scope = v; s.picked = {}; drawScope(); });
+    c1.appendChild(scopeBox);
+    c2.appendChild(el('b', null, '٢) الأسئلة'));
+    radio(c2, 'way', [['auto', 'التطبيق يختار'], ['me', 'أختار الأسئلة بنفسي']], s.way, function (v) { s.way = v; drawWay(); });
+    c2.appendChild(wayBox);
+    body.appendChild(c1);
+    body.appendChild(c2);
+    body.appendChild(msg);
+    function unitOf(l) { return +String(l.t).split('.')[0] || 0; }
+    function chosen() {
+      return bank.filter(function (l, i) { return s.scope === 'a' || (s.scope === 'u' ? unitOf(l) === s.unit : !!s.lessons[i]); });
+    }
+    function drawScope() {
+      scopeBox.innerHTML = '';
+      if (s.scope === 'l') bank.forEach(function (l, i) {
+        check(scopeBox, l.t, !!s.lessons[i], function (v) { if (v) s.lessons[i] = 1; else delete s.lessons[i]; drawWay(); });
+      });
+      if (s.scope === 'u') {
+        var units = [];
+        bank.forEach(function (l) { if (units.indexOf(unitOf(l)) < 0) units.push(unitOf(l)); });
+        radio(scopeBox, 'unit', units.map(function (u) { return [u, UNITS[u] || ('الوحدة ' + u)]; }), s.unit, function (v) { s.unit = v; drawWay(); });
+      }
+      drawWay();
+    }
+    function drawWay() {
+      wayBox.innerHTML = '';
+      if (s.way === 'auto') {
+        wayBox.appendChild(el('p', null, 'كام سؤال؟'));
+        radio(wayBox, 'n', [[5, '٥ أسئلة'], [10, '١٠ أسئلة'], [20, '٢٠ سؤال']], s.n, function (v) { s.n = v; });
+        return;
+      }
+      var ls = chosen();
+      if (!ls.length) { wayBox.appendChild(el('p', null, 'اختار الدروس الأول.')); return; }
+      ls.forEach(function (l) {
+        var d = el('details'), made = false;
+        d.appendChild(el('summary', null, '📂 ' + l.t));
+        // الأسئلة بتترسم لما الدرس يتفتح بس (عشان الموبايلات الضعيفة)
+        var draw = function () {
+          if (made) return;
+          made = true;
+          l.q.forEach(function (q, k) {
+            var key = l.t + '|' + k;
+            check(d, '(' + KIND[q[0]] + ') ' + q[1], !!s.picked[key], function (v) { if (v) s.picked[key] = q; else delete s.picked[key]; });
+          });
+        };
+        d.firstChild.onclick = draw;
+        d.ontoggle = draw;
+        wayBox.appendChild(d);
+      });
+    }
+    drawScope();
+    button(body, '▶ ابدأ، وادّي التليفون لابنك', function () {
+      var ls = chosen(), qs = [];
+      if (!ls.length) { msg.textContent = 'اختار الدروس أو الوحدة الأول.'; return; }
+      if (s.way === 'me') qs = Object.keys(s.picked).filter(function (k) {
+        return ls.some(function (l) { return k.indexOf(l.t + '|') === 0; });
+      }).map(function (k) { return s.picked[k]; });
+      else qs = pickAuto(ls, s.n);
+      if (!qs.length) { msg.textContent = 'اختار أسئلة الأول.'; return; }
+      var cur = {
+        id: Date.now().toString(36),
+        title: s.scope === 'a' ? 'المنهج كله' : s.scope === 'u' ? (UNITS[s.unit] || 'الوحدة ' + s.unit) : ls.length === 1 ? ls[0].t : ls.length + ' دروس',
+        qs: qs, ans: []
+      };
+      save('pex', cur);
+      solveParent(cur);
+    });
+  }
+  function mix(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  // تقريبًا ٤ اختيار و٣ صواب وخطأ و٣ مقالي من كل ١٠
+  function pickAuto(ls, n) {
+    var all = { c: [], t: [], e: [] };
+    ls.forEach(function (l) { l.q.forEach(function (q) { all[q[0]].push(q); }); });
+    var c = mix(all.c), tf = mix(all.t), e = mix(all.e);
+    var res = c.splice(0, Math.round(n * 0.4)).concat(tf.splice(0, Math.round(n * 0.3)));
+    res = res.concat(e.splice(0, n - res.length));
+    return res.concat(mix(c.concat(tf, e)).slice(0, n - res.length));
+  }
+  function solveParent(cur) {
+    var body = sheet('✍️ حل الأسئلة');
+    var keep = function () { save('pex', cur); };
+    body.appendChild(el('div', 'card', 'جاوب لوحدك من غير ما تبص في الدرس. ولما تخلص دوس «خلصت».'));
+    cur.qs.forEach(function (q, i) {
+      var c = el('div', 'card');
+      c.appendChild(el('b', null, (i + 1) + '. ' + q[1]));
+      if (q[0] === 'e') {
+        var ta = el('textarea');
+        ta.rows = 4;
+        ta.maxLength = 1500;
+        ta.placeholder = 'اكتب إجابتك بأسلوبك…';
+        ta.value = cur.ans[i] || '';
+        ta.oninput = function () { cur.ans[i] = ta.value; keep(); };
+        ta.onpaste = ta.ondrop = function (e) { e.preventDefault(); };
+        c.appendChild(ta);
+      } else {
+        var opts = q[0] === 'c' ? q[2].map(function (x, k) { return [k, x]; }) : [[true, 'صواب'], [false, 'خطأ']];
+        radio(c, 'a' + i, opts, cur.ans[i], function (v) { cur.ans[i] = v; keep(); });
+      }
+      body.appendChild(c);
+    });
+    button(body, '✅ خلصت', function () {
+      if (!confirm('متأكد إنك خلصت؟ مش هتعرف تغيّر بعدها.')) return;
+      cur.done = 1;
+      keep();
+      askPin('برافو! سلّم التليفون لولي الأمر', function () { gradeParent(cur); });
+    });
+  }
+  function said(q, a) {
+    if (a === undefined || a === null || a === '') return 'ما جاوبش';
+    return q[0] === 'c' ? q[2][a] : q[0] === 't' ? (a ? 'صواب' : 'خطأ') : a;
+  }
+  function gradeParent(cur) {
+    var body = sheet('✔ تصحيح ولي الأمر'), marks = [], msg = el('div', 'status');
+    body.appendChild(el('div', 'card', 'الاختياري والصواب والخطأ اتصححوا لوحدهم. المقالي صححه إنت: لو كتب المعنى صح ولو بأسلوبه تبقى كاملة، ولو الإجابة ٣ نقط أو أكتر تكفي نقطتين.'));
+    cur.qs.forEach(function (q, i) {
+      var c = el('div', 'card');
+      c.appendChild(el('b', null, (i + 1) + '. ' + q[1]));
+      c.appendChild(el('p', null, 'إجابته: ' + said(q, cur.ans[i])));
+      if (q[0] === 'e') {
+        c.appendChild(el('p', null, '📖 الإجابة النموذجية: ' + q[2].join(' • ')));
+        if (!cur.ans[i] || !String(cur.ans[i]).trim()) marks[i] = 0;
+        else radio(c, 'm' + i, [[2, '✔ كاملة (٢)'], [1, '◐ نصف (١)'], [0, '✖ صفر']], undefined, function (v) { marks[i] = v; });
+      } else {
+        var right = q[0] === 'c' ? cur.ans[i] === q[3] : cur.ans[i] === q[2];
+        marks[i] = right ? 1 : 0;
+        c.appendChild(el('div', right ? 'exgood' : 'exbad', right ? '✔ صح' : '✖ غلط'));
+        if (!right) c.appendChild(el('p', null, 'الصح: ' + (q[0] === 'c' ? q[2][q[3]] : (q[2] ? 'صواب' : 'خطأ' + (q[3] ? ' — ' + q[3] : '')))));
+      }
+      body.appendChild(c);
+    });
+    body.appendChild(msg);
+    button(body, '🏆 اعتمد النتيجة', function () {
+      var score = 0, max = 0;
+      for (var i = 0; i < cur.qs.length; i++) {
+        if (marks[i] === undefined) { msg.textContent = 'صحح السؤال رقم ' + (i + 1) + ' الأول.'; return; }
+        score += marks[i];
+        max += cur.qs[i][0] === 'e' ? 2 : 1;
+      }
+      var r = { id: cur.id, g: G, d: DEV, n: myName(), title: cur.title, score: score, max: max, at: Date.now() };
+      try { localStorage.setItem('trkp:' + cur.id, JSON.stringify(r)); } catch (e) {}
+      save('pex', null);
+      flush();
+      var end = sheet('🏆 النتيجة');
+      end.appendChild(el('div', 'card exscore', 'النتيجة: ' + score + ' من ' + max));
+      end.appendChild(el('div', 'card', (score >= max * 0.85 ? '🌟 ممتاز! شجّعه.' : score >= max * 0.6 ? '👍 كويس، راجعوا الأسئلة اللي غلط فيها.' : '💪 محتاج يذاكر الجزء ده تاني، وهيبقى أحسن.') + ' النتيجة هتوصل لمستر شريف.'));
+      button(end, 'تمام', closeExam);
+    });
+  }
 
   /* ---------- تشغيل ---------- */
   render();
