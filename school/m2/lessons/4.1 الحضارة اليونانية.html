@@ -304,7 +304,7 @@ function imOpen(M){
   o.className='im';
   o.innerHTML='<div class="im-top"><button class="x">✖</button><button data-m="tour">🎬 '+(M.tourName||'رحلة روما')+'</button><button data-m="find">👆 استكشف</button><button data-m="quiz">🎯 فين المكان؟</button></div><div class="im-stage"><svg class="im-svg"></svg></div>'+imLegend(M)+'<div class="im-card"></div>';
   document.body.appendChild(o);
-  var svg=o.querySelector('svg'),card=o.querySelector('.im-card'),all={cx:M.w*0.46,cy:M.h*0.5,w:M.w*0.86};
+  var svg=o.querySelector('svg'),card=o.querySelector('.im-card'),all=M.all||{cx:M.w*0.46,cy:M.h*0.5,w:M.w*0.86};
   function view(c){
     var P=svg.parentNode,h=c.w*(P.clientHeight/P.clientWidth||1.2);
     cam=c;svg.setAttribute('viewBox',(c.cx-c.w/2)+' '+(c.cy-h/2)+' '+c.w+' '+h);imFit(svg);
@@ -332,7 +332,7 @@ function imOpen(M){
       if(i==step&&step>0&&!M.noArrow)h+='<path class="im-arrow" stroke-width="6" d="M'+home.x+' '+home.y+' Q'+((home.x+p.x)/2)+' '+((home.y+p.y)/2-70)+' '+p.x+' '+p.y+'"/>';
       h+=pin(p,i==step?'#e6007a':'#6a2bbe',true,i==step);
     }
-    if(s.all)h+=imText(s.x,s.y,s.e+' '+(s.big||'البحيرة الرومانية'),24,'#e6007a',0);
+    if(s.all)h+=imText(s.x,s.y,s.e+' '+(s.big||'البحيرة الرومانية'),(s.big||'').length>18?17:((s.big||'').length>12?20:24),'#e6007a',0);
     draw(h);
     card.innerHTML='<div><b>'+(step+1)+' من '+T.length+' • '+s.e+' '+s.n+'</b><br>'+s.t+'</div><div class="row"><button data-p="1">▶ السابق</button><button class="n" data-nx="1">'+(step<T.length-1?'التالي ◀':'العب «فين المكان؟» 🎯')+'</button></div>';
     fly(s.all?all:M.noArrow?{cx:s.x,cy:s.y,w:560}:{cx:(s.x+home.x)/2,cy:(s.y+home.y)/2,w:Math.max(430,Math.abs(s.x-home.x)*1.7)});
