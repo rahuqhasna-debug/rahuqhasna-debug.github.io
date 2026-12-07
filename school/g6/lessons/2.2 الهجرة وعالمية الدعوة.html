@@ -143,6 +143,46 @@ table.t td{border:2px solid #efe3ff;padding:6px;text-align:center}
 .im-top>*{margin:0 2px}
 .im-card .row>*{margin:0 4px}
 @supports not (display:grid){.grid,.mt,.mem{display:flex;flex-wrap:wrap}.grid>*,.mt>*{width:46%;margin:2%}.mem>*{width:22%;margin:1.5%}}
+.sky{position:relative;overflow:hidden;border-radius:18px;background:#9fdcff;background:linear-gradient(#7fd0ff,#d9f4ff 75%,#8fd46a 75%);margin:10px 0;direction:ltr}
+.bird{position:absolute;left:0;width:180px;border:0;background:transparent;padding:0;font-family:inherit;cursor:pointer}
+.bird span{display:block;font-size:38px;line-height:44px}
+.bird b{display:block;direction:rtl;background:#fff;border:2px solid #7b2ff7;border-radius:12px;font-size:14px;line-height:18px;padding:2px 4px;color:#241047}
+.bird.ok b{background:#c9f7d6;border-color:#12a866}.bird.no b{background:#ffe0e0;border-color:#e03b3b}
+.bird.fall{-webkit-animation:fall .9s ease-in forwards;animation:fall .9s ease-in forwards}
+.bird.no span{-webkit-animation:shake .25s linear 4;animation:shake .25s linear 4}
+.road{position:relative;height:110px;overflow:hidden;border-radius:18px;background:linear-gradient(#bfe9ff 72%,#c98a4b 72%);margin:10px 0;direction:ltr}
+.hur,.run{position:absolute;bottom:22px;font-size:46px;line-height:52px}.hur{left:0}
+.run{right:50px;-webkit-transition:bottom .3s;transition:bottom .3s}.run.up{bottom:62px}
+.run.trip{-webkit-animation:shake .25s linear 4;animation:shake .25s linear 4}
+.pitch,.desert,.space{position:relative;height:190px;overflow:hidden;border-radius:18px;margin:10px 0;direction:ltr}
+.pitch{background:linear-gradient(#3b2a6b 18%,#3fae4a 18%,#2e9a3c)}
+.crowd{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:20px;white-space:nowrap;-webkit-animation:hop .6s infinite alternate;animation:hop .6s infinite alternate}
+.goal{position:absolute;left:22%;width:56%;top:42px;height:78px;border:6px solid #fff;border-bottom:0;background:repeating-linear-gradient(90deg,transparent,transparent 11px,rgba(255,255,255,.55) 12px),repeating-linear-gradient(0deg,transparent,transparent 11px,rgba(255,255,255,.55) 12px)}
+.keep,.fball,.kick,.coin,.walk,.pyr,.rk,.fire,.moon,.s1,.s2,.s3{position:absolute;line-height:1.2}
+.keep{left:44%;top:74px;font-size:36px;-webkit-transition:all .5s;transition:all .5s}.keep.kl{left:27%}.keep.kr{left:62%}
+.fball{left:47%;top:146px;font-size:30px;-webkit-transition:all .6s ease-out;transition:all .6s ease-out}
+.fball.inl{left:27%;top:56px;font-size:24px}.fball.inr{left:66%;top:56px;font-size:24px}
+.fball.outl{left:4%;top:30px;font-size:20px}.fball.outr{left:90%;top:30px;font-size:20px}
+.kick{left:62%;top:138px;font-size:36px}
+.desert{background:linear-gradient(#8ed6ff 55%,#f2c96b 55%,#e0a94a)}
+.pyr{left:2%;top:62px;font-size:42px}
+.coin{top:142px;font-size:19px}
+.walk{top:92px;font-size:42px;-webkit-transition:left .9s linear;transition:left .9s linear}.walk.step{-webkit-animation:hop .22s 4 alternate;animation:hop .22s 4 alternate}
+.score{position:absolute;right:8px;top:6px;background:#fff;border-radius:12px;padding:2px 10px;font-weight:700;color:#5a1fb5}
+.space{background:linear-gradient(#0d0b33,#3b2a7a)}
+.moon{right:14%;top:6px;font-size:46px}.s1{left:12%;top:20px}.s2{left:35%;top:80px}.s3{right:20%;top:120px}
+.rk{left:46%;font-size:42px;margin-bottom:18px;-webkit-transition:bottom .8s;transition:bottom .8s}
+.fire{left:44%;font-size:18px;opacity:0;-webkit-transition:bottom .8s;transition:bottom .8s}.fire.on{opacity:1}
+.shout{display:none;position:absolute;left:0;right:0;top:36%;text-align:center;direction:rtl;font-size:30px;font-weight:700;color:#fff;text-shadow:0 2px 6px #000}
+.shout.on{display:block;-webkit-animation:pop .4s;animation:pop .4s}
+.walk.trip,.rk.trip{-webkit-animation:shake .25s linear 4;animation:shake .25s linear 4}
+@-webkit-keyframes hop{to{-webkit-transform:translateY(-7px)}}@keyframes hop{to{transform:translateY(-7px)}}
+@-webkit-keyframes pop{from{-webkit-transform:scale(.2)}}@keyframes pop{from{transform:scale(.2)}}
+.mu{display:block;margin:10px auto;border:0;border-radius:12px;padding:6px 14px;background:#eee4ff;color:#5a1fb5;font-family:inherit;font-size:14px}
+@-webkit-keyframes fall{to{-webkit-transform:translateY(300px) rotate(220deg);opacity:0}}
+@keyframes fall{to{transform:translateY(300px) rotate(220deg);opacity:0}}
+@-webkit-keyframes shake{25%{-webkit-transform:rotate(-18deg)}75%{-webkit-transform:rotate(18deg)}}
+@keyframes shake{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
 </style>
 </head>
 <body>
@@ -154,6 +194,52 @@ table.t td{border:2px solid #efe3ff;padding:6px;text-align:center}
 window.LESSON={"id":"g6-u2-l2","fileName":"2.2 الهجرة وعالمية الدعوة","unit":"الوحدة الثانية","unitTitle":"الدولة الإسلامية من النشأة إلى العالمية","lessonNo":"الدرس الثاني","title":"الهجرة وعالمية الدعوة","parts":[{"no":"الأول","title":"الهجرة وأسس بناء الدولة","game":"hijra","blocks":[{"h":"🎯 أهداف الدرس","boxes":["أشرح <b>أهمية الهجرة</b> إلى يثرب.","أفسّر أهمية <b>أُسس بناء الدولة الإسلامية</b>.","أتعرّف بعض <b>غزوات الرسول ﷺ</b>.","أستنتج <b>قيم المواطنة</b> من صحيفة المدينة.",{"note":"<b>المفاهيم الرئيسية:</b> المهاجرون • الأنصار • الغزوة • السرية"},{"why":"💡 <b>الفكرة الذهبية:</b> قامت هجرة النبي ﷺ من مكة إلى المدينة على <b>التخطيط الجيد</b>، وبُنيت الدولة الإسلامية على <b>الوحدة والمؤاخاة</b>؛ فانتشر الإسلام بأخلاق <b>التسامح والعفو</b>؛ مما جعل الدعوة الإسلامية <b>دعوة عالمية</b>."}]},{"h":"🧳 الهجرة إلى يثرب (المدينة)","boxes":["<b>سبب الهجرة:</b> بعد أن اشتد أذى قريش للمسلمين في مكة، أَذِنَ النبي ﷺ لأصحابه بالهجرة إلى يثرب؛ فتركوا خلفهم أموالهم ومنازلهم <b>هربًا من التعذيب والاضطهاد</b>.","🕵️ <b>مؤامرة قريش:</b> خافت قريش من هجرة المسلمين إلى يثرب؛ فاجتمع زعماؤها في <b>دار الندوة</b>. <b>بم تفسر؟</b> ليتآمروا على <b>قتل النبي ﷺ</b>؛ ليمنعوه من الهجرة."]},{"h":"🗺️ خطة النبي ﷺ للهجرة","boxes":["1️⃣ طلب من <b>أبي بكر الصديق</b> تجهيز <b>ناقتين</b> للهجرة وخرجا معًا ليلًا في <b>سرية تامة</b>.","2️⃣ اختبأ ﷺ وصاحبه في <b>غار ثور</b> ثلاثة أيام، وكانت <b>عناية الله</b> تحرسهما من أعين المشركين.","3️⃣ استأجر رجلًا أمينًا يعرف طرق الصحراء فسارا وسلكا معه <b>طريقًا غير مألوف</b>. <b>بم تفسر؟</b> حتى لا يُكتشف أمرهما.","🎉 كانت رحلة الهجرة شاقة وطويلة، ثم وصلا إلى يثرب فاستقبلهم أهلها <b>بالفرح والسرور</b>.",{"note":"📝 <b>العوامل التي ساعدت على نجاح الهجرة:</b> عناية الله • التخطيط الجيد • السرية التامة • الاستعانة بذوي الخبرة."}]},{"h":"🏛️ أُسس بناء الدولة الإسلامية في المدينة","boxes":["1️⃣ <b>بناء المسجد:</b> أول أعمال النبي ﷺ بعد وصوله المدينة. <b>بم تفسر؟</b> ليكون <b>مركزًا للعبادة ومقرًّا للحكم</b>.","2️⃣ <b>المؤاخاة بين المهاجرين والأنصار.</b>","3️⃣ <b>وضع صحيفة المدينة.</b>","4️⃣ <b>تأمين الدولة وحمايتها.</b>",{"note":"🧳 <b>المهاجرون:</b> المسلمون الذين تركوا ديارهم وأموالهم في مكة وهاجروا إلى المدينة."},{"note":"👐 <b>الأنصار:</b> المسلمون الذين نصروا النبي ﷺ من أهل المدينة."},{"why":"<b>بم تفسر: حرص النبي ﷺ على تقوية وحدة المسلمين؟</b> لنشر <b>المحبة والتعاون</b> وبناء مجتمع إسلامي قوي ومتماسك."},"📜 <b>صحيفة المدينة:</b> صحيفة وضعها النبي ﷺ لتحديد <b>حقوق المسلمين وغير المسلمين</b>، وأكدت على <b>التعايش السلمي</b>.","🛡️ <b>تأمين الدولة:</b> كوّن النبي ﷺ <b>جيشًا قويًّا</b>، ودرّبه وسلّحه. <b>بم تفسر؟</b> لتأسيس الدولة والدفاع عنها."]}],"summary":["<b>سبب الهجرة:</b> اشتداد أذى قريش للمسلمين، فتركوا أموالهم هربًا من التعذيب.","<b>الخطة:</b> ناقتان وخروج ليلًا بسرية تامة • الاختباء في غار ثور ٣ أيام • دليل أمين وطريق غير مألوف.","<b>عوامل النجاح:</b> عناية الله والتخطيط الجيد والسرية التامة والاستعانة بذوي الخبرة.","<b>أسس الدولة:</b> بناء المسجد • المؤاخاة بين المهاجرين والأنصار • صحيفة المدينة • تأمين الدولة (جيش قوي)."]},{"no":"التاني","title":"الغزوات وعالمية الدعوة","game":"ghazawat","blocks":[{"h":"⚔️ المرحلة الثالثة: مواجهة المعتدين على الدعوة","boxes":["بدأت مرحلة جديدة من الدعوة بعد تأسيس الدولة في المدينة. <b>دلل:</b> حيث خاض النبي ﷺ <b>الغزوات</b> وأرسل <b>السرايا</b> لحماية الدولة.",{"note":"🏇 <b>الغزوة:</b> خروج الجيش للقتال <b>بقيادة النبي ﷺ</b>."},{"note":"🚩 <b>السرية:</b> خروج الجيش للقتال <b>دون النبي ﷺ</b>."},"<b>أهم غزوات النبي ﷺ:</b> غزوة <b>بدر</b> (٢ هـ) ← غزوة <b>أُحد</b> (٣ هـ) ← غزوة <b>الخندق</b> (٥ هـ)."]},{"h":"💧 غزوة بدر (٢ هـ)","boxes":["<b>الأطراف:</b> المسلمون ضد قريش (المشركين).","<b>سبب التسمية:</b> أشار الصحابي <b>الحُباب بن المنذر</b> على النبي ﷺ أن يُعسكر عند أقرب بئر لبدر. <b>بم تفسر؟</b> لمنع الماء عن المشركين.","<b>النتائج:</b> انتهت <b>بانتصار المسلمين</b> رغم قلة عددهم عن قريش."]},{"h":"⛰️ غزوة أُحد (٣ هـ)","boxes":["<b>الأطراف:</b> المسلمون ضد قريش.","<b>الأحداث:</b> انتصر المسلمون في بداية المعركة، ولكن خالف بعض <b>الرماة</b> أمر النبي ﷺ وتركوا أماكنهم. <b>بم تفسر؟</b> لجمع الغنائم.",{"note":"💰 <b>الغنائم:</b> الأموال والمعدات التي يحصل عليها المنتصر من أعدائه بعد المعركة."},"<b>النتائج:</b> تحوّل نصر المسلمين إلى <b>هزيمة</b>."]},{"h":"🕳️ غزوة الخندق (٥ هـ)","boxes":["<b>الأطراف:</b> المسلمون ضد قريش <b>وحلفائها</b>.","<b>سبب التسمية:</b> اقترح الصحابي <b>سلمان الفارسي</b> على النبي ﷺ حفر الخندق حول المدينة. <b>بم تفسر؟</b> لمنع قريش وحلفائها من الوصول إلى المسلمين.","<b>الأحداث:</b> هبت <b>رياح شديدة</b> فغادرت قريش.","<b>النتائج:</b> انتهت <b>بانتصار المسلمين</b> على قريش وحلفائها دون قتال.",{"why":"📝 <b>لاحظ أن:</b> أرسى الرسول ﷺ <b>مبدأ الشورى</b> بقبوله رأي الحُباب بن المنذر في اختيار موقع المعسكر في بدر، وقبوله اقتراح سلمان الفارسي بحفر الخندق."}]},{"h":"🕊️ المرحلة الرابعة: عالمية الدعوة — صلح الحُدَيبية (٦ هـ)","boxes":["عُقد بين <b>المسلمين وقريش</b>.","<b>الأحداث:</b> خرج النبي ﷺ مع أصحابه لأداء <b>العمرة</b>، فمنعته قريش من دخول مكة، فدارت مفاوضات بين الطرفين، وانتهت بصلح الحُدَيبية.","<b>شروط الصلح:</b> ينص على <b>وقف الحرب</b> بين الطرفين (المسلمين وقريش) لمدة <b>١٠ سنوات</b>.","<b>النتائج:</b> بدأ النبي ﷺ بإرسال <b>الرسل إلى ملوك العالم</b> يدعوهم إلى الإسلام، وبدأت <b>مرحلة عالمية الدعوة</b>.",{"note":"ℹ️ <b>معلومة إثرائية:</b> كان لأم سلمة (إحدى زوجات النبي ﷺ) دور حكيم يوم الحُديبية، حين تأخر المسلمون في تنفيذ أمر النبي ﷺ، فأشارت عليه أن يبدأ بنفسه بالحلق والذبح دون أن يكلم أحدًا، فلما فعل اقتدى به الصحابة؛ مما أدى إلى تهدئة الموقف وحل المشكلة."}]},{"h":"🕋 فتح مكة (٨ هـ)","boxes":["<b>الأسباب:</b> نقضت قريش صلح الحُدَيبية باعتدائها على قبيلة <b>خُزاعة</b>، وهي من حلفاء المسلمين.","<b>النتائج:</b> توجّه النبي ﷺ بجيش كبير إلى مكة وفتحها <b>دون قتال</b> وحطّم <b>الأصنام</b>.",{"why":"💎 <b>قيم أتعلمها:</b> ضرب النبي ﷺ أروع الأمثلة في <b>التسامح والعفو</b> عند فتح مكة حينما قال لأهل مكة: «<b>اذهبوا فأنتم الطُلَقاء</b>»."},{"note":"🌍 <b>حقائق جغرافية:</b> تقع مكة في <b>وادٍ تحيط به الجبال العالية</b>؛ مما وفّر لها حماية طبيعية وجعل الوصول إليها أمرًا صعبًا. وموقعها المميز جعلها مركزًا دينيًّا وتجاريًّا بارزًا في المنطقة."}]},{"h":"🌹 وفاة النبي ﷺ","boxes":["أدى النبي ﷺ <b>فريضة الحج</b> في السنة العاشرة من الهجرة، وألقى فيها <b>خطبة الوداع</b>:","1️⃣ أرسى فيها مبادئ الدين والحياة.","2️⃣ أوصى فيها <b>بحسن معاملة النساء</b>.","بعد عودته إلى المدينة أُصيب بمرض شديد في العام <b>الحادي عشر</b> من الهجرة، وانتقل إلى جوار ربه بعد تمام رسالته ونشر نور الإسلام.",{"note":"📝 <b>لاحظ أن:</b> الصبر والتخطيط هما البداية الحقيقية لأي نجاح • التعاون والعدل هما الأساس في بناء مجتمع قوي."}]}],"summary":["<b>الغزوات:</b> بدر (٢ هـ) انتصار رغم قلة العدد • أُحد (٣ هـ) هزيمة بسبب مخالفة الرماة • الخندق (٥ هـ) نصر دون قتال.","<b>صلح الحُدَيبية (٦ هـ):</b> وقف الحرب ١٠ سنوات، فبدأت عالمية الدعوة بإرسال الرسل إلى الملوك.","<b>فتح مكة (٨ هـ):</b> بعد نقض قريش للصلح، فُتحت دون قتال وحُطمت الأصنام وقال ﷺ: «اذهبوا فأنتم الطلقاء».","<b>الوفاة:</b> حجة الوداع في السنة العاشرة وخطبة الوداع، ثم وفاته ﷺ عام ١١ هـ."]}],"games":[{"id":"hijra","icon":"🧳","title":"الهجرة وأسس الدولة","desc":"صنّف المعلومات","type":"classify","gift":["🐪","ناقة الهجرة"],"keepOrder":true,"qs":[{"q":"ضع كل معلومة مع الموضوع المناسب","b":[["🧳","خطة الهجرة"],["🏛️","أسس بناء الدولة"]],"items":[{"t":"تجهيز ناقتين","c":0},{"t":"الاختباء في غار ثور","c":0},{"t":"استئجار دليل أمين","c":0},{"t":"الخروج ليلًا بسرية","c":0},{"t":"بناء المسجد","c":1},{"t":"المؤاخاة بين المهاجرين والأنصار","c":1},{"t":"وضع صحيفة المدينة","c":1},{"t":"تكوين جيش قوي","c":1}]},{"q":"مهاجرون ولا أنصار؟","b":[["🧳","المهاجرون"],["👐","الأنصار"]],"items":[{"t":"تركوا ديارهم وأموالهم في مكة","c":0},{"t":"هاجروا إلى المدينة","c":0},{"t":"من أهل المدينة","c":1},{"t":"نصروا النبي ﷺ","c":1}]},{"q":"عوامل نجاح الهجرة ولا سببها؟","b":[["✅","عامل نجاح"],["😢","سبب الهجرة"]],"items":[{"t":"عناية الله","c":0},{"t":"التخطيط الجيد","c":0},{"t":"السرية التامة","c":0},{"t":"الاستعانة بذوي الخبرة","c":0},{"t":"اشتداد أذى قريش","c":1},{"t":"الهرب من التعذيب والاضطهاد","c":1}]}]},{"id":"ghazawat","icon":"⚔️","title":"الغزوات والأحداث","desc":"صنّف كل معلومة في الغزوة أو الحدث","type":"classify","gift":["🛡️","درع المسلمين"],"keepOrder":true,"qs":[{"q":"أي غزوة؟","b":[["💧","بدر"],["⛰️","أُحد"],["🕳️","الخندق"]],"items":[{"t":"الحُباب بن المنذر","c":0},{"t":"الانتصار رغم قلة العدد","c":0},{"t":"مخالفة الرماة","c":1},{"t":"تحوّل النصر إلى هزيمة","c":1},{"t":"سلمان الفارسي","c":2},{"t":"رياح شديدة فغادرت قريش","c":2},{"t":"نصر دون قتال","c":2}]},{"q":"أي حدث؟","b":[["🕊️","صلح الحديبية"],["🕋","فتح مكة"],["🌹","وفاة النبي ﷺ"]],"items":[{"t":"وقف الحرب ١٠ سنوات","c":0},{"t":"إرسال الرسل إلى الملوك","c":0},{"t":"نقض قريش الصلح","c":1},{"t":"تحطيم الأصنام","c":1},{"t":"اذهبوا فأنتم الطلقاء","c":1},{"t":"خطبة الوداع","c":2},{"t":"عام ١١ هـ","c":2}]},{"q":"غزوة ولا سرية؟","b":[["👑","غزوة"],["🚩","سرية"]],"items":[{"t":"خروج الجيش بقيادة النبي ﷺ","c":0},{"t":"بدر","c":0},{"t":"أُحد","c":0},{"t":"خروج الجيش دون النبي ﷺ","c":1}]}]},{"id":"mcq1","icon":"✅","title":"اختر الإجابة الصحيحة ١","desc":"الهجرة وأسس الدولة","type":"mcq","gift":["🏆","ميدالية الذهب"],"qs":[{"q":"هاجر المسلمون إلى ....","o":["يثرب (المدينة)","الطائف","اليمن"],"a":0},{"q":"هاجر المسلمون من مكة هربًا من ....","o":["التعذيب والاضطهاد","الجفاف","الحروب مع الروم"],"a":0},{"q":"اجتمع زعماء قريش في ....","o":["دار الندوة","دار الأرقم","غار حراء"],"a":0},{"q":"تآمرت قريش على ....","o":["قتل النبي ﷺ","تجارة المسلمين","هدم المدينة"],"a":0},{"q":"جهّز أبو بكر الصديق للهجرة ....","o":["ناقتين","سفينة","حصانين"],"a":0},{"q":"اختبأ النبي ﷺ وأبو بكر في ....","o":["غار ثور","غار حراء","دار الأرقم"],"a":0},{"q":"مكث النبي ﷺ في غار ثور ....","o":["ثلاثة أيام","يومًا واحدًا","سبعة أيام"],"a":0},{"q":"استأجر النبي ﷺ رجلًا ....","o":["أمينًا يعرف طرق الصحراء","قويًّا","غنيًّا"],"a":0},{"q":"سلك النبي ﷺ طريقًا غير مألوف حتى ....","o":["لا يُكتشف أمرهما","يصلا أسرع","يرتاحا"],"a":0},{"q":"من عوامل نجاح الهجرة ....","o":["السرية التامة","السفر نهارًا","إعلان الخطة"],"a":0},{"q":"أول أعمال النبي ﷺ بعد وصوله المدينة ....","o":["بناء المسجد","بناء الجيش","كتابة الصحيفة"],"a":0},{"q":"المسجد مركز للعبادة و ....","o":["مقر للحكم","سوق","مدرسة فقط"],"a":0},{"q":"المسلمون الذين تركوا ديارهم وأموالهم في مكة ....","o":["المهاجرون","الأنصار","الطلقاء"],"a":0},{"q":"المسلمون الذين نصروا النبي ﷺ من أهل المدينة ....","o":["الأنصار","المهاجرون","الرماة"],"a":0},{"q":"هدف المؤاخاة ....","o":["نشر المحبة والتعاون","جمع المال","تقسيم الغنائم"],"a":0},{"q":"صحيفة المدينة حددت حقوق ....","o":["المسلمين وغير المسلمين","المسلمين فقط","التجار فقط"],"a":0},{"q":"أكدت صحيفة المدينة على ....","o":["التعايش السلمي","الحرب","الهجرة"],"a":0},{"q":"كوّن النبي ﷺ جيشًا قويًّا لـ ....","o":["تأسيس الدولة والدفاع عنها","غزو الدول","التجارة"],"a":0}]},{"id":"mcq2","icon":"🌟","title":"اختر الإجابة الصحيحة ٢","desc":"الغزوات وعالمية الدعوة","type":"mcq","gift":["🏆","كأس الاختيارات"],"qs":[{"q":"خروج الجيش للقتال بقيادة النبي ﷺ ....","o":["الغزوة","السرية","الهجرة"],"a":0},{"q":"خروج الجيش للقتال دون النبي ﷺ ....","o":["السرية","الغزوة","المؤاخاة"],"a":0},{"q":"غزوة بدر كانت في عام ....","o":["٢ هـ","٣ هـ","٥ هـ"],"a":0},{"q":"غزوة أُحد كانت في عام ....","o":["٣ هـ","٢ هـ","٦ هـ"],"a":0},{"q":"غزوة الخندق كانت في عام ....","o":["٥ هـ","٣ هـ","٨ هـ"],"a":0},{"q":"أشار بالتعسكر عند أقرب بئر لبدر ....","o":["الحُباب بن المنذر","سلمان الفارسي","أبو بكر"],"a":0},{"q":"نتيجة غزوة بدر ....","o":["انتصار المسلمين رغم قلة العدد","هزيمة المسلمين","صلح"],"a":0},{"q":"سبب هزيمة المسلمين في أُحد مخالفة ....","o":["الرماة لأمر النبي ﷺ","الأنصار","المهاجرين"],"a":0},{"q":"ترك الرماة أماكنهم لـ ....","o":["جمع الغنائم","الراحة","الهجرة"],"a":0},{"q":"الغنائم هي ....","o":["الأموال والمعدات التي يحصل عليها المنتصر","الأسرى","الأراضي"],"a":0},{"q":"اقترح حفر الخندق ....","o":["سلمان الفارسي","الحُباب بن المنذر","عمر"],"a":0},{"q":"حُفر الخندق حول ....","o":["المدينة","مكة","الطائف"],"a":0},{"q":"غادرت قريش الخندق بسبب ....","o":["رياح شديدة","قتال شديد","الصلح"],"a":0},{"q":"المبدأ الذي أرساه النبي ﷺ بقبوله رأي الحُباب وسلمان ....","o":["الشورى","العدل","التجارة"],"a":0},{"q":"مدة صلح الحُديبية ....","o":["١٠ سنوات","سنة","٥ سنوات"],"a":0},{"q":"بعد صلح الحُديبية بدأ النبي ﷺ بإرسال ....","o":["الرسل إلى ملوك العالم","الجيوش","التجار"],"a":0},{"q":"نقضت قريش الصلح باعتدائها على قبيلة ....","o":["خُزاعة","بني سعد","الأوس"],"a":0},{"q":"فتح مكة كان في عام ....","o":["٨ هـ","٦ هـ","١٠ هـ"],"a":0},{"q":"قال النبي ﷺ لأهل مكة عند الفتح ....","o":["اذهبوا فأنتم الطلقاء","قاتلوهم","اخرجوا منها"],"a":0},{"q":"ألقى النبي ﷺ خطبة الوداع في ....","o":["حجة الوداع","غزوة بدر","فتح مكة"],"a":0},{"q":"توفي النبي ﷺ في العام ....","o":["١١ هـ","١٠ هـ","٨ هـ"],"a":0}]},{"id":"tf","icon":"⚖️","title":"صواب أم خطأ؟","desc":"اكتب صواب أو خطأ، ولو غلط نصحّح","type":"tf","gift":["🎖️","وسام الدقة"],"qs":[{"q":"هاجر المسلمون إلى يثرب لاشتداد أذى قريش.","a":true,"fix":"تركوا أموالهم وهربوا من التعذيب."},{"q":"اجتمع زعماء قريش في دار الأرقم ليتآمروا على النبي ﷺ.","a":false,"fix":"اجتمعوا في دار الندوة."},{"q":"اختبأ النبي ﷺ وأبو بكر في غار حراء.","a":false,"fix":"اختبآ في غار ثور ثلاثة أيام."},{"q":"استأجر النبي ﷺ رجلًا أمينًا يعرف طرق الصحراء.","a":true,"fix":"وسلك طريقًا غير مألوف حتى لا يُكتشف أمرهما."},{"q":"من عوامل نجاح الهجرة السرية التامة.","a":true,"fix":"ومعها عناية الله والتخطيط الجيد."},{"q":"أول عمل للنبي ﷺ في المدينة هو بناء الجيش.","a":false,"fix":"أول عمل كان بناء المسجد."},{"q":"الأنصار هم من تركوا ديارهم في مكة.","a":false,"fix":"هذه صفة المهاجرين؛ الأنصار من أهل المدينة."},{"q":"أكدت صحيفة المدينة على التعايش السلمي.","a":true,"fix":"وحددت حقوق المسلمين وغير المسلمين."},{"q":"السرية خروج الجيش للقتال بقيادة النبي ﷺ.","a":false,"fix":"هذه الغزوة؛ والسرية دون النبي ﷺ."},{"q":"انتصر المسلمون في بدر رغم قلة عددهم.","a":true,"fix":"قريش كانت أكثر عددًا."},{"q":"هُزم المسلمون في أُحد لمخالفة الرماة أمر النبي ﷺ.","a":true,"fix":"تركوا أماكنهم لجمع الغنائم."},{"q":"اقترح الحُباب بن المنذر حفر الخندق.","a":false,"fix":"اقترحه سلمان الفارسي."},{"q":"انتهت غزوة الخندق بانتصار المسلمين دون قتال.","a":true,"fix":"هبت رياح شديدة فغادرت قريش."},{"q":"مدة صلح الحُديبية ٥ سنوات.","a":false,"fix":"مدته ١٠ سنوات."},{"q":"نتج عن صلح الحُديبية بدء مرحلة عالمية الدعوة.","a":true,"fix":"بدأ إرسال الرسل إلى ملوك العالم."},{"q":"فُتحت مكة بعد قتال شديد.","a":false,"fix":"فُتحت دون قتال."},{"q":"قال النبي ﷺ لأهل مكة «اذهبوا فأنتم الطلقاء».","a":true,"fix":"مثال في التسامح والعفو."},{"q":"ألقى النبي ﷺ خطبة الوداع في السنة العاشرة من الهجرة.","a":true,"fix":"وأوصى فيها بحسن معاملة النساء."}]},{"id":"order","icon":"🔢","title":"رتّب","desc":"رتّب الأحداث","type":"order","gift":["🚀","صاروخ الترتيب"],"qs":[{"q":"رتّب غزوات النبي ﷺ حسب تاريخها","items":["غزوة بدر (٢ هـ)","غزوة أُحد (٣ هـ)","غزوة الخندق (٥ هـ)"]},{"q":"رتّب الأحداث الكبرى بعد الغزوات","items":["صلح الحُديبية (٦ هـ)","فتح مكة (٨ هـ)","حجة الوداع (١٠ هـ)","وفاة النبي ﷺ (١١ هـ)"]},{"q":"رتّب أسس بناء الدولة الإسلامية","items":["بناء المسجد","المؤاخاة بين المهاجرين والأنصار","وضع صحيفة المدينة","تأمين الدولة وحمايتها"]}]},{"id":"match","icon":"🔗","title":"وصّل","desc":"وصّل كل شيء بما يناسبه","type":"match","gift":["🎁","صندوق الهدايا"],"qs":[{"q":"وصّل كل غزوة بسبب تسميتها أو نتيجتها","pairs":[["بدر","أقرب بئر لمنع الماء عن المشركين"],["أُحد","مخالفة الرماة لأمر النبي ﷺ"],["الخندق","اقتراح سلمان الفارسي"]]},{"q":"وصّل كل شخص بدوره","pairs":[["أبو بكر الصديق","صاحب النبي ﷺ في الهجرة"],["الحُباب بن المنذر","أشار بالمعسكر عند بئر بدر"],["سلمان الفارسي","اقترح حفر الخندق"],["أم سلمة","أشارت على النبي ﷺ يوم الحديبية"]]},{"q":"وصّل المفهوم بمعناه","pairs":[["المهاجرون","تركوا ديارهم وهاجروا إلى المدينة"],["الأنصار","نصروا النبي ﷺ من أهل المدينة"],["الغزوة","خروج الجيش بقيادة النبي ﷺ"],["السرية","خروج الجيش دون النبي ﷺ"]]}]},{"id":"memory","icon":"🃏","title":"لعبة الذاكرة","desc":"اقلب الكروت ولاقي الأزواج","type":"memory","gift":["💡","تاج الذاكرة"],"q":"لاقي كل كارتين لهم بعض","pairs":[["دار الندوة","مؤامرة قريش"],["غار ثور","اختباء الهجرة"],["بدر ٢ هـ","انتصار رغم القلة"],["أُحد ٣ هـ","مخالفة الرماة"],["الخندق ٥ هـ","سلمان الفارسي"],["الحديبية ٦ هـ","صلح ١٠ سنوات"],["فتح مكة ٨ هـ","الطلقاء"],["حجة الوداع","١٠ هـ"]]},{"id":"essay1","icon":"✍️","title":"أسئلة مقالية ١","desc":"الهجرة وأسس الدولة","type":"essay","gift":["📚","مكتبة الذكاء"],"qs":[{"q":"ما سبب هجرة المسلمين إلى يثرب؟","pts":["بعد أن اشتد أذى قريش للمسلمين في مكة أَذِنَ النبي ﷺ لأصحابه بالهجرة.","فتركوا أموالهم ومنازلهم هربًا من التعذيب والاضطهاد."]},{"q":"بم تفسر: اجتماع زعماء قريش في دار الندوة؟","pts":["ليتآمروا على قتل النبي ﷺ ليمنعوه من الهجرة."]},{"q":"اذكر خطوات خطة النبي ﷺ للهجرة.","pts":["طلب من أبي بكر تجهيز ناقتين وخرجا معًا ليلًا في سرية تامة.","اختبآ في غار ثور ثلاثة أيام وكانت عناية الله تحرسهما.","استأجر رجلًا أمينًا يعرف طرق الصحراء وسلكا طريقًا غير مألوف."]},{"q":"بم تفسر: سلك النبي ﷺ طريقًا غير مألوف؟","pts":["حتى لا يُكتشف أمرهما."]},{"q":"ما العوامل التي ساعدت على نجاح هجرة النبي ﷺ؟","pts":["عناية الله.","التخطيط الجيد.","السرية التامة.","الاستعانة بذوي الخبرة."]},{"q":"كيف استقبل أهل يثرب النبي ﷺ وأبا بكر؟","pts":["استقبلهم أهلها بالفرح والسرور."]},{"q":"اذكر أُسس بناء الدولة الإسلامية في المدينة.","pts":["بناء المسجد.","المؤاخاة بين المهاجرين والأنصار.","وضع صحيفة المدينة.","تأمين الدولة وحمايتها."]},{"q":"بم تفسر: بناء المسجد أول أعمال النبي ﷺ في المدينة؟","pts":["ليكون مركزًا للعبادة ومقرًّا للحكم."]},{"q":"ما المقصود بالمهاجرين؟ وبالأنصار؟","pts":["المهاجرون: المسلمون الذين تركوا ديارهم وأموالهم في مكة وهاجروا إلى المدينة.","الأنصار: المسلمون الذين نصروا النبي ﷺ من أهل المدينة."]},{"q":"بم تفسر: حرص النبي ﷺ على المؤاخاة بين المهاجرين والأنصار؟","pts":["لنشر المحبة والتعاون وبناء مجتمع إسلامي قوي ومتماسك."]},{"q":"ما صحيفة المدينة؟ وما النتائج المترتبة على وضعها؟","pts":["صحيفة وضعها النبي ﷺ لتحديد حقوق المسلمين وغير المسلمين.","وأكدت على التعايش السلمي."]},{"q":"بم تفسر: تكوين النبي ﷺ جيشًا قويًّا ودرّبه وسلّحه؟","pts":["لتأسيس الدولة والدفاع عنها."]},{"q":"وضّح دور كل من (المسجد – الجيش) في بناء الدولة الإسلامية في المدينة.","pts":["المسجد: مركز للعبادة ومقر للحكم.","الجيش: لتأسيس الدولة والدفاع عنها."]}]},{"id":"essay2","icon":"🖋️","title":"أسئلة مقالية ٢","desc":"الغزوات","type":"essay","gift":["🎓","شهادة التفوق"],"qs":[{"q":"ما المقصود بالغزوة؟ وبالسرية؟ وقارن بينهما.","pts":["الغزوة: خروج الجيش للقتال بقيادة النبي ﷺ.","السرية: خروج الجيش للقتال دون النبي ﷺ."]},{"q":"دلّل: بدأت مرحلة جديدة من الدعوة بعد تأسيس الدولة في المدينة.","pts":["حيث خاض النبي ﷺ الغزوات وأرسل السرايا لحماية الدولة."]},{"q":"اذكر أهم غزوات النبي ﷺ مع تواريخها.","pts":["غزوة بدر ٢ هـ.","غزوة أُحد ٣ هـ.","غزوة الخندق ٥ هـ."]},{"q":"اذكر أطراف غزوة بدر ونتيجتها.","pts":["الأطراف: المسلمون ضد قريش (المشركين).","النتيجة: انتصار المسلمين رغم قلة عددهم عن قريش."]},{"q":"بم تفسر: أشار الحُباب بن المنذر بأن يُعسكر المسلمون عند أقرب بئر لبدر؟","pts":["لمنع الماء عن المشركين."]},{"q":"وضّح أحداث غزوة أُحد.","pts":["انتصر المسلمون في بداية المعركة.","خالف بعض الرماة أمر النبي ﷺ وتركوا أماكنهم لجمع الغنائم.","تحوّل نصر المسلمين إلى هزيمة."]},{"q":"ما أسباب هزيمة المسلمين في غزوة أُحد؟","pts":["مخالفة بعض الرماة أمر النبي ﷺ وتركهم أماكنهم لجمع الغنائم."]},{"q":"ما المقصود بالغنائم؟","pts":["الأموال والمعدات التي يحصل عليها المنتصر من أعدائه بعد المعركة."]},{"q":"بم تفسر: حفر الخندق حول المدينة؟ ومن الذي اقترحه؟","pts":["لمنع قريش وحلفائها من الوصول إلى المسلمين.","اقترحه الصحابي سلمان الفارسي."]},{"q":"كيف انتهت غزوة الخندق؟","pts":["هبت رياح شديدة فغادرت قريش، وانتهت بانتصار المسلمين على قريش وحلفائها دون قتال."]},{"q":"دلّل على صحة العبارة: «أسّس النبي ﷺ دولته على مبدأ الشورى».","pts":["قبل رأي الحُباب بن المنذر في اختيار موقع المعسكر في بدر.","وقبل اقتراح سلمان الفارسي بحفر الخندق حول المدينة."]}]},{"id":"essay3","icon":"📝","title":"أسئلة مقالية ٣","desc":"الحديبية وفتح مكة والوفاة","type":"essay","gift":["🏅","ميدالية التميز"],"qs":[{"q":"ما المرحلة الرابعة من الدعوة؟","pts":["عالمية الدعوة."]},{"q":"اذكر أحداث صلح الحُديبية.","pts":["خرج النبي ﷺ مع أصحابه لأداء العمرة.","فمنعته قريش من دخول مكة.","فدارت مفاوضات بين الطرفين وانتهت بصلح الحُديبية."]},{"q":"ما شروط صلح الحُديبية؟","pts":["وقف الحرب بين الطرفين (المسلمين وقريش) لمدة ١٠ سنوات."]},{"q":"ما النتائج المترتبة على صلح الحُديبية؟","pts":["بدأ النبي ﷺ بإرسال الرسل إلى ملوك العالم يدعوهم إلى الإسلام.","وبدأت مرحلة عالمية الدعوة."]},{"q":"ما رأيك في العبارة: «يُعد صلح الحُديبية خطوة مهمة نحو عالمية الدعوة»؟","pts":["صحيحة؛ لأنه أوقف الحرب عشر سنوات فبدأ النبي ﷺ بإرسال الرسل إلى ملوك العالم."]},{"q":"ما دور أم سلمة رضي الله عنها يوم الحُديبية؟","pts":["أشارت على النبي ﷺ أن يبدأ بنفسه بالحلق والذبح دون أن يكلم أحدًا، فلما فعل اقتدى به الصحابة؛ مما أدى إلى تهدئة الموقف وحل المشكلة."]},{"q":"ما أسباب فتح مكة (٨ هـ)؟","pts":["نقضت قريش صلح الحُديبية باعتدائها على قبيلة خُزاعة وهي من حلفاء المسلمين."]},{"q":"ما النتائج المترتبة على فتح الرسول ﷺ مكة؟","pts":["توجه النبي ﷺ بجيش كبير إلى مكة وفتحها دون قتال وحطّم الأصنام."]},{"q":"ما القيمة التي نتعلمها من موقف النبي ﷺ عند فتح مكة؟","pts":["التسامح والعفو؛ حيث قال لأهل مكة «اذهبوا فأنتم الطلقاء»."]},{"q":"ما النتائج المترتبة على وقوع مكة في وادٍ تحيط به الجبال العالية؟","pts":["وفّر لها حماية طبيعية وجعل الوصول إليها أمرًا صعبًا."]},{"q":"بم تفسر: أصبحت مكة مركزًا دينيًّا وتجاريًّا رغم طبيعتها الجبلية وندرة المياه والزراعة؟","pts":["بسبب موقعها المميز."]},{"q":"ماذا فعل النبي ﷺ في حجة الوداع؟ وما وصيته؟","pts":["أدى فريضة الحج في السنة العاشرة وألقى خطبة الوداع.","أرسى فيها مبادئ الدين والحياة وأوصى بحسن معاملة النساء."]},{"q":"ما الدروس المستفادة من تاريخ وفاة النبي ﷺ ومن هذا الدرس؟","pts":["الصبر والتخطيط هما البداية الحقيقية لأي نجاح.","التعاون والعدل هما الأساس في بناء مجتمع قوي."]}]}]};
 (function(){
 var L=window.LESSON,KEY='ex:'+L.id,app=document.getElementById('app');
+/* ألعاب الحركة: بتتعمل لوحدها من أسئلة الاختيار في أي درس */
+var LN=(function(){var d=String(L.id).match(/\d+/g)||[0],n=d.length;return (n>1?+d[n-2]*5:0)+(+d[n-1])})();
+var SKINS={
+ ball:[
+  {i:'⚽',t:'ضربة جزاء في الاستاد',d:'جاوب صح وهات جول',p:['⚽','هداف الدراسات'],bg:'linear-gradient(#3b2a6b 18%,#3fae4a 18%,#2e9a3c)',crowd:'😃👏😄🙌😃👏😄🙌'},
+  {i:'🌙',t:'ماتش بالليل',d:'شوط في النور الكشاف',p:['🌟','نجم السهرة'],bg:'linear-gradient(#05061f 18%,#146b3a 18%,#0b4a28)',crowd:'🎆😎👏🎇😎👏🎆🙌'},
+  {i:'🌴',t:'كورة على البحر',d:'هات جول على الرملة',p:['🐚','كابتن الشط'],bg:'linear-gradient(#2fb5e8 18%,#f6d27c 18%,#e6b455)',crowd:'🌴🌊⛵🌴🌊🐚🌴🌊'}],
+ treasure:[
+  {i:'🏅',t:'كنز الصحرا',d:'امشي ولمّ الميداليات',p:['💰','ملك الكنوز'],bg:'linear-gradient(#8ed6ff 55%,#f2c96b 55%,#e0a94a)',w:'🚶',home:'⛺',c:'🏅',end:'💰',foe:'🐍',ft:'التعبان وقّفك! 🐍 جرّب طريق تاني'},
+  {i:'💎',t:'لؤلؤ البحر',d:'أبحر ولمّ الجواهر',p:['💎','قبطان البحار'],bg:'linear-gradient(#bfe9ff 45%,#1e90d6 45%,#0b5c9e)',w:'⛵',home:'🌴',c:'🐚',end:'💎',foe:'🐙',ft:'الأخطبوط مسك المركب! 🐙 جرّب تاني'},
+  {i:'🍌',t:'مغامرة الغابة',d:'ساعد الفيل يوصل للموز',p:['🍌','صديق الفيل'],bg:'linear-gradient(#c9f2c0 50%,#4e9a3a 50%,#2f6b24)',w:'🐘',home:'🌳',c:'🍃',end:'🍌',foe:'🐒',ft:'القرد خطف السكة! 🐒 جرّب تاني'}],
+ rocket:[
+  {i:'🚀',t:'رحلة القمر',d:'كل إجابة صح تطيّرك لفوق',p:['🌕','رائد الفضاء'],bg:'linear-gradient(#0d0b33,#3b2a7a)',v:'🚀',goal:'🌕',deco:['⭐','✨','⭐'],fire:'🔥',go:'طيران! 🚀',win:'وصلت القمر! 🌕',bad:'💨 البنزين كحّ!',bt:'الصاروخ عطّل! 😅 جرّب تاني'},
+  {i:'🎈',t:'بالونة فوق السحاب',d:'اطلع بالبالونة لقوس قزح',p:['🌈','طيار السحاب'],bg:'linear-gradient(#4fb8ff,#d9f4ff)',v:'🎈',goal:'🌈',deco:['☁️','☁️','🐦'],fire:'💨',go:'فوووق! 🎈',win:'وصلت قوس قزح! 🌈',bad:'🌬️ هوا عكسي!',bt:'الهوا زقّك! 😅 جرّب تاني'},
+  {i:'🐳',t:'طلوع من قاع البحر',d:'اطلع بالحوت لسطح المية',p:['🐳','غواص ماهر'],bg:'linear-gradient(#7fe0ff,#08407a 60%,#04213f)',v:'🐳',goal:'⛵',deco:['🐠','🐟','🐚'],fire:'💧',go:'لفوق! 🐳',win:'وصلت للمركب! ⛵',bad:'🦀 كابوريا!',bt:'الكابوريا قرصت الحوت! 😅 جرّب تاني'}],
+ hunt:[
+  {i:'🐔',t:'صياد الفراخ',d:'اصطاد الفرخة اللي معاها الصح',p:['🍗','أمهر صياد'],bg:'linear-gradient(#7fd0ff,#d9f4ff 75%,#8fd46a 75%)',f:'🐔',ft:'الفرخة بتضحك عليك! 😂 حاول تاني'},
+  {i:'🎣',t:'صيد السمك',d:'اصطاد السمكة اللي معاها الصح',p:['🐠','ملك الصيادين'],bg:'linear-gradient(#bfeaff 8%,#2aa3e0 8%,#073d73)',f:'🐠',ft:'السمكة فلتت وبتضحك! 😂 حاول تاني'},
+  {i:'🎈',t:'فرقع البالونة',d:'فرقع البالونة اللي معاها الصح',p:['🎉','نجم الحفلة'],bg:'linear-gradient(#ffd6f0,#d9d2ff 60%,#bfe9ff)',f:'🎈',ft:'البالونة دي غلط! 😂 حاول تاني'},
+  {i:'🐝',t:'النحلة الشقية',d:'امسك النحلة اللي معاها الصح',p:['🍯','برطمان العسل'],bg:'linear-gradient(#fff3a6,#ffe0b0 70%,#8fd46a 70%)',f:'🐝',ft:'النحلة زنّت وضحكت! 😂 حاول تاني'}],
+ jump:[
+  {i:'🏃',t:'نط الحواجز',d:'جاوب قبل ما تخبط في الحاجز',p:['🏆','بطل الحواجز'],bg:'linear-gradient(#bfe9ff 72%,#c98a4b 72%)',r:'🏃',o:'🚧',hit:'خبطت في الحاجز! 🤕 قوم وحاول تاني'},
+  {i:'🐎',t:'سباق الحصان',d:'نط بالحصان فوق الصبار',p:['🐎','فارس الدراسات'],bg:'linear-gradient(#ffb36b,#ffe3a3 72%,#d9953f 72%)',r:'🐎',o:'🌵',hit:'الصبار شوّك الحصان! 🌵 حاول تاني'},
+  {i:'⛄',t:'تزحلق على التلج',d:'نط فوق رجل التلج',p:['❄️','بطل التلج'],bg:'linear-gradient(#7fa8e8 72%,#ffffff 72%)',r:'🏂',o:'⛄',hit:'دخلت في رجل التلج! ⛄ حاول تاني'},
+  {i:'🏄',t:'راكب الموج',d:'عدّي الصخرة قبل ما تخبط',p:['🌊','ملك الموج'],bg:'linear-gradient(#bfe9ff 70%,#1e90d6 70%)',r:'🏄',o:'🗿',hit:'خبطت في الصخرة! 🗿 حاول تاني'}]};
+function turnOf(g){return ((save&&save.turn&&save.turn[g.id])||0)}
+function dress(g){if(!g.arcade)return;var s=SKINS[g.id][(LN+turnOf(g))%SKINS[g.id].length];g.skin=s;g.icon=s.i;g.title=s.t;g.desc=s.d;g.gift=s.p}
+/* كل درس ياخد 3 ألعاب حركة مختلفة عن الدرس اللي قبله */
+(function(){var all=[];L.games.forEach(function(g){if(g.type=='mcq')all=all.concat(g.qs)});if(all.length<4)return;
+  var ids=['ball','hunt','treasure','jump','rocket'],add=[0,1,2].map(function(k){var id=ids[(LN*2+k)%5],s=SKINS[id][LN%SKINS[id].length];
+    return {id:id,type:id,arcade:true,max:10,qs:all,skin:s,icon:s.i,title:s.t,desc:s.d,gift:s.p}});
+  L.games=add.concat(L.games)})();
+/* ألوان مختلفة لكل درس */
+(function(){var P=[['#7b2ff7','#e6399b','#f6f0ff'],['#0077c8','#00b8a9','#eafaff'],['#e8590c','#f7b32b','#fff6e6'],['#1b8a4b','#8cc63f','#effbe9'],['#c2185b','#ff6f61','#fff0f3'],['#3949ab','#29b6f6','#eef2ff']][LN%6],
+  s=document.createElement('style'),gr='linear-gradient(135deg,'+P[0]+','+P[1]+')';
+  s.innerHTML='.top,.q{background:'+gr+'}body.ex,body{background-color:'+P[2]+'}';document.head.appendChild(s)})();
+/* أصوات من غير ملفات ولا نت */
+var AC=null,muted=false;
+function tone(f,t,d,type,to,vol){var o=AC.createOscillator(),v=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.linearRampToValueAtTime(to,s+d);v.gain.setValueAtTime(vol||.18,s);v.gain.linearRampToValueAtTime(.001,s+d);o.connect(v);v.connect(AC.destination);o.start(s);o.stop(s+d+.02)}
+function clap(t){var n=Math.floor(AC.sampleRate*.05),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0),k;for(k=0;k<n;k++)c[k]=(Math.random()*2-1)*(1-k/n);var s=AC.createBufferSource(),v=AC.createGain();s.buffer=b;v.gain.value=.25;s.connect(v);v.connect(AC.destination);s.start(AC.currentTime+t)}
+function snd(name){if(muted)return;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=AC||new C();if(AC.resume)AC.resume();var k;
+  if(name=='ok'){[523,659,784,1047].forEach(function(f,n){tone(f,n*.09,.16,'triangle')});for(k=0;k<18;k++)clap(.35+k*.06+Math.random()*.03)}
+  else if(name=='no'){tone(392,0,.22,'sawtooth',370,.12);tone(370,.24,.22,'sawtooth',340,.12);tone(340,.48,.6,'sawtooth',170,.14)}
+  else if(name=='shot'){tone(900,0,.14,'square',120,.12)}
+  else if(name=='jump'){tone(250,0,.3,'square',900,.1)}
+}catch(e){}}
 var save={};try{save=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 save.stars=save.stars||{};save.read=save.read||{};
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
@@ -304,7 +390,7 @@ function imOpen(M){
   o.className='im';
   o.innerHTML='<div class="im-top"><button class="x">✖</button><button data-m="tour">🎬 '+(M.tourName||'رحلة روما')+'</button><button data-m="find">👆 استكشف</button><button data-m="quiz">🎯 فين المكان؟</button></div><div class="im-stage"><svg class="im-svg"></svg></div>'+imLegend(M)+'<div class="im-card"></div>';
   document.body.appendChild(o);
-  var svg=o.querySelector('svg'),card=o.querySelector('.im-card'),all={cx:M.w*0.46,cy:M.h*0.5,w:M.w*0.86};
+  var svg=o.querySelector('svg'),card=o.querySelector('.im-card'),all=M.all||{cx:M.w*0.46,cy:M.h*0.5,w:M.w*0.86};
   function view(c){
     var P=svg.parentNode,h=c.w*(P.clientHeight/P.clientWidth||1.2);
     cam=c;svg.setAttribute('viewBox',(c.cx-c.w/2)+' '+(c.cy-h/2)+' '+c.w+' '+h);imFit(svg);
@@ -332,7 +418,7 @@ function imOpen(M){
       if(i==step&&step>0&&!M.noArrow)h+='<path class="im-arrow" stroke-width="6" d="M'+home.x+' '+home.y+' Q'+((home.x+p.x)/2)+' '+((home.y+p.y)/2-70)+' '+p.x+' '+p.y+'"/>';
       h+=pin(p,i==step?'#e6007a':'#6a2bbe',true,i==step);
     }
-    if(s.all)h+=imText(s.x,s.y,s.e+' '+(s.big||'البحيرة الرومانية'),24,'#e6007a',0);
+    if(s.all)h+=imText(s.x,s.y,s.e+' '+(s.big||'البحيرة الرومانية'),(s.big||'').length>18?17:((s.big||'').length>12?20:24),'#e6007a',0);
     draw(h);
     card.innerHTML='<div><b>'+(step+1)+' من '+T.length+' • '+s.e+' '+s.n+'</b><br>'+s.t+'</div><div class="row"><button data-p="1">▶ السابق</button><button class="n" data-nx="1">'+(step<T.length-1?'التالي ◀':'العب «فين المكان؟» 🎯')+'</button></div>';
     fly(s.all?all:M.noArrow?{cx:s.x,cy:s.y,w:560}:{cx:(s.x+home.x)/2,cy:(s.y+home.y)/2,w:Math.max(430,Math.abs(s.x-home.x)*1.7)});
@@ -410,7 +496,7 @@ function partsMenu(){clearGest();save.pd=save.pd||{};
 function doneP(pi){save.pd=save.pd||{};save.pd[pi]=1;store();partsMenu()}
 function getGame(id){for(var i=0;i<L.games.length;i++)if(L.games[i].id==id)return L.games[i]}
 /* ---------- قائمة الألعاب ---------- */
-function gamesMenu(){clearGest();
+function gamesMenu(){clearGest();L.games.forEach(dress);
   app.innerHTML=top('🎮 تدريبات الدرس',L.title,true)+'<div class="pad"><div class="grid">'+L.games.map(function(g,i){return '<button class="gm" data-g="'+g.id+'"><span class="ic">'+g.icon+'</span>اللعبة '+(i+1)+'<br>'+g.title+'<small>'+g.desc+'</small><span class="st">'+stars(save.stars[g.id]||0)+'</span></button>'}).join('')+'</div></div>';
   app.querySelector('[data-back]').onclick=home;
   [].forEach.call(app.querySelectorAll('[data-g]'),function(b){b.onclick=function(){runGame(getGame(b.getAttribute('data-g')),gamesMenu,null)}});
@@ -444,14 +530,14 @@ function shareCard(g,st){
   img.src=AVATAR;
 }
 /* ---------- محرك اللعبة ---------- */
-function runGame(g,exit,again){clearGest();
+function runGame(g,exit,again){clearGest();dress(g);
   var qs=g.type=='memory'?[g]:shuf(g.qs).slice(0,g.max||g.qs.length);
   if(g.keepOrder)qs=g.qs.slice();
   var i=0,right=0,total=qs.length;
   function finish(){
     var pc=right/total,st=pc>=.9?3:pc>=.6?2:1;
     if(g.type=='memory')st=3;
-    if((save.stars[g.id]||0)<st)save.stars[g.id]=st;store();trkPlay(g);
+    if((save.stars[g.id]||0)<st)save.stars[g.id]=st;if(g.arcade){save.turn=save.turn||{};save.turn[g.id]=turnOf(g)+1}store();trkPlay(g);
     app.innerHTML=top(g.icon+' '+g.title,'',false,100)+'<div class="fin"><img class="me" src="'+AVATAR+'"><div class="stars">'+stars(st)+'</div><div class="gift">'+g.gift[0]+'</div><h2>مبروك! كسبت «'+g.gift[1]+'»</h2><p>'+(g.type=='memory'?'خلّصت اللعبة':'جاوبت '+right+' من '+total+' بدون أخطاء')+'</p><p>'+pick(OKS)+'</p></div><div class="pad"><button class="big b1" id="a1">🔁 العب تاني</button><button class="big b3" id="a2">◀ كمّل</button><button class="big" style="background:linear-gradient(135deg,#1877f2,#42a5ff)" id="a3">📣 شارك إنجازك مع أصحابك</button><button class="big" style="background:#e8f1ff;color:#1877f2;box-shadow:none;font-size:18px" id="a4">💬 قول رأيك لمستر شريف</button></div>';
     rain([g.gift[0],'⭐','🎉','🌟','🎈']);window.scrollTo(0,0);
     document.getElementById('a1').onclick=function(){runGame(g,exit,again)};
@@ -466,7 +552,7 @@ function runGame(g,exit,again){clearGest();
     document.getElementById('nx').onclick=advance;
   }
   function feedback(ok,more){
-    if(ok)right++;trkMark(g,qs[i],ok);
+    if(ok)right++;trkMark(g,qs[i],ok);snd(ok?'ok':'no');
     var f=document.getElementById('fb');
     f.innerHTML='<div class="fb '+(ok?'ok':'no')+'"><img class="av" src="'+AVATAR+'"><div class="tx">'+(ok?pick(OKS):pick(NOS))+(more?'<div>'+more+'</div>':'')+'</div></div>';
     document.getElementById('nv').style.display='flex';
@@ -476,7 +562,91 @@ function runGame(g,exit,again){clearGest();
   function next(){
     if(i>=total)return finish();
     var q=qs[i];
-    ({mcq:mcq,tf:tf,order:order,match:match,classify:classify,essay:essay,rose:rose,memory:memory})[g.type](q);
+    ({mcq:mcq,tf:tf,order:order,match:match,classify:classify,essay:essay,rose:rose,memory:memory,hunt:hunt,jump:jump,ball:ball,treasure:treasure,rocket:rocket})[g.type](q);
+  }
+  /* ---------- ألعاب الحركة ---------- */
+  function muteBtn(){var b=document.getElementById('mu');b.onclick=function(){muted=!muted;b.innerHTML=muted?'🔇 الصوت مقفول':'🔊 الصوت شغال'}}
+  function say(cls,txt){document.getElementById('fb').innerHTML='<div class="fb '+cls+'"><img class="av" src="'+AVATAR+'"><div class="tx">'+txt+'</div></div>'}
+  function won(missed){
+    if(!missed){feedback(true,'');return}
+    snd('ok');say('ok','برافو، عرفتها! 👏');document.getElementById('nv').style.display='flex';
+    var my=i;clearTimeout(tm);tm=setTimeout(function(){if(i==my&&document.getElementById('nx'))advance()},1700);
+  }
+  function muteHtml(){return '<button class="mu" id="mu">'+(muted?'🔇 الصوت مقفول':'🔊 الصوت شغال')+'</button>'}
+  /* مشهد فوق + اختيارات تحت؛ الغلط بيتشال والطالب يحاول تاني */
+  function stage(q,scene,onRight,onWrong){
+    var idx=shuf(q.o.map(function(_,k){return k})),missed=false,over=false,busy=false;
+    frame('<div class="q">'+q.q+'</div>'+scene+idx.map(function(k,n){return '<button class="opt" data-l="'+['أ','ب','ج','د','هـ'][n]+'" data-k="'+k+'">'+q.o[k]+'</button>'}).join('')+muteHtml());
+    muteBtn();
+    [].forEach.call(app.querySelectorAll('.opt'),function(b){b.onclick=function(){
+      if(over||busy)return;
+      if(+b.getAttribute('data-k')==q.a){over=true;b.classList.add('ok');var wait=onRight();setTimeout(function(){if(b.parentNode&&document.body.contains(b))won(missed)},wait)}
+      else{busy=true;b.classList.add('no');b.disabled=true;if(!missed){missed=true;trkMark(g,q,false)}
+        var txt=onWrong();setTimeout(function(){snd('no');if(document.body.contains(b))say('no',txt)},450);setTimeout(function(){busy=false},1500)}
+    }});
+  }
+  function el(id){return document.getElementById(id)}
+  function shout(t){var s=el('sh');if(s){s.innerHTML=t;s.className='shout on'}}
+  function hush(){var s=el('sh');if(s)s.className='shout'}
+  function ball(q){
+    var side=Math.random()<.5;
+    stage(q,'<div class="pitch" style="background:'+g.skin.bg+'"><div class="crowd">'+g.skin.crowd+'</div><div class="goal"></div><span class="keep" id="kp">🙆</span><span class="fball" id="bl">⚽</span><span class="kick" id="kc">🏃</span><div class="shout" id="sh"></div></div>',
+      function(){snd('jump');el('bl').className='fball '+(side?'inl':'inr');el('kp').className='keep '+(side?'kr':'kl');setTimeout(function(){shout('جووووول! 🎉')},500);return 800},
+      function(){snd('shot');var a=el('bl'),k=el('kp');a.className='fball '+(side?'outl':'outr');side=!side;setTimeout(function(){shout('برّااااا! 😂')},450);
+        setTimeout(function(){a.className='fball';k.className='keep';hush()},1400);return 'الكورة طلعت برّه! 😂 شوط تاني'});
+  }
+  function treasure(q){
+    function at(n){return (86-n/total*72)+'%'}
+    var spots='',k;for(k=1;k<=total;k++)spots+='<span class="coin" id="c'+k+'" style="left:'+at(k)+'">'+(k<=i?'✨':k==total?g.skin.end:g.skin.c)+'</span>';
+    stage(q,'<div class="desert" style="background:'+g.skin.bg+'"><div class="score">'+g.skin.c+' × <b id="sc">'+i+'</b></div><span class="pyr">'+g.skin.home+'</span>'+spots+'<span class="walk" id="wk" style="left:'+at(i)+'">'+g.skin.w+'</span><div class="shout" id="sh"></div></div>',
+      function(){snd('jump');el('wk').style.left=at(i+1);el('wk').className='walk step';setTimeout(function(){var c=el('c'+(i+1));if(c){c.innerHTML='✨';el('sc').innerHTML=i+1;shout(i+1>=total?'لقيت الكنز! '+g.skin.end:'خدت واحدة! '+g.skin.c)}},800);return 900},
+      function(){var w=el('wk');w.className='walk trip';shout(g.skin.foe+' خد بالك!');setTimeout(function(){w.className='walk';hush()},1400);return g.skin.ft});
+  }
+  function rocket(q){
+    function at(n){return Math.round(8+n/total*120)+'px'}
+    stage(q,'<div class="space" style="background:'+g.skin.bg+'"><span class="moon">'+g.skin.goal+'</span><span class="s1">'+g.skin.deco[0]+'</span><span class="s2">'+g.skin.deco[1]+'</span><span class="s3">'+g.skin.deco[2]+'</span><span class="rk" id="rk" style="bottom:'+at(i)+'">'+g.skin.v+'</span><span class="fire" id="fr" style="bottom:'+at(i)+'">'+g.skin.fire+'</span><div class="shout" id="sh"></div></div>',
+      function(){snd('jump');var r=el('rk'),f=el('fr');f.className='fire on';r.style.bottom=at(i+1);f.style.bottom=at(i+1);setTimeout(function(){shout(i+1>=total?g.skin.win:g.skin.go)},600);return 900},
+      function(){var r=el('rk');r.className='rk trip';shout(g.skin.bad);setTimeout(function(){r.className='rk';hush()},1400);return g.skin.bt});
+  }
+  function hunt(q){
+    var idx=shuf(q.o.map(function(_,k){return k})),missed=false,over=false;
+    frame('<div class="q">'+q.q+'</div><div class="sky" id="sky" style="background:'+g.skin.bg+';height:'+(idx.length*104+10)+'px">'+idx.map(function(k,n){return '<button class="bird" data-k="'+k+'" style="top:'+(n*104+4)+'px"><span>'+g.skin.f+'</span><b>'+q.o[k]+'</b></button>'}).join('')+'</div>'+muteHtml());
+    muteBtn();
+    var sky=document.getElementById('sky'),birds=[].map.call(sky.querySelectorAll('.bird'),function(b,n){return {el:b,x:Math.random(),v:(n%2?-1:1)*(.0045+Math.random()*.003),stop:false}});
+    function place(b){b.el.style.left=Math.round(b.x*Math.max(0,sky.offsetWidth-b.el.offsetWidth))+'px'}
+    birds.forEach(place);
+    var timer=setInterval(function(){
+      if(!document.body.contains(sky)){clearInterval(timer);return}
+      birds.forEach(function(b){if(b.stop)return;b.x+=b.v;if(b.x>1){b.x=1;b.v=-b.v}if(b.x<0){b.x=0;b.v=-b.v}place(b)});
+    },30);
+    birds.forEach(function(b){b.el.onclick=function(){
+      if(over||b.stop)return;snd('shot');
+      var ok=+b.el.getAttribute('data-k')==q.a,pic=b.el.querySelector('span');b.stop=true;
+      if(ok){over=true;birds.forEach(function(x){x.stop=true});pic.innerHTML='💥';b.el.className='bird ok fall';won(missed)}
+      else{if(!missed){missed=true;trkMark(g,q,false)}setTimeout(function(){snd('no')},120);pic.innerHTML='😂';b.el.className='bird no';say('no',g.skin.ft);
+        setTimeout(function(){if(!over){pic.innerHTML=g.skin.f;b.el.className='bird';b.stop=false}},1300)}
+    }});
+  }
+  function jump(q){
+    var idx=shuf(q.o.map(function(_,k){return k})),missed=false,over=false,busy=false,x=0;
+    frame('<div class="q">'+q.q+'</div><div class="road" id="road" style="background:'+g.skin.bg+'"><span class="hur" id="hur">'+g.skin.o+'</span><span class="run" id="run">'+g.skin.r+'</span></div>'+idx.map(function(k,n){return '<button class="opt" data-l="'+['أ','ب','ج','د','هـ'][n]+'" data-k="'+k+'">'+q.o[k]+'</button>'}).join('')+muteHtml());
+    muteBtn();
+    var road=document.getElementById('road'),run=document.getElementById('run'),hur=document.getElementById('hur'),opts=app.querySelectorAll('.opt');
+    var timer=setInterval(function(){
+      if(!document.body.contains(road)){clearInterval(timer);return}
+      if(over||busy)return;
+      var end=road.offsetWidth-120;x+=Math.max(.5,end/500);if(x>end)x=end;hur.style.left=Math.round(x)+'px';
+      if(x>=end)crash(g.skin.hit);
+    },30);
+    function crash(txt){busy=true;if(!missed){missed=true;trkMark(g,q,false)}snd('no');run.className='run trip';say('no',txt);
+      setTimeout(function(){x=0;run.className='run';busy=false},1500)}
+    [].forEach.call(opts,function(b){b.onclick=function(){
+      if(over||busy)return;
+      if(+b.getAttribute('data-k')==q.a){over=true;b.classList.add('ok');snd('jump');run.className='run up';
+        var t=setInterval(function(){x+=14;hur.style.left=Math.round(x)+'px';if(x>road.offsetWidth){clearInterval(t);run.className='run'}},30);
+        won(missed)}
+      else{b.classList.add('no');b.disabled=true;crash('اتكعبلت! 😅 جرّب إجابة تانية')}
+    }});
   }
   /* اختيارات */
   function mcq(q){
