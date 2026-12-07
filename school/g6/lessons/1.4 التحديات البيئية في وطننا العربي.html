@@ -143,6 +143,46 @@ table.t td{border:2px solid #efe3ff;padding:6px;text-align:center}
 .im-top>*{margin:0 2px}
 .im-card .row>*{margin:0 4px}
 @supports not (display:grid){.grid,.mt,.mem{display:flex;flex-wrap:wrap}.grid>*,.mt>*{width:46%;margin:2%}.mem>*{width:22%;margin:1.5%}}
+.sky{position:relative;overflow:hidden;border-radius:18px;background:#9fdcff;background:linear-gradient(#7fd0ff,#d9f4ff 75%,#8fd46a 75%);margin:10px 0;direction:ltr}
+.bird{position:absolute;left:0;width:180px;border:0;background:transparent;padding:0;font-family:inherit;cursor:pointer}
+.bird span{display:block;font-size:38px;line-height:44px}
+.bird b{display:block;direction:rtl;background:#fff;border:2px solid #7b2ff7;border-radius:12px;font-size:14px;line-height:18px;padding:2px 4px;color:#241047}
+.bird.ok b{background:#c9f7d6;border-color:#12a866}.bird.no b{background:#ffe0e0;border-color:#e03b3b}
+.bird.fall{-webkit-animation:fall .9s ease-in forwards;animation:fall .9s ease-in forwards}
+.bird.no span{-webkit-animation:shake .25s linear 4;animation:shake .25s linear 4}
+.road{position:relative;height:110px;overflow:hidden;border-radius:18px;background:linear-gradient(#bfe9ff 72%,#c98a4b 72%);margin:10px 0;direction:ltr}
+.hur,.run{position:absolute;bottom:22px;font-size:46px;line-height:52px}.hur{left:0}
+.run{right:50px;-webkit-transition:bottom .3s;transition:bottom .3s}.run.up{bottom:62px}
+.run.trip{-webkit-animation:shake .25s linear 4;animation:shake .25s linear 4}
+.pitch,.desert,.space{position:relative;height:190px;overflow:hidden;border-radius:18px;margin:10px 0;direction:ltr}
+.pitch{background:linear-gradient(#3b2a6b 18%,#3fae4a 18%,#2e9a3c)}
+.crowd{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:20px;white-space:nowrap;-webkit-animation:hop .6s infinite alternate;animation:hop .6s infinite alternate}
+.goal{position:absolute;left:22%;width:56%;top:42px;height:78px;border:6px solid #fff;border-bottom:0;background:repeating-linear-gradient(90deg,transparent,transparent 11px,rgba(255,255,255,.55) 12px),repeating-linear-gradient(0deg,transparent,transparent 11px,rgba(255,255,255,.55) 12px)}
+.keep,.fball,.kick,.coin,.walk,.pyr,.rk,.fire,.moon,.s1,.s2,.s3{position:absolute;line-height:1.2}
+.keep{left:44%;top:74px;font-size:36px;-webkit-transition:all .5s;transition:all .5s}.keep.kl{left:27%}.keep.kr{left:62%}
+.fball{left:47%;top:146px;font-size:30px;-webkit-transition:all .6s ease-out;transition:all .6s ease-out}
+.fball.inl{left:27%;top:56px;font-size:24px}.fball.inr{left:66%;top:56px;font-size:24px}
+.fball.outl{left:4%;top:30px;font-size:20px}.fball.outr{left:90%;top:30px;font-size:20px}
+.kick{left:62%;top:138px;font-size:36px}
+.desert{background:linear-gradient(#8ed6ff 55%,#f2c96b 55%,#e0a94a)}
+.pyr{left:2%;top:62px;font-size:42px}
+.coin{top:142px;font-size:19px}
+.walk{top:92px;font-size:42px;-webkit-transition:left .9s linear;transition:left .9s linear}.walk.step{-webkit-animation:hop .22s 4 alternate;animation:hop .22s 4 alternate}
+.score{position:absolute;right:8px;top:6px;background:#fff;border-radius:12px;padding:2px 10px;font-weight:700;color:#5a1fb5}
+.space{background:linear-gradient(#0d0b33,#3b2a7a)}
+.moon{right:14%;top:6px;font-size:46px}.s1{left:12%;top:20px}.s2{left:35%;top:80px}.s3{right:20%;top:120px}
+.rk{left:46%;font-size:42px;margin-bottom:18px;-webkit-transition:bottom .8s;transition:bottom .8s}
+.fire{left:44%;font-size:18px;opacity:0;-webkit-transition:bottom .8s;transition:bottom .8s}.fire.on{opacity:1}
+.shout{display:none;position:absolute;left:0;right:0;top:36%;text-align:center;direction:rtl;font-size:30px;font-weight:700;color:#fff;text-shadow:0 2px 6px #000}
+.shout.on{display:block;-webkit-animation:pop .4s;animation:pop .4s}
+.walk.trip,.rk.trip{-webkit-animation:shake .25s linear 4;animation:shake .25s linear 4}
+@-webkit-keyframes hop{to{-webkit-transform:translateY(-7px)}}@keyframes hop{to{transform:translateY(-7px)}}
+@-webkit-keyframes pop{from{-webkit-transform:scale(.2)}}@keyframes pop{from{transform:scale(.2)}}
+.mu{display:block;margin:10px auto;border:0;border-radius:12px;padding:6px 14px;background:#eee4ff;color:#5a1fb5;font-family:inherit;font-size:14px}
+@-webkit-keyframes fall{to{-webkit-transform:translateY(300px) rotate(220deg);opacity:0}}
+@keyframes fall{to{transform:translateY(300px) rotate(220deg);opacity:0}}
+@-webkit-keyframes shake{25%{-webkit-transform:rotate(-18deg)}75%{-webkit-transform:rotate(18deg)}}
+@keyframes shake{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
 </style>
 </head>
 <body>
@@ -154,6 +194,52 @@ table.t td{border:2px solid #efe3ff;padding:6px;text-align:center}
 window.LESSON={"id":"g6-u1-l4","fileName":"1.4 التحديات البيئية في وطننا العربي","unit":"الوحدة الأولى","unitTitle":"وطننا العربي (خصائص وتحديات)","lessonNo":"الدرس الرابع","title":"التحديات البيئية في وطننا العربي","parts":[{"no":"الأول","title":"ندرة المياه والجفاف والتصحر","game":"causes","blocks":[{"h":"🎯 أهداف الدرس","boxes":["أتعرّف <b>جهود بعض الدول العربية</b> لحماية البيئة الطبيعية.","أفسّر أسباب <b>بعض المشكلات البيئية</b> في الوطن العربي.","أستنتج <b>الآثار المترتبة</b> على المشكلات البيئية.","أقترح وسائل للحفاظ على البيئة وتنميتها <b>بشكل مستدام</b>.",{"note":"<b>المفاهيم الرئيسية:</b> التغير المناخي • الجفاف • التصحر • السيول"},{"why":"💡 <b>الفكرة الذهبية:</b> يواجه الوطن العربي العديد من المشكلات البيئية، منها <b>نقص المياه والتصحر وتلوث الهواء</b>، وتؤثر تلك المشكلات على حياتنا؛ ولذلك علينا أن <b>نتكاتف معًا</b> لحماية البيئة وتنميتها."}]},{"h":"🌡️ ما التغير المناخي؟","boxes":["يواجه وطننا العربي العديد من المشكلات والتحديات البيئية. <b>بم تفسر؟</b> بسبب <b>التغيرات المناخية</b>.",{"note":"<b>التغير المناخي:</b> ارتفاع في درجات الحرارة وتغيير في مستويات المطر عن المعتاد، يؤدي إلى <b>موجات جفاف وحرائق غابات وانقراض نباتات</b>."},"تؤدي التغيرات المناخية إلى حدوث بعض المشكلات البيئية، مثل:","1️⃣ ندرة المياه العذبة • 2️⃣ الجفاف • 3️⃣ التصحر • 4️⃣ تلوث الهواء • 5️⃣ السيول",{"note":"تؤثر المشكلات البيئية على <b>حياتنا اليومية ومستقبل التنمية والاستقرار</b> في المنطقة."}]},{"h":"💧 ندرة المياه العذبة","boxes":["يعاني الوطن العربي من مشكلة <b>ندرة المياه العذبة</b>.",{"note":"<b>أسباب المشكلة:</b> قلة سقوط الأمطار • زيادة عدد السكان في بعض الدول العربية • <b>سوء إدارة الموارد المائية</b> بسبب استخدام طرق الري التقليدية (القديمة)."},{"note":"✅ <b>طرق المواجهة:</b> ترشيد استهلاك المياه • تحسين شبكات المياه والصرف الصحي • استخدام أساليب جديدة في الري مثل <b>الري بالرش والتنقيط</b> • حملات توعية للحفاظ على المياه."}]},{"h":"☀️ الجفاف","boxes":[{"note":"<b>الجفاف:</b> نقص كمية الأمطار خلال فترة زمنية محددة."},"تتعرض كثير من الدول العربية لخطر الجفاف.",{"note":"⚠️ <b>النتائج:</b> نقص الغذاء • انتشار الأمراض وسوء التغذية • التأثير بالسلب على النشاط الزراعي والرعوي."},{"note":"✅ <b>طرق المواجهة:</b> تطوير شبكات الري • إعادة تدوير المياه • ترشيد استهلاك المياه."},{"note":"📜 <b>حقائق تاريخية:</b> عانت <b>الصومال</b> من أكبر موجة جفاف ونقص في الغذاء وحدوث مجاعة لأكثر من مليون إنسان."}]},{"h":"🏜️ التصحر","boxes":[{"note":"<b>التصحر:</b> تناقص قدرة الأراضي الزراعية على الإنتاج."},"يُغطّي التصحر <b>نسبة كبيرة</b> من مساحة الوطن العربي. <b>ما النتائج؟</b> تدهور الأراضي الزراعية.",{"note":"🌬️ <b>أسباب طبيعية:</b> زحف الكثبان الرملية • تناقص الأمطار والمياه الجوفية."},{"note":"👷 <b>أسباب بشرية:</b> قطع الأشجار • الرعي الجائر للحيوانات • التوسع العمراني."},{"why":"✅ <b>مكافحة التصحر:</b> منع الرعي الجائر والتوسع في زراعة الأشجار (التشجير)."}]}],"summary":["<b>التغير المناخي:</b> ارتفاع في الحرارة وتغيير في المطر عن المعتاد ← جفاف وحرائق غابات وانقراض نباتات.","<b>ندرة المياه:</b> قلة الأمطار – زيادة السكان – سوء الإدارة؛ وحلها: الترشيد والري بالرش والتنقيط وتحسين الشبكات.","<b>الجفاف:</b> نقص الأمطار ← نقص الغذاء وانتشار الأمراض وتأثر الزراعة والرعي (الصومال).","<b>التصحر:</b> تناقص قدرة الأرض على الإنتاج؛ أسبابه طبيعية (الكثبان وقلة المياه) وبشرية (قطع الأشجار والرعي الجائر والتوسع العمراني)."]},{"no":"التاني","title":"تلوث الهواء والسيول والتغيرات المناخية","game":"solutions","blocks":[{"h":"🏭 تلوث الهواء","boxes":["يعاني الوطن العربي من مشكلة <b>تلوث الهواء</b>.",{"note":"<b>الأسباب:</b> الاعتماد على <b>مصادر الطاقة غير المتجددة</b> • زيادة <b>النشاط الصناعي</b> الملوِّث للبيئة • <b>العواصف الرملية</b> • <b>حرق النفايات</b>."},{"note":"✅ <b>طرق المواجهة:</b> الاعتماد على <b>الطاقة المتجددة</b> • زيادة <b>المساحات الخضراء</b> • استخدام <b>النقل المستدام</b> • <b>إعادة تدوير النفايات</b>."},{"note":"🌍 <b>حقائق جغرافية:</b> الحفاظ على البيئة من التلوث يُسهم في التخفيف من آثار التغير المناخي وارتفاع درجة الحرارة."},{"why":"📝 <b>نص إثرائي:</b> يزداد تلوث الهواء في المدن الكبرى بسبب <b>عوادم السيارات ودخان المصانع وحرق النفايات</b>؛ فيسبب <b>أمراضًا تنفسية</b>، كما يؤذي النباتات والحيوانات، ويؤدي إلى تغيرات في المناخ على المدى الطويل."}]},{"h":"🌧️ السيول","boxes":[{"note":"<b>السيول:</b> أمطار غزيرة وفجائية تتجمع وتتدفق بسرعة في الأودية."},"تُشكّل <b>تهديدًا كبيرًا</b> على الوطن العربي.",{"note":"⚠️ <b>النتائج:</b> الأضرار التي تُلحقها بالبنية التحتية • إتلاف المحاصيل الزراعية • خسائر فادحة في الأرواح والممتلكات • انتشار الأمراض والأوبئة."},{"note":"<b>البنية التحتية:</b> الخدمات الأساسية التي يحتاج إليها المواطنون، مثل: الطرق ووسائل النقل وشبكات الاتصالات والكهرباء والمياه والمدارس والمستشفيات والمؤسسات الحكومية."},{"note":"✅ <b>طرق المواجهة:</b> تطوير البنية التحتية • بناء <b>سدود</b> للاستفادة منها في الزراعة • استخدام <b>التكنولوجيا في التنبؤ</b> بالأخطار البيئية (السيول) • إنشاء <b>مخرات لتصريف السيول</b>."},{"why":"📜 <b>حقائق تاريخية:</b> قام المصريون القدماء بإنشاء <b>مخرات للسيول</b> (مجارٍ مائية) لتصريف مياه الأمطار لحماية المعابد والمقابر."}]},{"h":"🔥 التغيرات المناخية ونتائجها","boxes":["تؤثر التغيرات المناخية على المشكلات البيئية وتزيد من حدتها.",{"note":"<b>النتائج المترتبة على التغيرات المناخية:</b> ارتفاع درجة الحرارة • الجفاف • السيول • <b>ارتفاع مستوى سطح البحر</b> • انتشار الأمراض."},{"note":"⚡ <b>إجراءات عاجلة للحد من آثار التغيرات المناخية:</b> حماية الغابات وزيادة مساحة الأراضي الخضراء • تفعيل القوانين لمواجهة التغيرات البيئية • الاعتماد على مصادر الطاقة المتجددة."}]},{"h":"🌳 جهود الدول العربية","boxes":["أمثلة لجهود بعض الدول العربية لزيادة المساحات الخضراء ومواجهة التغير المناخي:","🇪🇬 <b>مصر:</b> أطلقت مبادرة <b>زراعة ١٠٠ مليون شجرة</b> في كل أنحاء مصر، لتحسين الهواء وتقليل التلوث وتجميل البيئة ومواجهة التغيرات المناخية.","🇸🇦 <b>السعودية:</b> أطلقت مبادرة <b>زراعة ٤٥٠ مليون شجرة</b> في الدول العربية للحد من التلوث ومواجهة التغير المناخي، وتعمل على إنشاء مدينة <b>نيوم الخضراء</b> وهي مدينة تعتمد على الطاقة النظيفة وتحافظ على البيئة.",{"note":"💎 <b>قيم أتعلمها:</b> الحفاظ على البيئة مسئولية مشتركة تقع على عاتق الفرد والمجتمع."}]}],"summary":["<b>تلوث الهواء:</b> الطاقة غير المتجددة والنشاط الصناعي والعواصف الرملية وحرق النفايات؛ وحله: الطاقة المتجددة والمساحات الخضراء والنقل المستدام وإعادة التدوير.","<b>السيول:</b> أمطار غزيرة وفجائية ← أضرار بالبنية التحتية وإتلاف المحاصيل وخسائر في الأرواح؛ وحلها: تطوير البنية التحتية والسدود والتنبؤ بالتكنولوجيا والمخرات.","<b>التغيرات المناخية:</b> ارتفاع الحرارة والجفاف والسيول وارتفاع مستوى البحر؛ تُواجه بحماية الغابات وتفعيل القوانين والطاقة المتجددة.","<b>جهود:</b> مصر (١٠٠ مليون شجرة) • السعودية (٤٥٠ مليون شجرة ومدينة نيوم الخضراء)."]}],"games":[{"id":"causes","icon":"🔍","title":"سبب ولا حل؟","desc":"صنّف أسباب المشكلات وحلولها","type":"classify","gift":["🌱","شتلة الأمل"],"keepOrder":true,"qs":[{"q":"ندرة المياه: سبب ولا حل؟","b":[["⚠️","سبب"],["✅","حل"]],"items":[{"t":"قلة سقوط الأمطار","c":0},{"t":"زيادة عدد السكان","c":0},{"t":"طرق الري التقليدية","c":0},{"t":"ترشيد استهلاك المياه","c":1},{"t":"الري بالرش والتنقيط","c":1},{"t":"حملات توعية للحفاظ على المياه","c":1}]},{"q":"التصحر: سبب طبيعي ولا بشري؟","b":[["🌬️","طبيعي"],["👷","بشري"]],"items":[{"t":"زحف الكثبان الرملية","c":0},{"t":"تناقص الأمطار والمياه الجوفية","c":0},{"t":"قطع الأشجار","c":1},{"t":"الرعي الجائر","c":1},{"t":"التوسع العمراني","c":1}]},{"q":"كل نتيجة لأي مشكلة؟","b":[["☀️","الجفاف"],["🏜️","التصحر"]],"items":[{"t":"نقص الغذاء","c":0},{"t":"سوء التغذية وانتشار الأمراض","c":0},{"t":"التأثير على الزراعة والرعي","c":0},{"t":"تدهور الأراضي الزراعية","c":1}]}]},{"id":"solutions","icon":"🛠️","title":"لكل مشكلة حل","desc":"صنّف الأسباب والحلول لكل مشكلة","type":"classify","gift":["🌍","كرة البيئة"],"keepOrder":true,"qs":[{"q":"تلوث الهواء: سبب ولا حل؟","b":[["⚠️","سبب"],["✅","حل"]],"items":[{"t":"الاعتماد على الطاقة غير المتجددة","c":0},{"t":"زيادة النشاط الصناعي الملوّث","c":0},{"t":"العواصف الرملية","c":0},{"t":"حرق النفايات","c":0},{"t":"الاعتماد على الطاقة المتجددة","c":1},{"t":"زيادة المساحات الخضراء","c":1},{"t":"استخدام النقل المستدام","c":1},{"t":"إعادة تدوير النفايات","c":1}]},{"q":"السيول: نتيجة ولا حل؟","b":[["⚠️","نتيجة"],["✅","حل"]],"items":[{"t":"الأضرار بالبنية التحتية","c":0},{"t":"إتلاف المحاصيل","c":0},{"t":"خسائر في الأرواح والممتلكات","c":0},{"t":"انتشار الأمراض والأوبئة","c":0},{"t":"بناء السدود","c":1},{"t":"التكنولوجيا في التنبؤ","c":1},{"t":"إنشاء مخرات لتصريف السيول","c":1},{"t":"تطوير البنية التحتية","c":1}]},{"q":"كل مبادرة لأي دولة؟","b":[["🇪🇬","مصر"],["🇸🇦","السعودية"]],"items":[{"t":"زراعة ١٠٠ مليون شجرة","c":0},{"t":"زراعة ٤٥٠ مليون شجرة","c":1},{"t":"مدينة نيوم الخضراء","c":1}]}]},{"id":"mcq1","icon":"✅","title":"اختر الإجابة الصحيحة ١","desc":"المياه والجفاف والتصحر","type":"mcq","gift":["🏆","ميدالية الذهب"],"qs":[{"q":"ارتفاع في درجات الحرارة وتغيير في مستويات المطر عن المعتاد هو ....","o":["التغير المناخي","الجفاف","السيول"],"a":0},{"q":"يؤدي التغير المناخي إلى موجات جفاف وحرائق غابات و ....","o":["انقراض نباتات","زيادة المطر","انخفاض الحرارة"],"a":0},{"q":"من المشكلات البيئية في الوطن العربي ....","o":["ندرة المياه العذبة","وفرة الأمطار","قلة السكان"],"a":0},{"q":"من أسباب ندرة المياه ....","o":["قلة سقوط الأمطار","كثرة الأنهار","الري بالتنقيط"],"a":0},{"q":"سوء إدارة الموارد المائية بسبب استخدام طرق الري ....","o":["التقليدية","الحديثة","بالرش"],"a":0},{"q":"من أساليب الري الجديدة ....","o":["الري بالرش والتنقيط","الري بالغمر","حفر الآبار فقط"],"a":0},{"q":"نقص كمية الأمطار خلال فترة زمنية محددة هو ....","o":["الجفاف","التصحر","السيل"],"a":0},{"q":"من نتائج الجفاف ....","o":["نقص الغذاء","زيادة الغذاء","تحسن الزراعة"],"a":0},{"q":"من طرق مواجهة الجفاف ....","o":["إعادة تدوير المياه","قطع الأشجار","حرق النفايات"],"a":0},{"q":"عانت من أكبر موجة جفاف ومجاعة لأكثر من مليون إنسان دولة ....","o":["الصومال","مصر","عُمان"],"a":0},{"q":"تناقص قدرة الأراضي الزراعية على الإنتاج هو ....","o":["التصحر","الجفاف","الفيضان"],"a":0},{"q":"من الأسباب الطبيعية للتصحر ....","o":["زحف الكثبان الرملية","قطع الأشجار","الرعي الجائر"],"a":0},{"q":"من الأسباب البشرية للتصحر ....","o":["الرعي الجائر","تناقص الأمطار","زحف الكثبان"],"a":0},{"q":"تُكافح مشكلة التصحر بمنع الرعي الجائر والتوسع في ....","o":["زراعة الأشجار","بناء المصانع","قطع الغابات"],"a":0},{"q":"يُغطي التصحر ........ من مساحة الوطن العربي.","o":["نسبة كبيرة","نسبة صغيرة جدًّا","لا شيء"],"a":0}]},{"id":"mcq2","icon":"🌟","title":"اختر الإجابة الصحيحة ٢","desc":"التلوث والسيول والتغيرات","type":"mcq","gift":["🏆","كأس الاختيارات"],"qs":[{"q":"من أسباب تلوث الهواء ....","o":["حرق النفايات","الطاقة المتجددة","زيادة المساحات الخضراء"],"a":0},{"q":"من طرق مواجهة تلوث الهواء ....","o":["الاعتماد على الطاقة المتجددة","زيادة المصانع الملوِّثة","قطع الأشجار"],"a":0},{"q":"يسبب تلوث الهواء في المدن أمراضًا ....","o":["تنفسية","جلدية فقط","لا شيء"],"a":0},{"q":"أمطار غزيرة وفجائية تتدفق بسرعة في الأودية هي ....","o":["السيول","الجفاف","التصحر"],"a":0},{"q":"من نتائج السيول ....","o":["إتلاف المحاصيل الزراعية","زيادة الإنتاج","نقص الأمراض"],"a":0},{"q":"الخدمات الأساسية التي يحتاجها المواطنون تُسمى ....","o":["البنية التحتية","الموارد الطبيعية","الأقاليم"],"a":0},{"q":"من طرق مواجهة السيول ....","o":["بناء السدود","قطع الأشجار","حرق النفايات"],"a":0},{"q":"يمكن التنبؤ بالسيول باستخدام ....","o":["التكنولوجيا","الرعي","التصحر"],"a":0},{"q":"قام المصريون القدماء بإنشاء ........ لتصريف مياه الأمطار.","o":["مخرات للسيول","مصانع","مطارات"],"a":0},{"q":"من نتائج التغيرات المناخية ....","o":["ارتفاع مستوى سطح البحر","انخفاض الحرارة","قلة الأمراض"],"a":0},{"q":"من الإجراءات العاجلة للحد من التغيرات المناخية ....","o":["حماية الغابات وزيادة الأراضي الخضراء","قطع الأشجار","زيادة التلوث"],"a":0},{"q":"أطلقت مصر مبادرة زراعة ........ شجرة.","o":["١٠٠ مليون","٤٥٠ مليون","١٠٠ ألف"],"a":0},{"q":"أطلقت السعودية مبادرة زراعة ........ شجرة في الدول العربية.","o":["٤٥٠ مليون","١٠٠ مليون","٥ ملايين"],"a":0},{"q":"مدينة نيوم الخضراء في ....","o":["السعودية","مصر","الصومال"],"a":0},{"q":"تعتمد مدينة نيوم على الطاقة ....","o":["النظيفة","الملوثة","غير المتجددة"],"a":0},{"q":"الحفاظ على البيئة مسئولية ....","o":["الفرد والمجتمع","الحكومة فقط","المصانع فقط"],"a":0}]},{"id":"tf","icon":"⚖️","title":"صواب أم خطأ؟","desc":"اكتب صواب أو خطأ، ولو غلط نصحّح","type":"tf","gift":["🎖️","وسام الدقة"],"qs":[{"q":"تؤثر المشكلات البيئية على مستقبل التنمية في الوطن العربي.","a":true,"fix":"وعلى حياتنا اليومية واستقرار المنطقة."},{"q":"استخدام طرق الري التقليدية يُسهم في حل مشكلة ندرة المياه.","a":false,"fix":"الري التقليدي يُسيء إدارة المياه؛ والحل الري بالرش والتنقيط."},{"q":"يتسبب التغير المناخي في حرائق الغابات.","a":true,"fix":"وكذلك موجات الجفاف وانقراض النباتات."},{"q":"الجفاف هو تناقص قدرة الأرض على الإنتاج.","a":false,"fix":"هذا التصحر؛ والجفاف نقص كمية الأمطار."},{"q":"قطع الأشجار سبب طبيعي للتصحر.","a":false,"fix":"هو سبب بشري؛ والطبيعي زحف الكثبان وتناقص الأمطار."},{"q":"قطع الأشجار يؤدي إلى زيادة التصحر.","a":true,"fix":"وكذلك الرعي الجائر والتوسع العمراني."},{"q":"العواصف الرملية من أسباب تلوث الهواء.","a":true,"fix":"وكذلك حرق النفايات والنشاط الصناعي."},{"q":"السيول وتلوث الهواء من آثار التغير المناخي.","a":true,"fix":"وكذلك الجفاف وارتفاع الحرارة."},{"q":"اعتمدت كل دول الوطن العربي على طرق ري حديثة.","a":false,"fix":"كثير من الدول ما زالت تستخدم الري التقليدي؛ لذلك نواجه ندرة المياه."},{"q":"تؤثر السيول على حياة السكان.","a":true,"fix":"بخسائر في الأرواح والممتلكات."},{"q":"استخدمت الصومال مبادرة زراعة ١٠٠ مليون شجرة.","a":false,"fix":"مصر هي التي أطلقتها، والصومال عانت من أكبر موجة جفاف."},{"q":"يُعد النقل المستدام من طرق مواجهة تلوث الهواء.","a":true,"fix":"مع الطاقة المتجددة والمساحات الخضراء."},{"q":"بناء السدود من طرق الاستفادة من السيول في الزراعة.","a":true,"fix":"ومن طرق المواجهة أيضًا مخرات التصريف."},{"q":"أنشأ المصريون القدماء مخرات للسيول لحماية المعابد والمقابر.","a":true,"fix":"لتصريف مياه الأمطار."},{"q":"ارتفاع مستوى سطح البحر من نتائج التغيرات المناخية.","a":true,"fix":"وكذلك ارتفاع الحرارة والجفاف."},{"q":"أطلقت السعودية مبادرة زراعة ١٠٠ مليون شجرة.","a":false,"fix":"السعودية ٤٥٠ مليون شجرة، ومصر ١٠٠ مليون."},{"q":"يؤدي الجفاف إلى انتشار الأمراض وسوء التغذية.","a":true,"fix":"ونقص الغذاء."}]},{"id":"match","icon":"🔗","title":"وصّل","desc":"وصّل كل شيء بما يناسبه","type":"match","gift":["🎁","صندوق الهدايا"],"qs":[{"q":"وصّل كل مصطلح بمعناه","pairs":[["التغير المناخي","ارتفاع الحرارة وتغير المطر عن المعتاد"],["الجفاف","نقص كمية الأمطار"],["التصحر","تناقص قدرة الأراضي الزراعية على الإنتاج"],["السيول","أمطار غزيرة وفجائية تتدفق بسرعة"]]},{"q":"وصّل كل مشكلة بحل مناسب","pairs":[["ندرة المياه","الري بالرش والتنقيط"],["الجفاف","إعادة تدوير المياه"],["التصحر","التشجير"],["تلوث الهواء","الطاقة المتجددة"],["السيول","بناء السدود"]]},{"q":"وصّل كل دولة بمبادرتها","pairs":[["مصر","زراعة ١٠٠ مليون شجرة"],["السعودية","٤٥٠ مليون شجرة ونيوم"],["الصومال","أكبر موجة جفاف"]]}]},{"id":"memory","icon":"🃏","title":"لعبة الذاكرة","desc":"اقلب الكروت ولاقي الأزواج","type":"memory","gift":["💡","تاج الذاكرة"],"q":"لاقي كل كارتين لهم بعض","pairs":[["الجفاف","نقص الأمطار"],["التصحر","تدهور الأرض"],["السيول","أمطار فجائية"],["الري بالتنقيط","ترشيد المياه"],["السدود","الاستفادة من السيول"],["الصومال","مجاعة"],["نيوم","مدينة خضراء"],["الطاقة المتجددة","تقليل التلوث"]]},{"id":"essay1","icon":"✍️","title":"أسئلة مقالية ١","desc":"التغير المناخي والمياه والجفاف","type":"essay","gift":["📚","مكتبة الذكاء"],"qs":[{"q":"ما المقصود بالتغير المناخي؟","pts":["ارتفاع في درجات الحرارة وتغيير في مستويات المطر عن المعتاد.","يؤدي إلى موجات جفاف وحرائق غابات وانقراض نباتات."]},{"q":"اذكر المشكلات البيئية التي تنتج عن التغيرات المناخية في الوطن العربي.","pts":["ندرة المياه العذبة.","الجفاف.","التصحر.","تلوث الهواء.","السيول."]},{"q":"ما النتائج المترتبة على التغيرات المناخية؟","pts":["ارتفاع درجة الحرارة.","الجفاف.","السيول.","ارتفاع مستوى سطح البحر.","انتشار الأمراض."]},{"q":"ما أسباب مشكلة ندرة المياه العذبة في الوطن العربي؟","pts":["قلة سقوط الأمطار.","زيادة عدد السكان في بعض الدول العربية.","سوء إدارة الموارد المائية بسبب طرق الري التقليدية."]},{"q":"بم تفسر: سوء إدارة الموارد المائية في الوطن العربي؟","pts":["بسبب استخدام طرق الري التقليدية (القديمة)."]},{"q":"اقترح حلولًا لمواجهة مشكلة ندرة المياه.","pts":["ترشيد استهلاك المياه.","تحسين شبكات المياه والصرف الصحي.","استخدام أساليب جديدة في الري مثل الرش والتنقيط.","حملات توعية للحفاظ على المياه."]},{"q":"ما العلاقة بين ندرة المياه والزيادة السكانية؟","pts":["زيادة عدد السكان تزيد الطلب على المياه فتشتد ندرتها مع قلة الأمطار."]},{"q":"ما المقصود بالجفاف؟ وما نتائجه؟","pts":["نقص كمية الأمطار خلال فترة زمنية محددة.","نقص الغذاء، وانتشار الأمراض وسوء التغذية، والتأثير بالسلب على النشاط الزراعي والرعوي."]},{"q":"اذكر طرق مواجهة الجفاف.","pts":["تطوير شبكات الري.","إعادة تدوير المياه.","ترشيد استهلاك المياه."]},{"q":"دلّل تاريخيًّا: عانت إحدى الدول العربية من خطر الجفاف.","pts":["عانت الصومال من أكبر موجة جفاف ونقص في الغذاء وحدوث مجاعة لأكثر من مليون إنسان."]}]},{"id":"essay2","icon":"🖋️","title":"أسئلة مقالية ٢","desc":"التصحر وتلوث الهواء","type":"essay","gift":["🎓","شهادة التفوق"],"qs":[{"q":"ما المقصود بالتصحر؟","pts":["تناقص قدرة الأراضي الزراعية على الإنتاج."]},{"q":"ما النتائج المترتبة على التصحر؟","pts":["تدهور الأراضي الزراعية، واختفاء النباتات."]},{"q":"بم تفسر: يغطي التصحر نسبة كبيرة من مساحة الوطن العربي؟","pts":["لتناقص الأمطار والمياه الجوفية وزحف الكثبان الرملية، وقطع الأشجار والرعي الجائر والتوسع العمراني."]},{"q":"صنّف أسباب التصحر إلى أسباب طبيعية وأسباب بشرية.","pts":["طبيعية: زحف الكثبان الرملية – تناقص الأمطار والمياه الجوفية.","بشرية: قطع الأشجار – الرعي الجائر للحيوانات – التوسع العمراني."]},{"q":"ما العلاقة بين الرعي الجائر والتصحر؟","pts":["الرعي الجائر يُتلف الغطاء النباتي فتتدهور الأرض ويزيد التصحر."]},{"q":"ما العلاقة بين قطع الأشجار والتصحر؟","pts":["قطع الأشجار يُضعف التربة ويؤدي إلى زيادة التصحر."]},{"q":"كيف يمكن مكافحة التصحر؟","pts":["منع الرعي الجائر.","التوسع في زراعة الأشجار."]},{"q":"ما أسباب مشكلة تلوث الهواء في الوطن العربي؟","pts":["الاعتماد على مصادر الطاقة غير المتجددة.","زيادة النشاط الصناعي الملوّث للبيئة.","العواصف الرملية.","حرق النفايات."]},{"q":"اقترح طرقًا لمواجهة تلوث الهواء في وطننا العربي.","pts":["الاعتماد على الطاقة المتجددة.","زيادة المساحات الخضراء.","استخدام النقل المستدام.","إعادة تدوير النفايات."]},{"q":"فسّر: تلوث الهواء يؤثر على صحة الإنسان.","pts":["لأنه يسبب أمراضًا تنفسية، كما يؤذي النباتات والحيوانات."]},{"q":"ما النتائج المترتبة على استمرار تلوث الهواء في المدن؟","pts":["أمراض تنفسية وإيذاء النباتات والحيوانات وتغيرات في المناخ على المدى الطويل."]},{"q":"بم تفسر: استخدام النقل المستدام؟","pts":["لتقليل تلوث الهواء."]}]},{"id":"essay3","icon":"📝","title":"أسئلة مقالية ٣","desc":"السيول والتغيرات وجهود الدول","type":"essay","gift":["🏅","ميدالية التميز"],"qs":[{"q":"ما المقصود بالسيول؟","pts":["أمطار غزيرة وفجائية تتجمع وتتدفق بسرعة في الأودية."]},{"q":"بم تفسر: تُشكّل السيول تهديدًا على حياة الإنسان؟","pts":["لأنها تُلحق أضرارًا بالبنية التحتية وتتلف المحاصيل وتسبب خسائر فادحة في الأرواح والممتلكات وانتشار الأمراض والأوبئة."]},{"q":"ما النتائج المترتبة على السيول في الوطن العربي؟","pts":["الأضرار بالبنية التحتية.","إتلاف المحاصيل الزراعية.","خسائر فادحة في الأرواح والممتلكات.","انتشار الأمراض والأوبئة."]},{"q":"ما المقصود بالبنية التحتية؟","pts":["الخدمات الأساسية التي يحتاج إليها المواطنون مثل الطرق ووسائل النقل وشبكات الاتصالات والكهرباء والمياه والمدارس والمستشفيات والمؤسسات الحكومية."]},{"q":"اذكر طرق مواجهة خطر السيول.","pts":["تطوير البنية التحتية.","بناء سدود للاستفادة منها في الزراعة.","استخدام التكنولوجيا في التنبؤ بالسيول.","إنشاء مخرات لتصريف السيول."]},{"q":"بم تفسر: بناء السدود وسيلة لمواجهة السيول؟","pts":["لأنها تحجز مياه السيول وتُستفاد منها في الزراعة وتقلل أضرارها."]},{"q":"دلّل تاريخيًّا على مواجهة المصريين القدماء للسيول.","pts":["أنشأوا مخرات للسيول (مجارٍ مائية) لتصريف مياه الأمطار لحماية المعابد والمقابر."]},{"q":"ما العلاقة بين التغيرات المناخية والمشكلات البيئية؟","pts":["التغيرات المناخية تؤثر على المشكلات البيئية وتزيد من حدتها (جفاف وسيول وتصحر وندرة مياه)."]},{"q":"اذكر إجراءات عاجلة للحد من آثار التغيرات المناخية.","pts":["حماية الغابات وزيادة مساحة الأراضي الخضراء.","تفعيل القوانين لمواجهة التغيرات البيئية.","الاعتماد على مصادر الطاقة المتجددة."]},{"q":"وضّح مع ذكر مثال الجهود التي قامت بها الدولة المصرية في مواجهة التغير المناخي.","pts":["أطلقت مصر مبادرة زراعة ١٠٠ مليون شجرة في كل أنحاء مصر لتحسين الهواء وتقليل التلوث وتجميل البيئة ومواجهة التغيرات المناخية."]},{"q":"دلّل جغرافيًّا لدولة السعودية جهود في مواجهة التغير المناخي.","pts":["أطلقت مبادرة زراعة ٤٥٠ مليون شجرة في الدول العربية للحد من التلوث.","تعمل على إنشاء مدينة نيوم الخضراء التي تعتمد على الطاقة النظيفة وتحافظ على البيئة."]},{"q":"ما القيمة التي نتعلمها من الدرس؟","pts":["الحفاظ على البيئة مسئولية مشتركة تقع على عاتق الفرد والمجتمع."]}]}]};
 (function(){
 var L=window.LESSON,KEY='ex:'+L.id,app=document.getElementById('app');
+/* ألعاب الحركة: بتتعمل لوحدها من أسئلة الاختيار في أي درس */
+var LN=(function(){var d=String(L.id).match(/\d+/g)||[0],n=d.length;return (n>1?+d[n-2]*5:0)+(+d[n-1])})();
+var SKINS={
+ ball:[
+  {i:'⚽',t:'ضربة جزاء في الاستاد',d:'جاوب صح وهات جول',p:['⚽','هداف الدراسات'],bg:'linear-gradient(#3b2a6b 18%,#3fae4a 18%,#2e9a3c)',crowd:'😃👏😄🙌😃👏😄🙌'},
+  {i:'🌙',t:'ماتش بالليل',d:'شوط في النور الكشاف',p:['🌟','نجم السهرة'],bg:'linear-gradient(#05061f 18%,#146b3a 18%,#0b4a28)',crowd:'🎆😎👏🎇😎👏🎆🙌'},
+  {i:'🌴',t:'كورة على البحر',d:'هات جول على الرملة',p:['🐚','كابتن الشط'],bg:'linear-gradient(#2fb5e8 18%,#f6d27c 18%,#e6b455)',crowd:'🌴🌊⛵🌴🌊🐚🌴🌊'}],
+ treasure:[
+  {i:'🏅',t:'كنز الصحرا',d:'امشي ولمّ الميداليات',p:['💰','ملك الكنوز'],bg:'linear-gradient(#8ed6ff 55%,#f2c96b 55%,#e0a94a)',w:'🚶',home:'⛺',c:'🏅',end:'💰',foe:'🐍',ft:'التعبان وقّفك! 🐍 جرّب طريق تاني'},
+  {i:'💎',t:'لؤلؤ البحر',d:'أبحر ولمّ الجواهر',p:['💎','قبطان البحار'],bg:'linear-gradient(#bfe9ff 45%,#1e90d6 45%,#0b5c9e)',w:'⛵',home:'🌴',c:'🐚',end:'💎',foe:'🐙',ft:'الأخطبوط مسك المركب! 🐙 جرّب تاني'},
+  {i:'🍌',t:'مغامرة الغابة',d:'ساعد الفيل يوصل للموز',p:['🍌','صديق الفيل'],bg:'linear-gradient(#c9f2c0 50%,#4e9a3a 50%,#2f6b24)',w:'🐘',home:'🌳',c:'🍃',end:'🍌',foe:'🐒',ft:'القرد خطف السكة! 🐒 جرّب تاني'}],
+ rocket:[
+  {i:'🚀',t:'رحلة القمر',d:'كل إجابة صح تطيّرك لفوق',p:['🌕','رائد الفضاء'],bg:'linear-gradient(#0d0b33,#3b2a7a)',v:'🚀',goal:'🌕',deco:['⭐','✨','⭐'],fire:'🔥',go:'طيران! 🚀',win:'وصلت القمر! 🌕',bad:'💨 البنزين كحّ!',bt:'الصاروخ عطّل! 😅 جرّب تاني'},
+  {i:'🎈',t:'بالونة فوق السحاب',d:'اطلع بالبالونة لقوس قزح',p:['🌈','طيار السحاب'],bg:'linear-gradient(#4fb8ff,#d9f4ff)',v:'🎈',goal:'🌈',deco:['☁️','☁️','🐦'],fire:'💨',go:'فوووق! 🎈',win:'وصلت قوس قزح! 🌈',bad:'🌬️ هوا عكسي!',bt:'الهوا زقّك! 😅 جرّب تاني'},
+  {i:'🐳',t:'طلوع من قاع البحر',d:'اطلع بالحوت لسطح المية',p:['🐳','غواص ماهر'],bg:'linear-gradient(#7fe0ff,#08407a 60%,#04213f)',v:'🐳',goal:'⛵',deco:['🐠','🐟','🐚'],fire:'💧',go:'لفوق! 🐳',win:'وصلت للمركب! ⛵',bad:'🦀 كابوريا!',bt:'الكابوريا قرصت الحوت! 😅 جرّب تاني'}],
+ hunt:[
+  {i:'🐔',t:'صياد الفراخ',d:'اصطاد الفرخة اللي معاها الصح',p:['🍗','أمهر صياد'],bg:'linear-gradient(#7fd0ff,#d9f4ff 75%,#8fd46a 75%)',f:'🐔',ft:'الفرخة بتضحك عليك! 😂 حاول تاني'},
+  {i:'🎣',t:'صيد السمك',d:'اصطاد السمكة اللي معاها الصح',p:['🐠','ملك الصيادين'],bg:'linear-gradient(#bfeaff 8%,#2aa3e0 8%,#073d73)',f:'🐠',ft:'السمكة فلتت وبتضحك! 😂 حاول تاني'},
+  {i:'🎈',t:'فرقع البالونة',d:'فرقع البالونة اللي معاها الصح',p:['🎉','نجم الحفلة'],bg:'linear-gradient(#ffd6f0,#d9d2ff 60%,#bfe9ff)',f:'🎈',ft:'البالونة دي غلط! 😂 حاول تاني'},
+  {i:'🐝',t:'النحلة الشقية',d:'امسك النحلة اللي معاها الصح',p:['🍯','برطمان العسل'],bg:'linear-gradient(#fff3a6,#ffe0b0 70%,#8fd46a 70%)',f:'🐝',ft:'النحلة زنّت وضحكت! 😂 حاول تاني'}],
+ jump:[
+  {i:'🏃',t:'نط الحواجز',d:'جاوب قبل ما تخبط في الحاجز',p:['🏆','بطل الحواجز'],bg:'linear-gradient(#bfe9ff 72%,#c98a4b 72%)',r:'🏃',o:'🚧',hit:'خبطت في الحاجز! 🤕 قوم وحاول تاني'},
+  {i:'🐎',t:'سباق الحصان',d:'نط بالحصان فوق الصبار',p:['🐎','فارس الدراسات'],bg:'linear-gradient(#ffb36b,#ffe3a3 72%,#d9953f 72%)',r:'🐎',o:'🌵',hit:'الصبار شوّك الحصان! 🌵 حاول تاني'},
+  {i:'⛄',t:'تزحلق على التلج',d:'نط فوق رجل التلج',p:['❄️','بطل التلج'],bg:'linear-gradient(#7fa8e8 72%,#ffffff 72%)',r:'🏂',o:'⛄',hit:'دخلت في رجل التلج! ⛄ حاول تاني'},
+  {i:'🏄',t:'راكب الموج',d:'عدّي الصخرة قبل ما تخبط',p:['🌊','ملك الموج'],bg:'linear-gradient(#bfe9ff 70%,#1e90d6 70%)',r:'🏄',o:'🗿',hit:'خبطت في الصخرة! 🗿 حاول تاني'}]};
+function turnOf(g){return ((save&&save.turn&&save.turn[g.id])||0)}
+function dress(g){if(!g.arcade)return;var s=SKINS[g.id][(LN+turnOf(g))%SKINS[g.id].length];g.skin=s;g.icon=s.i;g.title=s.t;g.desc=s.d;g.gift=s.p}
+/* كل درس ياخد 3 ألعاب حركة مختلفة عن الدرس اللي قبله */
+(function(){var all=[];L.games.forEach(function(g){if(g.type=='mcq')all=all.concat(g.qs)});if(all.length<4)return;
+  var ids=['ball','hunt','treasure','jump','rocket'],add=[0,1,2].map(function(k){var id=ids[(LN*2+k)%5],s=SKINS[id][LN%SKINS[id].length];
+    return {id:id,type:id,arcade:true,max:10,qs:all,skin:s,icon:s.i,title:s.t,desc:s.d,gift:s.p}});
+  L.games=add.concat(L.games)})();
+/* ألوان مختلفة لكل درس */
+(function(){var P=[['#7b2ff7','#e6399b','#f6f0ff'],['#0077c8','#00b8a9','#eafaff'],['#e8590c','#f7b32b','#fff6e6'],['#1b8a4b','#8cc63f','#effbe9'],['#c2185b','#ff6f61','#fff0f3'],['#3949ab','#29b6f6','#eef2ff']][LN%6],
+  s=document.createElement('style'),gr='linear-gradient(135deg,'+P[0]+','+P[1]+')';
+  s.innerHTML='.top,.q{background:'+gr+'}body.ex,body{background-color:'+P[2]+'}';document.head.appendChild(s)})();
+/* أصوات من غير ملفات ولا نت */
+var AC=null,muted=false;
+function tone(f,t,d,type,to,vol){var o=AC.createOscillator(),v=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.linearRampToValueAtTime(to,s+d);v.gain.setValueAtTime(vol||.18,s);v.gain.linearRampToValueAtTime(.001,s+d);o.connect(v);v.connect(AC.destination);o.start(s);o.stop(s+d+.02)}
+function clap(t){var n=Math.floor(AC.sampleRate*.05),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0),k;for(k=0;k<n;k++)c[k]=(Math.random()*2-1)*(1-k/n);var s=AC.createBufferSource(),v=AC.createGain();s.buffer=b;v.gain.value=.25;s.connect(v);v.connect(AC.destination);s.start(AC.currentTime+t)}
+function snd(name){if(muted)return;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=AC||new C();if(AC.resume)AC.resume();var k;
+  if(name=='ok'){[523,659,784,1047].forEach(function(f,n){tone(f,n*.09,.16,'triangle')});for(k=0;k<18;k++)clap(.35+k*.06+Math.random()*.03)}
+  else if(name=='no'){tone(392,0,.22,'sawtooth',370,.12);tone(370,.24,.22,'sawtooth',340,.12);tone(340,.48,.6,'sawtooth',170,.14)}
+  else if(name=='shot'){tone(900,0,.14,'square',120,.12)}
+  else if(name=='jump'){tone(250,0,.3,'square',900,.1)}
+}catch(e){}}
 var save={};try{save=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 save.stars=save.stars||{};save.read=save.read||{};
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
@@ -304,7 +390,7 @@ function imOpen(M){
   o.className='im';
   o.innerHTML='<div class="im-top"><button class="x">✖</button><button data-m="tour">🎬 '+(M.tourName||'رحلة روما')+'</button><button data-m="find">👆 استكشف</button><button data-m="quiz">🎯 فين المكان؟</button></div><div class="im-stage"><svg class="im-svg"></svg></div>'+imLegend(M)+'<div class="im-card"></div>';
   document.body.appendChild(o);
-  var svg=o.querySelector('svg'),card=o.querySelector('.im-card'),all={cx:M.w*0.46,cy:M.h*0.5,w:M.w*0.86};
+  var svg=o.querySelector('svg'),card=o.querySelector('.im-card'),all=M.all||{cx:M.w*0.46,cy:M.h*0.5,w:M.w*0.86};
   function view(c){
     var P=svg.parentNode,h=c.w*(P.clientHeight/P.clientWidth||1.2);
     cam=c;svg.setAttribute('viewBox',(c.cx-c.w/2)+' '+(c.cy-h/2)+' '+c.w+' '+h);imFit(svg);
@@ -332,7 +418,7 @@ function imOpen(M){
       if(i==step&&step>0&&!M.noArrow)h+='<path class="im-arrow" stroke-width="6" d="M'+home.x+' '+home.y+' Q'+((home.x+p.x)/2)+' '+((home.y+p.y)/2-70)+' '+p.x+' '+p.y+'"/>';
       h+=pin(p,i==step?'#e6007a':'#6a2bbe',true,i==step);
     }
-    if(s.all)h+=imText(s.x,s.y,s.e+' '+(s.big||'البحيرة الرومانية'),24,'#e6007a',0);
+    if(s.all)h+=imText(s.x,s.y,s.e+' '+(s.big||'البحيرة الرومانية'),(s.big||'').length>18?17:((s.big||'').length>12?20:24),'#e6007a',0);
     draw(h);
     card.innerHTML='<div><b>'+(step+1)+' من '+T.length+' • '+s.e+' '+s.n+'</b><br>'+s.t+'</div><div class="row"><button data-p="1">▶ السابق</button><button class="n" data-nx="1">'+(step<T.length-1?'التالي ◀':'العب «فين المكان؟» 🎯')+'</button></div>';
     fly(s.all?all:M.noArrow?{cx:s.x,cy:s.y,w:560}:{cx:(s.x+home.x)/2,cy:(s.y+home.y)/2,w:Math.max(430,Math.abs(s.x-home.x)*1.7)});
@@ -410,7 +496,7 @@ function partsMenu(){clearGest();save.pd=save.pd||{};
 function doneP(pi){save.pd=save.pd||{};save.pd[pi]=1;store();partsMenu()}
 function getGame(id){for(var i=0;i<L.games.length;i++)if(L.games[i].id==id)return L.games[i]}
 /* ---------- قائمة الألعاب ---------- */
-function gamesMenu(){clearGest();
+function gamesMenu(){clearGest();L.games.forEach(dress);
   app.innerHTML=top('🎮 تدريبات الدرس',L.title,true)+'<div class="pad"><div class="grid">'+L.games.map(function(g,i){return '<button class="gm" data-g="'+g.id+'"><span class="ic">'+g.icon+'</span>اللعبة '+(i+1)+'<br>'+g.title+'<small>'+g.desc+'</small><span class="st">'+stars(save.stars[g.id]||0)+'</span></button>'}).join('')+'</div></div>';
   app.querySelector('[data-back]').onclick=home;
   [].forEach.call(app.querySelectorAll('[data-g]'),function(b){b.onclick=function(){runGame(getGame(b.getAttribute('data-g')),gamesMenu,null)}});
@@ -444,14 +530,14 @@ function shareCard(g,st){
   img.src=AVATAR;
 }
 /* ---------- محرك اللعبة ---------- */
-function runGame(g,exit,again){clearGest();
+function runGame(g,exit,again){clearGest();dress(g);
   var qs=g.type=='memory'?[g]:shuf(g.qs).slice(0,g.max||g.qs.length);
   if(g.keepOrder)qs=g.qs.slice();
   var i=0,right=0,total=qs.length;
   function finish(){
     var pc=right/total,st=pc>=.9?3:pc>=.6?2:1;
     if(g.type=='memory')st=3;
-    if((save.stars[g.id]||0)<st)save.stars[g.id]=st;store();trkPlay(g);
+    if((save.stars[g.id]||0)<st)save.stars[g.id]=st;if(g.arcade){save.turn=save.turn||{};save.turn[g.id]=turnOf(g)+1}store();trkPlay(g);
     app.innerHTML=top(g.icon+' '+g.title,'',false,100)+'<div class="fin"><img class="me" src="'+AVATAR+'"><div class="stars">'+stars(st)+'</div><div class="gift">'+g.gift[0]+'</div><h2>مبروك! كسبت «'+g.gift[1]+'»</h2><p>'+(g.type=='memory'?'خلّصت اللعبة':'جاوبت '+right+' من '+total+' بدون أخطاء')+'</p><p>'+pick(OKS)+'</p></div><div class="pad"><button class="big b1" id="a1">🔁 العب تاني</button><button class="big b3" id="a2">◀ كمّل</button><button class="big" style="background:linear-gradient(135deg,#1877f2,#42a5ff)" id="a3">📣 شارك إنجازك مع أصحابك</button><button class="big" style="background:#e8f1ff;color:#1877f2;box-shadow:none;font-size:18px" id="a4">💬 قول رأيك لمستر شريف</button></div>';
     rain([g.gift[0],'⭐','🎉','🌟','🎈']);window.scrollTo(0,0);
     document.getElementById('a1').onclick=function(){runGame(g,exit,again)};
@@ -466,7 +552,7 @@ function runGame(g,exit,again){clearGest();
     document.getElementById('nx').onclick=advance;
   }
   function feedback(ok,more){
-    if(ok)right++;trkMark(g,qs[i],ok);
+    if(ok)right++;trkMark(g,qs[i],ok);snd(ok?'ok':'no');
     var f=document.getElementById('fb');
     f.innerHTML='<div class="fb '+(ok?'ok':'no')+'"><img class="av" src="'+AVATAR+'"><div class="tx">'+(ok?pick(OKS):pick(NOS))+(more?'<div>'+more+'</div>':'')+'</div></div>';
     document.getElementById('nv').style.display='flex';
@@ -476,7 +562,91 @@ function runGame(g,exit,again){clearGest();
   function next(){
     if(i>=total)return finish();
     var q=qs[i];
-    ({mcq:mcq,tf:tf,order:order,match:match,classify:classify,essay:essay,rose:rose,memory:memory})[g.type](q);
+    ({mcq:mcq,tf:tf,order:order,match:match,classify:classify,essay:essay,rose:rose,memory:memory,hunt:hunt,jump:jump,ball:ball,treasure:treasure,rocket:rocket})[g.type](q);
+  }
+  /* ---------- ألعاب الحركة ---------- */
+  function muteBtn(){var b=document.getElementById('mu');b.onclick=function(){muted=!muted;b.innerHTML=muted?'🔇 الصوت مقفول':'🔊 الصوت شغال'}}
+  function say(cls,txt){document.getElementById('fb').innerHTML='<div class="fb '+cls+'"><img class="av" src="'+AVATAR+'"><div class="tx">'+txt+'</div></div>'}
+  function won(missed){
+    if(!missed){feedback(true,'');return}
+    snd('ok');say('ok','برافو، عرفتها! 👏');document.getElementById('nv').style.display='flex';
+    var my=i;clearTimeout(tm);tm=setTimeout(function(){if(i==my&&document.getElementById('nx'))advance()},1700);
+  }
+  function muteHtml(){return '<button class="mu" id="mu">'+(muted?'🔇 الصوت مقفول':'🔊 الصوت شغال')+'</button>'}
+  /* مشهد فوق + اختيارات تحت؛ الغلط بيتشال والطالب يحاول تاني */
+  function stage(q,scene,onRight,onWrong){
+    var idx=shuf(q.o.map(function(_,k){return k})),missed=false,over=false,busy=false;
+    frame('<div class="q">'+q.q+'</div>'+scene+idx.map(function(k,n){return '<button class="opt" data-l="'+['أ','ب','ج','د','هـ'][n]+'" data-k="'+k+'">'+q.o[k]+'</button>'}).join('')+muteHtml());
+    muteBtn();
+    [].forEach.call(app.querySelectorAll('.opt'),function(b){b.onclick=function(){
+      if(over||busy)return;
+      if(+b.getAttribute('data-k')==q.a){over=true;b.classList.add('ok');var wait=onRight();setTimeout(function(){if(b.parentNode&&document.body.contains(b))won(missed)},wait)}
+      else{busy=true;b.classList.add('no');b.disabled=true;if(!missed){missed=true;trkMark(g,q,false)}
+        var txt=onWrong();setTimeout(function(){snd('no');if(document.body.contains(b))say('no',txt)},450);setTimeout(function(){busy=false},1500)}
+    }});
+  }
+  function el(id){return document.getElementById(id)}
+  function shout(t){var s=el('sh');if(s){s.innerHTML=t;s.className='shout on'}}
+  function hush(){var s=el('sh');if(s)s.className='shout'}
+  function ball(q){
+    var side=Math.random()<.5;
+    stage(q,'<div class="pitch" style="background:'+g.skin.bg+'"><div class="crowd">'+g.skin.crowd+'</div><div class="goal"></div><span class="keep" id="kp">🙆</span><span class="fball" id="bl">⚽</span><span class="kick" id="kc">🏃</span><div class="shout" id="sh"></div></div>',
+      function(){snd('jump');el('bl').className='fball '+(side?'inl':'inr');el('kp').className='keep '+(side?'kr':'kl');setTimeout(function(){shout('جووووول! 🎉')},500);return 800},
+      function(){snd('shot');var a=el('bl'),k=el('kp');a.className='fball '+(side?'outl':'outr');side=!side;setTimeout(function(){shout('برّااااا! 😂')},450);
+        setTimeout(function(){a.className='fball';k.className='keep';hush()},1400);return 'الكورة طلعت برّه! 😂 شوط تاني'});
+  }
+  function treasure(q){
+    function at(n){return (86-n/total*72)+'%'}
+    var spots='',k;for(k=1;k<=total;k++)spots+='<span class="coin" id="c'+k+'" style="left:'+at(k)+'">'+(k<=i?'✨':k==total?g.skin.end:g.skin.c)+'</span>';
+    stage(q,'<div class="desert" style="background:'+g.skin.bg+'"><div class="score">'+g.skin.c+' × <b id="sc">'+i+'</b></div><span class="pyr">'+g.skin.home+'</span>'+spots+'<span class="walk" id="wk" style="left:'+at(i)+'">'+g.skin.w+'</span><div class="shout" id="sh"></div></div>',
+      function(){snd('jump');el('wk').style.left=at(i+1);el('wk').className='walk step';setTimeout(function(){var c=el('c'+(i+1));if(c){c.innerHTML='✨';el('sc').innerHTML=i+1;shout(i+1>=total?'لقيت الكنز! '+g.skin.end:'خدت واحدة! '+g.skin.c)}},800);return 900},
+      function(){var w=el('wk');w.className='walk trip';shout(g.skin.foe+' خد بالك!');setTimeout(function(){w.className='walk';hush()},1400);return g.skin.ft});
+  }
+  function rocket(q){
+    function at(n){return Math.round(8+n/total*120)+'px'}
+    stage(q,'<div class="space" style="background:'+g.skin.bg+'"><span class="moon">'+g.skin.goal+'</span><span class="s1">'+g.skin.deco[0]+'</span><span class="s2">'+g.skin.deco[1]+'</span><span class="s3">'+g.skin.deco[2]+'</span><span class="rk" id="rk" style="bottom:'+at(i)+'">'+g.skin.v+'</span><span class="fire" id="fr" style="bottom:'+at(i)+'">'+g.skin.fire+'</span><div class="shout" id="sh"></div></div>',
+      function(){snd('jump');var r=el('rk'),f=el('fr');f.className='fire on';r.style.bottom=at(i+1);f.style.bottom=at(i+1);setTimeout(function(){shout(i+1>=total?g.skin.win:g.skin.go)},600);return 900},
+      function(){var r=el('rk');r.className='rk trip';shout(g.skin.bad);setTimeout(function(){r.className='rk';hush()},1400);return g.skin.bt});
+  }
+  function hunt(q){
+    var idx=shuf(q.o.map(function(_,k){return k})),missed=false,over=false;
+    frame('<div class="q">'+q.q+'</div><div class="sky" id="sky" style="background:'+g.skin.bg+';height:'+(idx.length*104+10)+'px">'+idx.map(function(k,n){return '<button class="bird" data-k="'+k+'" style="top:'+(n*104+4)+'px"><span>'+g.skin.f+'</span><b>'+q.o[k]+'</b></button>'}).join('')+'</div>'+muteHtml());
+    muteBtn();
+    var sky=document.getElementById('sky'),birds=[].map.call(sky.querySelectorAll('.bird'),function(b,n){return {el:b,x:Math.random(),v:(n%2?-1:1)*(.0045+Math.random()*.003),stop:false}});
+    function place(b){b.el.style.left=Math.round(b.x*Math.max(0,sky.offsetWidth-b.el.offsetWidth))+'px'}
+    birds.forEach(place);
+    var timer=setInterval(function(){
+      if(!document.body.contains(sky)){clearInterval(timer);return}
+      birds.forEach(function(b){if(b.stop)return;b.x+=b.v;if(b.x>1){b.x=1;b.v=-b.v}if(b.x<0){b.x=0;b.v=-b.v}place(b)});
+    },30);
+    birds.forEach(function(b){b.el.onclick=function(){
+      if(over||b.stop)return;snd('shot');
+      var ok=+b.el.getAttribute('data-k')==q.a,pic=b.el.querySelector('span');b.stop=true;
+      if(ok){over=true;birds.forEach(function(x){x.stop=true});pic.innerHTML='💥';b.el.className='bird ok fall';won(missed)}
+      else{if(!missed){missed=true;trkMark(g,q,false)}setTimeout(function(){snd('no')},120);pic.innerHTML='😂';b.el.className='bird no';say('no',g.skin.ft);
+        setTimeout(function(){if(!over){pic.innerHTML=g.skin.f;b.el.className='bird';b.stop=false}},1300)}
+    }});
+  }
+  function jump(q){
+    var idx=shuf(q.o.map(function(_,k){return k})),missed=false,over=false,busy=false,x=0;
+    frame('<div class="q">'+q.q+'</div><div class="road" id="road" style="background:'+g.skin.bg+'"><span class="hur" id="hur">'+g.skin.o+'</span><span class="run" id="run">'+g.skin.r+'</span></div>'+idx.map(function(k,n){return '<button class="opt" data-l="'+['أ','ب','ج','د','هـ'][n]+'" data-k="'+k+'">'+q.o[k]+'</button>'}).join('')+muteHtml());
+    muteBtn();
+    var road=document.getElementById('road'),run=document.getElementById('run'),hur=document.getElementById('hur'),opts=app.querySelectorAll('.opt');
+    var timer=setInterval(function(){
+      if(!document.body.contains(road)){clearInterval(timer);return}
+      if(over||busy)return;
+      var end=road.offsetWidth-120;x+=Math.max(.5,end/500);if(x>end)x=end;hur.style.left=Math.round(x)+'px';
+      if(x>=end)crash(g.skin.hit);
+    },30);
+    function crash(txt){busy=true;if(!missed){missed=true;trkMark(g,q,false)}snd('no');run.className='run trip';say('no',txt);
+      setTimeout(function(){x=0;run.className='run';busy=false},1500)}
+    [].forEach.call(opts,function(b){b.onclick=function(){
+      if(over||busy)return;
+      if(+b.getAttribute('data-k')==q.a){over=true;b.classList.add('ok');snd('jump');run.className='run up';
+        var t=setInterval(function(){x+=14;hur.style.left=Math.round(x)+'px';if(x>road.offsetWidth){clearInterval(t);run.className='run'}},30);
+        won(missed)}
+      else{b.classList.add('no');b.disabled=true;crash('اتكعبلت! 😅 جرّب إجابة تانية')}
+    }});
   }
   /* اختيارات */
   function mcq(q){
