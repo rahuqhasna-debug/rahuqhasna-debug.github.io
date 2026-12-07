@@ -8,6 +8,7 @@
   var ROOT = 'school';
   var TEACHER_WA = '201013093208'; // واتساب مستر شريف (الطالب بيبعتله كود الجهاز)
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
+  var TRACK_URL = 'https://script.google.com/macros/s/AKfycbyPa7ruyFQzxySODbd3O2CE7EGuzHk--TmAZmOgCKT1YWx-nrVHRXeO4QyA_zkbb2U/exec'; // مخزن نتائج الطلاب
 
   var GRADES = {
     g4: ['الصف الرابع الابتدائي', '#0d9488'],
@@ -40,7 +41,9 @@
     '<nav><button id="tabL" class="on">📚 الدروس</button><button id="tabA">💬 اسأل مستر شريف</button></nav>' +
     '<main>' +
       '<section id="secL">' +
+        '<div id="nameCard" class="card hide"><b>✍️ اكتب اسمك الثلاثي</b><p>عشان مستر شريف يعرف مذاكرتك ودرجاتك.</p><input id="nm" maxlength="60" placeholder="اسمك الثلاثي" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid #ccc;margin-bottom:8px"><button id="nmBtn" class="btn">حفظ</button></div>' +
         '<div id="install" class="card hide"><b>📲 ثبّت التطبيق على موبايلك</b><p id="installTxt"></p><button id="installBtn" class="btn hide">تثبيت</button></div>' +
+        '<div id="exams"></div>' +
         '<button id="upd" class="btn">🔄 تحديث الدروس</button>' +
         '<div id="status" class="status"></div>' +
         '<div id="lessons"></div>' +
@@ -53,6 +56,7 @@
       '</section>' +
     '</main>' +
     '<div id="viewer" class="hide"><div class="vbar"><button id="back">➡ رجوع</button><span id="vtitle"></span></div><iframe id="frame" title="الدرس"></iframe></div>' +
+    '<div id="exam" class="hide"></div>' +
     '<div id="lock" class="hide"><div class="lockbox">' +
       '<div class="lh1">🔒 مستر شريف حشيش</div><div class="lh2" id="lgname"></div>' +
       '<p>عشان تفتح التطبيق محتاج <b>رقم سري</b> من مستر شريف. ابعتله كود جهازك، وهو يبعتلك الرقم.</p>' +
@@ -66,6 +70,12 @@
       '<div id="lockMsg" class="status"></div>' +
     '</div></div>';
 
+  var css = document.createElement('style');
+  css.textContent = '.exbtn{display:block;width:100%;text-align:right;font:inherit;border:3px solid #7b2ff7;border-radius:18px;background:#f1e6ff;color:#2a1650;padding:12px 14px;margin:0 0 12px;cursor:pointer}.exbtn b{display:block;font-size:19px}.exbtn.new{background:#fff3c4;border-color:#ff7a1a}' +
+    '#exam{position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;background:#f4eefc;color:#2a1650;overflow:auto;-webkit-overflow-scrolling:touch}#exam.hide{display:none}.exbody{max-width:700px;margin:0 auto;padding:12px 12px 40px}#exam .card b{display:block;font-size:19px;line-height:1.7}' +
+    '#exam textarea{width:100%;box-sizing:border-box;font:inherit;border:3px solid #b98af0;border-radius:14px;padding:10px;margin-top:8px}.exopt{display:block;width:100%;text-align:right;font:inherit;background:#fff;color:#2a1650;border:3px solid #d9c2fb;border-radius:14px;padding:10px 12px;margin-top:8px;cursor:pointer}.exopt.on{background:#7b2ff7;border-color:#7b2ff7;color:#fff;font-weight:700}' +
+    '.exscore{font-size:22px;font-weight:800;text-align:center}.exgood,.exbad,.exwait{display:inline-block;border-radius:10px;padding:2px 12px;font-weight:700}.exgood{background:#d7f9e0;color:#0d7a35}.exbad{background:#ffe0e5;color:#b3122f}.exwait{background:#fff3c4;color:#8a5a00}';
+  document.head.appendChild(css);
   $('gname').textContent = info[0];
   $('lgname').textContent = info[0];
 
@@ -132,6 +142,7 @@
   }
   var viewing = false;
   function openLesson(l) {
+    if (!myName()) { askName(); return; }
     if (!l.ok && !navigator.onLine) { setStatus('الدرس ده لسه ماتنزلش. افتح النت ودوس «تحديث الدروس».'); return; }
     var pn = parseName(l.name); $('vtitle').textContent = pn ? pn.t : title(l.name);
     frameGo(lessonUrl(l.name));
@@ -142,6 +153,7 @@
     viewing = false;
     $('viewer').classList.add('hide');
     frameGo('about:blank');
+    setTimeout(flush, 500);
   }
   $('back').onclick = function () {
     if (viewing && history.state && history.state.lesson) history.back(); else closeLesson();
@@ -231,7 +243,7 @@
       $('upd').disabled = false;
     });
   }
-  $('upd').onclick = function () { update(true); };
+  $('upd').onclick = function () { update(true); inbox(); };
 
   /* ---------- اسأل مستر شريف (بنك أسئلة محفوظ في qa.json) ---------- */
   var qa = [];
@@ -424,12 +436,17 @@
   }
   function unlock() {
     $('lock').classList.add('hide');
+    if (!myName()) askName();
+    flush();
+    renderExams();
+    inbox();
     if (navigator.onLine) update(false);
   }
   $('sname').oninput = setWa;
   $('actBtn').onclick = function () {
     var c = digits($('code').value);
     if (c.length !== 6) { lockMsg('الرقم السري ٦ أرقام. اكتبه زي ما مستر شريف بعته.'); return; }
+    if ($('sname').value.trim().length < 3) { lockMsg('اكتب اسمك الأول في خانة الاسم.'); return; }
     if (Date.now() < lockUntil) { lockMsg('جرّبت غلط كتير. استنى دقيقة وجرّب تاني.'); return; }
     $('actBtn').disabled = true;
     lockMsg('جاري التأكد من الرقم…');
@@ -444,6 +461,7 @@
         if (r[1].indexOf(r[0]) >= 0) { lockMsg('مستر شريف لغى الرقم السري ده. كلّمه عشان يبعتلك رقم جديد.'); return; }
         act = { d: DEV, t: Date.now() };
         save('act', act);
+        setName($('sname').value);
         tries = 0;
         $('code').value = '';
         lockMsg('');
@@ -464,6 +482,187 @@
       }
     }).catch(function () {});
   }
+  /* ---------- اسم الطالب ومتابعة مذاكرته ---------- */
+  function myName() { try { return localStorage.getItem('school-name') || ''; } catch (e) { return 'x'; } }
+  function setName(n) { try { localStorage.setItem('school-name', String(n).trim().slice(0, 60)); } catch (e) {} }
+  function askName() { $('nameCard').classList.remove('hide'); window.scrollTo(0, 0); }
+  $('nmBtn').onclick = function () {
+    if ($('nm').value.trim().length < 3) { $('nm').focus(); return; }
+    setName($('nm').value);
+    $('nameCard').classList.add('hide');
+  };
+  // يبعت اللي اتذاكر من غير نت أول ما النت يرجع (كل درس سطر صغير واحد)
+  var sending = false;
+  function flush() {
+    if (sending || !TRACK_URL || navigator.onLine === false) return;
+    var keys = [], i;
+    try { for (i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf('trkq:') === 0) keys.push(localStorage.key(i)); } catch (e) { return; }
+    sending = true;
+    (function next() {
+      var k = keys.shift();
+      if (!k) { sending = false; return; }
+      var s = localStorage.getItem(k), r;
+      try { r = JSON.parse(s); } catch (e) { localStorage.removeItem(k); return next(); }
+      r.n = myName() || r.n;
+      var x = new XMLHttpRequest();
+      x.open('POST', TRACK_URL, true);
+      x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+      x.timeout = 30000;
+      x.onload = function () {
+        try { if (JSON.parse(x.responseText).ok && localStorage.getItem(k) === s) localStorage.removeItem(k); } catch (e) {}
+        next();
+      };
+      x.onerror = x.ontimeout = function () { sending = false; };
+      x.send(JSON.stringify({ a: 'save', r: r }));
+    })();
+  }
+  window.addEventListener('online', flush);
+
+  /* ---------- امتحانات وواجب من مستر شريف ---------- */
+  var exams = load('exams', []);
+  var asking = false;
+  function post(body, done) {
+    var x = new XMLHttpRequest();
+    x.open('POST', TRACK_URL, true);
+    x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+    x.timeout = 40000;
+    x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} done(j); };
+    x.onerror = x.ontimeout = function () { done(null); };
+    x.send(JSON.stringify(body));
+  }
+  function exName(x) { return (x.kind === 'hw' ? '📚 واجب: ' : '📝 امتحان: ') + x.title; }
+  function findExam(id) { return exams.filter(function (x) { return x.id === id; })[0]; }
+  function renderExams() {
+    var box = $('exams');
+    box.innerHTML = '';
+    exams.slice().sort(function (a, b) { return b.at - a.at; }).forEach(function (x) {
+      var fresh = !x.res && !x.send;
+      var b = el('button', 'exbtn' + (fresh ? ' new' : ''));
+      b.appendChild(el('b', null, exName(x)));
+      b.appendChild(el('span', null, x.res ? 'درجتك ' + x.res.score + ' من ' + x.res.max + (x.res.pending ? ' (والمقالي لسه بيتصحح)' : '')
+        : x.send ? '⏳ اتحفظ، وهيتبعت أول ما النت يرجع' : '👈 مستر شريف باعتلك ' + x.n + ' سؤال — دوس وحل'));
+      b.onclick = function () { openExam(x.id); };
+      box.appendChild(b);
+    });
+  }
+  // طلب صغير: بينزل أسئلة الامتحان مرة واحدة بس
+  function inbox() {
+    if (!TRACK_URL || !act || asking || navigator.onLine === false) return;
+    asking = true;
+    sendAnswers(function () {
+      post({ a: 'inbox', g: G, d: DEV, have: exams.filter(function (x) { return x.qs; }).map(function (x) { return x.id; }) }, function (j) {
+        asking = false;
+        if (!j || !j.ok) return;
+        exams = j.exams.map(function (n) {
+          var o = findExam(n.id);
+          if (o && !n.res) { n.qs = n.qs || o.qs; n.draft = o.draft; n.send = o.send; }
+          return n;
+        });
+        save('exams', exams);
+        renderExams();
+      });
+    });
+  }
+  function sendAnswers(done) {
+    var wait = exams.filter(function (x) { return x.send && !x.res; });
+    (function next() {
+      var x = wait.shift();
+      if (!x) return done();
+      post({ a: 'submit', g: G, d: DEV, id: x.id, n: myName(), ans: x.draft }, function (j) {
+        if (j && j.ok) { x.res = j.res; delete x.send; delete x.qs; delete x.draft; }
+        else if (j && j.e === 'gone') exams.splice(exams.indexOf(x), 1);
+        save('exams', exams);
+        renderExams();
+        if (!$('exam').classList.contains('hide') && $('exam').getAttribute('data-id') === x.id && x.res) openExam(x.id);
+        next();
+      });
+    })();
+  }
+  function closeExam() { $('exam').classList.add('hide'); renderExams(); }
+  function openExam(id) {
+    if (!myName()) { askName(); return; }
+    var x = findExam(id);
+    if (!x) return;
+    var o = $('exam'), body = el('div', 'exbody');
+    o.setAttribute('data-id', id);
+    o.innerHTML = '';
+    var bar = el('div', 'vbar'), back = el('button', null, '➡ رجوع');
+    back.onclick = closeExam;
+    bar.appendChild(back);
+    bar.appendChild(el('span', null, exName(x)));
+    o.appendChild(bar);
+    o.appendChild(body);
+    if (x.res) showResult(x, body);
+    else if (x.send) body.appendChild(el('div', 'card', '✅ إجاباتك محفوظة، وهتتبعت لمستر شريف أول ما النت يرجع.'));
+    else if (x.qs) showQuestions(x, body);
+    else body.appendChild(el('div', 'card', 'افتح النت ودوس «تحديث الدروس» عشان الأسئلة تنزل.'));
+    o.classList.remove('hide');
+    o.scrollTop = 0;
+  }
+  function showQuestions(x, body) {
+    x.draft = x.draft || [];
+    var keep = function () { save('exams', exams); };
+    body.appendChild(el('div', 'card', 'جاوب براحتك، وإجاباتك بتتحفظ وإنت بتكتب. لما تخلص دوس «سلّم» — وليك محاولة واحدة بس.'));
+    x.qs.forEach(function (q, i) {
+      var c = el('div', 'card');
+      c.appendChild(el('b', null, (i + 1) + '. ' + q.q));
+      if (q.t === 'e') {
+        var t = el('textarea');
+        t.rows = 4;
+        t.maxLength = 1500;
+        t.placeholder = 'اكتب إجابتك بأسلوبك…';
+        t.value = x.draft[i] || '';
+        t.oninput = function () { x.draft[i] = t.value; keep(); };
+        t.onpaste = t.ondrop = function (e) { e.preventDefault(); };
+        c.appendChild(t);
+      } else {
+        var opts = q.t === 'c' ? q.o.map(function (s, k) { return [s, k]; }) : [['صواب', true], ['خطأ', false]];
+        var btns = opts.map(function (op) {
+          var b = el('button', 'exopt' + (x.draft[i] === op[1] ? ' on' : ''), op[0]);
+          b.onclick = function () {
+            x.draft[i] = op[1];
+            keep();
+            btns.forEach(function (z) { z.className = 'exopt'; });
+            b.className = 'exopt on';
+          };
+          c.appendChild(b);
+          return b;
+        });
+      }
+      body.appendChild(c);
+    });
+    var go = el('button', 'btn', '✅ سلّم لمستر شريف');
+    go.onclick = function () {
+      var empty = x.qs.filter(function (q, i) { var a = x.draft[i]; return a === undefined || a === null || a === ''; }).length;
+      if (!confirm(empty ? 'فيه ' + empty + ' سؤال لسه ما جاوبتوش. تسلّم برضه؟' : 'متأكد إنك خلصت وعايز تسلّم؟')) return;
+      for (var i = 0; i < x.qs.length; i++) if (x.draft[i] === undefined) x.draft[i] = null;
+      x.send = 1;
+      keep();
+      openExam(x.id);
+      if (TRACK_URL && navigator.onLine !== false) sendAnswers(function () {});
+    };
+    body.appendChild(go);
+  }
+  function showResult(x, body) {
+    var r = x.res;
+    body.appendChild(el('div', 'card exscore', '🏆 درجتك ' + r.score + ' من ' + r.max + (r.pending ? ' — والمقالي لسه بيتصحح، افتح تاني بعدين.' : '')));
+    r.items.forEach(function (q, i) {
+      var c = el('div', 'card'), mine = q.ans;
+      c.appendChild(el('b', null, (i + 1) + '. ' + q.q));
+      if (q.t === 'c') mine = mine === null ? 'ما جاوبتش' : q.o[mine];
+      if (q.t === 't') mine = mine === null ? 'ما جاوبتش' : mine ? 'صواب' : 'خطأ';
+      c.appendChild(el('p', null, 'إجابتك: ' + (mine === '' || mine === null ? 'ما جاوبتش' : mine)));
+      if (q.s === undefined) c.appendChild(el('div', 'exwait', '⏳ مستني التصحيح'));
+      else c.appendChild(el('div', q.s >= q.m ? 'exgood' : 'exbad', (q.s >= q.m ? '✔ ' : q.s ? '◐ ' : '✖ ') + q.s + ' من ' + q.m));
+      if (q.t === 'c' && !q.s) c.appendChild(el('p', null, 'الإجابة الصحيحة: ' + q.o[q.right]));
+      if (q.t === 't' && !q.s) c.appendChild(el('p', null, 'الإجابة الصحيحة: ' + (q.right ? 'صواب' : 'خطأ') + (!q.right && q.fix ? ' — ' + q.fix : '')));
+      if (q.note) c.appendChild(el('p', null, '💬 مستر شريف: ' + q.note));
+      if (q.pts && q.pts.length) c.appendChild(el('p', null, (q.s ? '💡 معلومة زيادة تعرفها: ' : '📖 الإجابة النموذجية: ') + q.pts.join(' • ')));
+      body.appendChild(c);
+    });
+  }
+  window.addEventListener('online', inbox);
+
   /* ---------- تشغيل ---------- */
   render();
   if (window.caches && list.length) {

@@ -157,6 +157,66 @@ var L=window.LESSON,KEY='ex:'+L.id,app=document.getElementById('app');
 var save={};try{save=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 save.stars=save.stars||{};save.read=save.read||{};
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+/* ---------- متابعة المذاكرة (للمدرس) ---------- */
+var TRACK_URL = 'https://script.google.com/macros/s/AKfycbyPa7ruyFQzxySODbd3O2CE7EGuzHk--TmAZmOgCKT1YWx-nrVHRXeO4QyA_zkbb2U/exec';
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+var TG=(location.pathname.match(/\/school\/(\w+)\/lessons\//)||[])[1],TDEV=ls('school-device'),TACT=null;
+try{TACT=JSON.parse(ls('school-'+TG+'-act'))}catch(e){}
+var TON=!!(TG&&TDEV&&TACT&&TACT.d===TDEV),TKEY='trkq:'+TG+':'+L.id;
+var K=save.k=save.k||{};K.sec=K.sec||0;K.seen=K.seen||{};K.g=K.g||{};
+var tLast=0,tTimer=null,tTick=0;
+function plain(s){return String(s==null?'':s).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').replace(/^ | $/g,'').slice(0,160)}
+function trkAnswer(q){
+  if(q.o)return q.o[q.a];if(q.items&&typeof q.items[0]=='string')return q.items.join(' ← ');
+  if(q.pairs)return q.pairs.map(function(p){return p[0]+' = '+p[1]}).join(' ، ');
+  if(typeof q.a=='boolean')return (q.a?'صواب':'خطأ')+(q.fix&&!q.a?' (التصويب: '+q.fix+')':'');
+  return '';
+}
+function trkSnap(){
+  var total=0,seen=0,at='';
+  steps.forEach(function(s,i){
+    if(s.k!='block'&&s.k!='sum')return;
+    var p=L.parts[s.p],n=(s.k=='block'?p.blocks[s.b].boxes:p.summary).length,v=Math.min(K.seen[i]||0,n);
+    total+=n;seen+=v;if(v)at='الجزء '+p.no+': '+plain(s.k=='block'?p.blocks[s.b].h:'الملخص');
+  });
+  var games=[],wrong=[],ok=0,no=0,es=[0,0];
+  L.games.forEach(function(g){
+    var d=K.g[g.id]||{a:{},p:0},r=0,w=0;
+    for(var k in d.a){
+      if(d.a[k]){r++}else{
+        w++;var q=g.qs&&g.qs[k];
+        if(q&&g.type!='essay'&&wrong.length<40)wrong.push([plain(g.title),plain(q.q),plain(trkAnswer(q))]);
+      }
+    }
+    if(g.type=='essay'){es[0]+=r;es[1]+=w}else{ok+=r;no+=w}
+    games.push([plain(g.title),r,w,g.type=='memory'?1:g.qs.length,d.p||0,g.type=='essay'?1:0]);
+  });
+  return {v:1,g:TG,d:TDEV,n:ls('school-name')||'',l:String(L.id),lt:plain(L.title),ln:plain(L.unit+' • '+L.lessonNo),sec:K.sec,read:[seen,total],where:at,games:games,wrong:wrong,ok:ok,no:no,es:es,ts:new Date().getTime()};
+}
+function trkSend(){
+  clearTimeout(tTimer);tTimer=null;
+  var s=ls(TKEY);if(!s||!TRACK_URL||navigator.onLine===false)return;
+  try{
+    var x=new XMLHttpRequest();x.open('POST',TRACK_URL,true);x.setRequestHeader('Content-Type','text/plain;charset=utf-8');
+    x.onload=function(){try{if(JSON.parse(x.responseText).ok&&ls(TKEY)===s)localStorage.removeItem(TKEY)}catch(e){}};
+    x.send('{"a":"save","r":'+s+'}');
+  }catch(e){}
+}
+function trkDirty(soon){
+  store();if(!TON)return;
+  try{localStorage.setItem(TKEY,JSON.stringify(trkSnap()))}catch(e){}
+  if(soon){clearTimeout(tTimer);tTimer=setTimeout(trkSend,1000)}
+  else if(!tTimer)tTimer=setTimeout(trkSend,30000);
+}
+function trkSeen(i,n){if(n>(K.seen[i]||0)){K.seen[i]=n;trkDirty()}}
+function trkGame(g){return K.g[g.id]=K.g[g.id]||{a:{},p:0}}
+function trkMark(g,q,ok){var k=g.qs?g.qs.indexOf(q):0;trkGame(g).a[k<0?0:k]=ok?1:0;trkDirty()}
+function trkPlay(g){trkGame(g).p++;trkDirty(true)}
+['click','touchstart','scroll','keydown'].forEach(function(ev){document.addEventListener(ev,function(){tLast=new Date().getTime()},true)});
+setInterval(function(){
+  if(document.visibilityState=='hidden'||new Date().getTime()-tLast>120000)return;
+  K.sec+=10;store();if(++tTick>=6){tTick=0;trkDirty()}
+},10000);
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
@@ -329,7 +389,7 @@ function setupReveal(i,bxs){
   var n=0,br=document.getElementById('br'),ht=document.getElementById('ht'),nx=document.getElementById('nx'),pv=document.getElementById('pv'),sx=0,sy=0;
   function draw(scroll){
     br.innerHTML=bxs.slice(0,n).map(function(x,k){return boxHtml(x,k)}).join('');
-    var last=n>=bxs.length;
+    var last=n>=bxs.length;trkSeen(i,n);
     ht.innerHTML='<span>'+(n==0?'👆 اضغط أو اسحب ← لليسار علشان تظهر أول جملة':last?'✅ خلصت! اضغط للي بعده • اسحب → لليمين للرجوع':'اضغط أو اسحب ← للجملة اللي بعدها ('+n+'/'+bxs.length+') • اسحب → علشان تخفيها')+'</span>';
     nx.textContent=last?'اللي بعده ◀':'التالي ◀';
     if(scroll&&n>0){var e=br.lastChild;e.scrollIntoView({block:'center',behavior:'smooth'})}
@@ -391,7 +451,7 @@ function runGame(g,exit,again){clearGest();
   function finish(){
     var pc=right/total,st=pc>=.9?3:pc>=.6?2:1;
     if(g.type=='memory')st=3;
-    if((save.stars[g.id]||0)<st)save.stars[g.id]=st;store();
+    if((save.stars[g.id]||0)<st)save.stars[g.id]=st;store();trkPlay(g);
     app.innerHTML=top(g.icon+' '+g.title,'',false,100)+'<div class="fin"><img class="me" src="'+AVATAR+'"><div class="stars">'+stars(st)+'</div><div class="gift">'+g.gift[0]+'</div><h2>مبروك! كسبت «'+g.gift[1]+'»</h2><p>'+(g.type=='memory'?'خلّصت اللعبة':'جاوبت '+right+' من '+total+' بدون أخطاء')+'</p><p>'+pick(OKS)+'</p></div><div class="pad"><button class="big b1" id="a1">🔁 العب تاني</button><button class="big b3" id="a2">◀ كمّل</button><button class="big" style="background:linear-gradient(135deg,#1877f2,#42a5ff)" id="a3">📣 شارك إنجازك مع أصحابك</button><button class="big" style="background:#e8f1ff;color:#1877f2;box-shadow:none;font-size:18px" id="a4">💬 قول رأيك لمستر شريف</button></div>';
     rain([g.gift[0],'⭐','🎉','🌟','🎈']);window.scrollTo(0,0);
     document.getElementById('a1').onclick=function(){runGame(g,exit,again)};
@@ -406,7 +466,7 @@ function runGame(g,exit,again){clearGest();
     document.getElementById('nx').onclick=advance;
   }
   function feedback(ok,more){
-    if(ok)right++;
+    if(ok)right++;trkMark(g,qs[i],ok);
     var f=document.getElementById('fb');
     f.innerHTML='<div class="fb '+(ok?'ok':'no')+'"><img class="av" src="'+AVATAR+'"><div class="tx">'+(ok?pick(OKS):pick(NOS))+(more?'<div>'+more+'</div>':'')+'</div></div>';
     document.getElementById('nv').style.display='flex';
