@@ -9,22 +9,22 @@
 html,body{margin:0;min-height:100%;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;background:#f4eefc;color:#2a1650;font-size:20px;line-height:1.7}
 button{font:inherit;cursor:pointer;border:0}
 #app{max-width:760px;margin:0 auto;padding:0 0 90px;min-height:100vh}
-.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7b2ff7,#e6399b);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 3px 10px #7b2ff755}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7b2ff7,#e6399b);color:#fff;padding:10px 14px;display:flex;align-items:center;box-shadow:0 3px 10px rgba(123,47,247,0.33)}
 .top .t{flex:1;font-weight:700;font-size:17px;line-height:1.3}
 .top .t small{display:block;font-weight:400;opacity:.9;font-size:13px}
-.top button{background:#ffffff33;color:#fff;border-radius:12px;padding:6px 12px;font-size:15px}
-.bar{height:7px;background:#ffffff44;border-radius:5px;overflow:hidden;margin-top:6px}
+.top button{background:rgba(255,255,255,0.2);color:#fff;border-radius:12px;padding:6px 12px;font-size:15px}
+.bar{height:7px;background:rgba(255,255,255,0.27);border-radius:5px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:#ffe14d;width:0;transition:width .4s}
 .pad{padding:14px}
 body.ex,body.ex #app{touch-action:pan-y;-webkit-user-select:none;user-select:none}body.ex{background:#fff4e6 radial-gradient(circle at 12% 8%,#ffd6ec 0,transparent 38%),radial-gradient(circle at 90% 30%,#d9e6ff 0,transparent 40%),radial-gradient(circle at 20% 75%,#d8fbe9 0,transparent 40%),radial-gradient(circle at 85% 92%,#ffe9b8 0,transparent 38%);background-attachment:fixed}
 .mm{padding:12px 12px 120px}
-.ctr{position:relative;background:linear-gradient(135deg,#7b2ff7,#e6399b 70%,#ff8a3d);color:#fff;border-radius:30px;padding:16px 14px;font-size:28px;font-weight:800;text-align:center;box-shadow:0 8px 0 #5a1fb577,0 14px 24px #7b2ff733;text-shadow:0 3px 0 #0004;margin:6px 6px 26px;line-height:1.4}
+.ctr{position:relative;background:linear-gradient(135deg,#7b2ff7,#e6399b 70%,#ff8a3d);color:#fff;border-radius:30px;padding:16px 14px;font-size:28px;font-weight:800;text-align:center;box-shadow:0 8px 0 rgba(90,31,181,0.47),0 14px 24px rgba(123,47,247,0.2);text-shadow:0 3px 0 rgba(0,0,0,0.27);margin:6px 6px 26px;line-height:1.4}
 .ctr::after{content:"";position:absolute;right:30px;top:100%;width:8px;height:24px;background:#e6399b}
 .br{position:relative;padding-right:34px}
 .br::before{content:"";position:absolute;right:11px;top:-24px;bottom:0;width:8px;border-radius:4px;background:linear-gradient(#e6399b,#7b2ff7,#11a8a0,#ff7a1a)}
-.bx{position:relative;border-radius:22px;padding:14px 16px;margin:0 0 16px;font-size:23px;font-weight:600;line-height:1.75;border:4px solid;box-shadow:0 6px 0 #0002;animation:bxin .45s cubic-bezier(.2,1.4,.4,1)}
+.bx{position:relative;border-radius:22px;padding:14px 16px;margin:0 0 16px;font-size:23px;font-weight:600;line-height:1.75;border:4px solid;box-shadow:0 6px 0 rgba(0,0,0,0.13);animation:bxin .45s cubic-bezier(.2,1.4,.4,1)}
 .bx::before{content:"";position:absolute;right:-34px;top:50%;width:34px;height:6px;margin-top:-3px;background:currentColor;opacity:.85}
-.bx::after{content:"";position:absolute;right:-42px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:currentColor;border:4px solid #fff;box-shadow:0 2px 6px #0004}
+.bx::after{content:"";position:absolute;right:-42px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:currentColor;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.27)}
 @keyframes bxin{0%{transform:translateX(60px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 .bx.c0{background:#f1e6ff;border-color:#7b2ff7;color:#7b2ff7}.bx.c1{background:#fff0dd;border-color:#ff7a1a;color:#ff7a1a}.bx.c2{background:#dcfaf5;border-color:#11a8a0;color:#11a8a0}.bx.c3{background:#ffe3f1;border-color:#e6399b;color:#e6399b}.bx.c4{background:#e1eeff;border-color:#2f7cf0;color:#2f7cf0}.bx.c5{background:#e3f9d9;border-color:#3aaa2a;color:#3aaa2a}
 .bx .in{color:#2a1650}
@@ -35,8 +35,8 @@ body.ex,body.ex #app{touch-action:pan-y;-webkit-user-select:none;user-select:non
 .bx svg{max-width:100%}
 .bx table.t{font-size:15px}
 .hint{position:fixed;bottom:74px;left:0;right:0;text-align:center;pointer-events:none;z-index:4}
-.hint span{display:inline-block;background:#2a1650e6;color:#fff;border-radius:20px;padding:6px 16px;font-size:15px;font-weight:700}
-.card{font-size:21px;background:#fff;border-radius:22px;padding:16px 18px;margin:0 0 14px;box-shadow:0 4px 14px #7b2ff722;border:2px solid #efe3ff}
+.hint span{display:inline-block;background:rgba(42,22,80,0.9);color:#fff;border-radius:20px;padding:6px 16px;font-size:15px;font-weight:700}
+.card{font-size:21px;background:#fff;border-radius:22px;padding:16px 18px;margin:0 0 14px;box-shadow:0 4px 14px rgba(123,47,247,0.13);border:2px solid #efe3ff}
 .card h3{margin:0 0 8px;color:#c0198a;font-size:24px}
 .card h4{margin:10px 0 4px;color:#6a1fd0;font-size:18px}
 .card ul{margin:4px 0;padding-right:22px}
@@ -44,42 +44,42 @@ body.ex,body.ex #app{touch-action:pan-y;-webkit-user-select:none;user-select:non
 .hl{background:#fff2a8;border-radius:6px;padding:0 4px;font-weight:700}
 .why{background:#e9fbff;border:2px dashed #29b6d8;border-radius:14px;padding:8px 12px;margin:8px 0}
 .note{background:#fff0f7;border:2px dashed #e6399b;border-radius:14px;padding:8px 12px;margin:8px 0}
-.big{display:block;width:100%;border-radius:20px;padding:16px;margin:10px 0;font-size:21px;font-weight:700;color:#fff;box-shadow:0 5px 0 #0003;text-align:center}
+.big{display:block;width:100%;border-radius:20px;padding:16px;margin:10px 0;font-size:21px;font-weight:700;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,0.2);text-align:center}
 .big small{display:block;font-weight:400;font-size:14px;opacity:.95}
 .b1{background:linear-gradient(135deg,#7b2ff7,#b44cf0)}
 .b2{background:linear-gradient(135deg,#ff4d8d,#ff8a3d)}
 .b3{background:linear-gradient(135deg,#1fb5a8,#2f8cf0)}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #efe3ff;padding:10px;display:flex;gap:10px;max-width:760px;margin:0 auto;z-index:6}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #efe3ff;padding:10px;display:flex;max-width:760px;margin:0 auto;z-index:6}
 .nav button{flex:1;padding:12px;border-radius:16px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7b2ff7,#e6399b)}
 .nav button.g{background:#d8cdea;color:#4b2f7a}
 .nav button:disabled{opacity:.4}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.gm{background:#fff;border-radius:20px;padding:14px 8px;text-align:center;border:3px solid #efe3ff;box-shadow:0 4px 12px #7b2ff722;font-size:16px;font-weight:700;color:#2a1650}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px;gap:12px}
+.gm{background:#fff;border-radius:20px;padding:14px 8px;text-align:center;border:3px solid #efe3ff;box-shadow:0 4px 12px rgba(123,47,247,0.13);font-size:16px;font-weight:700;color:#2a1650}
 .gm .ic{font-size:40px;display:block}
 .gm .st{display:block;font-size:20px;min-height:28px;letter-spacing:2px}
 .gm small{display:block;font-weight:400;font-size:13px;color:#7a5aa8;line-height:1.4}
-.q{font-size:25px;font-weight:800;margin:8px 0 16px;line-height:1.6;background:linear-gradient(135deg,#7b2ff7,#e6399b 70%,#ff8a3d);color:#fff;border-radius:24px;padding:16px 18px;box-shadow:0 6px 0 #5a1fb5aa;text-shadow:0 2px 0 #0003}.q b{color:#ffe14d}
-.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#efe4ff;border:4px solid #7b2ff7;border-radius:20px;padding:13px 14px;margin:11px 0;font-size:23px;color:#2a1650;font-weight:800;box-shadow:0 5px 0 #7b2ff766;transition:transform .1s}.opt::before{content:attr(data-l);flex:none;width:42px;height:42px;border-radius:50%;background:#7b2ff7;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px}.opt:active{transform:scale(.97)}.opt:nth-of-type(4n+2){background:#fff0e0;border-color:#ff7a1a;box-shadow:0 5px 0 #ff7a1a66}.opt:nth-of-type(4n+2)::before{background:#ff7a1a}.opt:nth-of-type(4n+3){background:#dcfaf7;border-color:#11a8a0;box-shadow:0 5px 0 #11a8a066}.opt:nth-of-type(4n+3)::before{background:#11a8a0}.opt:nth-of-type(4n+4){background:#ffe3f1;border-color:#e6399b;box-shadow:0 5px 0 #e6399b66}.opt:nth-of-type(4n+4)::before{background:#e6399b}.opt.tfy{background:#d7f9e0;border-color:#25b957;box-shadow:0 5px 0 #25b95766}.opt.tfy::before{background:#25b957;content:"✔"}.opt.tfn{background:#ffe0e5;border-color:#ee4560;box-shadow:0 5px 0 #ee456066}.opt.tfn::before{background:#ee4560;content:"✖"}
-.opt.ok{background:#b6f5c8!important;border-color:#1a9c47!important;box-shadow:0 5px 0 #1a9c4766!important}.opt.ok::before{background:#1a9c47!important;content:"✔"}
-.opt.no{background:#ffc9d1!important;border-color:#e0203f!important;box-shadow:0 5px 0 #e0203f66!important}.opt.no::before{background:#e0203f!important;content:"✖"}
+.q{font-size:25px;font-weight:800;margin:8px 0 16px;line-height:1.6;background:linear-gradient(135deg,#7b2ff7,#e6399b 70%,#ff8a3d);color:#fff;border-radius:24px;padding:16px 18px;box-shadow:0 6px 0 rgba(90,31,181,0.67);text-shadow:0 2px 0 rgba(0,0,0,0.2)}.q b{color:#ffe14d}
+.opt{display:flex;align-items:center;grid-gap:12px;gap:12px;width:100%;text-align:right;background:#efe4ff;border:4px solid #7b2ff7;border-radius:20px;padding:13px 14px;margin:11px 0;font-size:23px;color:#2a1650;font-weight:800;box-shadow:0 5px 0 rgba(123,47,247,0.4);transition:transform .1s}.opt::before{content:attr(data-l);flex:none;width:42px;height:42px;border-radius:50%;background:#7b2ff7;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px}.opt:active{transform:scale(.97)}.opt:nth-of-type(4n+2){background:#fff0e0;border-color:#ff7a1a;box-shadow:0 5px 0 rgba(255,122,26,0.4)}.opt:nth-of-type(4n+2)::before{background:#ff7a1a}.opt:nth-of-type(4n+3){background:#dcfaf7;border-color:#11a8a0;box-shadow:0 5px 0 rgba(17,168,160,0.4)}.opt:nth-of-type(4n+3)::before{background:#11a8a0}.opt:nth-of-type(4n+4){background:#ffe3f1;border-color:#e6399b;box-shadow:0 5px 0 rgba(230,57,155,0.4)}.opt:nth-of-type(4n+4)::before{background:#e6399b}.opt.tfy{background:#d7f9e0;border-color:#25b957;box-shadow:0 5px 0 rgba(37,185,87,0.4)}.opt.tfy::before{background:#25b957;content:"✔"}.opt.tfn{background:#ffe0e5;border-color:#ee4560;box-shadow:0 5px 0 rgba(238,69,96,0.4)}.opt.tfn::before{background:#ee4560;content:"✖"}
+.opt.ok{background:#b6f5c8!important;border-color:#1a9c47!important;box-shadow:0 5px 0 rgba(26,156,71,0.4)!important}.opt.ok::before{background:#1a9c47!important;content:"✔"}
+.opt.no{background:#ffc9d1!important;border-color:#e0203f!important;box-shadow:0 5px 0 rgba(224,32,63,0.4)!important}.opt.no::before{background:#e0203f!important;content:"✖"}
 .opt:disabled{opacity:1}
-.fb{border-radius:22px;padding:12px 14px;margin:14px 0;font-size:23px;font-weight:800;animation:pop .35s;display:flex;align-items:center;gap:12px}.fb .av{width:64px;height:64px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 8px #0003;flex:none;object-fit:cover}.fb .tx{flex:1}
+.fb{border-radius:22px;padding:12px 14px;margin:14px 0;font-size:23px;font-weight:800;animation:pop .35s;display:flex;align-items:center;}.fb .av{width:64px;height:64px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.2);flex:none;object-fit:cover}.fb .tx{flex:1}
 .fb.ok{background:#d7f9e0;color:#0d7a35}
 .fb.no{background:#fff1d6;color:#9a5b00}
 .fb .tx div{font-weight:600;font-size:19px;margin-top:4px;color:#2a1650}
 @keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .shake{animation:shake .3s}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
-.chip{background:#fff;border:3px solid #b98af0;border-radius:16px;padding:10px 14px;font-size:20px;font-weight:700;color:#2a1650;box-shadow:0 4px 0 #b98af066}
+.chips{display:flex;flex-wrap:wrap;margin:10px 0}
+.chip{background:#fff;border:3px solid #b98af0;border-radius:16px;padding:10px 14px;font-size:20px;font-weight:700;color:#2a1650;box-shadow:0 4px 0 rgba(185,138,240,0.4)}
 .chip.sel{border-color:#e6399b;background:#ffe3f1}
 .chip.done{background:#c8f7d3;border-color:#25b957}
-.slot{display:flex;align-items:center;gap:10px;margin:7px 0;background:#f5ecff;border-radius:14px;padding:8px 12px;min-height:46px;border:2px dashed #c9a8f0}
+.slot{display:flex;align-items:center;margin:7px 0;background:#f5ecff;border-radius:14px;padding:8px 12px;min-height:46px;border:2px dashed #c9a8f0}
 .slot b{background:#7b2ff7;color:#fff;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
-.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px;gap:10px}
 .mt .chip{text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center;font-size:17px}
-.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.mc{aspect-ratio:1/1.1;border-radius:14px;background:linear-gradient(135deg,#7b2ff7,#e6399b);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;padding:3px;text-align:center;line-height:1.2;font-weight:700}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:8px;gap:8px}
+.mc{height:23vw;max-height:110px;min-height:78px;border-radius:14px;background:linear-gradient(135deg,#7b2ff7,#e6399b);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;padding:3px;text-align:center;line-height:1.2;font-weight:700}
 .mc.open{background:#fff;color:#2a1650;border:3px solid #e6399b;font-size:13px}
 .mc.done{background:#c8f7d3;color:#0d5a28;border:3px solid #25b957;font-size:13px}
 .rose{width:100%;max-width:340px;display:block;margin:6px auto}
@@ -94,172 +94,64 @@ body.ex,body.ex #app{touch-action:pan-y;-webkit-user-select:none;user-select:non
 .stars{font-size:44px;letter-spacing:4px}
 .rain{position:fixed;top:-40px;font-size:30px;animation:fall 3.2s linear forwards;z-index:50;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-.hero{background:linear-gradient(135deg,#7b2ffacc,#e6399bcc 60%,#ff8a3dcc),var(--map) center/cover;color:#fff;text-align:center;padding:26px 14px 22px;border-radius:0 0 30px 30px}
-.hero h1{margin:2px 0;font-size:30px;line-height:1.35;text-shadow:0 2px 0 #0004}.hero .me{width:112px;height:112px;border-radius:50%;border:5px solid #fff;box-shadow:0 6px 14px #0005;object-fit:cover;margin-bottom:6px}.hero .brand{font-size:15px;background:#ffe14d;color:#5a1fb5;border-radius:14px;display:inline-block;padding:2px 14px;font-weight:800;margin:4px 0}.fin .me{width:96px;height:96px;border-radius:50%;border:4px solid #e6399b;object-fit:cover}
+.hero{background:linear-gradient(135deg,rgba(123,47,250,0.8),rgba(230,57,155,0.8) 60%,rgba(255,138,61,0.8)),var(--map) center/cover;color:#fff;text-align:center;padding:26px 14px 22px;border-radius:0 0 30px 30px}
+.hero h1{margin:2px 0;font-size:30px;line-height:1.35;text-shadow:0 2px 0 rgba(0,0,0,0.27)}.hero .me{width:112px;height:112px;border-radius:50%;border:5px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,0.33);object-fit:cover;margin-bottom:6px}.hero .brand{font-size:15px;background:#ffe14d;color:#5a1fb5;border-radius:14px;display:inline-block;padding:2px 14px;font-weight:800;margin:4px 0}.fin .me{width:96px;height:96px;border-radius:50%;border:4px solid #e6399b;object-fit:cover}
 .hero p{margin:2px 0;opacity:.95;font-size:16px}
-.shelf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:30px;margin-top:8px}
-.tag{display:inline-block;background:#ffffff33;border-radius:14px;padding:2px 12px;font-size:14px;margin-bottom:6px}
+.shelf{display:flex;flex-wrap:wrap;justify-content:center;font-size:30px;margin-top:8px}
+.tag{display:inline-block;background:rgba(255,255,255,0.2);border-radius:14px;padding:2px 12px;font-size:14px;margin-bottom:6px}
 .svgbox{background:#fff;border-radius:18px;border:2px solid #efe3ff;padding:6px;margin:8px 0}
 table.t{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0}
 table.t th{background:#7b2ff7;color:#fff;padding:6px}
 table.t td{border:2px solid #efe3ff;padding:6px;text-align:center}
+.im-svg{display:block;width:100%;direction:ltr}
+.im-svg text{font-family:inherit;font-weight:900;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;direction:rtl}
+.im-bob{animation:imbob 2.2s ease-in-out infinite}
+@keyframes imbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.im-pop{animation:impop .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes impop{from{transform:scale(0)}to{transform:scale(1)}}
+.im-ring{animation:imring 1.3s ease-out infinite}
+@keyframes imring{from{transform:scale(.5);opacity:1}to{transform:scale(2.6);opacity:0}}
+.im-river{fill:none;stroke:#1565e0;stroke-linecap:round;stroke-dasharray:14 9;animation:imflow 1.2s linear infinite}
+@keyframes imflow{to{stroke-dashoffset:-23}}
+.im-arrow{fill:none;stroke:#6a2bbe;stroke-linecap:round;stroke-dasharray:12 10;animation:imflow2 .8s linear infinite}
+@keyframes imflow2{to{stroke-dashoffset:-22}}
+.im-prev{border-radius:12px;overflow:hidden;cursor:pointer}
+.im-go{display:block;width:100%;margin-top:8px;border:0;border-radius:30px;padding:10px;font:inherit;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(135deg,#7b2ff7,#e6399b);cursor:pointer}
+.im-leg{display:flex;flex-wrap:wrap;justify-content:center;font-size:14px;font-weight:800;color:#2a1650;padding:5px}
+.im-leg i{display:inline-block;width:15px;height:15px;border-radius:5px;border:2px solid #6a2bbe;margin-left:4px;vertical-align:-2px}
+.im{position:fixed;top:0;left:0;right:0;bottom:0;z-index:999;background:#f4edff;display:flex;flex-direction:column}
+.im-top{display:flex;padding:7px;background:linear-gradient(135deg,#7b2ff7,#e6399b)}
+.im-top button{flex:1;border:0;border-radius:20px;padding:8px 2px;font:inherit;font-size:15px;font-weight:900;background:rgba(255,255,255,0.2);color:#fff}
+.im-top button.on{background:#ffe66d;color:#5a1fb5}
+.im-top button.x{flex:0 0 40px}
+.im-stage{flex:1;min-height:0;background:#7dd6ff}
+.im-stage .im-svg{height:100%}
+.im-card{background:#fff;border-top:4px solid #e6399b;padding:8px 12px 10px;text-align:center;font-size:19px;font-weight:700;line-height:1.6;color:#2a1650;min-height:128px}
+.im-card b{color:#c0126b}
+.im-card .row{display:flex;margin-top:6px}
+.im-card .row button{flex:1;border:0;border-radius:30px;padding:9px;font:inherit;font-size:18px;font-weight:900;color:#fff;background:#7b2ff7}
+.im-card .row button.n{background:#ff7a1a}
+
+/*old-fix*/
+.top>*{margin:0 5px}
+.nav>*{margin:0 5px}
+.fb>*{margin:0 6px}
+.chips>*{margin:5px}
+.slot>*{margin:0 5px}
+.shelf>*{margin:4px}
+.im-leg>*{margin:2px 6px}
+.im-top>*{margin:0 2px}
+.im-card .row>*{margin:0 4px}
+@supports not (display:grid){.grid,.mt,.mem{display:flex;flex-wrap:wrap}.grid>*,.mt>*{width:46%;margin:2%}.mem>*{width:22%;margin:1.5%}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-window.LESSON=(function(){
-var TBL='<table class="t"><tr><th></th><th>الأول</th><th>الثاني</th><th>الثالث</th></tr><tr><td>طول الطريق</td><td>٦٥٠ مترًا</td><td>٥٠٠ متر</td><td>١٠٠٠ متر</td></tr><tr><td>عدد المعالم</td><td>٣</td><td>١</td><td>٤</td></tr><tr><td>وصف الطريق</td><td>به منحنيات</td><td>مباشر</td><td>به إصلاحات</td></tr><tr><td>الطول</td><td>متوسط</td><td>قصير</td><td>طويل</td></tr><tr><td>سرعة الوصول</td><td>متوسطة</td><td>سريع</td><td>بطيء</td></tr></table>';
-var SUN='<svg viewBox="0 0 300 200" style="width:100%"><rect width="300" height="200" rx="14" fill="#e9f7ff"/><circle cx="262" cy="70" r="22" fill="#ffc83d"/><text x="262" y="77" font-size="22" text-anchor="middle">☀️</text><text x="240" y="115" font-size="15" text-anchor="middle" fill="#c0198a" font-weight="700">شرق (أمامك)</text><text x="150" y="30" font-size="15" text-anchor="middle" fill="#c0198a" font-weight="700">شمال (يسارك)</text><text x="150" y="190" font-size="15" text-anchor="middle" fill="#c0198a" font-weight="700">جنوب (يمينك)</text><text x="50" y="115" font-size="15" text-anchor="middle" fill="#c0198a" font-weight="700">غرب (خلفك)</text><text x="150" y="108" font-size="48" text-anchor="middle">🧍</text><path d="M185 100 L225 100" stroke="#e6399b" stroke-width="4"/></svg>';
-var ROSE='<svg viewBox="0 0 300 260" style="width:100%"><g stroke="#c9a8f0" stroke-width="2" stroke-dasharray="5 5"><line x1="150" y1="30" x2="150" y2="230"/><line x1="50" y1="130" x2="250" y2="130"/><line x1="80" y1="60" x2="220" y2="200"/><line x1="220" y1="60" x2="80" y2="200"/></g><g fill="#e6399b"><circle cx="150" cy="30" r="9"/><circle cx="150" cy="230" r="9"/><circle cx="50" cy="130" r="9"/><circle cx="250" cy="130" r="9"/></g><g fill="#29b66a"><circle cx="220" cy="60" r="8"/><circle cx="220" cy="200" r="8"/><circle cx="80" cy="60" r="8"/><circle cx="80" cy="200" r="8"/></g><g font-size="13" font-weight="700" fill="#2a1650" text-anchor="middle"><text x="150" y="16">الشمال</text><text x="150" y="252">الجنوب</text><text x="26" y="134">الغرب</text><text x="274" y="134">الشرق</text><text x="232" y="48">الشمال الشرقي</text><text x="232" y="220">الجنوب الشرقي</text><text x="68" y="48">الشمال الغربي</text><text x="68" y="220">الجنوب الغربي</text></g></svg>';
-var GARDEN='<svg viewBox="0 0 300 280" style="width:100%"><rect x="105" y="105" width="90" height="70" rx="14" fill="#c8f7d3" stroke="#25b957" stroke-width="3"/><text x="150" y="146" font-size="15" font-weight="700" text-anchor="middle" fill="#0d5a28">الحديقة</text><g font-size="14" font-weight="700" fill="#2a1650" text-anchor="middle"><text x="150" y="40">🏠 المنزل (شمال)</text><text x="238" y="75">🕌 المسجد (ش.ش)</text><text x="256" y="146">🏫 المدرسة (شرق)</text><text x="238" y="222">🏥 المستشفى (ج.ش)</text><text x="150" y="262">🛒 السوق (جنوب)</text><text x="62" y="222">🚌 المحطة (ج.غ)</text><text x="44" y="146">🏛️ المتحف (غرب)</text><text x="62" y="75">⛪ الكنيسة (ش.غ)</text></g></svg>';
-return {
-id:'g4-u1-l1',
-unit:'الوحدة الأولى',unitTitle:'اتجاهاتنا ترسم خطواتنا',lessonNo:'الدرس الأول',
-title:'الأماكن والاتجاهات من حولنا',
-parts:[
-{no:'الأول',title:'المخططات',game:'sortplan',
- blocks:[
- {h:'🎯 أهداف الدرس',boxes:['أصف العلاقة بين الأماكن على <b>المخططات</b> (المنزل، المدرسة).','أميّز بين <b>الاتجاهات الأصلية</b> و<b>الاتجاهات الفرعية</b>.','أحدد الاتجاهات الأصلية باستخدام <b>الشمس</b> و<b>البوصلة</b>.','أعبّر عن تقديري لـ<b>براعة المصريين القدماء</b> في علم الفلك.',{note:'<b>المفاهيم الرئيسية:</b> المخطط • البوصلة • الاتجاهات الأصلية • الاتجاهات الفرعية'},{why:'💡 <b>الفكرة الذهبية:</b> المخططات بتساعدنا نصف الأماكن من حولنا، وتحديد الاتجاهات بيوصّلنا للمواقع بدقة، والشمس والنجوم والبوصلة من أهم وسائل تحديد الاتجاهات.'}]},
- {h:'📐 ما المخطط؟',boxes:['لو عايزين نوصف مكان زي <b>المنزل</b> أو <b>المدرسة</b>، نرسم له <b>مخطط</b>.',{note:'<b>المخطط:</b> رسم مصغَّر لمكان ما (مثل المنزل أو المدرسة) كأننا نراه <b>من الأعلى</b>.'},{why:'<b>بم تفسر أهمية رسم المخططات؟</b><br>لأن المخطط يساعدنا على معرفة تفاصيل المكان <b>بطريقة أوضح من الوصف بالكلمات</b>.'},'🏗️ <b>المهندس</b> هو اللي بيصمم ويبني المنازل والمدارس والمباني الجميلة في مصرنا الحبيبة.']},
- {h:'🏠 أولًا: مخطط المنزل',boxes:['<b>مخطط المنزل (١):</b> فيه <b>٣ غرف</b> (غرفة النوم، غرفة الاستقبال، غرفتي وأخي) + مطبخ وحمام وشرفة وباب.','أكبر غرفة فيه هي <b>غرفة الاستقبال</b> (أكبر من غرفة النوم).','<b>مخطط المنزل (٢):</b> فيه <b>٥ غرف</b>، وهو <b>الأكبر</b> في المساحة والأكثر في عدد الغرف.','الإضافات اللي في مخطط (٢) ومش في (١):<br>• <b>غرفة المعيشة</b><br>• <b>غرفة نوم بها حمام</b><br>• <b>حديقة</b><br>• <b>مكان مخصص للسيارات</b>','☀️ في المخططين الشمس مرسومة <b>خارج</b> المنزل.','🛋️ هل كل الناس بترتب الأثاث بنفس الطريقة؟ <b>لا</b>، كل شخص بيرتبه بطريقته حسب <b>خياله وشخصيته</b>.']},
- {h:'✏️ إيه اللي لازم ما ننساهوش؟',boxes:['عند رسم مخطط المنزل يجب ألا ننسى:','١) ☀️ رسم <b>الشمس خارج المنزل</b>.','٢) 🚪 إضافة <b>الأبواب والنوافذ</b>.','٣) 🏷️ <b>تقسيم المنزل من الداخل</b> وكتابة اسم كل مكان.',{why:'<b>بم تفسر أهمية رسم الأبواب والنوافذ؟</b><br>لتسمح بدخول <b>الهواء وضوء الشمس</b>.'},{note:'<b>ماذا يحدث لو لم نرسمها؟</b><br>لن يدخل الهواء ولا ضوء الشمس إلى المنزل.'},'🎨 <b>نشاط:</b> ارسم بيت المستقبل: قسّمه من الداخل ← اكتب اسم كل مكان ← لوّن كل غرفة ← أضف النوافذ والأبواب ← ارسم الشمس خارجه.']},
- {h:'🏫 ثانيًا: مخطط المدرسة',boxes:[{note:'<b>مدرستنا:</b> بيتنا الثاني، والمكان اللي بنتعلم فيه، ونقضي فيه أوقاتًا سعيدة مع المعلمين والأصدقاء.'},'يجب أن <b>نحافظ</b> على مدرستنا كما نحافظ على بيتنا تمامًا.','مخطط المدرسة بيحتوي على:<br>• <b>٦ غرف دراسة</b><br>• <b>حديقة</b><br>• <b>مسرح</b><br>• <b>مكتبة</b><br>• <b>ملعب</b><br>• <b>دورات مياه</b><br>• <b>فناء</b> (وفيه سارية العلم)','وكمان: غرفة التربية الفنية، غرفة الوسائل التعليمية، غرفة المعلمين، غرفة مدير المدرسة، غرفة الأمن، ومخرج طوارئ.',{why:'<b>بم تتميز المدرسة عن المنزل في المخطط؟</b><br>بوجود <b>مسرح</b> (وكمان غرف دراسة ومكتبة وملعب وفناء).'},'🔎 <b>نشاط:</b> غرف الدراسة <b>٦</b> • غرفة الأمن على <b>اليسار</b> عند الدخول • الأقرب لغرفة التربية الفنية: <b>غرفة المعلمين</b> • الأكبر: <b>الملعب</b> (أكبر من الحديقة).']},
- {h:'🛣️ ثالثًا: مخطط الطريق',boxes:['٣ طرق توصّلنا للحديقة <b>سيرًا على الأقدام</b>:',{html:TBL},'🛍️ من يحب <b>التسوق</b> في الطريق ← المخطط <b>الأول</b>.','⚡ من يفضل <b>الوصول سريعًا</b> ← المخطط <b>الثاني</b>.','🚶 من يحب <b>رياضة المشي</b> ← المخطط <b>الثالث</b>.',{note:'<b>لاحظ أن:</b> اختيار الطريق لا يعتمد على السرعة فقط، بل على <b>الهدف والسهولة</b> معًا. وأقصر الطرق هو الطريق <b>المباشر</b>.'},{why:'<b>بم تفسر اختلاف الأشخاص في اختيار الطريق؟</b><br>لأنه يعتمد على الهدف والسرعة والسهولة، وهي <b>تختلف من شخص لآخر</b>.'}]}
- ],
- summary:['<b>المخطط</b> رسم مصغَّر للمكان كأننا نراه من الأعلى، ويوضح تفاصيله بطريقة أوضح من الكلمات.','<b>المهندس</b> هو المسئول عن تصميم وبناء المنازل والمدارس.','لرسم مخطط المنزل: <b>تقسيم</b> المنزل من الداخل، وإضافة <b>النوافذ والأبواب</b>، ورسم <b>الشمس</b> في الخارج.','الأبواب والنوافذ تسمح بدخول <b>الهواء وضوء الشمس</b>.','مخطط المدرسة يحتوي على: غرف الدراسة، وحديقة، ومسرح، ومكتبة، وملعب، ودورات مياه، وفناء.','المدرسة <b>بيتنا الثاني</b>، ويجب أن نحافظ عليها كما نحافظ على بيتنا.','اختيار الطريق يعتمد على: <b>السرعة</b> و<b>الهدف</b> و<b>السهولة</b>.']},
-{no:'التاني',title:'تحديد الاتجاهات',game:'compass',
- blocks:[
- {h:'☀️ تحديد الاتجاهات بالشمس',boxes:['اعتمد الإنسان قديمًا على <b>الطبيعة</b> لتحديد الاتجاهات بوسائل متعددة.','🌅 الشمس بتشرق دائمًا كل صباح من اتجاه <b>الشرق</b>.',{note:'لما نقف <b>مواجهين للشمس عند شروقها</b>:'},'اتجاه <b>الشرق</b> أمامنا 👀','اتجاه <b>الغرب</b> خلفنا 👈','اتجاه <b>الشمال</b> على يسارنا ⬅️','اتجاه <b>الجنوب</b> على يميننا ➡️',{html:'<div class="svgbox">'+SUN+'</div><p style="margin:4px 0;font-size:15px">الرسمة معمولة بحيث إنك واقف وبتواجه الشرق (يمين الرسمة).</p>'}]},
- {h:'⭐ تحديد الاتجاهات بالنجوم',boxes:['الإنسان قديمًا ما اعتمدش على الشمس بس، لكن استخدم <b>النجوم</b> كمان.',{note:'<b>النجم القطبي الشمالي:</b>'},'• نجم <b>لامع</b> في السماء ✨','• يشير <b>دائمًا</b> إلى اتجاه <b>الشمال</b> 🧭','• عند تحديد موقعه يمكن تحديد <b>باقي الاتجاهات</b>.','🏺 استعان <b>المصريون القدماء</b> بالنجم القطبي الشمالي لتحديد الاتجاهات <b>ليلًا</b>.',{why:'<b>دلل على صحة العبارة:</b> برع المصريون القدماء في علم الفلك.<br>حيث استخدموا <b>الشمس والنجوم</b> في تحديد الاتجاهات.'},'☀️ الشمس ← <b>نهارًا</b><br>🌙 النجوم ← <b>ليلًا</b>']},
- {h:'🧭 أدوات تحديد الاتجاهات',boxes:['في كمان <b>أدوات</b> نقدر نحدد بيها الاتجاهات:',{note:'<b>أ- البوصلة:</b> أداة تحتوي على <b>إبرة مغناطيسية</b> تشير دائمًا لاتجاه <b>الشمال المغناطيسي</b>.'},'ومن خلال البوصلة يمكن تحديد <b>باقي الاتجاهات</b>.',{note:'<b>ب- البوصلة الرقمية:</b> موجودة في <b>الهواتف الذكية</b> 📱 ونستخدمها النهاردة.'},{why:'<b>بم تفسر أهمية البوصلة الرقمية؟</b><br>لأنها تحدد الاتجاهات <b>بسرعة ودقة أكبر</b>.'},{why:'<b>دلل على تعدد وسائل تحديد الاتجاهات:</b><br>حيث نحددها بالشمس، والنجوم، والبوصلة، والبوصلة الرقمية.'}]},
- {h:'🌹 الاتجاهات الأصلية والفرعية',boxes:[{note:'<b>الاتجاهات الأصلية (٤):</b><br>الشمال – الجنوب – الشرق – الغرب'},{note:'<b>الاتجاهات الفرعية (٤):</b><br>يوجد بين كل اتجاهين أصليين اتجاه فرعي'},'<b>الشمال الشرقي</b> بين الشمال والشرق.','<b>الشمال الغربي</b> بين الشمال والغرب.','<b>الجنوب الشرقي</b> بين الجنوب والشرق.','<b>الجنوب الغربي</b> بين الجنوب والغرب.',{html:'<div class="svgbox">'+ROSE+'</div><p style="margin:4px 0;font-size:15px">🔴 الأصلية • 🟢 الفرعية</p>'},{why:'<b>لغز تعليمي:</b> «نحن أربعة إخوة كبار وأربعة صغار، نسكن معًا في وردة لا تذبل أبدًا.. فمَن نكون؟»'},'<b>الحل:</b> الاتجاهات! الكبار = الأصلية، والصغار = الفرعية، والوردة = <b>وردة البوصلة</b> 🌹']},
- {h:'🌳 نشاط: أتخيل وأحدد',boxes:['تخيل إنك واقف في <b>الحديقة</b>، وكل مبنى بيقع في اتجاه:',{html:'<div class="svgbox">'+GARDEN+'</div>'},'🏠 المنزل: <b>شمال</b> الحديقة','🕌 المسجد: <b>شمال شرق</b> الحديقة','🏫 المدرسة: <b>شرق</b> الحديقة','🏥 المستشفى: <b>جنوب شرق</b> الحديقة','🛒 السوق: <b>جنوب</b> الحديقة','🚌 محطة الحافلات: <b>جنوب غرب</b> الحديقة','🏛️ المتحف: <b>غرب</b> الحديقة','⛪ الكنيسة: <b>شمال غرب</b> الحديقة',{note:'اتجاه الشرق يقابله <b>الغرب</b>، واتجاه الشمال يقابله <b>الجنوب</b>.'}]}
- ],
- summary:['طرق تحديد الاتجاهات: <b>الشمس</b> (نهارًا) و<b>النجوم</b> (ليلًا).','الشمس: مواجهًا لها عند شروقها يكون <b>الشرق أمامك</b>، والغرب خلفك، والشمال على يسارك، والجنوب على يمينك.','<b>النجم القطبي الشمالي</b> نجم لامع يشير دائمًا إلى الشمال، واستعان به المصريون القدماء ليلًا، وهذا دليل على براعتهم في علم الفلك.','أدوات تحديد الاتجاهات: <b>البوصلة</b> (إبرة مغناطيسية تشير للشمال المغناطيسي) و<b>البوصلة الرقمية</b> (في الهواتف الذكية، بسرعة ودقة أكبر).','الاتجاهات الأصلية أربعة: <b>الشمال – الجنوب – الشرق – الغرب</b>.','الاتجاهات الفرعية أربعة: <b>الشمال الشرقي – الجنوب الشرقي – الشمال الغربي – الجنوب الغربي</b>، وبين كل اتجاهين أصليين اتجاه فرعي.']}
-],
-games:[
-{id:'sortplan',icon:'🏠',title:'مخطط البيت ولا المدرسة؟',desc:'صنّف الأماكن: مكانها في مخطط المنزل ولا المدرسة',type:'classify',gift:['🧱','طوبة المهندس'],keepOrder:true,qs:[
- {q:'اختار كل مكان وحطه في مخططه الصح',b:[['🏠','مخطط المنزل'],['🏫','مخطط المدرسة']],items:[{t:'غرفة النوم',c:0},{t:'المطبخ',c:0},{t:'الشرفة',c:0},{t:'غرفة الاستقبال',c:0},{t:'المسرح',c:1},{t:'المكتبة',c:1},{t:'الملعب',c:1},{t:'غرف الدراسة',c:1},{t:'الفناء',c:1}]}]},
-{id:'compass',icon:'🧭',title:'وردة البوصلة',desc:'الاتجاهات الأصلية والفرعية على وردة البوصلة',type:'rose',gift:['🧭','بوصلة المستكشف'],max:8,qs:[
- {q:'اضغط على الاتجاه الفرعي الذي يقع بين الشمال والشرق',labels:'main',a:'ne',why:'الشمال الشرقي بين الشمال والشرق.'},
- {q:'اضغط على الاتجاه الفرعي الذي يقع بين الجنوب والغرب',labels:'main',a:'sw',why:'الجنوب الغربي بين الجنوب والغرب (مش بين الشمال والغرب).'},
- {q:'اضغط على الاتجاه الفرعي الذي يقع بين الشمال والغرب',labels:'main',a:'nw',why:'الشمال الغربي بين الشمال والغرب.'},
- {q:'اضغط على الاتجاه الفرعي الذي يقع بين الجنوب والشرق',labels:'main',a:'se',why:'الجنوب الشرقي بين الجنوب والشرق.'},
- {q:'اضغط على الاتجاه المقابل لاتجاه الغرب',labels:'main',a:'e',why:'الشرق يقابله الغرب.'},
- {q:'اضغط على الاتجاه المقابل لاتجاه الشمال',labels:'main',a:'s',why:'الشمال يقابله الجنوب.'},
- {q:'اضغط على الاتجاه المقابل لاتجاه الشمال الغربي',labels:'all',a:'se',why:'الشمال الغربي يقابله الجنوب الشرقي.'},
- {q:'النجم القطبي الشمالي بيشير دائمًا لأي اتجاه؟ اضغط عليه',labels:'main',a:'n',why:'يشير دائمًا إلى الشمال.'},
- {q:'الشمس بتشرق كل صباح من أي اتجاه؟ اضغط عليه',labels:'main',a:'e',why:'تشرق الشمس دائمًا من الشرق.'},
- {q:'اضغط على الاتجاه الذي يقابله الشرق',labels:'main',a:'w',why:'الشرق يقابله الغرب.'}]},
-{id:'sun',icon:'☀️',title:'مواجهة الشمس',desc:'أنت واقف مواجه الشمس وقت الشروق، فين باقي الاتجاهات؟',type:'rose',gift:['🌅','تاج الشروق'],qs:[
- {q:'واقف مواجه للشمس وقت شروقها (الشمس ناحية اليمين). اضغط على اتجاه <b>الشرق</b>',sun:1,center:'🧍',labels:'none',a:'e',hint:'أنت في النص وبتبص ناحية الشمس',why:'الشرق أمامك.'},
- {q:'واقف مواجه للشمس وقت شروقها. اضغط على اتجاه <b>الشمال</b>',sun:1,center:'🧍',labels:'none',a:'n',hint:'أنت بتبص ناحية الشمس',why:'الشمال على يسارك.'},
- {q:'واقف مواجه للشمس وقت شروقها. اضغط على اتجاه <b>الجنوب</b>',sun:1,center:'🧍',labels:'none',a:'s',hint:'أنت بتبص ناحية الشمس',why:'الجنوب على يمينك.'},
- {q:'واقف مواجه للشمس وقت شروقها. اضغط على اتجاه <b>الغرب</b>',sun:1,center:'🧍',labels:'none',a:'w',hint:'أنت بتبص ناحية الشمس',why:'الغرب خلفك.'}]},
-{id:'garden',icon:'🌳',title:'حديقة الأماكن',desc:'فين كل مكان بالنسبة للحديقة؟ (نشاط الكتاب)',type:'rose',gift:['🏅','ميدالية الخرائط'],qs:[
- {q:'المنزل بيقع ___ الحديقة. اضغط على الاتجاه',center:'🌳',labels:'all',a:'n',hint:'الحديقة في النص',why:'المنزل شمال الحديقة.'},
- {q:'المسجد بيقع ___ الحديقة',center:'🌳',labels:'all',a:'ne',hint:'الحديقة في النص',why:'المسجد شمال شرق الحديقة.'},
- {q:'المدرسة بتقع ___ الحديقة',center:'🌳',labels:'all',a:'e',hint:'الحديقة في النص',why:'المدرسة شرق الحديقة.'},
- {q:'المستشفى بيقع ___ الحديقة',center:'🌳',labels:'all',a:'se',hint:'الحديقة في النص',why:'المستشفى جنوب شرق الحديقة.'},
- {q:'السوق بيقع ___ الحديقة',center:'🌳',labels:'all',a:'s',hint:'الحديقة في النص',why:'السوق جنوب الحديقة.'},
- {q:'محطة الحافلات بتقع ___ الحديقة',center:'🌳',labels:'all',a:'sw',hint:'الحديقة في النص',why:'محطة الحافلات جنوب غرب الحديقة.'},
- {q:'المتحف بيقع ___ الحديقة',center:'🌳',labels:'all',a:'w',hint:'الحديقة في النص',why:'المتحف غرب الحديقة.'},
- {q:'الكنيسة بتقع ___ الحديقة',center:'🌳',labels:'all',a:'nw',hint:'الحديقة في النص',why:'الكنيسة شمال غرب الحديقة.'},
- {q:'لو إنت في الحديقة وعايز تروح <b>السوق</b>، تتجه نحو...',center:'🌳',labels:'all',a:'s',hint:'الحديقة في النص',why:'السوق جنوب الحديقة.'},
- {q:'لو إنت في الحديقة وعايز تروح <b>المتحف</b>، تتجه نحو...',center:'🌳',labels:'all',a:'w',hint:'الحديقة في النص',why:'المتحف غرب الحديقة.'},
- {q:'المبنى اللي بيقع جنوب شرق الحديقة هو: <b>المستشفى</b>. اضغط على جنوب شرق',center:'🌳',labels:'all',a:'se',hint:'الحديقة في النص',why:'المستشفى جنوب شرق الحديقة.'}]},
-{id:'mcq1',icon:'✅',title:'اختر الإجابة الصحيحة ١',desc:'أسئلة اختيارات من الكتاب',type:'mcq',gift:['🥇','ميدالية الذهب'],qs:[
- {q:'المسئول عن تصميم وبناء المنازل والمدارس هو ....',o:['المهندس','المعلّم','الطبيب','المُزارع'],a:0},
- {q:'المكان الذي يتعلم فيه التلاميذ ويضم عديدًا من غرف الدراسة هو ....',o:['المنزل','المدرسة','السوق','النادي'],a:1},
- {q:'ما الاتجاه الذي يكون على يسارك إذا واجهت الشمس عند شروقها؟',o:['الجنوب','الغرب','الشمال','الشرق'],a:2},
- {q:'الاتجاه الفرعي الذي يقع بين الشمال والشرق هو ....',o:['الجنوب الشرقي','الشمال الغربي','الجنوب الغربي','الشمال الشرقي'],a:3},
- {q:'تخرج الشمس دائمًا كل صباح من اتجاه ....',o:['الشمال','الجنوب','الشرق','الغرب'],a:2},
- {q:'الاتجاه الفرعي الذي يقع بين الجنوب والغرب يُسمى ....',o:['الشمال الشرقي','الجنوب الغربي','الشمال الغربي','الجنوب الشرقي'],a:1},
- {q:'المكان الذي نتعلم فيه ويُعتبر بيتنا الثاني هو ....',o:['المدرسة','السوق','المسجد','المتحف'],a:0},
- {q:'يقع اتجاه الجنوب الغربي بين اتجاه الجنوب واتجاه ....',o:['الشرق','الغرب','الشمال','الشمال الشرقي'],a:1},
- {q:'يوجد بين كل اتجاهين أصليين اتجاه ....',o:['فرعي','أصلي','رابع','مغناطيسي'],a:0}]},
-{id:'mcq2',icon:'🌟',title:'اختر الإجابة الصحيحة ٢',desc:'اختيارات من أسئلة الأضواء وامتحانات الإدارات',type:'mcq',gift:['🏆','كأس الاختيارات'],qs:[
- {q:'استعان ........ قديمًا بالنجم القطبي الشمالي لتحديد الاتجاهات ليلًا.',o:['البابليون','اليونانيون','المصريون','الرومان'],a:2},
- {q:'الاتجاه الفرعي المقابل لاتجاه الشمال الغربي هو ....',o:['الشمال الشرقي','الجنوب الشرقي','الشمال','الجنوب'],a:1},
- {q:'النجم القطبي يشير دائمًا إلى اتجاه ....',o:['الشمال','الجنوب','الشرق','الغرب'],a:0},
- {q:'الجهة المقابلة لاتجاه الغرب تكون ....',o:['الجنوب','الشمال الشرقي','الشرق','الجنوب الغربي'],a:2},
- {q:'استخدام المصريين القدماء النجوم لتحديد الاتجاهات دليل على براعتهم في علم ....',o:['الهندسة','الفلك','الحساب'],a:1},
- {q:'في الماضي اعتمد الإنسان على ........ في تحديد الاتجاهات نهارًا.',o:['النجوم','القمر','الكواكب','الشمس'],a:3},
- {q:'من الاتجاهات الأصلية اتجاه ....',o:['الشمال الشرقي','الجنوب الغربي','الشمال','الجنوب الشرقي'],a:2},
- {q:'يدل تحديد الاتجاهات على براعة المصريين القدماء في علم ....',o:['الطب','الهندسة','الكيمياء','الفلك'],a:3},
- {q:'تحتوي ........ على إبرة مغناطيسية تشير دائمًا إلى الشمال.',o:['البوصلة الرقمية','البوصلة','الشمس','الخريطة'],a:1},
- {q:'الاتجاه الفرعي الذي يقع بين الشمال والغرب هو ....',o:['الشمال الشرقي','الشمال الغربي','الجنوب الشرقي','الجنوب الغربي'],a:1},
- {q:'نجم يلمع في السماء ويشير دائمًا إلى اتجاه الشمال، هو ....',o:['الشمس','القمر','النجم القطبي الشمالي','البوصلة'],a:2},
- {q:'إحدى الأدوات الحديثة المستخدمة في تحديد الاتجاهات وتوجد في الهواتف الذكية هي ....',o:['المخطط','البوصلة الرقمية','النجم القطبي','الشمس'],a:1},
- {q:'أداة توجد في الهواتف الذكية وتستخدم لتحديد الاتجاهات بسرعة ودقة أكبر هي ....',o:['البوصلة الرقمية','المخطط','الشمس','النجوم'],a:0}]},
-{id:'tf',icon:'⚖️',title:'صواب أم خطأ؟',desc:'اكتب صواب أو خطأ، ولو غلط نصحّح',type:'tf',gift:['🎖️','وسام الدقة'],qs:[
- {q:'يقتصر اختيار الطريق للوصول إلى الأماكن على السرعة.',a:false,fix:'اختيار الطريق لا يعتمد على السرعة فقط، بل على الهدف والسهولة أيضًا.'},
- {q:'يوجد بين كل اتجاهين أصليين اتجاه فرعي.',a:true,fix:'الاتجاهات الفرعية أربعة، بين كل اتجاهين أصليين اتجاه فرعي.'},
- {q:'يُعد اتجاه الشرق أحد الاتجاهات الأصلية.',a:true,fix:'الاتجاهات الأصلية: الشمال والجنوب والشرق والغرب.'},
- {q:'يقع اتجاه الجنوب الغربي بين اتجاهَي الشمال والغرب.',a:false,fix:'الجنوب الغربي يقع بين الجنوب والغرب.'},
- {q:'استخدم الناس قديمًا النجوم لمعرفة الاتجاهات أثناء النهار.',a:false,fix:'استخدموا النجوم ليلًا، أما نهارًا فاستخدموا الشمس.'},
- {q:'يشير النجم القطبي في السماء إلى اتجاه الشمال.',a:true,fix:'النجم القطبي يشير دائمًا إلى الشمال.'},
- {q:'نصل أسرع إذا اخترنا الطريق الطويل الذي يحتوي على معالم متعددة.',a:false,fix:'الطريق الطويل كثير المعالم يكون الوصول فيه أبطأ، والمباشر هو الأسرع.'},
- {q:'يُستخدم النجم القطبي الشمالي لتحديد الاتجاهات ليلًا.',a:true,fix:'استعان به المصريون القدماء لتحديد الاتجاهات ليلًا.'},
- {q:'تُعد الشمس إحدى الطرق التي تمكننا من تحديد الاتجاهات الأصلية.',a:true,fix:'الشمس تساعدنا في تحديد الاتجاهات نهارًا.'},
- {q:'تشرق الشمس من جهة الشرق.',a:true,fix:'تشرق الشمس دائمًا من الشرق.'},
- {q:'يُعد اتجاه الشمال الشرقي أحد الاتجاهات الأصلية.',a:false,fix:'الشمال الشرقي اتجاه فرعي.'},
- {q:'النجم القطبي يشير دائمًا إلى اتجاه الجنوب.',a:false,fix:'النجم القطبي يشير دائمًا إلى الشمال.'},
- {q:'تُستخدم البوصلة الرقمية لتحديد الاتجاهات بسرعة ودقة.',a:true,fix:'البوصلة الرقمية موجودة في الهواتف الذكية.'},
- {q:'استخدم المصريون القدماء الشمس لتحديد الاتجاهات أثناء الليل.',a:false,fix:'الشمس تُستخدم نهارًا، والنجوم (النجم القطبي) ليلًا.'},
- {q:'برع المصريون القدماء في علم الفلك.',a:true,fix:'حيث استخدموا الشمس والنجوم في تحديد الاتجاهات.'},
- {q:'الجهة المقابلة لاتجاه الشمال هي الغرب.',a:false,fix:'الشمال يقابله الجنوب.'},
- {q:'من الجهات الأصلية الجنوب الغربي.',a:false,fix:'الجنوب الغربي اتجاه فرعي.'},
- {q:'الجهة المقابلة لاتجاه الجنوب هي الشمال.',a:true,fix:'الشمال يقابله الجنوب.'}]},
-{id:'order',icon:'🔢',title:'رتّب صح',desc:'رتّب الخطوات والاتجاهات والطرق',type:'order',gift:['🚀','صاروخ الترتيب'],qs:[
- {q:'رتّب مراحل رسم مخطط بيت المستقبل (كما في النشاط)',items:['قسّم المنزل من الداخل','اكتب اسم كل مكان','لوّن كل غرفة','أضف النوافذ والأبواب','ارسم الشمس خارج المنزل']},
- {q:'رتّب الطرق الثلاثة من الأقصر إلى الأطول',items:['٥٠٠ متر (الثاني)','٦٥٠ مترًا (الأول)','١٠٠٠ متر (الثالث)']},
- {q:'رتّب الطرق الثلاثة من الأقل معالم إلى الأكثر معالم',items:['معلم واحد (الثاني)','٣ معالم (الأول)','٤ معالم (الثالث)']},
- {q:'رتّب الاتجاهات على وردة البوصلة مع عقارب الساعة بادئًا من الشمال',items:['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي']}]},
-{id:'match',icon:'🔗',title:'وصّل',desc:'وصّل كل كلمة بالمعنى الصحيح',type:'match',gift:['🎁','صندوق الهدايا'],qs:[
- {q:'وصّل المصطلح بمعناه',pairs:[['المخطط','رسم مصغّر لمكان كأننا نراه من الأعلى'],['البوصلة','أداة بها إبرة مغناطيسية تشير للشمال المغناطيسي'],['البوصلة الرقمية','توجد في الهواتف الذكية'],['النجم القطبي','نجم لامع يشير دائمًا للشمال'],['المهندس','يصمم ويبني المنازل والمدارس']]},
- {q:'وصّل كل شخص بالمخطط اللي يختاره',pairs:[['يحب التسوق في الطريق','المخطط الأول'],['يفضل الوصول سريعًا','المخطط الثاني'],['يحب رياضة المشي','المخطط الثالث']]},
- {q:'وصّل كل مخطط طريق بوصفه',pairs:[['المخطط الأول','٦٥٠ مترًا وبه منحنيات'],['المخطط الثاني','٥٠٠ متر ومباشر'],['المخطط الثالث','١٠٠٠ متر وبه إصلاحات']]},
- {q:'وصّل الاتجاه الفرعي بمكانه',pairs:[['الشمال الشرقي','بين الشمال والشرق'],['الشمال الغربي','بين الشمال والغرب'],['الجنوب الشرقي','بين الجنوب والشرق'],['الجنوب الغربي','بين الجنوب والغرب']]},
- {q:'واقف مواجه للشمس وقت الشروق: وصّل الاتجاه بمكانه',pairs:[['الشرق','أمامك'],['الغرب','خلفك'],['الشمال','على يسارك'],['الجنوب','على يمينك']]},
- {q:'وصّل كل اتجاه بالاتجاه المقابل له',pairs:[['الشرق','الغرب'],['الشمال','الجنوب'],['الشمال الشرقي','الجنوب الغربي'],['الشمال الغربي','الجنوب الشرقي']]}]},
-{id:'memory',icon:'🃏',title:'لعبة الذاكرة',desc:'اقلب الكروت ولاقي الأزواج',type:'memory',gift:['🧠','تاج الذاكرة'],q:'لاقي كل كارتين لهم بعض',pairs:[['الشمس','نهارًا'],['النجوم','ليلًا'],['الشرق','الشمس تشرق منه'],['النجم القطبي','يشير للشمال'],['المهندس','يصمم المنازل'],['المخطط','رسم من الأعلى'],['البوصلة الرقمية','الهواتف الذكية'],['المدرسة','بيتنا الثاني']]},
-{id:'essay1',icon:'✍️',title:'أسئلة مقالية ١',desc:'المخططات: فكّر وجاوب وبعدين شوف الإجابة',type:'essay',gift:['📚','مكتبة الذكاء'],qs:[
- {q:'ما المقصود بالمخطط؟',pts:['المخطط رسم مصغَّر لمكان ما (مثل المنزل أو المدرسة) كأننا نراه من الأعلى.']},
- {q:'بم تفسر أهمية رسم المخططات عند وصف الأماكن؟',pts:['لأن المخطط يساعدنا على معرفة تفاصيل المكان بطريقة أوضح من الوصف بالكلمات.']},
- {q:'من المسئول عن تصميم وبناء المنازل والمدارس؟',pts:['المهندس.']},
- {q:'ما الذي يجب ألا ننساه عند رسم مخطط المنزل؟',pts:['رسم الشمس خارج المنزل.','إضافة الأبواب والنوافذ.','تقسيم المنزل من الداخل وكتابة اسم كل مكان.']},
- {q:'بم تفسر أهمية رسم الأبواب والنوافذ في المخططات؟',pts:['لتسمح بدخول الهواء وضوء الشمس.']},
- {q:'ماذا يحدث إذا لم نرسم الأبواب والنوافذ في مخطط المنزل؟',pts:['لن يدخل الهواء ولا ضوء الشمس إلى المنزل، لأن الأبواب والنوافذ هي التي تسمح بدخولهما.']},
- {q:'قارن بين مخطط المنزل (١) ومخطط المنزل (٢).',pts:['مخطط (١): به ٣ غرف، وأكبرها غرفة الاستقبال.','مخطط (٢): به ٥ غرف، وهو الأكبر في المساحة والأكثر في عدد الغرف.','الإضافات في مخطط (٢) فقط: غرفة المعيشة، غرفة نوم بها حمام، حديقة، مكان مخصص للسيارات.']},
- {q:'هل يتفق جميع الأفراد في طريقة ترتيب الأثاث؟',pts:['لا، كل شخص يرتب الأثاث بطريقته الخاصة وفقًا لخياله وشخصيته.']},
- {q:'ما أهمية المدرسة بالنسبة لنا؟ وما واجبنا نحوها؟',pts:['المدرسة بيتنا الثاني، والمكان الذي نتعلم فيه، ونقضي فيها أوقاتًا سعيدة مع المعلمين والأصدقاء.','يجب أن نحافظ على مدرستنا كما نحافظ على بيتنا تمامًا.']},
- {q:'مم يتكون مخطط المدرسة؟',pts:['غرف الدراسة، وحديقة، ومسرح، ومكتبة، وملعب، ودورات مياه، وفناء.']},
- {q:'بم تتميز المدرسة عن المنزل في المخطط؟',pts:['تتميز المدرسة بأن بها غرفة مسرح (وكذلك غرف دراسة ومكتبة وملعب وفناء).']},
- {q:'قارن بين مخططات الطريق الثلاثة المؤدية إلى الحديقة.',pts:['الأول: ٦٥٠ مترًا، ٣ معالم، به منحنيات (متوسط الطول وسرعة الوصول متوسطة).','الثاني: ٥٠٠ متر، معلم واحد، مباشر (قصير والوصول سريع).','الثالث: ١٠٠٠ متر، ٤ معالم، به إصلاحات (طويل والوصول بطيء).']},
- {q:'أي مخطط طريق يختاره كل شخص حسب هدفه؟',pts:['من يحب التسوق يختار المخطط الأول.','من يفضل الوصول سريعًا يختار المخطط الثاني.','من يحب ممارسة رياضة المشي يختار المخطط الثالث.']},
- {q:'على ماذا يعتمد اختيار الطريق؟ وبم تفسر اختلاف اختيار الأشخاص؟',pts:['اختيار الطريق لا يعتمد على السرعة فقط، بل على الهدف والسهولة أيضًا.','لأن اختيار الطريق يعتمد على الهدف والسرعة والسهولة، وهي تختلف من شخص لآخر.']},
- {q:'ما أقصر الطرق التي توصل إلى مكان ما؟',pts:['الطريق المباشر.']}]},
-{id:'essay2',icon:'🖋️',title:'أسئلة مقالية ٢',desc:'الاتجاهات: فكّر وجاوب وبعدين شوف الإجابة',type:'essay',gift:['🎓','شهادة التفوق'],qs:[
- {q:'ما طرق تحديد الاتجاهات التي اعتمد عليها الإنسان قديمًا؟',pts:['اعتمد الإنسان قديمًا على الطبيعة، فاستخدم الشمس نهارًا.','واستخدم النجوم ليلًا.']},
- {q:'كيف نحدد الاتجاهات باستخدام الشمس؟ (ما العلاقة بين الشمس والاتجاهات؟)',pts:['عندما نقف مواجهين للشمس عند شروقها يكون الشرق أمامنا.','والغرب خلفنا.','والشمال على يسارنا.','والجنوب على يميننا.']},
- {q:'ما النجم القطبي الشمالي؟',pts:['نجم لامع في السماء.','يشير دائمًا إلى اتجاه الشمال.','وعند تحديد موقعه يمكن تحديد باقي الاتجاهات.']},
- {q:'بم تفسر حرص المصريين القدماء على مراقبة النجم القطبي الشمالي ليلًا؟',pts:['لأنهم استعانوا به لتحديد الاتجاهات ليلًا؛ فهو يشير دائمًا إلى اتجاه الشمال.']},
- {q:'دلل على براعة المصريين القدماء في علم الفلك.',pts:['حيث استخدموا الشمس والنجوم في تحديد الاتجاهات.']},
- {q:'دلل على أن الإنسان اعتمد على الطبيعة في تحديد الاتجاهات نهارًا وليلًا.',pts:['حيث استخدم الإنسان قديمًا الشمس نهارًا والنجوم ليلًا لمعرفة الاتجاهات.']},
- {q:'ما المقصود بالبوصلة؟',pts:['أداة تحتوي على إبرة مغناطيسية تشير دائمًا لاتجاه الشمال المغناطيسي، ومن خلالها يمكن تحديد باقي الاتجاهات.']},
- {q:'ما البوصلة الرقمية؟ وبم تفسر أهميتها؟',pts:['توجد في الهواتف الذكية.','لأنها تساعدنا على تحديد الاتجاهات بسرعة ودقة أكبر.']},
- {q:'ما أدوات تحديد الاتجاهات؟',pts:['البوصلة.','والبوصلة الرقمية الموجودة في الهواتف الذكية.']},
- {q:'دلل على تعدد وسائل تحديد الاتجاهات.',pts:['حيث نحددها باستخدام: الشمس، والنجوم، والبوصلة، والبوصلة الرقمية.']},
- {q:'قارن بين الاتجاهات الأصلية والفرعية.',pts:['الأصلية أربعة: الشمال – الجنوب – الشرق – الغرب.','الفرعية أربعة: الشمال الشرقي – الجنوب الشرقي – الشمال الغربي – الجنوب الغربي، وكل اتجاه فرعي يوجد بين اتجاهين أصليين.']},
- {q:'قارن بين تحديد الاتجاهات بالشمس وبالنجوم.',pts:['الشمس: تُستخدم لتحديد الاتجاهات نهارًا.','النجوم: تُستخدم لتحديد الاتجاهات ليلًا.']},
- {q:'قارن بين المخطط والبوصلة من حيث الاستخدام.',pts:['المخطط: يُستخدم لمعرفة تفاصيل المكان بطريقة أوضح.','البوصلة: تُستخدم لتحديد الاتجاهات.']},
- {q:'لغز: «نحن أربعة إخوة كبار وأربعة صغار، نسكن معًا في وردة لا تذبل أبدًا.. فمَن نكون؟»',pts:['نحن الاتجاهات.','الأربعة الكبار هم الاتجاهات الأصلية، والأربعة الصغار هم الاتجاهات الفرعية.','والوردة هي وردة البوصلة.']},
- {q:'تخيل أنك تعيش في العصور القديمة، صف كيف كانوا يحددون الاتجاهات.',pts:['كانوا يعتمدون على الطبيعة: يقفون مواجهين للشمس عند شروقها نهارًا فيكون الشرق أمامهم، ومنه يحددون باقي الاتجاهات.','وليلًا يستعينون بالنجم القطبي الشمالي الذي يشير دائمًا إلى الشمال، ومنه يحددون باقي الاتجاهات.']},
- {q:'إذا وقفت مواجهًا للشمس وقت شروقها، فما الاتجاهات التي على يسارك ويمينك وخلفك؟',pts:['على يسارك: الشمال.','على يمينك: الجنوب.','خلفك: الغرب.']}]}
-]
-};})();
+/*old browsers*/
+(function(){var P=window.Element&&Element.prototype;if(!P)return;var m=P.matches||P.webkitMatchesSelector||P.msMatchesSelector;if(!P.closest)P.closest=function(s){var e=this;while(e&&e.nodeType===1){if(m.call(e,s))return e;e=e.parentNode}return null};if(!P.remove)P.remove=function(){if(this.parentNode)this.parentNode.removeChild(this)}})();
+
+window.LESSON={"id":"g4-u1-l1","fileName":"1.1 الأماكن والاتجاهات من حولنا","unit":"الوحدة الأولى","unitTitle":"اتجاهاتنا ترسم خطواتنا","lessonNo":"الدرس الأول","title":"الأماكن والاتجاهات من حولنا","parts":[{"no":"الأول","title":"المخططات","game":"sortplan","blocks":[{"h":"🎯 أهداف الدرس","boxes":["أصف العلاقة بين الأماكن على <b>المخططات</b> (المنزل، المدرسة).","أميّز بين <b>الاتجاهات الأصلية</b> و<b>الاتجاهات الفرعية</b>.","أحدد الاتجاهات الأصلية باستخدام <b>الشمس</b> و<b>البوصلة</b>.","أعبّر عن تقديري لـ<b>براعة المصريين القدماء</b> في علم الفلك.",{"note":"<b>المفاهيم الرئيسية:</b> المخطط • البوصلة • الاتجاهات الأصلية • الاتجاهات الفرعية"},{"why":"💡 <b>الفكرة الذهبية:</b> المخططات بتساعدنا نصف الأماكن من حولنا، وتحديد الاتجاهات بيوصّلنا للمواقع بدقة، والشمس والنجوم والبوصلة من أهم وسائل تحديد الاتجاهات."}]},{"h":"📐 ما المخطط؟","boxes":["لو عايزين نوصف مكان زي <b>المنزل</b> أو <b>المدرسة</b>، نرسم له <b>مخطط</b>.",{"note":"<b>المخطط:</b> رسم مصغَّر لمكان ما (مثل المنزل أو المدرسة) كأننا نراه <b>من الأعلى</b>."},{"why":"<b>بم تفسر أهمية رسم المخططات؟</b><br>لأن المخطط يساعدنا على معرفة تفاصيل المكان <b>بطريقة أوضح من الوصف بالكلمات</b>."},"🏗️ <b>المهندس</b> هو اللي بيصمم ويبني المنازل والمدارس والمباني الجميلة في مصرنا الحبيبة."]},{"h":"🏠 أولًا: مخطط المنزل","boxes":["<b>مخطط المنزل (١):</b> فيه <b>٣ غرف</b> (غرفة النوم، غرفة الاستقبال، غرفتي وأخي) + مطبخ وحمام وشرفة وباب.","أكبر غرفة فيه هي <b>غرفة الاستقبال</b> (أكبر من غرفة النوم).","<b>مخطط المنزل (٢):</b> فيه <b>٥ غرف</b>، وهو <b>الأكبر</b> في المساحة والأكثر في عدد الغرف.","الإضافات اللي في مخطط (٢) ومش في (١):<br>• <b>غرفة المعيشة</b><br>• <b>غرفة نوم بها حمام</b><br>• <b>حديقة</b><br>• <b>مكان مخصص للسيارات</b>","☀️ في المخططين الشمس مرسومة <b>خارج</b> المنزل.","🛋️ هل كل الناس بترتب الأثاث بنفس الطريقة؟ <b>لا</b>، كل شخص بيرتبه بطريقته حسب <b>خياله وشخصيته</b>."]},{"h":"✏️ إيه اللي لازم ما ننساهوش؟","boxes":["عند رسم مخطط المنزل يجب ألا ننسى:","١) ☀️ رسم <b>الشمس خارج المنزل</b>.","٢) 🚪 إضافة <b>الأبواب والنوافذ</b>.","٣) 🏷️ <b>تقسيم المنزل من الداخل</b> وكتابة اسم كل مكان.",{"why":"<b>بم تفسر أهمية رسم الأبواب والنوافذ؟</b><br>لتسمح بدخول <b>الهواء وضوء الشمس</b>."},{"note":"<b>ماذا يحدث لو لم نرسمها؟</b><br>لن يدخل الهواء ولا ضوء الشمس إلى المنزل."},"🎨 <b>نشاط:</b> ارسم بيت المستقبل: قسّمه من الداخل ← اكتب اسم كل مكان ← لوّن كل غرفة ← أضف النوافذ والأبواب ← ارسم الشمس خارجه."]},{"h":"🏫 ثانيًا: مخطط المدرسة","boxes":[{"note":"<b>مدرستنا:</b> بيتنا الثاني، والمكان اللي بنتعلم فيه، ونقضي فيه أوقاتًا سعيدة مع المعلمين والأصدقاء."},"يجب أن <b>نحافظ</b> على مدرستنا كما نحافظ على بيتنا تمامًا.","مخطط المدرسة بيحتوي على:<br>• <b>٦ غرف دراسة</b><br>• <b>حديقة</b><br>• <b>مسرح</b><br>• <b>مكتبة</b><br>• <b>ملعب</b><br>• <b>دورات مياه</b><br>• <b>فناء</b> (وفيه سارية العلم)","وكمان: غرفة التربية الفنية، غرفة الوسائل التعليمية، غرفة المعلمين، غرفة مدير المدرسة، غرفة الأمن، ومخرج طوارئ.",{"why":"<b>بم تتميز المدرسة عن المنزل في المخطط؟</b><br>بوجود <b>مسرح</b> (وكمان غرف دراسة ومكتبة وملعب وفناء)."},"🔎 <b>نشاط:</b> غرف الدراسة <b>٦</b> • غرفة الأمن على <b>اليسار</b> عند الدخول • الأقرب لغرفة التربية الفنية: <b>غرفة المعلمين</b> • الأكبر: <b>الملعب</b> (أكبر من الحديقة)."]},{"h":"🛣️ ثالثًا: مخطط الطريق","boxes":["٣ طرق توصّلنا للحديقة <b>سيرًا على الأقدام</b>:",{"html":"<table class=\"t\"><tr><th></th><th>الأول</th><th>الثاني</th><th>الثالث</th></tr><tr><td>طول الطريق</td><td>٦٥٠ مترًا</td><td>٥٠٠ متر</td><td>١٠٠٠ متر</td></tr><tr><td>عدد المعالم</td><td>٣</td><td>١</td><td>٤</td></tr><tr><td>وصف الطريق</td><td>به منحنيات</td><td>مباشر</td><td>به إصلاحات</td></tr><tr><td>الطول</td><td>متوسط</td><td>قصير</td><td>طويل</td></tr><tr><td>سرعة الوصول</td><td>متوسطة</td><td>سريع</td><td>بطيء</td></tr></table>"},"🛍️ من يحب <b>التسوق</b> في الطريق ← المخطط <b>الأول</b>.","⚡ من يفضل <b>الوصول سريعًا</b> ← المخطط <b>الثاني</b>.","🚶 من يحب <b>رياضة المشي</b> ← المخطط <b>الثالث</b>.",{"note":"<b>لاحظ أن:</b> اختيار الطريق لا يعتمد على السرعة فقط، بل على <b>الهدف والسهولة</b> معًا. وأقصر الطرق هو الطريق <b>المباشر</b>."},{"why":"<b>بم تفسر اختلاف الأشخاص في اختيار الطريق؟</b><br>لأنه يعتمد على الهدف والسرعة والسهولة، وهي <b>تختلف من شخص لآخر</b>."}]}],"summary":["<b>المخطط</b> رسم مصغَّر للمكان كأننا نراه من الأعلى، ويوضح تفاصيله بطريقة أوضح من الكلمات.","<b>المهندس</b> هو المسئول عن تصميم وبناء المنازل والمدارس.","لرسم مخطط المنزل: <b>تقسيم</b> المنزل من الداخل، وإضافة <b>النوافذ والأبواب</b>، ورسم <b>الشمس</b> في الخارج.","الأبواب والنوافذ تسمح بدخول <b>الهواء وضوء الشمس</b>.","مخطط المدرسة يحتوي على: غرف الدراسة، وحديقة، ومسرح، ومكتبة، وملعب، ودورات مياه، وفناء.","المدرسة <b>بيتنا الثاني</b>، ويجب أن نحافظ عليها كما نحافظ على بيتنا.","اختيار الطريق يعتمد على: <b>السرعة</b> و<b>الهدف</b> و<b>السهولة</b>."]},{"no":"التاني","title":"تحديد الاتجاهات","game":"compass","blocks":[{"h":"☀️ تحديد الاتجاهات بالشمس","boxes":["اعتمد الإنسان قديمًا على <b>الطبيعة</b> لتحديد الاتجاهات بوسائل متعددة.","🌅 الشمس بتشرق دائمًا كل صباح من اتجاه <b>الشرق</b>.",{"note":"لما نقف <b>مواجهين للشمس عند شروقها</b>:"},"اتجاه <b>الشرق</b> أمامنا 👀","اتجاه <b>الغرب</b> خلفنا 👈","اتجاه <b>الشمال</b> على يسارنا ⬅️","اتجاه <b>الجنوب</b> على يميننا ➡️",{"html":"<div class=\"svgbox\"><svg viewBox=\"0 0 300 200\" style=\"width:100%\"><rect width=\"300\" height=\"200\" rx=\"14\" fill=\"#e9f7ff\"/><circle cx=\"262\" cy=\"70\" r=\"22\" fill=\"#ffc83d\"/><text x=\"262\" y=\"77\" font-size=\"22\" text-anchor=\"middle\">☀️</text><text x=\"240\" y=\"115\" font-size=\"15\" text-anchor=\"middle\" fill=\"#c0198a\" font-weight=\"700\">شرق (أمامك)</text><text x=\"150\" y=\"30\" font-size=\"15\" text-anchor=\"middle\" fill=\"#c0198a\" font-weight=\"700\">شمال (يسارك)</text><text x=\"150\" y=\"190\" font-size=\"15\" text-anchor=\"middle\" fill=\"#c0198a\" font-weight=\"700\">جنوب (يمينك)</text><text x=\"50\" y=\"115\" font-size=\"15\" text-anchor=\"middle\" fill=\"#c0198a\" font-weight=\"700\">غرب (خلفك)</text><text x=\"150\" y=\"108\" font-size=\"48\" text-anchor=\"middle\">👤</text><path d=\"M185 100 L225 100\" stroke=\"#e6399b\" stroke-width=\"4\"/></svg></div><p style=\"margin:4px 0;font-size:15px\">الرسمة معمولة بحيث إنك واقف وبتواجه الشرق (يمين الرسمة).</p>"}]},{"h":"⭐ تحديد الاتجاهات بالنجوم","boxes":["الإنسان قديمًا ما اعتمدش على الشمس بس، لكن استخدم <b>النجوم</b> كمان.",{"note":"<b>النجم القطبي الشمالي:</b>"},"• نجم <b>لامع</b> في السماء ✨","• يشير <b>دائمًا</b> إلى اتجاه <b>الشمال</b> 📍","• عند تحديد موقعه يمكن تحديد <b>باقي الاتجاهات</b>.","🏺 استعان <b>المصريون القدماء</b> بالنجم القطبي الشمالي لتحديد الاتجاهات <b>ليلًا</b>.",{"why":"<b>دلل على صحة العبارة:</b> برع المصريون القدماء في علم الفلك.<br>حيث استخدموا <b>الشمس والنجوم</b> في تحديد الاتجاهات."},"☀️ الشمس ← <b>نهارًا</b><br>🌙 النجوم ← <b>ليلًا</b>"]},{"h":"📍 أدوات تحديد الاتجاهات","boxes":["في كمان <b>أدوات</b> نقدر نحدد بيها الاتجاهات:",{"note":"<b>أ- البوصلة:</b> أداة تحتوي على <b>إبرة مغناطيسية</b> تشير دائمًا لاتجاه <b>الشمال المغناطيسي</b>."},"ومن خلال البوصلة يمكن تحديد <b>باقي الاتجاهات</b>.",{"note":"<b>ب- البوصلة الرقمية:</b> موجودة في <b>الهواتف الذكية</b> 📱 ونستخدمها النهاردة."},{"why":"<b>بم تفسر أهمية البوصلة الرقمية؟</b><br>لأنها تحدد الاتجاهات <b>بسرعة ودقة أكبر</b>."},{"why":"<b>دلل على تعدد وسائل تحديد الاتجاهات:</b><br>حيث نحددها بالشمس، والنجوم، والبوصلة، والبوصلة الرقمية."}]},{"h":"🌹 الاتجاهات الأصلية والفرعية","boxes":[{"note":"<b>الاتجاهات الأصلية (٤):</b><br>الشمال – الجنوب – الشرق – الغرب"},{"note":"<b>الاتجاهات الفرعية (٤):</b><br>يوجد بين كل اتجاهين أصليين اتجاه فرعي"},"<b>الشمال الشرقي</b> بين الشمال والشرق.","<b>الشمال الغربي</b> بين الشمال والغرب.","<b>الجنوب الشرقي</b> بين الجنوب والشرق.","<b>الجنوب الغربي</b> بين الجنوب والغرب.",{"html":"<div class=\"svgbox\"><svg viewBox=\"0 0 300 260\" style=\"width:100%\"><g stroke=\"#c9a8f0\" stroke-width=\"2\" stroke-dasharray=\"5 5\"><line x1=\"150\" y1=\"30\" x2=\"150\" y2=\"230\"/><line x1=\"50\" y1=\"130\" x2=\"250\" y2=\"130\"/><line x1=\"80\" y1=\"60\" x2=\"220\" y2=\"200\"/><line x1=\"220\" y1=\"60\" x2=\"80\" y2=\"200\"/></g><g fill=\"#e6399b\"><circle cx=\"150\" cy=\"30\" r=\"9\"/><circle cx=\"150\" cy=\"230\" r=\"9\"/><circle cx=\"50\" cy=\"130\" r=\"9\"/><circle cx=\"250\" cy=\"130\" r=\"9\"/></g><g fill=\"#29b66a\"><circle cx=\"220\" cy=\"60\" r=\"8\"/><circle cx=\"220\" cy=\"200\" r=\"8\"/><circle cx=\"80\" cy=\"60\" r=\"8\"/><circle cx=\"80\" cy=\"200\" r=\"8\"/></g><g font-size=\"13\" font-weight=\"700\" fill=\"#2a1650\" text-anchor=\"middle\"><text x=\"150\" y=\"16\">الشمال</text><text x=\"150\" y=\"252\">الجنوب</text><text x=\"26\" y=\"134\">الغرب</text><text x=\"274\" y=\"134\">الشرق</text><text x=\"232\" y=\"48\">الشمال الشرقي</text><text x=\"232\" y=\"220\">الجنوب الشرقي</text><text x=\"68\" y=\"48\">الشمال الغربي</text><text x=\"68\" y=\"220\">الجنوب الغربي</text></g></svg></div><p style=\"margin:4px 0;font-size:15px\">🔴 الأصلية • 🟢 الفرعية</p>"},{"why":"<b>لغز تعليمي:</b> «نحن أربعة إخوة كبار وأربعة صغار، نسكن معًا في وردة لا تذبل أبدًا.. فمَن نكون؟»"},"<b>الحل:</b> الاتجاهات! الكبار = الأصلية، والصغار = الفرعية، والوردة = <b>وردة البوصلة</b> 🌹"]},{"h":"🌳 نشاط: أتخيل وأحدد","boxes":["تخيل إنك واقف في <b>الحديقة</b>، وكل مبنى بيقع في اتجاه:",{"html":"<div class=\"svgbox\"><svg viewBox=\"0 0 300 280\" style=\"width:100%\"><rect x=\"105\" y=\"105\" width=\"90\" height=\"70\" rx=\"14\" fill=\"#c8f7d3\" stroke=\"#25b957\" stroke-width=\"3\"/><text x=\"150\" y=\"146\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#0d5a28\">الحديقة</text><g font-size=\"14\" font-weight=\"700\" fill=\"#2a1650\" text-anchor=\"middle\"><text x=\"150\" y=\"40\">🏠 المنزل (شمال)</text><text x=\"238\" y=\"75\">🕌 المسجد (ش.ش)</text><text x=\"256\" y=\"146\">🏫 المدرسة (شرق)</text><text x=\"238\" y=\"222\">🏥 المستشفى (ج.ش)</text><text x=\"150\" y=\"262\">📦 السوق (جنوب)</text><text x=\"62\" y=\"222\">🚌 المحطة (ج.غ)</text><text x=\"44\" y=\"146\">🏛️ المتحف (غرب)</text><text x=\"62\" y=\"75\">⛪ الكنيسة (ش.غ)</text></g></svg></div>"},"🏠 المنزل: <b>شمال</b> الحديقة","🕌 المسجد: <b>شمال شرق</b> الحديقة","🏫 المدرسة: <b>شرق</b> الحديقة","🏥 المستشفى: <b>جنوب شرق</b> الحديقة","📦 السوق: <b>جنوب</b> الحديقة","🚌 محطة الحافلات: <b>جنوب غرب</b> الحديقة","🏛️ المتحف: <b>غرب</b> الحديقة","⛪ الكنيسة: <b>شمال غرب</b> الحديقة",{"note":"اتجاه الشرق يقابله <b>الغرب</b>، واتجاه الشمال يقابله <b>الجنوب</b>."}]}],"summary":["طرق تحديد الاتجاهات: <b>الشمس</b> (نهارًا) و<b>النجوم</b> (ليلًا).","الشمس: مواجهًا لها عند شروقها يكون <b>الشرق أمامك</b>، والغرب خلفك، والشمال على يسارك، والجنوب على يمينك.","<b>النجم القطبي الشمالي</b> نجم لامع يشير دائمًا إلى الشمال، واستعان به المصريون القدماء ليلًا، وهذا دليل على براعتهم في علم الفلك.","أدوات تحديد الاتجاهات: <b>البوصلة</b> (إبرة مغناطيسية تشير للشمال المغناطيسي) و<b>البوصلة الرقمية</b> (في الهواتف الذكية، بسرعة ودقة أكبر).","الاتجاهات الأصلية أربعة: <b>الشمال – الجنوب – الشرق – الغرب</b>.","الاتجاهات الفرعية أربعة: <b>الشمال الشرقي – الجنوب الشرقي – الشمال الغربي – الجنوب الغربي</b>، وبين كل اتجاهين أصليين اتجاه فرعي."]}],"games":[{"id":"sortplan","icon":"🏠","title":"مخطط البيت ولا المدرسة؟","desc":"صنّف الأماكن: مكانها في مخطط المنزل ولا المدرسة","type":"classify","gift":["🏠","طوبة المهندس"],"keepOrder":true,"qs":[{"q":"اختار كل مكان وحطه في مخططه الصح","b":[["🏠","مخطط المنزل"],["🏫","مخطط المدرسة"]],"items":[{"t":"غرفة النوم","c":0},{"t":"المطبخ","c":0},{"t":"الشرفة","c":0},{"t":"غرفة الاستقبال","c":0},{"t":"المسرح","c":1},{"t":"المكتبة","c":1},{"t":"الملعب","c":1},{"t":"غرف الدراسة","c":1},{"t":"الفناء","c":1}]}]},{"id":"compass","icon":"📍","title":"وردة البوصلة","desc":"الاتجاهات الأصلية والفرعية على وردة البوصلة","type":"rose","gift":["📍","بوصلة المستكشف"],"max":8,"qs":[{"q":"اضغط على الاتجاه الفرعي الذي يقع بين الشمال والشرق","labels":"main","a":"ne","why":"الشمال الشرقي بين الشمال والشرق."},{"q":"اضغط على الاتجاه الفرعي الذي يقع بين الجنوب والغرب","labels":"main","a":"sw","why":"الجنوب الغربي بين الجنوب والغرب (مش بين الشمال والغرب)."},{"q":"اضغط على الاتجاه الفرعي الذي يقع بين الشمال والغرب","labels":"main","a":"nw","why":"الشمال الغربي بين الشمال والغرب."},{"q":"اضغط على الاتجاه الفرعي الذي يقع بين الجنوب والشرق","labels":"main","a":"se","why":"الجنوب الشرقي بين الجنوب والشرق."},{"q":"اضغط على الاتجاه المقابل لاتجاه الغرب","labels":"main","a":"e","why":"الشرق يقابله الغرب."},{"q":"اضغط على الاتجاه المقابل لاتجاه الشمال","labels":"main","a":"s","why":"الشمال يقابله الجنوب."},{"q":"اضغط على الاتجاه المقابل لاتجاه الشمال الغربي","labels":"all","a":"se","why":"الشمال الغربي يقابله الجنوب الشرقي."},{"q":"النجم القطبي الشمالي بيشير دائمًا لأي اتجاه؟ اضغط عليه","labels":"main","a":"n","why":"يشير دائمًا إلى الشمال."},{"q":"الشمس بتشرق كل صباح من أي اتجاه؟ اضغط عليه","labels":"main","a":"e","why":"تشرق الشمس دائمًا من الشرق."},{"q":"اضغط على الاتجاه الذي يقابله الشرق","labels":"main","a":"w","why":"الشرق يقابله الغرب."}]},{"id":"sun","icon":"☀️","title":"مواجهة الشمس","desc":"أنت واقف مواجه الشمس وقت الشروق، فين باقي الاتجاهات؟","type":"rose","gift":["🌅","تاج الشروق"],"qs":[{"q":"واقف مواجه للشمس وقت شروقها (الشمس ناحية اليمين). اضغط على اتجاه <b>الشرق</b>","sun":1,"center":"👤","labels":"none","a":"e","hint":"أنت في النص وبتبص ناحية الشمس","why":"الشرق أمامك."},{"q":"واقف مواجه للشمس وقت شروقها. اضغط على اتجاه <b>الشمال</b>","sun":1,"center":"👤","labels":"none","a":"n","hint":"أنت بتبص ناحية الشمس","why":"الشمال على يسارك."},{"q":"واقف مواجه للشمس وقت شروقها. اضغط على اتجاه <b>الجنوب</b>","sun":1,"center":"👤","labels":"none","a":"s","hint":"أنت بتبص ناحية الشمس","why":"الجنوب على يمينك."},{"q":"واقف مواجه للشمس وقت شروقها. اضغط على اتجاه <b>الغرب</b>","sun":1,"center":"👤","labels":"none","a":"w","hint":"أنت بتبص ناحية الشمس","why":"الغرب خلفك."}]},{"id":"garden","icon":"🌳","title":"حديقة الأماكن","desc":"فين كل مكان بالنسبة للحديقة؟ (نشاط الكتاب)","type":"rose","gift":["🏅","ميدالية الخرائط"],"qs":[{"q":"المنزل بيقع ___ الحديقة. اضغط على الاتجاه","center":"🌳","labels":"all","a":"n","hint":"الحديقة في النص","why":"المنزل شمال الحديقة."},{"q":"المسجد بيقع ___ الحديقة","center":"🌳","labels":"all","a":"ne","hint":"الحديقة في النص","why":"المسجد شمال شرق الحديقة."},{"q":"المدرسة بتقع ___ الحديقة","center":"🌳","labels":"all","a":"e","hint":"الحديقة في النص","why":"المدرسة شرق الحديقة."},{"q":"المستشفى بيقع ___ الحديقة","center":"🌳","labels":"all","a":"se","hint":"الحديقة في النص","why":"المستشفى جنوب شرق الحديقة."},{"q":"السوق بيقع ___ الحديقة","center":"🌳","labels":"all","a":"s","hint":"الحديقة في النص","why":"السوق جنوب الحديقة."},{"q":"محطة الحافلات بتقع ___ الحديقة","center":"🌳","labels":"all","a":"sw","hint":"الحديقة في النص","why":"محطة الحافلات جنوب غرب الحديقة."},{"q":"المتحف بيقع ___ الحديقة","center":"🌳","labels":"all","a":"w","hint":"الحديقة في النص","why":"المتحف غرب الحديقة."},{"q":"الكنيسة بتقع ___ الحديقة","center":"🌳","labels":"all","a":"nw","hint":"الحديقة في النص","why":"الكنيسة شمال غرب الحديقة."},{"q":"لو إنت في الحديقة وعايز تروح <b>السوق</b>، تتجه نحو...","center":"🌳","labels":"all","a":"s","hint":"الحديقة في النص","why":"السوق جنوب الحديقة."},{"q":"لو إنت في الحديقة وعايز تروح <b>المتحف</b>، تتجه نحو...","center":"🌳","labels":"all","a":"w","hint":"الحديقة في النص","why":"المتحف غرب الحديقة."},{"q":"المبنى اللي بيقع جنوب شرق الحديقة هو: <b>المستشفى</b>. اضغط على جنوب شرق","center":"🌳","labels":"all","a":"se","hint":"الحديقة في النص","why":"المستشفى جنوب شرق الحديقة."}]},{"id":"mcq1","icon":"✅","title":"اختر الإجابة الصحيحة ١","desc":"أسئلة اختيارات من الكتاب","type":"mcq","gift":["🏆","ميدالية الذهب"],"qs":[{"q":"المسئول عن تصميم وبناء المنازل والمدارس هو ....","o":["المهندس","المعلّم","الطبيب","المُزارع"],"a":0},{"q":"المكان الذي يتعلم فيه التلاميذ ويضم عديدًا من غرف الدراسة هو ....","o":["المنزل","المدرسة","السوق","النادي"],"a":1},{"q":"ما الاتجاه الذي يكون على يسارك إذا واجهت الشمس عند شروقها؟","o":["الجنوب","الغرب","الشمال","الشرق"],"a":2},{"q":"الاتجاه الفرعي الذي يقع بين الشمال والشرق هو ....","o":["الجنوب الشرقي","الشمال الغربي","الجنوب الغربي","الشمال الشرقي"],"a":3},{"q":"تخرج الشمس دائمًا كل صباح من اتجاه ....","o":["الشمال","الجنوب","الشرق","الغرب"],"a":2},{"q":"الاتجاه الفرعي الذي يقع بين الجنوب والغرب يُسمى ....","o":["الشمال الشرقي","الجنوب الغربي","الشمال الغربي","الجنوب الشرقي"],"a":1},{"q":"المكان الذي نتعلم فيه ويُعتبر بيتنا الثاني هو ....","o":["المدرسة","السوق","المسجد","المتحف"],"a":0},{"q":"يقع اتجاه الجنوب الغربي بين اتجاه الجنوب واتجاه ....","o":["الشرق","الغرب","الشمال","الشمال الشرقي"],"a":1},{"q":"يوجد بين كل اتجاهين أصليين اتجاه ....","o":["فرعي","أصلي","رابع","مغناطيسي"],"a":0}]},{"id":"mcq2","icon":"🌟","title":"اختر الإجابة الصحيحة ٢","desc":"اختيارات من أسئلة الأضواء وامتحانات الإدارات","type":"mcq","gift":["🏆","كأس الاختيارات"],"qs":[{"q":"استعان ........ قديمًا بالنجم القطبي الشمالي لتحديد الاتجاهات ليلًا.","o":["البابليون","اليونانيون","المصريون","الرومان"],"a":2},{"q":"الاتجاه الفرعي المقابل لاتجاه الشمال الغربي هو ....","o":["الشمال الشرقي","الجنوب الشرقي","الشمال","الجنوب"],"a":1},{"q":"النجم القطبي يشير دائمًا إلى اتجاه ....","o":["الشمال","الجنوب","الشرق","الغرب"],"a":0},{"q":"الجهة المقابلة لاتجاه الغرب تكون ....","o":["الجنوب","الشمال الشرقي","الشرق","الجنوب الغربي"],"a":2},{"q":"استخدام المصريين القدماء النجوم لتحديد الاتجاهات دليل على براعتهم في علم ....","o":["الهندسة","الفلك","الحساب"],"a":1},{"q":"في الماضي اعتمد الإنسان على ........ في تحديد الاتجاهات نهارًا.","o":["النجوم","القمر","الكواكب","الشمس"],"a":3},{"q":"من الاتجاهات الأصلية اتجاه ....","o":["الشمال الشرقي","الجنوب الغربي","الشمال","الجنوب الشرقي"],"a":2},{"q":"يدل تحديد الاتجاهات على براعة المصريين القدماء في علم ....","o":["الطب","الهندسة","الكيمياء","الفلك"],"a":3},{"q":"تحتوي ........ على إبرة مغناطيسية تشير دائمًا إلى الشمال.","o":["البوصلة الرقمية","البوصلة","الشمس","الخريطة"],"a":1},{"q":"الاتجاه الفرعي الذي يقع بين الشمال والغرب هو ....","o":["الشمال الشرقي","الشمال الغربي","الجنوب الشرقي","الجنوب الغربي"],"a":1},{"q":"نجم يلمع في السماء ويشير دائمًا إلى اتجاه الشمال، هو ....","o":["الشمس","القمر","النجم القطبي الشمالي","البوصلة"],"a":2},{"q":"إحدى الأدوات الحديثة المستخدمة في تحديد الاتجاهات وتوجد في الهواتف الذكية هي ....","o":["المخطط","البوصلة الرقمية","النجم القطبي","الشمس"],"a":1},{"q":"أداة توجد في الهواتف الذكية وتستخدم لتحديد الاتجاهات بسرعة ودقة أكبر هي ....","o":["البوصلة الرقمية","المخطط","الشمس","النجوم"],"a":0}]},{"id":"tf","icon":"⚖️","title":"صواب أم خطأ؟","desc":"اكتب صواب أو خطأ، ولو غلط نصحّح","type":"tf","gift":["🎖️","وسام الدقة"],"qs":[{"q":"يقتصر اختيار الطريق للوصول إلى الأماكن على السرعة.","a":false,"fix":"اختيار الطريق لا يعتمد على السرعة فقط، بل على الهدف والسهولة أيضًا."},{"q":"يوجد بين كل اتجاهين أصليين اتجاه فرعي.","a":true,"fix":"الاتجاهات الفرعية أربعة، بين كل اتجاهين أصليين اتجاه فرعي."},{"q":"يُعد اتجاه الشرق أحد الاتجاهات الأصلية.","a":true,"fix":"الاتجاهات الأصلية: الشمال والجنوب والشرق والغرب."},{"q":"يقع اتجاه الجنوب الغربي بين اتجاهَي الشمال والغرب.","a":false,"fix":"الجنوب الغربي يقع بين الجنوب والغرب."},{"q":"استخدم الناس قديمًا النجوم لمعرفة الاتجاهات أثناء النهار.","a":false,"fix":"استخدموا النجوم ليلًا، أما نهارًا فاستخدموا الشمس."},{"q":"يشير النجم القطبي في السماء إلى اتجاه الشمال.","a":true,"fix":"النجم القطبي يشير دائمًا إلى الشمال."},{"q":"نصل أسرع إذا اخترنا الطريق الطويل الذي يحتوي على معالم متعددة.","a":false,"fix":"الطريق الطويل كثير المعالم يكون الوصول فيه أبطأ، والمباشر هو الأسرع."},{"q":"يُستخدم النجم القطبي الشمالي لتحديد الاتجاهات ليلًا.","a":true,"fix":"استعان به المصريون القدماء لتحديد الاتجاهات ليلًا."},{"q":"تُعد الشمس إحدى الطرق التي تمكننا من تحديد الاتجاهات الأصلية.","a":true,"fix":"الشمس تساعدنا في تحديد الاتجاهات نهارًا."},{"q":"تشرق الشمس من جهة الشرق.","a":true,"fix":"تشرق الشمس دائمًا من الشرق."},{"q":"يُعد اتجاه الشمال الشرقي أحد الاتجاهات الأصلية.","a":false,"fix":"الشمال الشرقي اتجاه فرعي."},{"q":"النجم القطبي يشير دائمًا إلى اتجاه الجنوب.","a":false,"fix":"النجم القطبي يشير دائمًا إلى الشمال."},{"q":"تُستخدم البوصلة الرقمية لتحديد الاتجاهات بسرعة ودقة.","a":true,"fix":"البوصلة الرقمية موجودة في الهواتف الذكية."},{"q":"استخدم المصريون القدماء الشمس لتحديد الاتجاهات أثناء الليل.","a":false,"fix":"الشمس تُستخدم نهارًا، والنجوم (النجم القطبي) ليلًا."},{"q":"برع المصريون القدماء في علم الفلك.","a":true,"fix":"حيث استخدموا الشمس والنجوم في تحديد الاتجاهات."},{"q":"الجهة المقابلة لاتجاه الشمال هي الغرب.","a":false,"fix":"الشمال يقابله الجنوب."},{"q":"من الجهات الأصلية الجنوب الغربي.","a":false,"fix":"الجنوب الغربي اتجاه فرعي."},{"q":"الجهة المقابلة لاتجاه الجنوب هي الشمال.","a":true,"fix":"الشمال يقابله الجنوب."}]},{"id":"order","icon":"🔢","title":"رتّب صح","desc":"رتّب الخطوات والاتجاهات والطرق","type":"order","gift":["🚀","صاروخ الترتيب"],"qs":[{"q":"رتّب مراحل رسم مخطط بيت المستقبل (كما في النشاط)","items":["قسّم المنزل من الداخل","اكتب اسم كل مكان","لوّن كل غرفة","أضف النوافذ والأبواب","ارسم الشمس خارج المنزل"]},{"q":"رتّب الطرق الثلاثة من الأقصر إلى الأطول","items":["٥٠٠ متر (الثاني)","٦٥٠ مترًا (الأول)","١٠٠٠ متر (الثالث)"]},{"q":"رتّب الطرق الثلاثة من الأقل معالم إلى الأكثر معالم","items":["معلم واحد (الثاني)","٣ معالم (الأول)","٤ معالم (الثالث)"]},{"q":"رتّب الاتجاهات على وردة البوصلة مع عقارب الساعة بادئًا من الشمال","items":["الشمال","الشمال الشرقي","الشرق","الجنوب الشرقي","الجنوب","الجنوب الغربي","الغرب","الشمال الغربي"]}]},{"id":"match","icon":"🔗","title":"وصّل","desc":"وصّل كل كلمة بالمعنى الصحيح","type":"match","gift":["🎁","صندوق الهدايا"],"qs":[{"q":"وصّل المصطلح بمعناه","pairs":[["المخطط","رسم مصغّر لمكان كأننا نراه من الأعلى"],["البوصلة","أداة بها إبرة مغناطيسية تشير للشمال المغناطيسي"],["البوصلة الرقمية","توجد في الهواتف الذكية"],["النجم القطبي","نجم لامع يشير دائمًا للشمال"],["المهندس","يصمم ويبني المنازل والمدارس"]]},{"q":"وصّل كل شخص بالمخطط اللي يختاره","pairs":[["يحب التسوق في الطريق","المخطط الأول"],["يفضل الوصول سريعًا","المخطط الثاني"],["يحب رياضة المشي","المخطط الثالث"]]},{"q":"وصّل كل مخطط طريق بوصفه","pairs":[["المخطط الأول","٦٥٠ مترًا وبه منحنيات"],["المخطط الثاني","٥٠٠ متر ومباشر"],["المخطط الثالث","١٠٠٠ متر وبه إصلاحات"]]},{"q":"وصّل الاتجاه الفرعي بمكانه","pairs":[["الشمال الشرقي","بين الشمال والشرق"],["الشمال الغربي","بين الشمال والغرب"],["الجنوب الشرقي","بين الجنوب والشرق"],["الجنوب الغربي","بين الجنوب والغرب"]]},{"q":"واقف مواجه للشمس وقت الشروق: وصّل الاتجاه بمكانه","pairs":[["الشرق","أمامك"],["الغرب","خلفك"],["الشمال","على يسارك"],["الجنوب","على يمينك"]]},{"q":"وصّل كل اتجاه بالاتجاه المقابل له","pairs":[["الشرق","الغرب"],["الشمال","الجنوب"],["الشمال الشرقي","الجنوب الغربي"],["الشمال الغربي","الجنوب الشرقي"]]}]},{"id":"memory","icon":"🃏","title":"لعبة الذاكرة","desc":"اقلب الكروت ولاقي الأزواج","type":"memory","gift":["💡","تاج الذاكرة"],"q":"لاقي كل كارتين لهم بعض","pairs":[["الشمس","نهارًا"],["النجوم","ليلًا"],["الشرق","الشمس تشرق منه"],["النجم القطبي","يشير للشمال"],["المهندس","يصمم المنازل"],["المخطط","رسم من الأعلى"],["البوصلة الرقمية","الهواتف الذكية"],["المدرسة","بيتنا الثاني"]]},{"id":"essay1","icon":"✍️","title":"أسئلة مقالية ١","desc":"المخططات: فكّر وجاوب وبعدين شوف الإجابة","type":"essay","gift":["📚","مكتبة الذكاء"],"qs":[{"q":"ما المقصود بالمخطط؟","pts":["المخطط رسم مصغَّر لمكان ما (مثل المنزل أو المدرسة) كأننا نراه من الأعلى."]},{"q":"بم تفسر أهمية رسم المخططات عند وصف الأماكن؟","pts":["لأن المخطط يساعدنا على معرفة تفاصيل المكان بطريقة أوضح من الوصف بالكلمات."]},{"q":"من المسئول عن تصميم وبناء المنازل والمدارس؟","pts":["المهندس."]},{"q":"ما الذي يجب ألا ننساه عند رسم مخطط المنزل؟","pts":["رسم الشمس خارج المنزل.","إضافة الأبواب والنوافذ.","تقسيم المنزل من الداخل وكتابة اسم كل مكان."]},{"q":"بم تفسر أهمية رسم الأبواب والنوافذ في المخططات؟","pts":["لتسمح بدخول الهواء وضوء الشمس."]},{"q":"ماذا يحدث إذا لم نرسم الأبواب والنوافذ في مخطط المنزل؟","pts":["لن يدخل الهواء ولا ضوء الشمس إلى المنزل، لأن الأبواب والنوافذ هي التي تسمح بدخولهما."]},{"q":"قارن بين مخطط المنزل (١) ومخطط المنزل (٢).","pts":["مخطط (١): به ٣ غرف، وأكبرها غرفة الاستقبال.","مخطط (٢): به ٥ غرف، وهو الأكبر في المساحة والأكثر في عدد الغرف.","الإضافات في مخطط (٢) فقط: غرفة المعيشة، غرفة نوم بها حمام، حديقة، مكان مخصص للسيارات."]},{"q":"هل يتفق جميع الأفراد في طريقة ترتيب الأثاث؟","pts":["لا، كل شخص يرتب الأثاث بطريقته الخاصة وفقًا لخياله وشخصيته."]},{"q":"ما أهمية المدرسة بالنسبة لنا؟ وما واجبنا نحوها؟","pts":["المدرسة بيتنا الثاني، والمكان الذي نتعلم فيه، ونقضي فيها أوقاتًا سعيدة مع المعلمين والأصدقاء.","يجب أن نحافظ على مدرستنا كما نحافظ على بيتنا تمامًا."]},{"q":"مم يتكون مخطط المدرسة؟","pts":["غرف الدراسة، وحديقة، ومسرح، ومكتبة، وملعب، ودورات مياه، وفناء."]},{"q":"بم تتميز المدرسة عن المنزل في المخطط؟","pts":["تتميز المدرسة بأن بها غرفة مسرح (وكذلك غرف دراسة ومكتبة وملعب وفناء)."]},{"q":"قارن بين مخططات الطريق الثلاثة المؤدية إلى الحديقة.","pts":["الأول: ٦٥٠ مترًا، ٣ معالم، به منحنيات (متوسط الطول وسرعة الوصول متوسطة).","الثاني: ٥٠٠ متر، معلم واحد، مباشر (قصير والوصول سريع).","الثالث: ١٠٠٠ متر، ٤ معالم، به إصلاحات (طويل والوصول بطيء)."]},{"q":"أي مخطط طريق يختاره كل شخص حسب هدفه؟","pts":["من يحب التسوق يختار المخطط الأول.","من يفضل الوصول سريعًا يختار المخطط الثاني.","من يحب ممارسة رياضة المشي يختار المخطط الثالث."]},{"q":"على ماذا يعتمد اختيار الطريق؟ وبم تفسر اختلاف اختيار الأشخاص؟","pts":["اختيار الطريق لا يعتمد على السرعة فقط، بل على الهدف والسهولة أيضًا.","لأن اختيار الطريق يعتمد على الهدف والسرعة والسهولة، وهي تختلف من شخص لآخر."]},{"q":"ما أقصر الطرق التي توصل إلى مكان ما؟","pts":["الطريق المباشر."]}]},{"id":"essay2","icon":"🖋️","title":"أسئلة مقالية ٢","desc":"الاتجاهات: فكّر وجاوب وبعدين شوف الإجابة","type":"essay","gift":["🎓","شهادة التفوق"],"qs":[{"q":"ما طرق تحديد الاتجاهات التي اعتمد عليها الإنسان قديمًا؟","pts":["اعتمد الإنسان قديمًا على الطبيعة، فاستخدم الشمس نهارًا.","واستخدم النجوم ليلًا."]},{"q":"كيف نحدد الاتجاهات باستخدام الشمس؟ (ما العلاقة بين الشمس والاتجاهات؟)","pts":["عندما نقف مواجهين للشمس عند شروقها يكون الشرق أمامنا.","والغرب خلفنا.","والشمال على يسارنا.","والجنوب على يميننا."]},{"q":"ما النجم القطبي الشمالي؟","pts":["نجم لامع في السماء.","يشير دائمًا إلى اتجاه الشمال.","وعند تحديد موقعه يمكن تحديد باقي الاتجاهات."]},{"q":"بم تفسر حرص المصريين القدماء على مراقبة النجم القطبي الشمالي ليلًا؟","pts":["لأنهم استعانوا به لتحديد الاتجاهات ليلًا؛ فهو يشير دائمًا إلى اتجاه الشمال."]},{"q":"دلل على براعة المصريين القدماء في علم الفلك.","pts":["حيث استخدموا الشمس والنجوم في تحديد الاتجاهات."]},{"q":"دلل على أن الإنسان اعتمد على الطبيعة في تحديد الاتجاهات نهارًا وليلًا.","pts":["حيث استخدم الإنسان قديمًا الشمس نهارًا والنجوم ليلًا لمعرفة الاتجاهات."]},{"q":"ما المقصود بالبوصلة؟","pts":["أداة تحتوي على إبرة مغناطيسية تشير دائمًا لاتجاه الشمال المغناطيسي، ومن خلالها يمكن تحديد باقي الاتجاهات."]},{"q":"ما البوصلة الرقمية؟ وبم تفسر أهميتها؟","pts":["توجد في الهواتف الذكية.","لأنها تساعدنا على تحديد الاتجاهات بسرعة ودقة أكبر."]},{"q":"ما أدوات تحديد الاتجاهات؟","pts":["البوصلة.","والبوصلة الرقمية الموجودة في الهواتف الذكية."]},{"q":"دلل على تعدد وسائل تحديد الاتجاهات.","pts":["حيث نحددها باستخدام: الشمس، والنجوم، والبوصلة، والبوصلة الرقمية."]},{"q":"قارن بين الاتجاهات الأصلية والفرعية.","pts":["الأصلية أربعة: الشمال – الجنوب – الشرق – الغرب.","الفرعية أربعة: الشمال الشرقي – الجنوب الشرقي – الشمال الغربي – الجنوب الغربي، وكل اتجاه فرعي يوجد بين اتجاهين أصليين."]},{"q":"قارن بين تحديد الاتجاهات بالشمس وبالنجوم.","pts":["الشمس: تُستخدم لتحديد الاتجاهات نهارًا.","النجوم: تُستخدم لتحديد الاتجاهات ليلًا."]},{"q":"قارن بين المخطط والبوصلة من حيث الاستخدام.","pts":["المخطط: يُستخدم لمعرفة تفاصيل المكان بطريقة أوضح.","البوصلة: تُستخدم لتحديد الاتجاهات."]},{"q":"لغز: «نحن أربعة إخوة كبار وأربعة صغار، نسكن معًا في وردة لا تذبل أبدًا.. فمَن نكون؟»","pts":["نحن الاتجاهات.","الأربعة الكبار هم الاتجاهات الأصلية، والأربعة الصغار هم الاتجاهات الفرعية.","والوردة هي وردة البوصلة."]},{"q":"تخيل أنك تعيش في العصور القديمة، صف كيف كانوا يحددون الاتجاهات.","pts":["كانوا يعتمدون على الطبيعة: يقفون مواجهين للشمس عند شروقها نهارًا فيكون الشرق أمامهم، ومنه يحددون باقي الاتجاهات.","وليلًا يستعينون بالنجم القطبي الشمالي الذي يشير دائمًا إلى الشمال، ومنه يحددون باقي الاتجاهات."]},{"q":"إذا وقفت مواجهًا للشمس وقت شروقها، فما الاتجاهات التي على يسارك ويمينك وخلفك؟","pts":["على يسارك: الشمال.","على يمينك: الجنوب.","خلفك: الغرب."]}]}]};
 (function(){
 var L=window.LESSON,KEY='ex:'+L.id,app=document.getElementById('app');
 var save={};try{save=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
@@ -323,7 +215,112 @@ function explain(i){
   if(s.k=='end'){document.getElementById('g2').onclick=gamesMenu}
 }
 function clearGest(){app.onclick=null;app.ontouchstart=null;app.ontouchend=null;document.body.className=''}
+function imText(x,y,t,size,color,delay,cls){
+  return '<g class="im-l" data-x="'+x+'" data-y="'+y+'"><g class="'+(cls||'im-bob')+'" style="animation-delay:'+(delay||0)+'s"><text text-anchor="middle" font-size="'+size+'" fill="'+color+'">'+t+'</text></g></g>';
+}
+function imGet(k){return (k===true||k=='true')?L.imap:L.imaps[k]}
+function imBase(M){
+  return '<image xlink:href="'+M.img+'" width="'+M.w+'" height="'+M.h+'"/>'+(M.rivers||[]).map(function(r){return '<path class="im-river" stroke-width="4" d="'+r.d+'"/>'}).join('');
+}
+/* keep names and pins the same size on screen at any zoom */
+function imFit(svg){
+  var vb=svg.getAttribute('viewBox').split(' ').map(Number),r={width:svg.parentNode.clientWidth,height:svg.parentNode.clientHeight};
+  if(!r.width)return;
+  var k=1/Math.min(r.width/vb[2],r.height/vb[3]);
+  [].forEach.call(svg.querySelectorAll('.im-l'),function(g){g.setAttribute('transform','translate('+g.getAttribute('data-x')+' '+g.getAttribute('data-y')+') scale('+k+')')});
+}
+function imLegend(M){
+  if(M.legend)return '<div class="im-leg">'+M.legend.map(function(a){return '<span><i style="background:'+a[0]+'"></i>'+a[1]+'</span>'}).join('')+'</div>';
+  return '<div class="im-leg"><span><i style="background:#ff80b0"></i>الإمبراطورية الرومانية</span><span><i style="background:#fff4d6"></i>خارج الإمبراطورية</span><span><i style="background:#7dd6ff"></i>بحار</span><span style="color:#1565e0">〰️ أنهار</span></div>';
+}
+function imPreview(key){
+  var M=imGet(key),h='<svg class="im-svg" viewBox="0 0 '+M.w+' '+M.h+'">'+imBase(M);
+  M.preview.forEach(function(p,i){h+=imText(p.x,p.y,p.n,p.sea?10:13.5,p.sea?'#0b4a9e':'#4b1590',i*0.25)});
+  setTimeout(function(){[].forEach.call(document.querySelectorAll('.im-prev svg'),imFit)},60);
+  return '<div data-imap="'+key+'"><div class="im-prev">'+h+'</svg></div>'+imLegend(M)+'<button class="im-go">🗺️ افتح الخريطة والعب بيها</button></div>';
+}
+function imOpen(M){
+  var o=document.createElement('div'),mode='tour',step=0,score=0,asked=0,order=[],cam=null,anim=0;
+  o.className='im';
+  o.innerHTML='<div class="im-top"><button class="x">✖</button><button data-m="tour">🎬 '+(M.tourName||'رحلة روما')+'</button><button data-m="find">👆 استكشف</button><button data-m="quiz">🎯 فين المكان؟</button></div><div class="im-stage"><svg class="im-svg"></svg></div>'+imLegend(M)+'<div class="im-card"></div>';
+  document.body.appendChild(o);
+  var svg=o.querySelector('svg'),card=o.querySelector('.im-card'),all={cx:M.w*0.46,cy:M.h*0.5,w:M.w*0.86};
+  function view(c){
+    var P=svg.parentNode,h=c.w*(P.clientHeight/P.clientWidth||1.2);
+    cam=c;svg.setAttribute('viewBox',(c.cx-c.w/2)+' '+(c.cy-h/2)+' '+c.w+' '+h);imFit(svg);
+  }
+  function fly(to){
+    var from=cam||all,t0=Date.now(),id=++anim;
+    (function f(){
+      if(id!=anim)return;
+      var t=Math.min(1,(Date.now()-t0)/900),s=t*t*(3-2*t);
+      view({cx:from.cx+(to.cx-from.cx)*s,cy:from.cy+(to.cy-from.cy)*s,w:from.w+(to.w-from.w)*s});
+      if(t<1)setTimeout(f,30);
+    })();
+  }
+  function pin(p,color,label,ring){
+    var h='<g class="im-l" data-x="'+p.x+'" data-y="'+p.y+'" data-n="'+p.n+'"><circle r="24" fill="transparent"/>'+(ring?'<circle class="im-ring" r="12" fill="none" stroke="'+color+'" stroke-width="4"/>':'')+'<g class="im-pop"><circle r="9" fill="'+color+'" stroke="#fff" stroke-width="3"/></g></g>';
+    if(label)h+=imText(p.x,p.y,'<tspan dy="-17">'+p.e+' '+p.n+'</tspan>',ring?19:13,'#4b1590');
+    return h;
+  }
+  function seas(){return M.seas.map(function(s,i){return imText(s.x,s.y,s.n,12,'#0b4a9e',i*0.4)}).join('')}
+  function draw(h){svg.innerHTML=imBase(M)+h;imFit(svg)}
+  function tour(){
+    var T=M.tour,s=T[step],h=seas(),home=T[0];
+    for(var i=0;i<=step;i++){
+      var p=T[i];if(p.all)continue;
+      if(i==step&&step>0&&!M.noArrow)h+='<path class="im-arrow" stroke-width="6" d="M'+home.x+' '+home.y+' Q'+((home.x+p.x)/2)+' '+((home.y+p.y)/2-70)+' '+p.x+' '+p.y+'"/>';
+      h+=pin(p,i==step?'#e6007a':'#6a2bbe',true,i==step);
+    }
+    if(s.all)h+=imText(s.x,s.y,s.e+' '+(s.big||'البحيرة الرومانية'),24,'#e6007a',0);
+    draw(h);
+    card.innerHTML='<div><b>'+(step+1)+' من '+T.length+' • '+s.e+' '+s.n+'</b><br>'+s.t+'</div><div class="row"><button data-p="1">▶ السابق</button><button class="n" data-nx="1">'+(step<T.length-1?'التالي ◀':'العب «فين المكان؟» 🎯')+'</button></div>';
+    fly(s.all?all:M.noArrow?{cx:s.x,cy:s.y,w:560}:{cx:(s.x+home.x)/2,cy:(s.y+home.y)/2,w:Math.max(430,Math.abs(s.x-home.x)*1.7)});
+  }
+  function explore(sel){
+    draw(seas()+M.places.map(function(p){return pin(p,p.n==sel?'#e6007a':'#6a2bbe',p.n==sel,p.n==sel)}).join(''));
+    var p=M.places.filter(function(x){return x.n==sel})[0];
+    card.innerHTML=p?'<b>'+p.e+' '+p.n+'</b><br>'+p.t:'👆 دوس على أي نقطة بنفسجي<br>واعرف اسمها وحكايتها';
+    fly(p?{cx:p.x,cy:p.y,w:520}:all);
+  }
+  function ask(){
+    if(asked>=order.length){
+      card.innerHTML='🏆 <b>جبت '+score+' من '+order.length+'</b><br>'+(score==order.length?'إنت حافظ الخريطة صم!':'العب تاني وهتقفلها 💪')+'<div class="row"><button class="n" data-again="1">🔁 العب تاني</button></div>';
+      return;
+    }
+    draw(M.places.map(function(p){return pin(p,'#6a2bbe',false,false)}).join(''));
+    card.innerHTML='<span style="font-size:15px">سؤال '+(asked+1)+' من '+order.length+' • ⭐ '+score+'</span><br><b style="font-size:24px">فين '+order[asked].e+' '+order[asked].n+'؟</b><br><span style="font-size:15px">دوس على النقطة الصح</span>';
+    fly(all);
+  }
+  function answer(name){
+    var q=order[asked];if(!q||card.getAttribute('data-wait'))return;
+    var ok=name==q.n;if(ok)score++;
+    draw(M.places.map(function(p){return pin(p,p.n==q.n?'#17a53a':(p.n==name?'#e02020':'#6a2bbe'),p.n==q.n,p.n==q.n)}).join(''));
+    card.innerHTML=(ok?'🎉 <b>برافو! صح</b>':'🙂 ده <b>'+name+'</b>، وده مكان <b>'+q.n+'</b>')+'<br>'+q.t+'<div class="row"><button class="n" data-more="1">التالي ◀</button></div>';
+    card.setAttribute('data-wait','1');
+  }
+  function set(m){
+    mode=m;card.removeAttribute('data-wait');
+    [].forEach.call(o.querySelectorAll('[data-m]'),function(b){b.className=b.getAttribute('data-m')==m?'on':''});
+    if(m=='tour'){step=0;tour()}
+    else if(m=='find')explore('');
+    else{score=0;asked=0;order=M.places.slice().sort(function(){return Math.random()-0.5});ask()}
+  }
+  o.onclick=function(e){
+    var t=e.target,b=t.closest('button'),g=t.closest('[data-n]');
+    if(b&&b.className=='x'){anim++;o.remove();return}
+    if(b&&b.getAttribute('data-m'))return set(b.getAttribute('data-m'));
+    if(b&&b.getAttribute('data-p')){if(step>0){step--;tour()}return}
+    if(b&&b.getAttribute('data-nx')){if(step<M.tour.length-1){step++;tour()}else set('quiz');return}
+    if(b&&b.getAttribute('data-more')){card.removeAttribute('data-wait');asked++;return ask()}
+    if(b&&b.getAttribute('data-again'))return set('quiz');
+    if(g&&mode=='find')return explore(g.getAttribute('data-n'));
+    if(g&&mode=='quiz')return answer(g.getAttribute('data-n'));
+  };
+  view(all);set('tour');
+}
 function boxHtml(b,k){
+  if(b.imap!==undefined)return '<div class="bx c0"><div class="in">'+imPreview(b.imap)+'</div></div>';
   if(typeof b=='string')return '<div class="bx c'+(k%6)+'"><div class="in">'+b+'</div></div>';
   var cls=b.why?'why':b.note?'note':'c'+(k%6);
   return '<div class="bx '+cls+'"><div class="in">'+(b.why||b.note||b.html||'')+'</div></div>';
@@ -485,7 +482,7 @@ function runGame(g,exit,again){clearGest();
   function essay(q){
     var n=0;
     function draw(){
-      frame('<div class="q">'+q.q+'</div><p>فكّر في إجابتك الأول 🤔 وبعدين دوس «شوف الإجابة».</p><div class="ans" id="an" style="display:'+(n?'block':'none')+'">'+q.pts.slice(0,n).map(function(p){return '<p>• '+p+'</p>'}).join('')+'</div><div id="ctl"></div>');
+      frame('<div class="q">'+q.q+'</div><p>فكّر في إجابتك الأول 😕 وبعدين دوس «شوف الإجابة».</p><div class="ans" id="an" style="display:'+(n?'block':'none')+'">'+q.pts.slice(0,n).map(function(p){return '<p>• '+p+'</p>'}).join('')+'</div><div id="ctl"></div>');
       var c=document.getElementById('ctl');
       if(n<q.pts.length){c.innerHTML='<button class="big b3" id="sh">'+(n?'النقطة اللي بعدها 👇':'شوف الإجابة 👀')+'</button>';document.getElementById('sh').onclick=function(){n++;draw()}}
       else{c.innerHTML='<div class="grid"><button class="gm" id="y">✅<br>جاوبت صح</button><button class="gm" id="x">🔁<br>هراجعها تاني</button></div>';
@@ -499,7 +496,7 @@ function runGame(g,exit,again){clearGest();
   function roseSvg(q){
     var s='<svg class="rose" viewBox="0 0 300 300"><circle cx="150" cy="150" r="118" fill="#f8f1ff" stroke="#c9a8f0" stroke-width="3" stroke-dasharray="6 6"/>';
     if(q.sun)s+='<text x="272" y="150" font-size="40" text-anchor="middle" dominant-baseline="middle">☀️</text>';
-    s+='<circle cx="150" cy="150" r="30" fill="#fff" stroke="#e6399b" stroke-width="3"/><text x="150" y="150" font-size="'+(q.sun?30:15)+'" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#6a1fd0">'+(q.center||'🧭')+'</text>';
+    s+='<circle cx="150" cy="150" r="30" fill="#fff" stroke="#e6399b" stroke-width="3"/><text x="150" y="150" font-size="'+(q.sun?30:15)+'" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#6a1fd0">'+(q.center||'📍')+'</text>';
     if(q.sun)s+='<text x="196" y="150" font-size="20" text-anchor="middle" dominant-baseline="middle">➜</text>';
     D.forEach(function(d){var r=D[0]&&95,a=d[2]*Math.PI/180,x=150+r*Math.sin(a),y=150-r*Math.cos(a),show=q.labels=='all'||(q.labels=='main'&&d[3]),main=d[3];
       s+='<g class="n" data-d="'+d[0]+'"><circle class="c" cx="'+x+'" cy="'+y+'" r="'+(main?24:21)+'" fill="'+(main?'#e6399b':'#29b66a')+'"/>'+(show?'<text x="'+x+'" y="'+y+'" font-size="'+(d[1].length>7?9:11)+'" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="middle">'+(d[1].indexOf(' ')>0?d[1].split(' ').map(function(w,k){return '<tspan x="'+x+'" dy="'+(k?12:-6)+'">'+w+'</tspan>'}).join(''):d[1])+'</text>':'<text x="'+x+'" y="'+y+'" font-size="20" fill="#fff" text-anchor="middle" dominant-baseline="middle">؟</text>')+'</g>'});
@@ -532,6 +529,12 @@ function runGame(g,exit,again){clearGest();
   }
   next();
 }
+/* ===== interactive map (lesson data: L.imap) ===== */
+/* capture phase, so a tap on the map does not reveal the next box */
+document.addEventListener('click',function(e){
+  if(!e.target.closest||!e.target.closest('[data-imap]'))return;
+  e.stopPropagation();imOpen(imGet(e.target.closest('[data-imap]').getAttribute('data-imap')));
+},true);
 home();
 })();
 </script>
