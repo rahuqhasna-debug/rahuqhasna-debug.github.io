@@ -33,7 +33,9 @@ summary{cursor:pointer;font-weight:800;color:#b3122f;margin-top:8px}
 .msg{text-align:center;padding:20px;font-weight:700}
 h3{margin:2px 0;color:#c0198a}
 .small{font-size:14px;color:#6b5a8c}
-.tabb{flex:1;font-size:19px;padding:12px}
+.tabb{flex:1 1 40%;font-size:18px;padding:12px}
+textarea{width:100%;font:inherit;border:3px solid #d9c2fb;border-radius:14px;padding:10px;color:#2a1650}
+a.big{text-align:center;text-decoration:none;border-radius:14px;font-weight:700;background:#1faa59}
 .big{display:block;width:100%;margin:10px 0;padding:14px;font-size:20px;color:#fff;background:linear-gradient(135deg,#7b2ff7,#e6399b)}
 </style>
 </head>
@@ -175,8 +177,8 @@ function detail(s) {
     call({ a: 'del', g: grade, d: s.d }, function (j) { if (j && j.ok) load(); else alert('ما اتمسحش. اتأكد من النت.'); });
   };
 }
-function top(on) { return '<div class="row"><button class="tabb' + (on === 's' ? ' on' : '') + '" id="ts">👨‍🎓 الطلاب</button><button class="tabb' + (on === 'x' ? ' on' : '') + '" id="tx">📝 الامتحانات والواجب</button></div>'; }
-function wireTop() { document.getElementById('ts').onclick = load; document.getElementById('tx').onclick = examsHome; }
+function top(on) { return '<div class="row"><button class="tabb' + (on === 's' ? ' on' : '') + '" id="ts">👨‍🎓 الطلاب</button><button class="tabb' + (on === 'x' ? ' on' : '') + '" id="tx">📝 الامتحانات والواجب</button><button class="tabb' + (on === 'n' ? ' on' : '') + '" id="tn">📣 الحصة الجاية</button><button class="tabb' + (on === 'p' ? ' on' : '') + '" id="tp">👨‍👩‍👦 أولياء الأمور</button></div>'; }
+function wireTop() { document.getElementById('ts').onclick = load; document.getElementById('tx').onclick = examsHome; document.getElementById('tn').onclick = newsHome; document.getElementById('tp').onclick = parentsHome; }
 /* ---------- الامتحانات والواجب ---------- */
 var BANK = {}, EX = { exams: [], results: [] }, draft = null;
 var KIND = { exam: '📝 امتحان', hw: '📚 واجب' };
@@ -379,6 +381,91 @@ function newExam() {
       else { $('send').disabled = false; alert(j && j.e === 'big' ? 'الأسئلة كتير قوي، قلّلها شوية.' : 'ما اتبعتش. اتأكد من النت.'); }
     });
   };
+}
+/* ---------- الحصة الجاية ---------- */
+var newsDraft = null;
+function pickGrade(again) {
+  wireTop();
+  each('[data-eg]', function (b) { b.onclick = function () { grade = b.getAttribute('data-eg'); ls('school-tg', grade); draft = null; newsDraft = null; again(); }; });
+}
+function waText(n) {
+  var name = GRADES.filter(function (g) { return g[0] === grade; })[0][1];
+  return '📣 مراجعة الحصة الجاية — ' + name + '\n' + n.lessons.map(function (l) { return '📌 ' + l; }).join('\n') + (n.note ? '\n\n' + n.note : '') +
+    '\n\nذاكروها من التطبيق:\nhttps://rahuqhasna-debug.github.io/school/' + grade + '/\n\nمستر شريف حشيش';
+}
+function newsHome() {
+  m.innerHTML = top('n') + gradeBar() +
+    '<div id="now"><div class="msg">⏳ لحظة…</div></div>' +
+    '<div class="card"><h3>١) هنراجع على إيه؟</h3><div id="ll"><div class="small">⏳</div></div></div>' +
+    '<div class="card"><h3>٢) كلمة للطلاب (لو حبيت)</h3><textarea id="nt" rows="3" placeholder="مثال: من أول «حدود القارة» لحد «أهمية الموقع»، وهنعمل امتحان صغير"></textarea></div>' +
+    '<button id="pub" class="big">📣 انشر في التطبيق</button>';
+  pickGrade(newsHome);
+  if (!newsDraft) newsDraft = { lessons: {}, note: '' };
+  var nt = $('nt'), g = grade;
+  nt.value = newsDraft.note;
+  nt.oninput = function () { newsDraft.note = nt.value; };
+  loadBank(function (bank) {
+    if (g !== grade || !$('ll')) return;
+    $('ll').innerHTML = bank.length ? bank.map(function (l, i) {
+      return '<label class="w" style="display:block"><input type="checkbox" data-l="' + i + '"' + (newsDraft.lessons[l.t] ? ' checked' : '') + ' style="flex:none;min-width:0;width:22px;height:22px;vertical-align:middle"> ' + esc(l.t) + '</label>';
+    }).join('') : '<div class="small">مفيش دروس للصف ده، اكتب في الخانة اللي تحت.</div>';
+    each('[data-l]', function (c) { c.onchange = function () { var t = bank[c.getAttribute('data-l')].t; if (c.checked) newsDraft.lessons[t] = 1; else delete newsDraft.lessons[t]; }; });
+  });
+  function show(n) {
+    var box = $('now');
+    if (!box) return;
+    if (!n) { box.innerHTML = '<div class="small">مفيش إعلان منشور للصف ده دلوقتي.</div>'; return; }
+    box.innerHTML = '<div class="card"><h3>✅ المنشور دلوقتي</h3>' + n.lessons.map(function (l) { return '<div>📌 ' + esc(l) + '</div>'; }).join('') + (n.note ? '<div>' + esc(n.note) + '</div>' : '') +
+      '<div class="small">' + when(n.at) + '</div><a class="big" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(waText(n)) + '">📲 ابعته على الواتس</a><button id="clr">🗑️ شيل الإعلان</button></div>';
+    $('clr').onclick = function () {
+      if (!confirm('تشيل الإعلان من تطبيق الطلاب؟')) return;
+      call({ a: 'news', g: g, news: null }, function (j) { if (j && j.ok) show(null); else alert('ما اتشالش. اتأكد من النت.'); });
+    };
+  }
+  call({ a: 'parents', g: g }, function (j) {
+    if (g !== grade) return;
+    if (!j || !j.ok) { if ($('now')) $('now').innerHTML = '<div class="msg">مفيش اتصال دلوقتي.</div>'; return; }
+    show(j.news);
+  });
+  $('pub').onclick = function () {
+    var n = { lessons: Object.keys(newsDraft.lessons).sort(), note: newsDraft.note.trim() };
+    if (!n.lessons.length && !n.note) { alert('اختار درس أو اكتب كلمة.'); return; }
+    $('pub').disabled = true;
+    call({ a: 'news', g: g, news: n }, function (j) {
+      if (!$('pub')) return;
+      $('pub').disabled = false;
+      if (!j || !j.ok) { alert('ما اتنشرش. اتأكد من النت.'); return; }
+      show(j.news);
+      window.scrollTo(0, 0);
+    });
+  };
+}
+/* ---------- أولياء الأمور ---------- */
+function parentsHome() {
+  m.innerHTML = top('p') + gradeBar() + '<div id="out"><div class="msg">⏳ لحظة…</div></div>';
+  pickGrade(parentsHome);
+  var g = grade, got = null, all = null;
+  function ready() {
+    if (g !== grade || !$('out') || !got || !all) return;
+    var by = {};
+    got.forEach(function (r) { (by[r.d] = by[r.d] || []).push(r); });
+    var ids = Object.keys(by).sort(function (a, b) { return last(by[b]) - last(by[a]); });
+    function last(a) { return Math.max.apply(null, a.map(function (r) { return num(r.at); })); }
+    var quiet = all.filter(function (s) { return !by[s.d]; });
+    $('out').innerHTML = '<div class="card"><span class="pill g">متابعين: ' + ids.length + '</span><span class="pill r">لسه ما امتحنوش ولادهم: ' + quiet.length + '</span></div>' +
+      ids.map(function (d) {
+        var a = by[d].sort(function (x, y) { return num(y.at) - num(x.at); });
+        return '<div class="card"><h3>' + esc(a[0].n || d) + '</h3><span class="pill b">' + a.length + ' امتحان</span><span class="small">آخر مرة: ' + when(num(a[0].at)) + '</span>' +
+          a.map(function (r) {
+            return '<div class="w">' + esc(r.title) + ' — <span class="pill ' + (pct(r.score, r.max) >= 75 ? 'g' : pct(r.score, r.max) >= 50 ? 'y' : 'r') + '">' + num(r.score) + ' من ' + num(r.max) + '</span> <span class="small">' + when(num(r.at)) + '</span></div>';
+          }).join('') + '</div>';
+      }).join('') +
+      (quiet.length ? '<div class="card"><h3>لسه ولي الأمر ما امتحنهمش</h3>' + quiet.map(function (s) { return '<div class="w">' + esc(s.name || s.d) + '</div>'; }).join('') + '</div>' : '') +
+      (!ids.length && !quiet.length ? '<div class="msg">لسه مفيش طلاب في الصف ده.</div>' : '');
+  }
+  function fail() { if ($('out')) $('out').innerHTML = '<div class="msg">مفيش اتصال دلوقتي.</div>'; }
+  call({ a: 'parents', g: g }, function (j) { if (!j || !j.ok) return fail(); got = j.rows; ready(); });
+  call({ a: 'list', g: g }, function (j) { if (!j || !j.ok) return fail(); all = group(j.rows); ready(); });
 }
 if (!KEY) m.innerHTML = '<div class="msg">🔒 الصفحة دي للمدرس بس. افتحها من لينك المدرس.</div>';
 else load();
