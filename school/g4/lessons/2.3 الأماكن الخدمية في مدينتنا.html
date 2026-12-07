@@ -143,6 +143,46 @@ table.t td{border:2px solid #efe3ff;padding:6px;text-align:center}
 .im-top>*{margin:0 2px}
 .im-card .row>*{margin:0 4px}
 @supports not (display:grid){.grid,.mt,.mem{display:flex;flex-wrap:wrap}.grid>*,.mt>*{width:46%;margin:2%}.mem>*{width:22%;margin:1.5%}}
+.sky{position:relative;overflow:hidden;border-radius:18px;background:#9fdcff;background:linear-gradient(#7fd0ff,#d9f4ff 75%,#8fd46a 75%);margin:10px 0;direction:ltr}
+.bird{position:absolute;left:0;width:180px;border:0;background:transparent;padding:0;font-family:inherit;cursor:pointer}
+.bird span{display:block;font-size:38px;line-height:44px}
+.bird b{display:block;direction:rtl;background:#fff;border:2px solid #7b2ff7;border-radius:12px;font-size:14px;line-height:18px;padding:2px 4px;color:#241047}
+.bird.ok b{background:#c9f7d6;border-color:#12a866}.bird.no b{background:#ffe0e0;border-color:#e03b3b}
+.bird.fall{-webkit-animation:fall .9s ease-in forwards;animation:fall .9s ease-in forwards}
+.bird.no span{-webkit-animation:shake .25s linear 4;animation:shake .25s linear 4}
+.road{position:relative;height:110px;overflow:hidden;border-radius:18px;background:linear-gradient(#bfe9ff 72%,#c98a4b 72%);margin:10px 0;direction:ltr}
+.hur,.run{position:absolute;bottom:22px;font-size:46px;line-height:52px}.hur{left:0}
+.run{right:50px;-webkit-transition:bottom .3s;transition:bottom .3s}.run.up{bottom:62px}
+.run.trip{-webkit-animation:shake .25s linear 4;animation:shake .25s linear 4}
+.pitch,.desert,.space{position:relative;height:190px;overflow:hidden;border-radius:18px;margin:10px 0;direction:ltr}
+.pitch{background:linear-gradient(#3b2a6b 18%,#3fae4a 18%,#2e9a3c)}
+.crowd{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:20px;white-space:nowrap;-webkit-animation:hop .6s infinite alternate;animation:hop .6s infinite alternate}
+.goal{position:absolute;left:22%;width:56%;top:42px;height:78px;border:6px solid #fff;border-bottom:0;background:repeating-linear-gradient(90deg,transparent,transparent 11px,rgba(255,255,255,.55) 12px),repeating-linear-gradient(0deg,transparent,transparent 11px,rgba(255,255,255,.55) 12px)}
+.keep,.fball,.kick,.coin,.walk,.pyr,.rk,.fire,.moon,.s1,.s2,.s3{position:absolute;line-height:1.2}
+.keep{left:44%;top:74px;font-size:36px;-webkit-transition:all .5s;transition:all .5s}.keep.kl{left:27%}.keep.kr{left:62%}
+.fball{left:47%;top:146px;font-size:30px;-webkit-transition:all .6s ease-out;transition:all .6s ease-out}
+.fball.inl{left:27%;top:56px;font-size:24px}.fball.inr{left:66%;top:56px;font-size:24px}
+.fball.outl{left:4%;top:30px;font-size:20px}.fball.outr{left:90%;top:30px;font-size:20px}
+.kick{left:62%;top:138px;font-size:36px}
+.desert{background:linear-gradient(#8ed6ff 55%,#f2c96b 55%,#e0a94a)}
+.pyr{left:2%;top:62px;font-size:42px}
+.coin{top:142px;font-size:19px}
+.walk{top:92px;font-size:42px;-webkit-transition:left .9s linear;transition:left .9s linear}.walk.step{-webkit-animation:hop .22s 4 alternate;animation:hop .22s 4 alternate}
+.score{position:absolute;right:8px;top:6px;background:#fff;border-radius:12px;padding:2px 10px;font-weight:700;color:#5a1fb5}
+.space{background:linear-gradient(#0d0b33,#3b2a7a)}
+.moon{right:14%;top:6px;font-size:46px}.s1{left:12%;top:20px}.s2{left:35%;top:80px}.s3{right:20%;top:120px}
+.rk{left:46%;font-size:42px;margin-bottom:18px;-webkit-transition:bottom .8s;transition:bottom .8s}
+.fire{left:44%;font-size:18px;opacity:0;-webkit-transition:bottom .8s;transition:bottom .8s}.fire.on{opacity:1}
+.shout{display:none;position:absolute;left:0;right:0;top:36%;text-align:center;direction:rtl;font-size:30px;font-weight:700;color:#fff;text-shadow:0 2px 6px #000}
+.shout.on{display:block;-webkit-animation:pop .4s;animation:pop .4s}
+.walk.trip,.rk.trip{-webkit-animation:shake .25s linear 4;animation:shake .25s linear 4}
+@-webkit-keyframes hop{to{-webkit-transform:translateY(-7px)}}@keyframes hop{to{transform:translateY(-7px)}}
+@-webkit-keyframes pop{from{-webkit-transform:scale(.2)}}@keyframes pop{from{transform:scale(.2)}}
+.mu{display:block;margin:10px auto;border:0;border-radius:12px;padding:6px 14px;background:#eee4ff;color:#5a1fb5;font-family:inherit;font-size:14px}
+@-webkit-keyframes fall{to{-webkit-transform:translateY(300px) rotate(220deg);opacity:0}}
+@keyframes fall{to{transform:translateY(300px) rotate(220deg);opacity:0}}
+@-webkit-keyframes shake{25%{-webkit-transform:rotate(-18deg)}75%{-webkit-transform:rotate(18deg)}}
+@keyframes shake{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
 </style>
 </head>
 <body>
@@ -154,6 +194,52 @@ table.t td{border:2px solid #efe3ff;padding:6px;text-align:center}
 window.LESSON={"id":"g4-u2-l3","fileName":"2.3 الأماكن الخدمية في مدينتنا","unit":"الوحدة الثانية","unitTitle":"مدينتنا وحياتنا اليومية","lessonNo":"الدرس الثالث","title":"الأماكن الخدمية في مدينتنا","parts":[{"no":"الأول","title":"الأماكن التعليمية والصحية","game":"svcA","blocks":[{"h":"🎯 أهداف الدرس","boxes":["أميّز بين <b>أنواع الخدمات</b> المختلفة التي تقدمها الدولة.","أحدّد <b>أهمية الأماكن الخدمية</b> المختلفة.","ألتزم بأداء <b>واجباتي</b> كمواطن مسئول تجاه الأماكن الخدمية.","أعبّر عن تقديري لجهود الدولة في تطوير الأماكن الخدمية.",{"note":"<b>المفهوم الرئيسي:</b> الأماكن الخدمية"},{"why":"💡 <b>الفكرة الذهبية:</b> تتنوع الأماكن التي تقدم الخدمات في مدينتنا / قريتنا، مثل مجالات <b>التعليم والصحة والأمن والتجارة</b>، وذلك لتسهيل حياة السكان وتلبية احتياجاتهم، وتقوم الدولة بدورها في تطوير هذه الخدمات، ومن واجبنا <b>الحفاظ عليها</b>."}]},{"h":"🏘️ ما الأماكن الخدمية؟","boxes":["تضم المدن والقرى عديدًا من <b>الأماكن الخدمية</b>، مثل الخدمات <b>التعليمية والصحية والأمنية والتجارية</b> وغيرها.",{"note":"<b>الأماكن الخدمية:</b> منشآت مخصصة <b>لتقديم الخدمات المتنوعة</b> للناس؛ <b>لتسهيل حياتهم اليومية</b> وتلبية احتياجاتهم الأساسية."},"في المخطط: 🏫 <b>المدرسة</b> • 🏥 <b>المستشفى</b> • 📦 <b>السوق</b> • 🚒 <b>مركز الحماية المدنية</b> • 🚓 <b>مركز الشرطة</b>."]},{"h":"🏫 الأماكن التعليمية: المدرسة","boxes":["المدرسة أحد الأماكن التي تقدم <b>خدمات تعليمية</b>.",{"why":"<b>بم تفسر؟</b> نذهب إليها:<br>١) <b>لنتعلم</b> ونمارس <b>الهوايات المفيدة</b>.<br>٢) لنزور <b>مكتبة المدرسة</b> التي تضم كتبًا مثل <b>كتب التاريخ</b> التي تحكي عن أجدادنا المصريين القدماء وحضارتنا العظيمة."},"<b>واجبنا تجاه المدرسة:</b>","🙏 نحترم <b>المعلمين</b> ونقدّر دورهم في تعليمنا وتوجيهنا.","🪑 نحافظ على <b>المقاعد والكتب والمكتبة</b> وجميع الأدوات الموجودة بالمدرسة؛ لأنها <b>ملك لنا جميعًا</b>.","🗑️ نضع <b>القمامة</b> في الأماكن المخصصة لها، <b>ولا نكتب على الجدران</b>.",{"note":"<b>جهود الدولة:</b> تقوم ببناء <b>المدارس والجامعات</b> وتعمل على تطويرها <b>من أجل مستقبل أفضل للطلاب</b>."}]},{"h":"🏥 الأماكن الصحية: المستشفيات","boxes":["تقدّم المستشفيات <b>الخدمات الصحية</b> للمرضى، مثل <b>الكشف وتقديم العلاج</b>.","<b>واجبنا تجاه المستشفيات:</b>","🧼 نحافظ على <b>نظافة</b> المستشفيات.","🤫 نلتزم <b>بالهدوء</b> عند زيارة المرضى.","😷 نتبع <b>الإرشادات الصحية</b> داخل المستشفيات.","👩‍⚕️ نقدّر دور <b>الأطباء</b> في علاج المرضى وحماية صحتنا.",{"note":"<b>جهود الدولة:</b> بناء <b>المستشفيات والوحدات الصحية</b> وتوفير <b>الأدوية</b>، وإطلاق مبادرات <b>للكشف المبكر عن الأمراض</b> مثل مبادرة <b>«١٠٠ مليون صحة»</b>."}]}],"summary":["<b>الأماكن الخدمية:</b> منشآت مخصصة لتقديم الخدمات المتنوعة للناس لتسهيل حياتهم اليومية وتلبية احتياجاتهم الأساسية.","<b>المدرسة (تعليمية):</b> للتعلم وممارسة الهوايات والمكتبة • واجبنا الحفاظ على أدواتها وإلقاء القمامة في أماكنها • الدولة تبني المدارس والجامعات وتطورها.","<b>المستشفى (صحية):</b> الكشف على المرضى وتقديم العلاج • واجبنا الهدوء واتباع الإرشادات الصحية • الدولة تبني المستشفيات وتطلق مبادرات الكشف المبكر."]},{"no":"التاني","title":"الأماكن الأمنية والتجارية وغيرها","game":"svcB","blocks":[{"h":"🚓 الشرطة","boxes":["تقدّم الشرطة العديد من الخدمات، حيث تقوم بـ:","🛡️ <b>خدمات أمنية:</b> مثل حفظ <b>الأمن والنظام</b>، وضبط <b>المخالفين والخارجين عن القانون</b>.","🚦 <b>خدمات أخرى:</b> مثل <b>تنظيم المرور</b> • <b>النجدة</b> • إصدار <b>الوثائق الرسمية</b> (شهادة الميلاد – بطاقات الرقم القومي – جواز السفر).","<b>واجبنا تجاه الشرطة:</b>","👐 نحترم رجال الشرطة ونقدّر دورهم في حمايتنا، ونتعاون معهم، ونتجنب أي أفعال قد <b>تعرّضنا أو تعرّض الآخرين للخطر</b>.",{"note":"<b>جهود الدولة:</b> تطوير جهاز الشرطة <b>بالتدريب المستمر</b>، وتحديث <b>الوسائل التكنولوجية</b> المستخدمة في حفظ الأمن، و<b>الاستجابة السريعة</b> للحوادث والبلاغات."}]},{"h":"🚒 مركز الحماية المدنية (الإطفاء)","boxes":["يقدّم مركز الحماية المدنية العديد من الخدمات، منها:","🔥 <b>إخماد الحرائق</b> بمختلف أنواعها.","🆘 <b>إنقاذ الأشخاص المحاصَرين</b> في حوادث مختلفة مثل <b>حوادث الطرق وانهيارات المباني</b>.","🌍 تقديم <b>الدعم للمتضررين</b> من الكوارث الطبيعية مثل <b>الزلازل</b>.",{"why":"<b>مثال:</b> عند حادث تصادم على الطريق: <b>الإسعاف</b> لنقل المصابين للمستشفى • <b>الشرطة (المرور)</b> لتنظيم المرور • <b>الحماية المدنية</b> لإنقاذ المحاصرين داخل السيارات."}]},{"h":"📦 الأماكن التجارية: السوق","boxes":["يقدّم السوق <b>خدمات تجارية</b>؛ نذهب إليه <b>لشراء احتياجاتنا ومستلزماتنا</b> من الطعام والملابس والأدوات المدرسية وغيرها.","<b>واجبنا عند الذهاب للسوق:</b>","🧹 الحرص على <b>نظافة المكان</b>.","💰 <b>الترشيد في الشراء</b>، فلا نشتري إلا ما نحتاج إليه.",{"note":"<b>جهود الدولة:</b> تحرص على <b>مراقبة الأسعار</b> بالأسواق <b>لمنع الغلاء</b>، و<b>التأكد من صلاحية المنتجات وسلامتها</b>، وإنشاء <b>أسواق متخصصة</b> لبيع أنواع معينة من السلع مثل <b>سوق الجلود</b>."}]},{"h":"🏦 أماكن خدمية أخرى","boxes":["توفر الدولة أيضًا أماكن خدمية أخرى مثل:","🕌⛪ <b>أماكن العبادة</b>","📮 <b>مكاتب البريد</b>","⚽ <b>مراكز الشباب</b>","🏦 <b>البنوك</b>"]}],"summary":["<b>الشرطة:</b> حفظ الأمن والنظام وضبط المخالفين وإصدار الوثائق الرسمية • واجبنا احترامها والتعاون معها • الدولة تطورها بالتدريب وتحديث التكنولوجيا.","<b>الحماية المدنية:</b> إخماد الحرائق وإنقاذ المحاصرين في الحوادث ودعم المتضررين من الكوارث مثل الزلازل.","<b>السوق (تجارية):</b> شراء الاحتياجات • واجبنا النظافة والترشيد في الشراء • الدولة تراقب الأسعار وتتأكد من صلاحية المنتجات وتنشئ أسواقًا متخصصة.","أماكن أخرى: العبادة ومكاتب البريد ومراكز الشباب والبنوك."]}],"games":[{"id":"svcA","icon":"🏥","title":"مدرسة ولا مستشفى؟","desc":"صنّف كل معلومة","type":"classify","gift":["🏫","حقيبة المتفوق"],"keepOrder":true,"qs":[{"q":"حط كل معلومة في مكانها الصح","b":[["🏫","المدرسة"],["🏥","المستشفى"]],"items":[{"t":"نتعلم ونمارس الهوايات المفيدة","c":0},{"t":"مكتبة تضم كتب التاريخ","c":0},{"t":"نحترم المعلمين","c":0},{"t":"لا نكتب على الجدران","c":0},{"t":"الكشف وتقديم العلاج","c":1},{"t":"نلتزم بالهدوء عند زيارة المرضى","c":1},{"t":"نتبع الإرشادات الصحية","c":1},{"t":"مبادرة ١٠٠ مليون صحة","c":1},{"t":"نقدر دور الأطباء","c":1}]}]},{"id":"svcB","icon":"🚒","title":"من يقدم الخدمة؟","desc":"صنّف الخدمات على الجهات","type":"classify","gift":["🚒","سيارة الإطفاء"],"keepOrder":true,"qs":[{"q":"ضع كل خدمة عند الجهة المناسبة","b":[["🚓","الشرطة"],["🚒","الحماية المدنية"],["📦","السوق"]],"items":[{"t":"حفظ الأمن والنظام","c":0},{"t":"ضبط المخالفين","c":0},{"t":"تنظيم المرور","c":0},{"t":"إصدار شهادة الميلاد وجواز السفر","c":0},{"t":"إخماد الحرائق","c":1},{"t":"إنقاذ المحاصرين في انهيار المباني","c":1},{"t":"دعم المتضررين من الزلازل","c":1},{"t":"شراء الطعام والملابس","c":2},{"t":"مراقبة الأسعار لمنع الغلاء","c":2},{"t":"سوق الجلود","c":2}]},{"q":"صنّف كل خدمة حسب نوعها","b":[["🎓","تعليمية"],["🩺","صحية"],["🛡️","أمنية"],["🛍️","تجارية"]],"items":[{"t":"المدرسة","c":0},{"t":"الجامعة","c":0},{"t":"المستشفى","c":1},{"t":"الوحدات الصحية","c":1},{"t":"مركز الشرطة","c":2},{"t":"مركز الحماية المدنية","c":2},{"t":"السوق","c":3}]}]},{"id":"mcq1","icon":"✅","title":"اختر الإجابة الصحيحة ١","desc":"الأماكن الخدمية والتعليمية والصحية","type":"mcq","gift":["🏆","ميدالية الذهب"],"qs":[{"q":"منشآت مخصصة لتقديم الخدمات المتنوعة للناس لتسهيل حياتهم اليومية هي ....","o":["الأماكن الخدمية","المناطق الزراعية","المصانع"],"a":0},{"q":"من أنواع الخدمات التي تضمها المدن والقرى ما عدا ....","o":["الخدمات الزراعية الصحراوية","الخدمات التعليمية","الخدمات الصحية","الخدمات الأمنية"],"a":0},{"q":"المدرسة تقدم خدمات ....","o":["تعليمية","أمنية","تجارية","صحية"],"a":0},{"q":"نزور مكتبة المدرسة التي تضم كتب ........ التي تحكي عن أجدادنا المصريين القدماء.","o":["التاريخ","الطبخ","الرياضة"],"a":0},{"q":"يجب علينا الحفاظ على مقاعد وأدوات المدرسة لأنها ....","o":["ملك لنا جميعًا","ملك للمعلمين فقط","لا تفيدنا"],"a":0},{"q":"من واجبنا تجاه المدرسة ....","o":["وضع القمامة في الأماكن المخصصة لها","الكتابة على الجدران","عدم احترام المعلمين"],"a":0},{"q":"تقوم الدولة ببناء ........ وتعمل على تطويرها من أجل مستقبل أفضل للطلاب.","o":["المدارس والجامعات","المصانع فقط","الأسواق فقط"],"a":0},{"q":"المستشفى تقدم خدمات ....","o":["صحية","تجارية","أمنية","تعليمية"],"a":0},{"q":"من الخدمات التي تقدمها المستشفيات ....","o":["الكشف وتقديم العلاج","بيع الملابس","تنظيم المرور"],"a":0},{"q":"يجب أن نلتزم ........ عند زيارة المرضى.","o":["بالهدوء","بالصياح","بالجري"],"a":0},{"q":"مبادرة «١٠٠ مليون صحة» أُطلقت ....","o":["للكشف المبكر عن الأمراض","لمراقبة الأسعار","لتطوير الشرطة"],"a":0},{"q":"من جهود الدولة لتطوير الخدمات الصحية ....","o":["بناء المستشفيات والوحدات الصحية وتوفير الأدوية","إنشاء سوق الجلود","تحديث وسائل الأمن"],"a":0},{"q":"نقدّر دور ........ في علاج المرضى وحماية صحتنا.","o":["الأطباء","رجال الإطفاء","التجار"],"a":0}]},{"id":"mcq2","icon":"🌟","title":"اختر الإجابة الصحيحة ٢","desc":"الأمن والتجارة","type":"mcq","gift":["🏆","كأس الاختيارات"],"qs":[{"q":"المسئولة عن حفظ الأمن والنظام وضبط المخالفين هي ....","o":["الشرطة","الحماية المدنية","المستشفى","السوق"],"a":0},{"q":"المسئولون عن تنظيم المرور هم ....","o":["رجال الشرطة","الأطباء","التجار"],"a":0},{"q":"جهة مسئولة عن إصدار الوثائق الرسمية مثل شهادة الميلاد ....","o":["الشرطة","المدرسة","السوق"],"a":0},{"q":"من واجبنا تجاه الشرطة ....","o":["احترام رجالها والتعاون معهم","عدم التعاون معهم","تجاهل تعليماتهم"],"a":0},{"q":"تطور الدولة جهاز الشرطة عن طريق ....","o":["التدريب المستمر","إغلاق المراكز","بيع المنتجات"],"a":0},{"q":"مركز الحماية المدنية (الإطفاء) يقوم بـ ....","o":["إخماد الحرائق","تنظيم المرور","إصدار الوثائق","بيع الأدوية"],"a":0},{"q":"عند انهيار مبنى نتصل فورًا بمركز ....","o":["الحماية المدنية","البريد","السوق"],"a":0},{"q":"يقدم مركز الحماية المدنية الدعم للمتضررين من ....","o":["الكوارث الطبيعية مثل الزلازل","ارتفاع الأسعار","الامتحانات"],"a":0},{"q":"السوق يقدم خدمات ....","o":["تجارية","صحية","أمنية","تعليمية"],"a":0},{"q":"نذهب إلى السوق لشراء ....","o":["احتياجاتنا من الطعام والملابس والأدوات المدرسية","الأدوية فقط","وثائق رسمية"],"a":0},{"q":"من واجبنا عند الذهاب للسوق ....","o":["الترشيد في الشراء","شراء كل شيء","إهمال النظافة"],"a":0},{"q":"تراقب الدولة الأسعار بالأسواق لمنع ....","o":["الغلاء","الازدحام","الأمطار"],"a":0},{"q":"من الأسواق المتخصصة التي أنشأتها الدولة ....","o":["سوق الجلود","سوق الكتب القديمة فقط","سوق الطائرات"],"a":0},{"q":"من الأماكن الخدمية الأخرى التي توفرها الدولة ما عدا ....","o":["المصانع الكبرى","أماكن العبادة","مكاتب البريد","البنوك"],"a":0}]},{"id":"tf","icon":"⚖️","title":"صواب أم خطأ؟","desc":"اكتب صواب أو خطأ، ولو غلط نصحّح","type":"tf","gift":["🎖️","وسام الدقة"],"qs":[{"q":"المدرسة أحد الأماكن التي تقدم خدمات أمنية.","a":false,"fix":"المدرسة تقدم خدمات تعليمية."},{"q":"نحصل على الخدمات التعليمية من مكاتب البريد.","a":false,"fix":"نحصل عليها من المدرسة."},{"q":"يجب الحفاظ على مقاعد وأدوات المدرسة لأنها ملك لنا جميعًا.","a":true,"fix":"ونضع القمامة في أماكنها ولا نكتب على الجدران."},{"q":"يقدم المستشفى الخدمات الأمنية للمواطنين.","a":false,"fix":"المستشفى يقدم الخدمات الصحية، والشرطة تقدم الخدمات الأمنية."},{"q":"مبادرة «١٠٠ مليون صحة» لتطوير الخدمات الأمنية.","a":false,"fix":"هي لتطوير الخدمات الصحية (الكشف المبكر عن الأمراض)."},{"q":"من واجبنا الالتزام بالهدوء عند زيارة المرضى.","a":true,"fix":"ونحافظ أيضًا على نظافة المستشفى."},{"q":"تقوم الشرطة بتنظيم المرور.","a":true,"fix":"وتقدم النجدة وتصدر الوثائق الرسمية."},{"q":"يعمل مركز الحماية المدنية على حفظ الأمن وضبط المخالفين.","a":false,"fix":"هذه من مهام الشرطة، أما الحماية المدنية فتخمد الحرائق وتنقذ المحاصرين."},{"q":"يقدم مركز الشرطة الدعم للمتضررين من الكوارث الطبيعية.","a":false,"fix":"مركز الحماية المدنية هو الذي يقدمه."},{"q":"يقوم التجار بإنقاذ المواطنين من حوادث الطرق وانهيارات المباني.","a":false,"fix":"مركز الحماية المدنية هو الذي يقوم بذلك."},{"q":"يُعد السوق أحد الأماكن التي تقدم خدمات صحية.","a":false,"fix":"السوق يقدم خدمات تجارية."},{"q":"أذهب إلى السوق لشراء الحاجات والمستلزمات من الملابس والطعام.","a":true,"fix":"والواجب أن نرشّد في الشراء ونحافظ على النظافة."},{"q":"تراقب الدولة الأسعار بالأسواق لمنع الغلاء.","a":true,"fix":"وتتأكد من صلاحية المنتجات وسلامتها."},{"q":"إنشاء الأسواق المتخصصة يدل على اهتمام الدولة بالخدمات التعليمية.","a":false,"fix":"يدل على اهتمام الدولة بالخدمات التجارية."},{"q":"تقدم مكاتب البريد والأندية الرياضية الخدمات الصحية.","a":false,"fix":"هي من الأماكن الخدمية الأخرى التي توفرها الدولة."}]},{"id":"match","icon":"🔗","title":"وصّل","desc":"وصّل كل شيء بما يناسبه","type":"match","gift":["🎁","صندوق الهدايا"],"qs":[{"q":"وصّل كل مكان بالخدمة التي يقدمها","pairs":[["المدرسة","خدمات تعليمية"],["المستشفى","خدمات صحية"],["مركز الشرطة","خدمات أمنية"],["السوق","خدمات تجارية"]]},{"q":"وصّل كل جهة بدورها","pairs":[["الشرطة","حفظ الأمن وتنظيم المرور"],["الحماية المدنية","إخماد الحرائق وإنقاذ المحاصرين"],["المستشفى","الكشف وتقديم العلاج"],["السوق","شراء الاحتياجات"]]},{"q":"وصّل كل مجال بجهود الدولة فيه","pairs":[["التعليم","بناء المدارس والجامعات"],["الصحة","١٠٠ مليون صحة"],["الأمن","التدريب المستمر وتحديث التكنولوجيا"],["التجارة","مراقبة الأسعار وسوق الجلود"]]}]},{"id":"memory","icon":"🃏","title":"لعبة الذاكرة","desc":"اقلب الكروت ولاقي الأزواج","type":"memory","gift":["💡","تاج الذاكرة"],"q":"لاقي كل كارتين لهم بعض","pairs":[["المدرسة","التعلم والهوايات"],["المستشفى","الكشف والعلاج"],["الشرطة","الأمن والنظام"],["الحماية المدنية","إخماد الحرائق"],["السوق","شراء الاحتياجات"],["١٠٠ مليون صحة","الكشف المبكر"],["سوق الجلود","سوق متخصص"],["مكاتب البريد","خدمات أخرى"]]},{"id":"essay1","icon":"✍️","title":"أسئلة مقالية ١","desc":"الأماكن الخدمية والتعليمية والصحية","type":"essay","gift":["📚","مكتبة الذكاء"],"qs":[{"q":"ما الفكرة الذهبية لدرس الأماكن الخدمية في مدينتنا؟","pts":["تتنوع الأماكن التي تقدم الخدمات في مدينتنا / قريتنا، مثل مجالات التعليم والصحة والأمن والتجارة، وذلك لتسهيل حياة السكان وتلبية احتياجاتهم، وتقوم الدولة بدورهم في تطوير هذه الخدمات، ومن واجبنا الحفاظ عليها."]},{"q":"ما المقصود بالأماكن الخدمية؟","pts":["منشآت مخصصة لتقديم الخدمات المتنوعة للناس؛ لتسهيل حياتهم اليومية وتلبية احتياجاتهم الأساسية."]},{"q":"ما أنواع الخدمات التي تضمها المدن والقرى؟","pts":["تضم المدن والقرى عديدًا من الأماكن الخدمية، مثل: الخدمات التعليمية والصحية والأمنية والتجارية وغيرها."]},{"q":"ما العلاقة بين الأماكن الخدمية وحياة الناس اليومية؟","pts":["الأماكن الخدمية تُسهِّل حياة الناس اليومية وتلبي احتياجاتهم الأساسية."]},{"q":"ما الأماكن الموجودة في مخطط بعض الأماكن الخدمية؟","pts":["المدرسة – المستشفى – السوق – مركز الحماية المدنية – مركز الشرطة."]},{"q":"بم تفسر: تُعد المدرسة أحد الأماكن التي تقدم خدمات تعليمية؟","pts":["لأننا نذهب إليها:","لنتعلم ونمارس الهوايات المفيدة.","لنزور مكتبة المدرسة التي تضم العديد من الكتب مثل كتب التاريخ التي تحكي عن أجدادنا المصريين القدماء وحضارتنا العظيمة."]},{"q":"بم تفسر أهمية كتب التاريخ في مكتبة المدرسة؟","pts":["لأنها تحكي عن أجدادنا المصريين القدماء وحضارتنا العظيمة."]},{"q":"أين نذهب للحصول على معلومات عن تاريخ مصر؟","pts":["مكتبة المدرسة."]},{"q":"ما واجبنا تجاه المدرسة؟","pts":["نحترم المعلمين ونقدِّر دورهم في تعليمنا وتوجيهنا.","نحافظ على المقاعد والكتب والمكتبة وجميع الأدوات الموجودة بالمدرسة؛ لأنها ملك لنا جميعًا.","نضع القمامة في الأماكن المخصصة لها، ولا نكتب على الجدران."]},{"q":"بم تفسر: يجب على التلاميذ الحفاظ على المقاعد والأدوات الموجودة بالمدرسة؟","pts":["لأنها ملك لنا جميعًا."]},{"q":"ما جهود الدولة لتطوير الخدمات التعليمية؟","pts":["تقوم الدولة ببناء المدارس والجامعات وتعمل على تطويرها من أجل مستقبل أفضل للطلاب."]},{"q":"بم تفسر اهتمام الدولة بإنشاء المدارس والجامعات وتطويرها؟","pts":["من أجل مستقبل أفضل للطلاب."]},{"q":"ما الخدمات التي تقدمها المستشفيات؟","pts":["تقدم الخدمات الصحية للمرضى، مثل الكشف وتقديم العلاج."]},{"q":"ما المكان الذي يقدم الرعاية الطبية والعلاج للمرضى؟","pts":["المستشفى (ضمن الخدمات الصحية)."]},{"q":"ما واجبنا تجاه المستشفيات؟","pts":["نحافظ على نظافة المستشفيات.","نلتزم بالهدوء عند زيارة المرضى.","نتبع الإرشادات الصحية داخل المستشفيات.","نقدِّر دور الأطباء في علاج المرضى وحماية صحتنا."]},{"q":"ما جهود الدولة لتطوير الخدمات الصحية؟","pts":["بناء المستشفيات والوحدات الصحية وتوفير الأدوية.","إطلاق مبادرات للكشف المبكر عن الأمراض مثل مبادرة «١٠٠ مليون صحة»."]},{"q":"ما مبادرة «١٠٠ مليون صحة»؟ وما هدفها؟","pts":["مبادرة أطلقتها الدولة للكشف المبكر عن الأمراض."]},{"q":"ماذا يحدث إذا لم تتوافر مستشفيات في المدينة (أو لم تهتم الدولة ببنائها)؟","pts":["لن يجد المرضى مكانًا للكشف وتقديم العلاج، فتسوء صحة الناس وتنتشر الأمراض."]},{"q":"اكتب نوع الخدمة واسم مكانها وأهميتها: (أ) معلمة تشرح لتلاميذ (ب) طبيب.","pts":["(أ) خدمة تعليمية – المدرسة – التعلم وممارسة الهوايات المفيدة.","(ب) خدمة صحية – المستشفى – الكشف وتقديم العلاج."]}]},{"id":"essay2","icon":"🖋️","title":"أسئلة مقالية ٢","desc":"الأمن والحماية المدنية","type":"essay","gift":["🎓","شهادة التفوق"],"qs":[{"q":"ما الخدمات التي تقدمها الشرطة؟","pts":["خدمات أمنية: مثل حفظ الأمن والنظام، وضبط المخالفين والخارجين عن القانون.","خدمات أخرى: مثل تنظيم المرور – النجدة – إصدار الوثائق الرسمية (مثل: شهادة الميلاد – بطاقات الرقم القومي – جواز السفر)."]},{"q":"من المسئول عن تنظيم المرور؟","pts":["رجال الشرطة."]},{"q":"ما الجهة المسئولة عن إصدار الوثائق الرسمية مثل شهادات الميلاد؟","pts":["الشرطة (مراكز الشرطة)."]},{"q":"ما واجبنا تجاه الشرطة؟","pts":["نحترم رجال الشرطة ونقدِّر دورهم في حمايتنا.","نتعاون معهم ونتجنب أي أفعال قد تعرضنا أو تعرض الآخرين للخطر."]},{"q":"ما جهود الدولة لتطوير الخدمات الأمنية؟","pts":["تطوير جهاز الشرطة عن طريق التدريب المستمر.","تحديث الوسائل التكنولوجية المستخدمة في حفظ الأمن، والاستجابة السريعة للحوادث والبلاغات."]},{"q":"ما الخدمات التي يقدمها مركز الحماية المدنية (الإطفاء)؟","pts":["إخماد الحرائق بمختلف أنواعها.","القيام بعمليات إنقاذ الأشخاص المحاصرين في حوادث مختلفة مثل حوادث الطرق وانهيارات المباني.","تقديم الدعم للمتضررين من الكوارث الطبيعية مثل الزلازل."]},{"q":"ما نوع الخدمات التي يقدمها مركز الحماية المدنية؟","pts":["الخدمات الأمنية."]},{"q":"بمن يجب الاتصال فورًا عند حدوث انهيار للمباني؟","pts":["بمركز الحماية المدنية."]},{"q":"ما العلاقة بين الحماية المدنية وتحقيق الأمن في المدينة؟","pts":["تقدم الحماية المدنية خدمات أمنية مثل إخماد الحرائق وإنقاذ المحاصرين في الحوادث ودعم المتضررين من الكوارث."]},{"q":"وضح الخدمات التي يجب توافرها عند وقوع حادث تصادم على الطريق، وما أهمية كل منها؟","pts":["الإسعاف (الخدمات الصحية): لإنقاذ المصابين ونقلهم للمستشفى.","الشرطة (المرور): لتنظيم المرور ومعرفة سبب الحادث.","الحماية المدنية: لإنقاذ المحاصرين داخل السيارات."]},{"q":"صف الخدمة في صورة رجل مرور، وصورة رجل إطفاء.","pts":["(أ) رجل المرور: تنظيم المرور.","(ب) رجل الإطفاء: إنقاذ المحاصرين في حوادث الطرق وانهيارات المباني (وإخماد الحرائق)."]}]},{"id":"essay3","icon":"📝","title":"أسئلة مقالية ٣","desc":"التجارة وأماكن أخرى","type":"essay","gift":["🏅","ميدالية التميز"],"qs":[{"q":"ما الخدمات التي يقدمها السوق؟","pts":["يقدم خدمات تجارية؛ حيث نذهب إلى الأسواق لشراء احتياجاتنا ومستلزماتنا من الطعام والملابس والأدوات المدرسية وغيرها."]},{"q":"ما واجبنا عند الذهاب للسوق؟","pts":["الحرص على نظافة المكان.","الترشيد في الشراء، فلا نشتري إلا ما نحتاج إليه."]},{"q":"ما جهود الدولة لتطوير الخدمات التجارية؟","pts":["تحرص الدولة على:","مراقبة الأسعار بالأسواق لمنع الغلاء.","التأكد من صلاحية المنتجات وسلامتها.","إنشاء أسواق متخصصة لبيع أنواع معينة من السلع مثل سوق الجلود."]},{"q":"بم تفسر قيام الدولة بمراقبة الأسعار بالأسواق؟","pts":["لمنع الغلاء، والتأكد من صلاحية المنتجات وسلامتها."]},{"q":"ماذا يحدث إذا لم تهتم الدولة بمراقبة الأسواق؟","pts":["ترتفع الأسعار (الغلاء)، وقد تُباع منتجات غير صالحة أو غير آمنة."]},{"q":"بم تفسر إنشاء الدولة الأسواق المتخصصة؟","pts":["لبيع أنواع معينة من السلع مثل سوق الجلود."]},{"q":"ما الأماكن الخدمية الأخرى التي توفرها الدولة؟","pts":["أماكن العبادة – مكاتب البريد – مراكز الشباب – البنوك… وغيرها."]},{"q":"قدم مقترحًا لتطوير الأماكن الخدمية التجارية.","pts":["إجابة استرشادية: الحفاظ على نظافة المناطق التجارية وتنظيم المحلات والأسواق."]},{"q":"ما ملخص درس الأماكن الخدمية في مدينتنا؟","pts":["التعليمية (المدرسة): للتعلم والهوايات والمكتبة – واجبنا الحفاظ على أدواتها – الدولة تبني المدارس والجامعات.","الصحية (المستشفى): الكشف والعلاج – واجبنا الهدوء واتباع الإرشادات – الدولة تبني المستشفيات وتطلق مبادرات مثل ١٠٠ مليون صحة.","الأمنية: الشرطة (الأمن والنظام وضبط المخالفين والوثائق الرسمية) والحماية المدنية (إخماد الحرائق وإنقاذ المحاصرين ودعم المتضررين).","التجارية (السوق): شراء الاحتياجات – واجبنا النظافة والترشيد – الدولة تراقب الأسعار وتنشئ أسواقًا متخصصة.","أماكن أخرى: العبادة والبريد ومراكز الشباب والبنوك."]}]}]};
 (function(){
 var L=window.LESSON,KEY='ex:'+L.id,app=document.getElementById('app');
+/* ألعاب الحركة: بتتعمل لوحدها من أسئلة الاختيار في أي درس */
+var LN=(function(){var d=String(L.id).match(/\d+/g)||[0],n=d.length;return (n>1?+d[n-2]*5:0)+(+d[n-1])})();
+var SKINS={
+ ball:[
+  {i:'⚽',t:'ضربة جزاء في الاستاد',d:'جاوب صح وهات جول',p:['⚽','هداف الدراسات'],bg:'linear-gradient(#3b2a6b 18%,#3fae4a 18%,#2e9a3c)',crowd:'😃👏😄🙌😃👏😄🙌'},
+  {i:'🌙',t:'ماتش بالليل',d:'شوط في النور الكشاف',p:['🌟','نجم السهرة'],bg:'linear-gradient(#05061f 18%,#146b3a 18%,#0b4a28)',crowd:'🎆😎👏🎇😎👏🎆🙌'},
+  {i:'🌴',t:'كورة على البحر',d:'هات جول على الرملة',p:['🐚','كابتن الشط'],bg:'linear-gradient(#2fb5e8 18%,#f6d27c 18%,#e6b455)',crowd:'🌴🌊⛵🌴🌊🐚🌴🌊'}],
+ treasure:[
+  {i:'🏅',t:'كنز الصحرا',d:'امشي ولمّ الميداليات',p:['💰','ملك الكنوز'],bg:'linear-gradient(#8ed6ff 55%,#f2c96b 55%,#e0a94a)',w:'🚶',home:'⛺',c:'🏅',end:'💰',foe:'🐍',ft:'التعبان وقّفك! 🐍 جرّب طريق تاني'},
+  {i:'💎',t:'لؤلؤ البحر',d:'أبحر ولمّ الجواهر',p:['💎','قبطان البحار'],bg:'linear-gradient(#bfe9ff 45%,#1e90d6 45%,#0b5c9e)',w:'⛵',home:'🌴',c:'🐚',end:'💎',foe:'🐙',ft:'الأخطبوط مسك المركب! 🐙 جرّب تاني'},
+  {i:'🍌',t:'مغامرة الغابة',d:'ساعد الفيل يوصل للموز',p:['🍌','صديق الفيل'],bg:'linear-gradient(#c9f2c0 50%,#4e9a3a 50%,#2f6b24)',w:'🐘',home:'🌳',c:'🍃',end:'🍌',foe:'🐒',ft:'القرد خطف السكة! 🐒 جرّب تاني'}],
+ rocket:[
+  {i:'🚀',t:'رحلة القمر',d:'كل إجابة صح تطيّرك لفوق',p:['🌕','رائد الفضاء'],bg:'linear-gradient(#0d0b33,#3b2a7a)',v:'🚀',goal:'🌕',deco:['⭐','✨','⭐'],fire:'🔥',go:'طيران! 🚀',win:'وصلت القمر! 🌕',bad:'💨 البنزين كحّ!',bt:'الصاروخ عطّل! 😅 جرّب تاني'},
+  {i:'🎈',t:'بالونة فوق السحاب',d:'اطلع بالبالونة لقوس قزح',p:['🌈','طيار السحاب'],bg:'linear-gradient(#4fb8ff,#d9f4ff)',v:'🎈',goal:'🌈',deco:['☁️','☁️','🐦'],fire:'💨',go:'فوووق! 🎈',win:'وصلت قوس قزح! 🌈',bad:'🌬️ هوا عكسي!',bt:'الهوا زقّك! 😅 جرّب تاني'},
+  {i:'🐳',t:'طلوع من قاع البحر',d:'اطلع بالحوت لسطح المية',p:['🐳','غواص ماهر'],bg:'linear-gradient(#7fe0ff,#08407a 60%,#04213f)',v:'🐳',goal:'⛵',deco:['🐠','🐟','🐚'],fire:'💧',go:'لفوق! 🐳',win:'وصلت للمركب! ⛵',bad:'🦀 كابوريا!',bt:'الكابوريا قرصت الحوت! 😅 جرّب تاني'}],
+ hunt:[
+  {i:'🐔',t:'صياد الفراخ',d:'اصطاد الفرخة اللي معاها الصح',p:['🍗','أمهر صياد'],bg:'linear-gradient(#7fd0ff,#d9f4ff 75%,#8fd46a 75%)',f:'🐔',ft:'الفرخة بتضحك عليك! 😂 حاول تاني'},
+  {i:'🎣',t:'صيد السمك',d:'اصطاد السمكة اللي معاها الصح',p:['🐠','ملك الصيادين'],bg:'linear-gradient(#bfeaff 8%,#2aa3e0 8%,#073d73)',f:'🐠',ft:'السمكة فلتت وبتضحك! 😂 حاول تاني'},
+  {i:'🎈',t:'فرقع البالونة',d:'فرقع البالونة اللي معاها الصح',p:['🎉','نجم الحفلة'],bg:'linear-gradient(#ffd6f0,#d9d2ff 60%,#bfe9ff)',f:'🎈',ft:'البالونة دي غلط! 😂 حاول تاني'},
+  {i:'🐝',t:'النحلة الشقية',d:'امسك النحلة اللي معاها الصح',p:['🍯','برطمان العسل'],bg:'linear-gradient(#fff3a6,#ffe0b0 70%,#8fd46a 70%)',f:'🐝',ft:'النحلة زنّت وضحكت! 😂 حاول تاني'}],
+ jump:[
+  {i:'🏃',t:'نط الحواجز',d:'جاوب قبل ما تخبط في الحاجز',p:['🏆','بطل الحواجز'],bg:'linear-gradient(#bfe9ff 72%,#c98a4b 72%)',r:'🏃',o:'🚧',hit:'خبطت في الحاجز! 🤕 قوم وحاول تاني'},
+  {i:'🐎',t:'سباق الحصان',d:'نط بالحصان فوق الصبار',p:['🐎','فارس الدراسات'],bg:'linear-gradient(#ffb36b,#ffe3a3 72%,#d9953f 72%)',r:'🐎',o:'🌵',hit:'الصبار شوّك الحصان! 🌵 حاول تاني'},
+  {i:'⛄',t:'تزحلق على التلج',d:'نط فوق رجل التلج',p:['❄️','بطل التلج'],bg:'linear-gradient(#7fa8e8 72%,#ffffff 72%)',r:'🏂',o:'⛄',hit:'دخلت في رجل التلج! ⛄ حاول تاني'},
+  {i:'🏄',t:'راكب الموج',d:'عدّي الصخرة قبل ما تخبط',p:['🌊','ملك الموج'],bg:'linear-gradient(#bfe9ff 70%,#1e90d6 70%)',r:'🏄',o:'🗿',hit:'خبطت في الصخرة! 🗿 حاول تاني'}]};
+function turnOf(g){return ((save&&save.turn&&save.turn[g.id])||0)}
+function dress(g){if(!g.arcade)return;var s=SKINS[g.id][(LN+turnOf(g))%SKINS[g.id].length];g.skin=s;g.icon=s.i;g.title=s.t;g.desc=s.d;g.gift=s.p}
+/* كل درس ياخد 3 ألعاب حركة مختلفة عن الدرس اللي قبله */
+(function(){var all=[];L.games.forEach(function(g){if(g.type=='mcq')all=all.concat(g.qs)});if(all.length<4)return;
+  var ids=['ball','hunt','treasure','jump','rocket'],add=[0,1,2].map(function(k){var id=ids[(LN*2+k)%5],s=SKINS[id][LN%SKINS[id].length];
+    return {id:id,type:id,arcade:true,max:10,qs:all,skin:s,icon:s.i,title:s.t,desc:s.d,gift:s.p}});
+  L.games=add.concat(L.games)})();
+/* ألوان مختلفة لكل درس */
+(function(){var P=[['#7b2ff7','#e6399b','#f6f0ff'],['#0077c8','#00b8a9','#eafaff'],['#e8590c','#f7b32b','#fff6e6'],['#1b8a4b','#8cc63f','#effbe9'],['#c2185b','#ff6f61','#fff0f3'],['#3949ab','#29b6f6','#eef2ff']][LN%6],
+  s=document.createElement('style'),gr='linear-gradient(135deg,'+P[0]+','+P[1]+')';
+  s.innerHTML='.top,.q{background:'+gr+'}body.ex,body{background-color:'+P[2]+'}';document.head.appendChild(s)})();
+/* أصوات من غير ملفات ولا نت */
+var AC=null,muted=false;
+function tone(f,t,d,type,to,vol){var o=AC.createOscillator(),v=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.linearRampToValueAtTime(to,s+d);v.gain.setValueAtTime(vol||.18,s);v.gain.linearRampToValueAtTime(.001,s+d);o.connect(v);v.connect(AC.destination);o.start(s);o.stop(s+d+.02)}
+function clap(t){var n=Math.floor(AC.sampleRate*.05),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0),k;for(k=0;k<n;k++)c[k]=(Math.random()*2-1)*(1-k/n);var s=AC.createBufferSource(),v=AC.createGain();s.buffer=b;v.gain.value=.25;s.connect(v);v.connect(AC.destination);s.start(AC.currentTime+t)}
+function snd(name){if(muted)return;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=AC||new C();if(AC.resume)AC.resume();var k;
+  if(name=='ok'){[523,659,784,1047].forEach(function(f,n){tone(f,n*.09,.16,'triangle')});for(k=0;k<18;k++)clap(.35+k*.06+Math.random()*.03)}
+  else if(name=='no'){tone(392,0,.22,'sawtooth',370,.12);tone(370,.24,.22,'sawtooth',340,.12);tone(340,.48,.6,'sawtooth',170,.14)}
+  else if(name=='shot'){tone(900,0,.14,'square',120,.12)}
+  else if(name=='jump'){tone(250,0,.3,'square',900,.1)}
+}catch(e){}}
 var save={};try{save=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 save.stars=save.stars||{};save.read=save.read||{};
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
@@ -304,7 +390,7 @@ function imOpen(M){
   o.className='im';
   o.innerHTML='<div class="im-top"><button class="x">✖</button><button data-m="tour">🎬 '+(M.tourName||'رحلة روما')+'</button><button data-m="find">👆 استكشف</button><button data-m="quiz">🎯 فين المكان؟</button></div><div class="im-stage"><svg class="im-svg"></svg></div>'+imLegend(M)+'<div class="im-card"></div>';
   document.body.appendChild(o);
-  var svg=o.querySelector('svg'),card=o.querySelector('.im-card'),all={cx:M.w*0.46,cy:M.h*0.5,w:M.w*0.86};
+  var svg=o.querySelector('svg'),card=o.querySelector('.im-card'),all=M.all||{cx:M.w*0.46,cy:M.h*0.5,w:M.w*0.86};
   function view(c){
     var P=svg.parentNode,h=c.w*(P.clientHeight/P.clientWidth||1.2);
     cam=c;svg.setAttribute('viewBox',(c.cx-c.w/2)+' '+(c.cy-h/2)+' '+c.w+' '+h);imFit(svg);
@@ -332,7 +418,7 @@ function imOpen(M){
       if(i==step&&step>0&&!M.noArrow)h+='<path class="im-arrow" stroke-width="6" d="M'+home.x+' '+home.y+' Q'+((home.x+p.x)/2)+' '+((home.y+p.y)/2-70)+' '+p.x+' '+p.y+'"/>';
       h+=pin(p,i==step?'#e6007a':'#6a2bbe',true,i==step);
     }
-    if(s.all)h+=imText(s.x,s.y,s.e+' '+(s.big||'البحيرة الرومانية'),24,'#e6007a',0);
+    if(s.all)h+=imText(s.x,s.y,s.e+' '+(s.big||'البحيرة الرومانية'),(s.big||'').length>18?17:((s.big||'').length>12?20:24),'#e6007a',0);
     draw(h);
     card.innerHTML='<div><b>'+(step+1)+' من '+T.length+' • '+s.e+' '+s.n+'</b><br>'+s.t+'</div><div class="row"><button data-p="1">▶ السابق</button><button class="n" data-nx="1">'+(step<T.length-1?'التالي ◀':'العب «فين المكان؟» 🎯')+'</button></div>';
     fly(s.all?all:M.noArrow?{cx:s.x,cy:s.y,w:560}:{cx:(s.x+home.x)/2,cy:(s.y+home.y)/2,w:Math.max(430,Math.abs(s.x-home.x)*1.7)});
@@ -410,7 +496,7 @@ function partsMenu(){clearGest();save.pd=save.pd||{};
 function doneP(pi){save.pd=save.pd||{};save.pd[pi]=1;store();partsMenu()}
 function getGame(id){for(var i=0;i<L.games.length;i++)if(L.games[i].id==id)return L.games[i]}
 /* ---------- قائمة الألعاب ---------- */
-function gamesMenu(){clearGest();
+function gamesMenu(){clearGest();L.games.forEach(dress);
   app.innerHTML=top('🎮 تدريبات الدرس',L.title,true)+'<div class="pad"><div class="grid">'+L.games.map(function(g,i){return '<button class="gm" data-g="'+g.id+'"><span class="ic">'+g.icon+'</span>اللعبة '+(i+1)+'<br>'+g.title+'<small>'+g.desc+'</small><span class="st">'+stars(save.stars[g.id]||0)+'</span></button>'}).join('')+'</div></div>';
   app.querySelector('[data-back]').onclick=home;
   [].forEach.call(app.querySelectorAll('[data-g]'),function(b){b.onclick=function(){runGame(getGame(b.getAttribute('data-g')),gamesMenu,null)}});
@@ -444,14 +530,14 @@ function shareCard(g,st){
   img.src=AVATAR;
 }
 /* ---------- محرك اللعبة ---------- */
-function runGame(g,exit,again){clearGest();
+function runGame(g,exit,again){clearGest();dress(g);
   var qs=g.type=='memory'?[g]:shuf(g.qs).slice(0,g.max||g.qs.length);
   if(g.keepOrder)qs=g.qs.slice();
   var i=0,right=0,total=qs.length;
   function finish(){
     var pc=right/total,st=pc>=.9?3:pc>=.6?2:1;
     if(g.type=='memory')st=3;
-    if((save.stars[g.id]||0)<st)save.stars[g.id]=st;store();trkPlay(g);
+    if((save.stars[g.id]||0)<st)save.stars[g.id]=st;if(g.arcade){save.turn=save.turn||{};save.turn[g.id]=turnOf(g)+1}store();trkPlay(g);
     app.innerHTML=top(g.icon+' '+g.title,'',false,100)+'<div class="fin"><img class="me" src="'+AVATAR+'"><div class="stars">'+stars(st)+'</div><div class="gift">'+g.gift[0]+'</div><h2>مبروك! كسبت «'+g.gift[1]+'»</h2><p>'+(g.type=='memory'?'خلّصت اللعبة':'جاوبت '+right+' من '+total+' بدون أخطاء')+'</p><p>'+pick(OKS)+'</p></div><div class="pad"><button class="big b1" id="a1">🔁 العب تاني</button><button class="big b3" id="a2">◀ كمّل</button><button class="big" style="background:linear-gradient(135deg,#1877f2,#42a5ff)" id="a3">📣 شارك إنجازك مع أصحابك</button><button class="big" style="background:#e8f1ff;color:#1877f2;box-shadow:none;font-size:18px" id="a4">💬 قول رأيك لمستر شريف</button></div>';
     rain([g.gift[0],'⭐','🎉','🌟','🎈']);window.scrollTo(0,0);
     document.getElementById('a1').onclick=function(){runGame(g,exit,again)};
@@ -466,7 +552,7 @@ function runGame(g,exit,again){clearGest();
     document.getElementById('nx').onclick=advance;
   }
   function feedback(ok,more){
-    if(ok)right++;trkMark(g,qs[i],ok);
+    if(ok)right++;trkMark(g,qs[i],ok);snd(ok?'ok':'no');
     var f=document.getElementById('fb');
     f.innerHTML='<div class="fb '+(ok?'ok':'no')+'"><img class="av" src="'+AVATAR+'"><div class="tx">'+(ok?pick(OKS):pick(NOS))+(more?'<div>'+more+'</div>':'')+'</div></div>';
     document.getElementById('nv').style.display='flex';
@@ -476,7 +562,91 @@ function runGame(g,exit,again){clearGest();
   function next(){
     if(i>=total)return finish();
     var q=qs[i];
-    ({mcq:mcq,tf:tf,order:order,match:match,classify:classify,essay:essay,rose:rose,memory:memory})[g.type](q);
+    ({mcq:mcq,tf:tf,order:order,match:match,classify:classify,essay:essay,rose:rose,memory:memory,hunt:hunt,jump:jump,ball:ball,treasure:treasure,rocket:rocket})[g.type](q);
+  }
+  /* ---------- ألعاب الحركة ---------- */
+  function muteBtn(){var b=document.getElementById('mu');b.onclick=function(){muted=!muted;b.innerHTML=muted?'🔇 الصوت مقفول':'🔊 الصوت شغال'}}
+  function say(cls,txt){document.getElementById('fb').innerHTML='<div class="fb '+cls+'"><img class="av" src="'+AVATAR+'"><div class="tx">'+txt+'</div></div>'}
+  function won(missed){
+    if(!missed){feedback(true,'');return}
+    snd('ok');say('ok','برافو، عرفتها! 👏');document.getElementById('nv').style.display='flex';
+    var my=i;clearTimeout(tm);tm=setTimeout(function(){if(i==my&&document.getElementById('nx'))advance()},1700);
+  }
+  function muteHtml(){return '<button class="mu" id="mu">'+(muted?'🔇 الصوت مقفول':'🔊 الصوت شغال')+'</button>'}
+  /* مشهد فوق + اختيارات تحت؛ الغلط بيتشال والطالب يحاول تاني */
+  function stage(q,scene,onRight,onWrong){
+    var idx=shuf(q.o.map(function(_,k){return k})),missed=false,over=false,busy=false;
+    frame('<div class="q">'+q.q+'</div>'+scene+idx.map(function(k,n){return '<button class="opt" data-l="'+['أ','ب','ج','د','هـ'][n]+'" data-k="'+k+'">'+q.o[k]+'</button>'}).join('')+muteHtml());
+    muteBtn();
+    [].forEach.call(app.querySelectorAll('.opt'),function(b){b.onclick=function(){
+      if(over||busy)return;
+      if(+b.getAttribute('data-k')==q.a){over=true;b.classList.add('ok');var wait=onRight();setTimeout(function(){if(b.parentNode&&document.body.contains(b))won(missed)},wait)}
+      else{busy=true;b.classList.add('no');b.disabled=true;if(!missed){missed=true;trkMark(g,q,false)}
+        var txt=onWrong();setTimeout(function(){snd('no');if(document.body.contains(b))say('no',txt)},450);setTimeout(function(){busy=false},1500)}
+    }});
+  }
+  function el(id){return document.getElementById(id)}
+  function shout(t){var s=el('sh');if(s){s.innerHTML=t;s.className='shout on'}}
+  function hush(){var s=el('sh');if(s)s.className='shout'}
+  function ball(q){
+    var side=Math.random()<.5;
+    stage(q,'<div class="pitch" style="background:'+g.skin.bg+'"><div class="crowd">'+g.skin.crowd+'</div><div class="goal"></div><span class="keep" id="kp">🙆</span><span class="fball" id="bl">⚽</span><span class="kick" id="kc">🏃</span><div class="shout" id="sh"></div></div>',
+      function(){snd('jump');el('bl').className='fball '+(side?'inl':'inr');el('kp').className='keep '+(side?'kr':'kl');setTimeout(function(){shout('جووووول! 🎉')},500);return 800},
+      function(){snd('shot');var a=el('bl'),k=el('kp');a.className='fball '+(side?'outl':'outr');side=!side;setTimeout(function(){shout('برّااااا! 😂')},450);
+        setTimeout(function(){a.className='fball';k.className='keep';hush()},1400);return 'الكورة طلعت برّه! 😂 شوط تاني'});
+  }
+  function treasure(q){
+    function at(n){return (86-n/total*72)+'%'}
+    var spots='',k;for(k=1;k<=total;k++)spots+='<span class="coin" id="c'+k+'" style="left:'+at(k)+'">'+(k<=i?'✨':k==total?g.skin.end:g.skin.c)+'</span>';
+    stage(q,'<div class="desert" style="background:'+g.skin.bg+'"><div class="score">'+g.skin.c+' × <b id="sc">'+i+'</b></div><span class="pyr">'+g.skin.home+'</span>'+spots+'<span class="walk" id="wk" style="left:'+at(i)+'">'+g.skin.w+'</span><div class="shout" id="sh"></div></div>',
+      function(){snd('jump');el('wk').style.left=at(i+1);el('wk').className='walk step';setTimeout(function(){var c=el('c'+(i+1));if(c){c.innerHTML='✨';el('sc').innerHTML=i+1;shout(i+1>=total?'لقيت الكنز! '+g.skin.end:'خدت واحدة! '+g.skin.c)}},800);return 900},
+      function(){var w=el('wk');w.className='walk trip';shout(g.skin.foe+' خد بالك!');setTimeout(function(){w.className='walk';hush()},1400);return g.skin.ft});
+  }
+  function rocket(q){
+    function at(n){return Math.round(8+n/total*120)+'px'}
+    stage(q,'<div class="space" style="background:'+g.skin.bg+'"><span class="moon">'+g.skin.goal+'</span><span class="s1">'+g.skin.deco[0]+'</span><span class="s2">'+g.skin.deco[1]+'</span><span class="s3">'+g.skin.deco[2]+'</span><span class="rk" id="rk" style="bottom:'+at(i)+'">'+g.skin.v+'</span><span class="fire" id="fr" style="bottom:'+at(i)+'">'+g.skin.fire+'</span><div class="shout" id="sh"></div></div>',
+      function(){snd('jump');var r=el('rk'),f=el('fr');f.className='fire on';r.style.bottom=at(i+1);f.style.bottom=at(i+1);setTimeout(function(){shout(i+1>=total?g.skin.win:g.skin.go)},600);return 900},
+      function(){var r=el('rk');r.className='rk trip';shout(g.skin.bad);setTimeout(function(){r.className='rk';hush()},1400);return g.skin.bt});
+  }
+  function hunt(q){
+    var idx=shuf(q.o.map(function(_,k){return k})),missed=false,over=false;
+    frame('<div class="q">'+q.q+'</div><div class="sky" id="sky" style="background:'+g.skin.bg+';height:'+(idx.length*104+10)+'px">'+idx.map(function(k,n){return '<button class="bird" data-k="'+k+'" style="top:'+(n*104+4)+'px"><span>'+g.skin.f+'</span><b>'+q.o[k]+'</b></button>'}).join('')+'</div>'+muteHtml());
+    muteBtn();
+    var sky=document.getElementById('sky'),birds=[].map.call(sky.querySelectorAll('.bird'),function(b,n){return {el:b,x:Math.random(),v:(n%2?-1:1)*(.0045+Math.random()*.003),stop:false}});
+    function place(b){b.el.style.left=Math.round(b.x*Math.max(0,sky.offsetWidth-b.el.offsetWidth))+'px'}
+    birds.forEach(place);
+    var timer=setInterval(function(){
+      if(!document.body.contains(sky)){clearInterval(timer);return}
+      birds.forEach(function(b){if(b.stop)return;b.x+=b.v;if(b.x>1){b.x=1;b.v=-b.v}if(b.x<0){b.x=0;b.v=-b.v}place(b)});
+    },30);
+    birds.forEach(function(b){b.el.onclick=function(){
+      if(over||b.stop)return;snd('shot');
+      var ok=+b.el.getAttribute('data-k')==q.a,pic=b.el.querySelector('span');b.stop=true;
+      if(ok){over=true;birds.forEach(function(x){x.stop=true});pic.innerHTML='💥';b.el.className='bird ok fall';won(missed)}
+      else{if(!missed){missed=true;trkMark(g,q,false)}setTimeout(function(){snd('no')},120);pic.innerHTML='😂';b.el.className='bird no';say('no',g.skin.ft);
+        setTimeout(function(){if(!over){pic.innerHTML=g.skin.f;b.el.className='bird';b.stop=false}},1300)}
+    }});
+  }
+  function jump(q){
+    var idx=shuf(q.o.map(function(_,k){return k})),missed=false,over=false,busy=false,x=0;
+    frame('<div class="q">'+q.q+'</div><div class="road" id="road" style="background:'+g.skin.bg+'"><span class="hur" id="hur">'+g.skin.o+'</span><span class="run" id="run">'+g.skin.r+'</span></div>'+idx.map(function(k,n){return '<button class="opt" data-l="'+['أ','ب','ج','د','هـ'][n]+'" data-k="'+k+'">'+q.o[k]+'</button>'}).join('')+muteHtml());
+    muteBtn();
+    var road=document.getElementById('road'),run=document.getElementById('run'),hur=document.getElementById('hur'),opts=app.querySelectorAll('.opt');
+    var timer=setInterval(function(){
+      if(!document.body.contains(road)){clearInterval(timer);return}
+      if(over||busy)return;
+      var end=road.offsetWidth-120;x+=Math.max(.5,end/500);if(x>end)x=end;hur.style.left=Math.round(x)+'px';
+      if(x>=end)crash(g.skin.hit);
+    },30);
+    function crash(txt){busy=true;if(!missed){missed=true;trkMark(g,q,false)}snd('no');run.className='run trip';say('no',txt);
+      setTimeout(function(){x=0;run.className='run';busy=false},1500)}
+    [].forEach.call(opts,function(b){b.onclick=function(){
+      if(over||busy)return;
+      if(+b.getAttribute('data-k')==q.a){over=true;b.classList.add('ok');snd('jump');run.className='run up';
+        var t=setInterval(function(){x+=14;hur.style.left=Math.round(x)+'px';if(x>road.offsetWidth){clearInterval(t);run.className='run'}},30);
+        won(missed)}
+      else{b.classList.add('no');b.disabled=true;crash('اتكعبلت! 😅 جرّب إجابة تانية')}
+    }});
   }
   /* اختيارات */
   function mcq(q){
