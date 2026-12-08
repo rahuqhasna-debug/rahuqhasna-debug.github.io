@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>متابعة طلاب مستر شريف</title>
+<title>برنامج الطلاب</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#7b2ff7">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f4eefc;color:#2a1650;font-size:17px;line-height:1.7}
@@ -24,6 +28,10 @@ input,select{border:3px solid #d9c2fb;border-radius:14px;padding:8px 12px;flex:1
 .g{background:#d7f9e0;color:#0d7a35}.r{background:#ffe0e5;color:#b3122f}.y{background:#fff3c4;color:#8a5a00}.b{background:#e1eeff;color:#1b57b0}
 .bar{height:10px;background:#eadffa;border-radius:8px;overflow:hidden;margin:6px 0}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a3d,#e6399b,#7b2ff7)}
+tr[data-d]{cursor:pointer}
+tr[data-d] td:first-child{min-width:112px;line-height:1.5}
+#out td,#out th{padding:5px 2px;font-size:14px}
+tr[data-d]:active{background:#f1e6ff}
 table{width:100%;border-collapse:collapse;font-size:15px}
 td,th{border:2px solid #efe3ff;padding:5px;text-align:center}
 th{background:#7b2ff7;color:#fff}
@@ -40,7 +48,7 @@ a.big{text-align:center;text-decoration:none;border-radius:14px;font-weight:700;
 </style>
 </head>
 <body>
-<header>📊 متابعة طلاب مستر شريف</header>
+<header>🎓 برنامج الطلاب</header>
 <main id="m"></main>
 <script>
 (function () {
@@ -111,18 +119,129 @@ function frame() {
   document.getElementById('rf').onclick = load;
   wireTop();
 }
+// اسم المدرس في الكود هو الأساس، وبنربط بالجهاز، ولو لسه ما دخلش بنربط بالاسم
+function merge(recs, codes, ex, par) {
+  var list = group(recs), by = {};
+  list.forEach(function (s) { by[s.d] = s; });
+  function add(d, name) {
+    var s = { d: d, name: name || '', last: 0, sec: 0, ok: 0, no: 0, es: 0, lessons: [] };
+    by[d] = s; list.push(s);
+    return s;
+  }
+  codes.rows.forEach(function (c) {
+    var s = c.d ? by[c.d] : list.filter(function (x) { return !x.code && nz(x.name) === nz(c.n); })[0];
+    if (!s) s = add(c.d || 'c:' + c.n, c.n);
+    s.name = c.n; s.code = c;
+  });
+  ex.results.forEach(function (r) {
+    var e = ex.exams.filter(function (x) { return x.id === r.exam; })[0];
+    if (!e) return;
+    var s = by[r.d] || add(r.d, r.n);
+    (s.tests = s.tests || []).push({ id: e.id, title: e.title, kind: e.kind, at: num(r.at), max: total(e), wait: !r.ok,
+      score: r.marks.reduce(function (n, x) { return n + (x || 0); }, 0) });
+  });
+  par.forEach(function (r) { var s = by[r.d] || add(r.d, r.n); (s.par = s.par || []).push(r); });
+  list.forEach(function (s) { s.now = codes.now; });
+  return list;
+}
+function loadAll(g, done) {
+  var got = {}, left = 4, bad = null;
+  function one(a) {
+    call({ a: a, g: g }, function (j) {
+      if (!j || !j.ok) bad = bad || j || {}; else got[a] = j;
+      if (--left) return;
+      if (bad) return done(null, bad);
+      EX = got.exams;
+      done(merge(got.list.rows, got.codes, got.exams, got.parents.rows));
+    });
+  }
+  ['list', 'codes', 'exams', 'parents'].forEach(one);
+}
+function codeState(s) {
+  var c = s.code;
+  if (!c) return ['y', 'من غير كود'];
+  if (c.off) return ['r', '⛔ مقفول'];
+  if (!c.d) return ['y', '⏳ لسه ما دخلش'];
+  var left = Math.ceil((c.until - s.now) / 86400000);
+  return left > 0 ? ['g', '🔑 فاضل ' + left + ' يوم'] : ['r', '⏰ الشهر خلص'];
+}
+// مجموع درجاته في نوع معيّن (الامتحانات اللي لسه ما اتصححتش ما بتدخلش في النسبة)
+function sumOf(list) {
+  var a = { score: 0, max: 0, wait: 0, n: 0 };
+  list.forEach(function (t) { a.n++; if (t.wait) a.wait++; else { a.score += num(t.score); a.max += num(t.max); } });
+  return a;
+}
+function kindOf(s, k) { return sumOf((s.tests || []).filter(function (t) { return t.kind === k; })); }
+function markPill(a) {
+  if (!a.n) return '—';
+  var p = pct(a.score, a.max);
+  return (a.max ? '<span class="pill ' + (p >= 75 ? 'g' : p >= 50 ? 'y' : 'r') + '">' + a.score + '/' + a.max + '</span>' : '') + (a.wait ? '<span class="pill y">⏳</span>' : '');
+}
+
+/* ---------- درجات الصف تحت بعضها ---------- */
+var gsort = 'ex', gexam = '';
+function gradesHome() {
+  m.innerHTML = top('g') + gradeBar() + '<div id="out"><div class="msg">⏳ بجيب الدرجات…</div></div>';
+  pickGrade(function () { gexam = ''; gradesHome(); });
+  var g = grade;
+  loadAll(g, function (list) {
+    if (g !== grade || !$('out')) return;
+    if (!list) { $('out').innerHTML = '<div class="msg">مفيش اتصال دلوقتي. اتأكد من النت.</div>'; return; }
+    students = list;
+    drawGrades();
+  });
+}
+function drawGrades() {
+  var out = $('out');
+  if (!out) return;
+  var cols = [['tr', 'التدريبات'], ['ex', 'الامتحانات'], ['hw', 'الواجب'], ['pa', 'ولي الأمر']];
+  var exams = EX.exams.slice().sort(function (a, b) { return b.at - a.at; });
+  if (gexam && !exams.some(function (e) { return e.id === gexam; })) gexam = '';
+  function mine(s) { return sumOf((s.tests || []).filter(function (t) { return t.id === gexam; })); }
+  function val(s, k) {
+    var a;
+    if (k === 'tr') return s.ok + s.no ? pct(s.ok, s.ok + s.no) + s.ok / 100000 : -1;
+    a = k === 'one' ? mine(s) : k === 'pa' ? sumOf(s.par || []) : kindOf(s, k === 'ex' ? 'exam' : 'hw');
+    return a.max ? pct(a.score, a.max) + a.score / 100000 : -1;
+  }
+  var key = gexam ? 'one' : gsort;
+  var list = students.slice().sort(function (a, b) { return val(b, key) - val(a, key) || String(a.name).localeCompare(String(b.name), 'ar'); });
+  var head = '<div class="row"><select id="gx"><option value="">📊 كل الدرجات</option>' + exams.map(function (e) { return '<option value="' + esc(e.id) + '">' + (e.kind === 'hw' ? '📚 ' : '📝 ') + esc(e.title) + '</option>'; }).join('') + '</select></div>' +
+    (gexam ? '' : '<div class="small">رتّب من الأعلى حسب:</div><div class="row">' + cols.map(function (c) { return '<button data-gs="' + c[0] + '"' + (gsort === c[0] ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div>');
+  var body;
+  if (!list.length) body = '<div class="msg">لسه مفيش طلاب في الصف ده.</div>';
+  else body = '<div class="card" style="padding:6px;overflow-x:auto"><table><tr><th>الطالب</th>' + (gexam ? '<th>الدرجة</th>' : cols.map(function (c) { return '<th>' + c[1] + '</th>'; }).join('')) + '</tr>' +
+    list.map(function (s, i) {
+      var n = s.ok + s.no, one = gexam ? mine(s) : null;
+      return '<tr data-d="' + esc(s.d) + '"><td>' + (i + 1) + '. <b>' + esc(s.name || 'بدون اسم') + '</b></td>' +
+        (gexam ? '<td>' + (one.n ? markPill(one) : '<span class="small">ما سلّمش</span>') + '</td>' :
+          '<td>' + (n ? pct(s.ok, n) + '%' : '—') + '</td><td>' + markPill(kindOf(s, 'exam')) + '</td><td>' + markPill(kindOf(s, 'hw')) + '</td><td>' + markPill(sumOf(s.par || [])) + '</td>') + '</tr>';
+    }).join('') + '</table></div><div class="small">دوس على اسم الطالب تشوف تفاصيله. ⏳ يعني مقالي مستني تصحيحك.</div>';
+  out.innerHTML = head + body;
+  $('gx').value = gexam;
+  $('gx').onchange = function () { gexam = $('gx').value; drawGrades(); };
+  each('[data-gs]', function (b) { b.onclick = function () { gsort = b.getAttribute('data-gs'); drawGrades(); }; });
+  each('tr[data-d]', function (b) {
+    b.onclick = function () {
+      var d = b.getAttribute('data-d');
+      var s = students.filter(function (x) { return x.d === d; })[0];
+      if (s) detail(s, function () { m.innerHTML = top('g') + gradeBar() + '<div id="out"></div>'; pickGrade(function () { gexam = ''; gradesHome(); }); drawGrades(); });
+    };
+  });
+}
+
 function load() {
   frame();
   var out = document.getElementById('out'), g = grade;
   out.innerHTML = '<div class="msg">⏳ بجيب بيانات الطلاب…</div>';
-  call({ a: 'list', g: g }, function (j) {
+  loadAll(g, function (list, bad) {
     if (g !== grade) return;
     out = document.getElementById('out');
-    if (!j || !j.ok) {
-      if (out) out.innerHTML = '<div class="msg">' + (j && j.e === 'key' ? 'اللينك ده مش صحيح. افتح لينك المدرس الأصلي.' : 'مفيش اتصال دلوقتي. اتأكد من النت ودوس «تحديث».') + '</div>';
+    if (!list) {
+      if (out) out.innerHTML = '<div class="msg">' + (bad && bad.e === 'key' ? 'اللينك ده مش صحيح. افتح لينك المدرس الأصلي.' : 'مفيش اتصال دلوقتي. اتأكد من النت ودوس «تحديث».') + '</div>';
       return;
     }
-    students = group(j.rows);
+    students = list;
     draw();
   });
 }
@@ -136,12 +255,13 @@ function draw() {
     if (sort === 'last') return b.last - a.last;
     return String(a.name).localeCompare(String(b.name), 'ar');
   });
-  if (!list.length) { out.innerHTML = '<div class="msg">لسه مفيش طلاب ذاكروا في الصف ده.</div>'; return; }
+  if (!list.length) { out.innerHTML = '<div class="msg">لسه مفيش طلاب في الصف ده. اعمل لهم أكواد من «🔑 الأكواد».</div>'; return; }
   out.innerHTML = '<div class="small">عدد الطلاب: ' + list.length + ' — دوس على الطالب تشوف التفاصيل</div>' + list.map(function (s, i) {
-    var n = s.ok + s.no, lv = level(s);
+    var n = s.ok + s.no, lv = level(s), cs = codeState(s);
     return '<button class="card st" data-d="' + esc(s.d) + '"><b class="n">' + (i + 1) + '. ' + esc(s.name || 'بدون اسم (' + s.d + ')') + '</b> <span class="pill ' + lv[0] + '">' + lv[1] + (n ? ' ' + pct(s.ok, n) + '%' : '') + '</span><br>' +
       '<span class="pill">📖 ' + s.lessons.length + ' درس</span><span class="pill">⏱️ ' + mins(s.sec) + '</span><span class="pill g">✔ ' + s.ok + ' صح</span><span class="pill r">✖ ' + s.no + ' غلط</span>' + (s.es ? '<span class="pill b">✍️ ' + s.es + ' مقالي</span>' : '') +
-      '<div class="small">آخر مذاكرة: ' + when(s.last) + '</div></button>';
+      '<span class="pill ' + cs[0] + '">' + cs[1] + '</span>' + (s.tests ? '<span class="pill b">📝 سلّم ' + s.tests.length + '</span>' : '') +
+      '<div class="small">آخر مذاكرة: ' + (s.last ? when(s.last) : 'لسه ما ذاكرش') + '</div></button>';
   }).join('');
   [].forEach.call(out.querySelectorAll('[data-d]'), function (b) {
     b.onclick = function () {
@@ -151,11 +271,19 @@ function draw() {
     };
   });
 }
-function detail(s) {
+function detail(s, back) {
   var lessons = s.lessons.slice().sort(function (a, b) { return num(b.at) - num(a.at); });
   var lv = level(s), n = s.ok + s.no;
-  m.innerHTML = '<button id="bk">➡ رجوع لكل الطلاب</button><div class="card"><h3>' + esc(s.name || 'بدون اسم') + '</h3>' +
-    '<span class="pill ' + lv[0] + '">' + lv[1] + (n ? ' ' + pct(s.ok, n) + '%' : '') + '</span><span class="pill">⏱️ ' + mins(s.sec) + '</span><span class="pill g">✔ ' + s.ok + '</span><span class="pill r">✖ ' + s.no + '</span><div class="small">كود الجهاز: ' + esc(s.d) + '</div></div>' +
+  m.innerHTML = '<button id="bk">➡ رجوع</button><div class="card"><h3>' + esc(s.name || 'بدون اسم') + '</h3>' +
+    '<span class="pill ' + lv[0] + '">' + lv[1] + (n ? ' ' + pct(s.ok, n) + '%' : '') + '</span><span class="pill">⏱️ ' + mins(s.sec) + '</span><span class="pill g">✔ ' + s.ok + '</span><span class="pill r">✖ ' + s.no + '</span><span class="pill ' + codeState(s)[0] + '">' + codeState(s)[1] + '</span>' +
+    '<div class="small">فتح ' + s.lessons.length + ' درس — آخر مذاكرة: ' + (s.last ? when(s.last) : 'لسه ما ذاكرش') + (s.d.indexOf('c:') ? ' — رقم جهازه: ' + esc(s.d) : '') + '</div>' +
+    (s.code ? '<a href="' + esc(waCode(s.code.n, s.code.c)) + '" target="_blank" rel="noopener"><button>📲 ابعت له كوده</button></a>' : '') + '</div>' +
+    ((s.tests || []).length ? '<div class="card"><h3>📝 درجات الامتحانات والواجب</h3>' + s.tests.slice().sort(function (a, b) { return b.at - a.at; }).map(function (t) {
+      return '<div class="w">' + (t.kind === 'hw' ? '📚 ' : '📝 ') + esc(t.title) + ' — ' + (t.wait ? '<span class="pill y">⏳ مستني تصحيحك</span>' : markPill(sumOf([t]))) + ' <span class="small">' + when(t.at) + '</span></div>';
+    }).join('') + '</div>' : '') +
+    ((s.par || []).length ? '<div class="card"><h3>👨‍👩‍👦 امتحانات ولي الأمر</h3>' + s.par.map(function (r) {
+      return '<div class="w">' + esc(r.title) + ' — ' + markPill(sumOf([r])) + ' <span class="small">' + when(num(r.at)) + '</span></div>';
+    }).join('') + '</div>' : '') +
     lessons.map(function (r) {
       var read = pct(num(r.read && r.read[0]), num(r.read && r.read[1]));
       var games = r.games || [], done = games.filter(function (g) { return g[1] || g[2] || g[4]; }).length;
@@ -169,16 +297,20 @@ function detail(s) {
         ((r.wrong || []).length ? '<details><summary>الأسئلة اللي غلط فيها (' + r.wrong.length + ')</summary>' + r.wrong.map(function (w) {
           return '<div class="w"><span class="small">' + esc(w[0]) + '</span><br>' + esc(w[1]) + (w[2] ? '<br><span class="pill g">الصح: ' + esc(w[2]) + '</span>' : '') + '</div>';
         }).join('') + '</details>' : '') + '</div>';
-    }).join('') + '<button id="del" class="r">🗑️ مسح بيانات الطالب ده</button>';
+    }).join('') + (s.d.indexOf('c:') ? '<button id="del" class="r">🗑️ مسح مذاكرته ودرجاته</button>' : '');
   window.scrollTo(0, 0);
-  document.getElementById('bk').onclick = function () { frame(); draw(); };
-  document.getElementById('del').onclick = function () {
-    if (!confirm('تمسح كل بيانات ' + (s.name || s.d) + '؟ مش هترجع تاني.')) return;
+  document.getElementById('bk').onclick = back || function () { frame(); draw(); };
+  if ($('del')) $('del').onclick = function () {
+    if (!confirm('تمسح مذاكرة ودرجات ' + (s.name || s.d) + '؟ مش هترجع تاني.')) return;
     call({ a: 'del', g: grade, d: s.d }, function (j) { if (j && j.ok) load(); else alert('ما اتمسحش. اتأكد من النت.'); });
   };
 }
-function top(on) { return '<div class="row"><button class="tabb' + (on === 's' ? ' on' : '') + '" id="ts">👨‍🎓 الطلاب</button><button class="tabb' + (on === 'x' ? ' on' : '') + '" id="tx">📝 الامتحانات والواجب</button><button class="tabb' + (on === 'n' ? ' on' : '') + '" id="tn">📣 الحصة الجاية</button><button class="tabb' + (on === 'p' ? ' on' : '') + '" id="tp">👨‍👩‍👦 أولياء الأمور</button><button class="tabb' + (on === 'c' ? ' on' : '') + '" id="tc">🔑 الأكواد</button><button class="tabb' + (on === 't' ? ' on' : '') + '" id="tt">💰 طلابي</button></div>'; }
-function wireTop() { document.getElementById('ts').onclick = load; document.getElementById('tx').onclick = examsHome; document.getElementById('tn').onclick = newsHome; document.getElementById('tp').onclick = parentsHome; document.getElementById('tc').onclick = codesHome; document.getElementById('tt').onclick = tlabyHome; }
+var TABS = [['s', '👨‍🎓 الطلاب', 'load'], ['g', '📊 درجات الصف', 'gradesHome'], ['c', '🔑 الأكواد', 'codesHome'], ['x', '📝 الامتحانات والواجب', 'examsHome'], ['n', '📣 الحصة الجاية', 'newsHome'], ['p', '👨‍👩‍👦 أولياء الأمور', 'parentsHome'], ['t', '💰 طلابي', 'tlabyHome']];
+function top(on) { return '<div class="row">' + TABS.map(function (t) { return '<button class="tabb' + (on === t[0] ? ' on' : '') + '" id="tab-' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
+function wireTop() {
+  var go = { load: load, gradesHome: gradesHome, codesHome: codesHome, examsHome: examsHome, newsHome: newsHome, parentsHome: parentsHome, tlabyHome: tlabyHome };
+  TABS.forEach(function (t) { document.getElementById('tab-' + t[0]).onclick = go[t[2]]; });
+}
 /* ---------- الامتحانات والواجب ---------- */
 var BANK = {}, EX = { exams: [], results: [] }, draft = null;
 var KIND = { exam: '📝 امتحان', hw: '📚 واجب' };
@@ -527,6 +659,8 @@ function parentsHome() {
   call({ a: 'parents', g: g }, function (j) { if (!j || !j.ok) return fail(); got = j.rows; ready(); });
   call({ a: 'list', g: g }, function (j) { if (!j || !j.ok) return fail(); all = group(j.rows); ready(); });
 }
+// حارس خاص بالصفحة: النت الأول، عشان التحديث يوصل على طول
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 if (!KEY) m.innerHTML = '<div class="msg">🔒 الصفحة دي للمدرس بس. افتحها من لينك المدرس.</div>';
 else load();
 })();
