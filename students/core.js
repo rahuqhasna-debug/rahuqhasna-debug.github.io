@@ -158,7 +158,7 @@ const sessionOn = (gid, date) => S.sessions.find(x => x.gid === gid && x.date ==
 function ensureSession(gid, date) { let x = sessionOn(gid, date); if (!x) { x = { id: uid(), gid, date, marks: {}, scores: {}, late: {}, max: 0, lesson: '', hw: '' }; S.sessions.push(x); } x.late = x.late || {}; return x; }
 function dropEmptySessions() { S.sessions = S.sessions.filter(x => Object.keys(x.marks).length || x.lesson || x.hw || (x.qz && Object.keys(x.qz.s || {}).length)); }
 // درجة أسئلة الشاشة (من «ارفع الشيت») للطالب في الحصة دي
-const qzOf = (x, sid) => x && x.qz && x.qz.s && has(x.qz.s[sid]) ? { v: +x.qz.s[sid], max: +x.qz.max || 0, t: x.qz.t || 'أسئلة الحصة' } : null;
+const qzOf = (x, sid) => x && x.qz && x.qz.s && has(x.qz.s[sid]) ? { v: +x.qz.s[sid], max: +((x.qz.m || {})[sid] || x.qz.max) || 0, t: (x.qz.tt || {})[sid] || x.qz.t || 'أسئلة الحصة' } : null;
 // مسح الطالب بكل حاجة تخصه: حضوره ودرجاته وفلوسه وتحصيلاته والرسايل اللي اتعلّمت إنها اتبعتت وربطه بإخواته
 function removeStudent(s) {
   if (!s) return; const id = s.id;
@@ -305,6 +305,7 @@ function examText(sid, x) {
 }
 // درجة أسئلة الشاشة (اللي اترفعت من الشيت)
 function quizText(sid, x) {
+  if ((x.qz.txt || {})[sid]) return x.qz.txt[sid];
   const st = stu(sid), q = qzOf(x, sid), a = Object.values(x.qz.s).filter(has).map(Number).sort((p, r) => r - p), r = a.indexOf(q.v) + 1;
   return ['السلام عليكم ورحمة الله وبركاته', '🎯 ' + q.t + ' — ' + S.settings.subject + ' يوم ' + fmtSheet(x.date) + (x.lesson ? ' (' + x.lesson + ')' : ''), 'الطالب/ة: ' + st.name,
     '📝 الدرجة: ' + q.v + ' من ' + q.max + (r && r <= 10 && a.length > 1 ? ' — الترتيب: ' + r + ' من ' + a.length + ' في المجموعة 🏅' : ''), praiseLine(q.max ? q.v / q.max : 0), LINE, S.settings.sign].join('\n');
