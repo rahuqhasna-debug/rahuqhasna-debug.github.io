@@ -42,7 +42,7 @@
     '<main>' +
       '<section id="secL">' +
         '<div id="nameCard" class="card hide"><b>✍️ اكتب اسمك الثلاثي</b><p>عشان مستر شريف يعرف مذاكرتك ودرجاتك.</p><input id="nm" maxlength="60" placeholder="اسمك الثلاثي" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid #ccc;margin-bottom:8px"><button id="nmBtn" class="btn">حفظ</button></div>' +
-        '<div id="install" class="card hide"><b>📲 ثبّت التطبيق على موبايلك</b><p id="installTxt"></p><button id="installBtn" class="btn hide">تثبيت</button></div>' +
+        '<div id="install" class="card hide"><b>📲 ثبّت التطبيق على جهازك</b><p id="installTxt"></p><button id="installBtn" class="btn hide">تثبيت</button></div>' +
         '<div id="news"></div>' +
         '<div id="exams"></div>' +
         '<button id="parentBtn" class="exbtn par"><b>👨‍👩‍👦 ولي الأمر: امتحن ابنك</b><span>اختار الدروس، وشوف نتيجته بنفسك</span></button>' +
@@ -378,57 +378,95 @@
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
   var deferred = null;
   var UA = navigator.userAgent;
-  var ios = /iphone|ipad|ipod/i.test(UA);
+  // الآيباد الجديد بيقول عن نفسه إنه ماك، فبنعرفه من اللمس
+  var ios = /iphone|ipad|ipod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  var android = /android/i.test(UA);
   // متصفح جوه فيسبوك أو ماسنجر وأمثالهم: مينفعش يثبّت منه
   var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|; wv\)/i.test(UA);
+  var born = Date.now();
   function install(then) {
     if (!deferred) return false;
     deferred.prompt();
-    if (then && deferred.userChoice) deferred.userChoice.then(function (c) { if (c && c.outcome === 'accepted') then(); });
+    if (deferred.userChoice) deferred.userChoice.then(function (c) {
+      if (c && c.outcome === 'accepted') { if (then) then(); } else showHow();
+    });
     deferred = null;
-    $('installBtn').classList.add('hide');
     return true;
   }
   function steps(a) { return '<ol>' + a.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>'; }
+  function openChrome() {
+    return '<a class="gbtn" href="intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end">🌐 افتح في جوجل كروم</a>';
+  }
+  // الطريقة التانية، على حسب الجهاز
+  function how() {
+    var last = 'افتح التطبيق من <b>الأيقونة</b> واكتب الكود هناك';
+    if (inApp) return '<p class="gwarn">إنت فاتح اللينك من جوه تطبيق تاني، ومن هنا مينفعش يتثبّت.</p>' +
+      (ios ? steps(['دوس على <b>⋯</b> فوق أو تحت', 'اختار <b>«فتح في Safari»</b>', 'ودوس هناك على «ثبّت التطبيق»'])
+        : (android ? openChrome() : '') + steps(['دوس على <b>⋮</b> أو <b>⋯</b> فوق', 'اختار <b>«فتح في المتصفح»</b>', 'ودوس هناك على «ثبّت التطبيق»']));
+    if (ios) return '<p>الآيفون والآيباد بيتثبّتوا بالطريقة دي:</p>' +
+      steps(['افتح اللينك من <b>Safari</b>', 'دوس على زرار المشاركة <b>⬆️</b>', 'اختار <b>«إضافة إلى الشاشة الرئيسية»</b>', 'دوس <b>«إضافة»</b>', last]);
+    var p = '<p>لو الزرار ما ثبّتش، اعمل كده:</p>';
+    if (/SamsungBrowser/i.test(UA)) return p + steps(['دوس على <b>≡</b> تحت', 'اختار <b>«إضافة الصفحة إلى»</b> وبعدها <b>«الشاشة الرئيسية»</b>', last]);
+    if (/Firefox/i.test(UA)) return p + (android
+      ? steps(['دوس على <b>⋮</b>', 'اختار <b>«تثبيت»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>', last])
+      : steps(['افتح اللينك من <b>Chrome</b> أو <b>Edge</b>', 'ودوس هناك على «ثبّت التطبيق»']));
+    if (android) return p + steps(['دوس على الـ٣ نقط <b>⋮</b> فوق', 'اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>', 'دوس <b>«تثبيت»</b>', last]);
+    if (/Edg\//.test(UA)) return p + steps(['دوس على <b>⋯</b> فوق', 'اختار <b>«التطبيقات»</b> وبعدها <b>«تثبيت هذا الموقع كتطبيق»</b>', last]);
+    if (/Macintosh/.test(UA) && !/Chrome/.test(UA)) return p + steps(['من قائمة <b>«ملف»</b> فوق', 'اختار <b>«إضافة إلى Dock»</b>', last]);
+    return p + steps(['دوس على علامة التثبيت في <b>آخر شريط العنوان</b> فوق', 'أو دوس <b>⋮</b> وابحث عن <b>«تثبيت»</b>', last]);
+  }
+  function showHow() {
+    var h = $('gateHow');
+    if (!h) return;
+    h.innerHTML = how();
+    h.className = 'gflash';
+    if (h.scrollIntoView) h.scrollIntoView();
+  }
+  function tryInstall() {
+    if (install(installed)) return;
+    // المتصفح ممكن يتأخر كام ثانية لحد ما يجهّز التثبيت
+    if (!ios && !inApp && !/Firefox/i.test(UA) && Date.now() - born < 6000) {
+      var h = $('gateHow');
+      h.className = 'gflash';
+      h.innerHTML = '<p>⏳ ثواني، بجهّز التثبيت…</p>';
+      setTimeout(function () {
+        if (deferred) h.innerHTML = '<p><b>✅ جاهز، دوس «ثبّت التطبيق» تاني.</b></p>';
+        else showHow();
+      }, 6000 - (Date.now() - born));
+      return;
+    }
+    showHow();
+  }
   function installed() {
     var g = $('gate');
     if (!g) return;
-    g.innerHTML = '<div class="gbox"><div class="gok">✅</div><h2>التطبيق اتثبّت</h2><p>اقفل الصفحة دي، ودوّر على الأيقونة دي في تليفونك وافتح منها:</p><img src="app-192.png" alt=""><p><b>' + info[0] + '</b></p></div>';
+    g.innerHTML = '<div class="gbox"><div class="gok">✅</div><h2>التطبيق اتثبّت</h2><p>اقفل الصفحة دي، ودوّر على الأيقونة دي في جهازك وافتح منها:</p><img src="app-192.png" alt=""><p><b>' + info[0] + '</b></p></div>';
   }
   function showGate() {
+    if ($('gate')) return;
     var g = el('div');
     g.id = 'gate';
-    var body;
-    if (inApp) {
-      body = '<p class="gwarn">إنت فاتح اللينك من جوه تطبيق تاني، ومن هنا مينفعش يتثبّت.</p>' +
-        (ios ? steps(['دوس على <b>⋯</b> فوق أو تحت', 'اختار <b>«فتح في Safari»</b>'])
-          : '<a class="gbtn" href="intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end">🌐 افتح في جوجل كروم</a>' +
-            steps(['لو الزرار ما فتحش: دوس على <b>⋮</b> فوق', 'اختار <b>«فتح في Chrome»</b>']));
-    } else if (ios) {
-      body = steps(['افتح اللينك من <b>Safari</b>', 'دوس على زرار المشاركة <b>⬆️</b> تحت', 'اختار <b>«إضافة إلى الشاشة الرئيسية»</b>', 'دوس <b>«إضافة»</b>', 'افتح التطبيق من <b>الأيقونة</b> واكتب الكود هناك']);
-    } else {
-      body = '<button class="gbtn" id="gateBtn">📲 ثبّت التطبيق</button><div id="gateHow"><p>لو الزرار ما ثبّتش، اعمل كده:</p>' +
-        steps(['دوس على الـ٣ نقط <b>⋮</b> فوق في جوجل كروم', 'اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>', 'دوس <b>«تثبيت»</b>', 'افتح التطبيق من <b>الأيقونة</b> اللي على تليفونك']) + '</div>';
-    }
-    g.innerHTML = '<div class="gbox"><img src="app-512.png" alt=""><h2>ثبّت التطبيق على تليفونك</h2><p><b>' + info[0] + '</b></p>' + body +
+    g.innerHTML = '<div class="gbox"><img src="app-512.png" alt=""><h2>ثبّت التطبيق على جهازك</h2><p><b>' + info[0] + '</b></p>' +
+      '<button class="gbtn" id="gateBtn">📲 ثبّت التطبيق</button><div id="gateHow"></div>' +
       '<button class="gskip" id="gateSkip">التطبيق متثبّت عندي أو مش عايز أثبّت ← كمّل</button></div>';
     document.body.appendChild(g);
     $('gateSkip').onclick = function () { g.parentNode.removeChild(g); };
-    if ($('gateBtn')) $('gateBtn').onclick = function () {
-      if (!install(installed)) { $('gateHow').className = 'gflash'; $('gateHow').scrollIntoView(); }
-    };
+    $('gateBtn').onclick = tryInstall;
   }
   if (!standalone) {
-    $('installTxt').textContent = ios
-      ? 'افتح الصفحة من Safari، دوس زرار المشاركة ⬆ واختار «إضافة إلى الشاشة الرئيسية».'
-      : 'دوس على الـ٣ نقط ⋮ فوق في جوجل كروم واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+    $('installTxt').textContent = 'دوس على الزرار، ولو ما ثبّتش هيظهر لك طريقة تانية.';
+    $('installBtn').textContent = '📲 ثبّت التطبيق';
+    $('installBtn').classList.remove('hide');
     $('install').classList.remove('hide');
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferred = e;
-      $('installBtn').classList.remove('hide');
     });
-    $('installBtn').onclick = function () { install(); };
+    $('installBtn').onclick = function () {
+      if (install(installed)) return;
+      showGate();
+      tryInstall();
+    };
     window.addEventListener('appinstalled', function () { $('install').classList.add('hide'); installed(); });
   }
 
