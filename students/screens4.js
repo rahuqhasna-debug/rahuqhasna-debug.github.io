@@ -147,7 +147,7 @@ function parseMsgFile(text) {
   let rows; try { rows = JSON.parse(m[1]); } catch (e) { return null; }
   const t = ((String(text).match(/<h1>[^<]*?—\s*([^<]*)<\/h1>/) || [])[1] || 'أسئلة الحصة').trim();
   return rows.filter(r => r && typeof r.n === 'string' && isFinite(+r.r) && +r.a > 0)
-    .map(r => ({ name: r.n.replace(/\s+/g, ' ').trim(), phone: normPhone(String(r.p || '')), v: +r.r, a: +r.a, text: typeof r.t === 'string' ? r.t : '', t }));
+    .map(r => ({ name: r.n.replace(/\s+/g, ' ').trim(), phone: normPhone(String(r.p || '')), v: +r.r, a: +r.a, text: typeof r.t === 'string' ? r.t : '', t, d: /^\d{4}-\d\d-\d\d$/.test(r.d) ? r.d : '' }));
 }
 // الرقم والاسم مع بعض. ولو الاسم زي واحد عندك بس رقمه مختلف، بنسيبه للمستر يختاره (عشان درجة ما تروحش لأهل طالب تاني)
 function matchMsg(i) {
@@ -181,7 +181,7 @@ function msgReview(items, badFiles) {
     <p class="${no.length ? 'bad' : 'ok'} b9" style="margin-top:0">${no.length ? `✅ عرفت ${ar(ok.length)} · ⚠️ ${ar(no.length)} مش عارفهم — اختارهم تحت أو سيبهم` : `✅ عرفت كل الطلاب (${ar(ok.length)})`}</p>
     ${badFiles ? `<p class="bad">⚠️ ${ar(badFiles)} ملف ما اتقراش</p>` : ''}
     ${odd.length ? `<p class="bad">⚠️ راجع: ${odd.map(i => esc(i.name) + ' (' + ar(i.v) + ' من ' + ar(i.a) + ')').join('، ')}</p>` : ''}
-    <label class="f">يوم الحصة</label><input id="mfD" type="date" value="${today()}">
+    <label class="f">يوم الحصة</label><input id="mfD" type="date" value="${today()}">${items.some(i => i.d) ? '<p class="ok" style="margin:6px 0 0">📅 الملفات اللي فيها تاريخ هتتحفظ بتاريخها لوحدها</p>' : ''}
     <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="mfP" type="checkbox" style="width:22px;height:22px"> سجّلهم كمان «حضور» في اليوم ده</label>
     <div class="qzl">${no.map((i, n) => `<div class="row nf" style="flex-wrap:wrap"><div class="t" style="flex-basis:100%"><b>${esc(i.name)}</b><small>${ar(i.v)} من ${ar(i.a)} · مين ده؟</small></div><select data-mq="${n}" style="width:100%"><option value="">— سيبه —</option>${all.map(opt).join('')}</select></div>`).join('')}
       ${ok.map(i => { const s = stu(i.sid); return `<div class="row"><div class="t"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')}${norm(s.name) !== norm(i.name) ? ' · في الملف: ' + esc(i.name) : ''}</small></div><span class="chip">${ar(i.v)} من ${ar(i.a)}</span></div>`; }).join('')}</div>
@@ -201,7 +201,7 @@ function saveMsgItems(L, date, mark) {
   const pc = presentCode(), seen = {}, per = {};
   L.forEach(i => { const s = stu(i.sid); if (!s) return; if (!seen[i.sid] || i.a > seen[i.sid].a) seen[i.sid] = i; });
   Object.values(seen).forEach(i => {
-    const s = stu(i.sid), x = ensureSession(s.gid, date);
+    const s = stu(i.sid), x = ensureSession(s.gid, i.d || date);
     if (!x.qz) x.qz = { max: i.a, t: i.t, s: {} };
     x.qz.m = x.qz.m || {}; x.qz.txt = x.qz.txt || {}; x.qz.tt = x.qz.tt || {};
     x.qz.s[s.id] = i.v; x.qz.m[s.id] = i.a; x.qz.tt[s.id] = i.t; if (i.text) x.qz.txt[s.id] = i.text;
