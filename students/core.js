@@ -262,13 +262,25 @@ function monthState(st, mk) {
 }
 
 /* ---------- رسايل أولياء الأمور ---------- */
+// الطالب له حاجة في الحصة دي: رمز أو درجة
+const attended = (x, sid) => !!(x.marks[sid] || qzOf(x, sid));
+function sesLine(x, sid) {
+  const k = CODE(x.marks[sid]), P = [];
+  if (x.marks[sid]) { let m = k ? k.msg : 'غير محدد'; if (k && k.att === 'x' && x.max && has(x.scores[sid])) m += ' — الدرجة: ' + x.scores[sid] + ' من ' + x.max; P.push(m); }
+  const q = qzOf(x, sid);
+  if (q) { const g = ((((x.qz.txt || {})[sid]) || '').match(/التقدير: (.+)/) || [])[1]; P.push('🎯 ' + q.t + ': ' + q.v + ' من ' + q.max + (g ? ' — التقدير: ' + g : '')); }
+  return '• ' + fmtSheet(x.date) + (x.lesson ? ' — ' + x.lesson : '') + ': ' + P.join(' — ') + (x.late && x.late[sid] ? ' (حضر متأخر ⏰)' : '');
+}
+// رسالة بالحصص اللي المستر علّم عليها بس
+function sessionsText(sid, dates) {
+  const st = stu(sid), ss = S.sessions.filter(x => dates.includes(x.date) && attended(x, sid)).sort(byDate);
+  return ['السلام عليكم ورحمة الله وبركاته', 'متابعة الطالب/ة: ' + st.name + ' — ' + S.settings.subject, LINE, ...ss.map(x => sesLine(x, sid)), LINE, S.settings.sign].join('\n');
+}
 function reportText(sid, mk) {
   const st = stu(sid), L = ['السلام عليكم ورحمة الله وبركاته', 'تقرير متابعة الطالب/ة: ' + st.name, LINE, 'تفاصيل الحصص:'];
-  const ss = S.sessions.filter(x => x.marks[sid] && x.date.startsWith(mk)).sort(byDate);
+  const ss = S.sessions.filter(x => attended(x, sid) && x.date.startsWith(mk)).sort(byDate);
   if (!ss.length) L.push('• لم تُسجّل حصص لهذا الشهر بعد');
-  ss.forEach(x => { const k = CODE(x.marks[sid]); let m = k ? k.msg : 'غير محدد'; if (k && k.att === 'x' && x.max && has(x.scores[sid])) m += ' — الدرجة: ' + x.scores[sid] + ' من ' + x.max;
-    const q = qzOf(x, sid); if (q) m += ' — 🎯 ' + q.t + ': ' + q.v + ' من ' + q.max;
-    if (x.late && x.late[sid]) m += ' (حضر متأخر ⏰)'; L.push('• ' + fmtSheet(x.date) + (x.lesson ? ' — ' + x.lesson : '') + ': ' + m); });
+  ss.forEach(x => L.push(sesLine(x, sid)));
   const t = stats(sid, mk);
   if (t.n) { // الخلاصة + المستوى اتحسّن ولا لأ
     const b = stats(sid, addMonth(mk, -1)), d = t.lvl != null && b.lvl != null ? t.lvl - b.lvl : null;
