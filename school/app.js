@@ -67,6 +67,7 @@
       '<a id="waBtn" class="btn wa" target="_blank" rel="noopener">📲 اطلب الكود من مستر شريف</a>' +
       '<div class="lbl">الكود (انسخه من الرسالة والصقه هنا)</div>' +
       '<input id="code" dir="ltr" maxlength="20" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الكود">' +
+      '<button type="button" id="pasteBtn" class="btn">📋 الصق الكود</button>' +
       '<button id="actBtn" class="btn">🔓 فتح التطبيق</button>' +
       '<div id="lockMsg" class="status"></div>' +
     '</div></div>';
@@ -534,6 +535,28 @@
     setName(j.n);
   }
   $('sname').oninput = setWa;
+  // بيطلّع الكود من أي كلام ملصوق، حتى لو الطالب نسخ الرسالة كلها
+  function findCode(text) {
+    var w = String(text || '').split(/\s+/);
+    for (var i = 0; i < w.length; i++) {
+      var c = w[i].replace(/[\u200e\u200f\u2066-\u2069]/g, '');
+      if (/^[A-Za-z2-9#$%&*?!]{10}$/.test(c) && /[A-Z]/.test(c) && /[a-z]/.test(c) && /[2-9]/.test(c) && /[#$%&*?!]/.test(c)) return c;
+    }
+    return '';
+  }
+  $('code').addEventListener('paste', function (e) {
+    var c = findCode(e.clipboardData && e.clipboardData.getData('text'));
+    if (c) { e.preventDefault(); $('code').value = c; lockMsg(''); }
+  });
+  $('pasteBtn').onclick = function () {
+    var no = function () { lockMsg('دوس ضغطة طويلة على الخانة واختار «لصق».'); $('code').focus(); };
+    if (!navigator.clipboard || !navigator.clipboard.readText) { no(); return; }
+    navigator.clipboard.readText().then(function (text) {
+      var c = findCode(text);
+      if (c) { $('code').value = c; lockMsg('✅ اتلصق. دوس على الزرار اللي تحت.'); }
+      else lockMsg('مفيش كود منسوخ. انسخه من رسالة مستر شريف الأول.');
+    }, no);
+  };
   $('actBtn').onclick = function () {
     var c = $('code').value.replace(/\s/g, '');
     if (c.length < 8) { lockMsg('اكتب الكود كله زي ما مستر شريف بعته.'); return; }
