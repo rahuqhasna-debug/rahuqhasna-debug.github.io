@@ -179,7 +179,7 @@ SCREENS.home = () => {
   if (gone.length) alerts.push(['red', '📵', `${nOf(gone.length, 'طالب', 'طلاب')} غابوا آخر حصتين ورا بعض`, 'شوفهم', 'data-act="absSheet"']);
   if (pdate(t).getDate() >= 25) {
     const rep = S.students.filter(s => s.phone && S.sessions.some(x => x.marks[s.id] && x.date.startsWith(mk))), sent = rep.filter(s => S.sent['r' + mk + ':' + s.id]).length;
-    if (rep.length && sent < rep.length) alerts.push(['vio', '📨', `آخر الشهر قرّب: ابعت تقرير ${monthName(mk)} للأهالي · اتبعت ${ar(sent)} من ${ar(rep.length)}`, 'ابدأ', 'data-go="msgs"']);
+    if (rep.length && sent < rep.length) alerts.push(['vio', '📨', `آخر الشهر قرّب: ابعت تقرير ${monthName(mk)} للأهالي · اتبعت ${ar(sent)} من ${ar(rep.length)}`, 'ابدأ', 'data-go="msgs" data-ds="all"']);
   }
   let next = '';
   if (!tg.length) for (let i = 1; i <= 7; i++) { const d = addDays(t, i), gs = S.groups.filter(g => isGroupDay(g, d)); if (gs.length) { next = `<div class="card nextc up"><span>😴</span><div><b>النهارده مفيش حصص</b><small>الجاية ${i === 1 ? 'بكرة' : 'يوم ' + DAYS[dow(d)]}: ${gs.map(g => esc(g.name) + (g.time ? ' ' + fmtTime(g.time) : '')).join('، ')}</small></div></div>`; break; } }
