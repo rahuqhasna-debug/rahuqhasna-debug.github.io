@@ -309,3 +309,9 @@ label.f{display:block;margin:12px 0 6px;font-weight:700;font-size:14px;color:var
 
 /* دايرة الحرفين بتفتح صفحة الطالب */
 .av.lnk{cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(124,58,237,.35);transition:transform .12s}.av.lnk:active{transform:scale(.9)}
+/* اسم الطالب في سطر لوحده، وكل الزراير تحته */
+.row:has(>.cb),.row:has(>a.ib){flex-wrap:wrap}
+.row:has(>.cb)::after,.row:has(>a.ib)::after{content:"";order:1;flex:0 0 100%;margin-top:-12px}
+:is(.row:has(>.cb),.row:has(>a.ib))>:is(.cb,.ib,.score,.pay,.code,.chip,.ftype,b,div:not(.t):not(.av)){order:2}
+:is(.row:has(>.cb),.row:has(>a.ib))>.t b{white-space:normal;line-height:1.5}
+.row .cb.mini.v{flex-direction:row;gap:6px}.row .cb.mini.v .ib{width:38px;height:34px;border-radius:10px}.row .cb.mini.v .ib svg{width:17px;height:17px}
