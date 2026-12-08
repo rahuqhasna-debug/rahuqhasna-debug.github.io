@@ -1,10 +1,10 @@
 // طلابي — يخلّي البرنامج يفتح من غير نت
 // اسم الكاش لازم يبدأ بـ shell- عشان برنامج الكتب (نفس الموقع) ما يمسحوش
-const CACHE = 'shell-students-v22';
+const CACHE = 'shell-students-v23';
 const FONTS = 'fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap';
 const FILES = ['./', './index.html', './app.css', './xlsx.js', './core.js', './ui.js', './screens1.js', './screens2.js',
-  './screens3.js', './screens4.js', './app.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+  './screens3.js', './screens4.js', './app.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-mask.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
