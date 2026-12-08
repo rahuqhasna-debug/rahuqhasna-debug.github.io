@@ -292,7 +292,19 @@ SCREENS.msgs = p => {
   const type = p.type || 'rep', mk = p.mk || monthKey(today()), date = p.date || today();
   let list = [], key = '', make = null, gCnt = null;
   const inG = s => !p.gid || s.gid === p.gid;
-  if (type === 'rep') { key = 'r' + mk; make = s => reportText(s.id, mk); list = S.students.filter(s => S.sessions.some(x => x.marks[s.id] && x.date.startsWith(mk))); }
+  // «الحصص»: المستر بيعلّم فوق على حصة أو أكتر أو «من أول الشهر»، والاختيار بيمشي على كل الطلاب
+  let days = [], sel = [], whole = false;
+  if (type === 'rep') {
+    const ms = S.sessions.filter(x => x.date.startsWith(mk) && (Object.keys(x.marks).length || (x.qz && Object.keys(x.qz.s || {}).length)));
+    days = [...new Set(ms.filter(x => !p.gid || x.gid === p.gid).map(x => x.date))].sort().reverse();
+    whole = p.ds === 'all';
+    sel = whole ? days : p.ds === undefined ? days.slice(0, 1) : p.ds.split(',').filter(d => days.includes(d));
+    if (!whole && !sel.length && p.ds) sel = days.slice(0, 1);
+    const picked = sel.slice().sort();
+    key = whole ? 'r' + mk : 'r' + picked.join('+');
+    make = whole ? s => reportText(s.id, mk) : s => sessionsText(s.id, picked);
+    list = S.students.filter(s => ms.some(x => picked.includes(x.date) && attended(x, s.id)));
+  }
   if (type === 'abs') { key = 'a' + date; make = () => ''; list = S.students.filter(s => S.sessions.some(x => x.date === date && x.gid === s.gid && CODE(x.marks[s.id]) && CODE(x.marks[s.id]).att === 'a')); }
   let exs = [], ex = null; // الدرجات: الامتحانات (📝) + أسئلة الشاشة اللي اترفعت من الشيت (🎯)
   if (type === 'exam') {
@@ -316,20 +328,26 @@ SCREENS.msgs = p => {
   const sendLink = s => s.noWa ? smsLink(s.phone, make(s)) : waLink(s.phone, make(s)), nums = new Set(withPhone.map(s => s.phone)).size;
   MOUNT = () => { const t = $('#mTxt'); if (t) t.onchange = () => { S.settings.msgX = S.settings.msgX || {}; S.settings.msgX[type] = t.value; save(); refresh(); }; };
   return bar('رسايل الأهالي', p.gid ? esc((grp(p.gid) || {}).name || '') : 'كل المجموعات') +
-    `<div class="seg" style="margin-bottom:10px">${[['rep', '📋 التقرير'], ['abs', '❌ الغياب'], ['exam', '📝 الدرجات'], ['free', '✍️ للكل']].map(([v, t]) => `<button class="${type === v ? 'on' : ''}" data-act="mtype" data-v="${v}">${t}</button>`).join('')}</div>
+    `<div class="seg" style="margin-bottom:10px">${[['rep', '📅 الحصص'], ['abs', '❌ الغياب'], ['exam', '📝 الدرجات'], ['free', '✍️ للكل']].map(([v, t]) => `<button class="${type === v ? 'on' : ''}" data-act="mtype" data-v="${v}">${t}</button>`).join('')}</div>
     <div class="card mtxt">${type === 'abs' ? `<p class="muted" style="font-size:12.5px;margin:0 0 6px">✍️ دي رسالة الغياب اللي هتروح بالحرف، و{{اسم الطالب}} بيتبدل باسم كل طالب. عدّل فيها اللي تحبه (زي الميعاد) وهتتحفظ.</p>` : ''}<textarea id="mTxt"${type === 'abs' ? ' style="min-height:300px"' : ''} placeholder="${type === 'free' ? 'اكتب الرسالة اللي تروح للكل… واكتب كلمة الاسم مكان اسم الطالب. مثلاً: الاسم عنده امتحان يوم السبت' : type === 'abs' ? 'اكتب رسالة الغياب… واكتب {{اسم الطالب}} مكان اسم الطالب' : 'اكتب كلام يتضاف لرسالة كل طالب (لو حابب)… وكلمة الاسم بتتبدل باسم الطالب'}">${esc(note)}</textarea>
       ${type === 'abs' && note !== ABS_MSG ? `<button class="btn sm g" style="margin-top:8px" data-act="absReset">↩️ رجّع رسالتي الأصلية</button>` : ''}
       ${(type === 'free' || type === 'abs') && nums > 1 ? `<div class="btns" style="margin-top:8px"><button class="btn sm" data-act="allSms">📩 رسالة نصية واحدة للمحددين (${ar(nums)})</button>${type === 'free' ? `<button class="btn sm wa" data-act="freeWa">${ic('chat')} واتساب لقروب</button>` : ''}</div>` : ''}</div>
     ${type === 'exam' ? `<button class="btn w" style="margin-bottom:10px" data-act="msgFiles">📊 ضيف ملفات الدرجات</button><div class="chips"><button class="chip up2" data-act="qzSheet">📥 ارفع شيت الدرجات</button>${exs.slice(0, 30).map(e => `<button class="chip ${e === ex ? 'on' : ''}" data-act="mxid" data-v="${e.id}">${e.q ? '🎯' : '📝'} ${esc((grp(e.x.gid) || {}).name || '')} · ${ar(pdate(e.x.date).getDate())}/${ar(pdate(e.x.date).getMonth() + 1)}</button>`).join('')}</div>` : ''}
-    ${type === 'rep' ? mnav(mk) : type === 'abs' ? `<div class="mnav"><span class="muted" style="padding:0 10px">يوم الحصة</span><input type="date" id="mDate" value="${date}" style="width:auto;border:0;background:transparent;font-weight:900"></div>` : ''}
+    ${type === 'rep' ? mnav(mk) + (days.length ? `<div class="card"><b>📅 هتبعت إيه؟ <small class="muted">علّم على اللي عايزه</small></b><div class="chips" style="flex-wrap:wrap;margin-top:8px;padding-bottom:0">${days.map(d => `<button class="chip${!whole && sel.includes(d) ? ' on' : ''}" data-act="mDay" data-v="${d}" data-all="${sel.join(',')}">${!whole && sel.includes(d) ? '☑' : '☐'} ${DAYS[dow(d)]} ${ar(pdate(d).getDate())}/${ar(pdate(d).getMonth() + 1)}</button>`).join('')}<button class="chip${whole ? ' on' : ''}" data-act="mMonth">${whole ? '☑' : '☐'} 🗓️ من أول الشهر</button></div></div>` : '') : type === 'abs' ? `<div class="mnav"><span class="muted" style="padding:0 10px">يوم الحصة</span><input type="date" id="mDate" value="${date}" style="width:auto;border:0;background:transparent;font-weight:900"></div>` : ''}
     <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.gid || '') === id ? 'on' : ''}" data-act="mgroup" data-f="${id}">${esc(n)} <small>${ar(gCnt(id))}</small></button>`).join('')}</div>
     ${list.length ? `<div class="card"><div style="display:flex;justify-content:space-between;font-weight:900"><span>اتبعت ${ar(done)} من ${ar(withPhone.length)}</span>${list.length - withPhone.length ? `<span class="muted" style="font-size:13px" data-go="students" data-k="nophone">${ar(list.length - withPhone.length)} من غير رقم ›</span>` : ''}</div><div class="prog" style="margin-top:8px"><i style="width:${withPhone.length ? Math.round(done / withPhone.length * 100) : 0}%"></i></div>
       ${nxt ? `<a class="btn ${nxt.noWa ? '' : 'wa'} w" style="margin-top:12px" href="${sendLink(nxt)}" target="_blank" rel="noopener" data-act="markSent" data-id="${nxt.id}" data-k="${key}">${ic('send')} ابعت لـ ${esc(nxt.name)}${nxt.noWa ? ' (رسالة نصية)' : ''}</a>` : (type === 'free' || type === 'abs') && !note ? '<p class="muted c" style="margin:12px 0 0">✍️ اكتب الرسالة فوق الأول</p>' : '<p class="ok b9 c" style="margin:12px 0 0">🎉 خلصت كل المحددين</p>'}</div>
       <div class="selbar"><button class="chip${off.size ? '' : ' on'}" data-act="mAll">${off.size ? '☐' : '☑'} الكل</button><small class="muted">متحدد ${ar(selL.length)} من ${ar(list.length)} · 📵 = مالوش واتساب (تروحله رسالة نصية)</small></div>` +
       list.map((s, i) => `<div class="row${on(s) ? '' : ' dim'}" style="animation-delay:${Math.min(i, 12) * 20}ms"><button class="ck${on(s) ? ' on' : ''}" data-act="mSel" data-id="${s.id}">${on(s) ? '✓' : ''}</button>${avatar(s)}<div class="t" data-act="previewMsg" data-id="${s.id}"><b>${esc(s.name)}</b><small>${s.phone ? (sent(s) ? '✅ اتبعتت' : s.noWa ? '📩 بتروحله رسالة نصية' : 'دوس هنا تشوف الرسالة') : '⚠️ مفيش رقم'}</small></div>
-        ${s.phone ? `${contactBtns(s, 1, 1)}<button class="ib nw${s.noWa ? ' on' : ''}" data-act="noWa" data-id="${s.id}" aria-label="مالوش واتساب">📵</button><a class="ib" style="color:${s.noWa ? '#2563eb' : '#128c7e'}" href="${sendLink(s)}" target="_blank" rel="noopener" data-act="markSent" data-id="${s.id}" data-k="${key}">${ic(s.noWa ? 'sms' : 'chat')}</a>` : ''}</div>`).join('')
-      : empty(type === 'abs' ? '🙌' : '📭', type === 'abs' ? 'مفيش غياب في اليوم ده' : type === 'exam' ? 'مفيش درجات متسجلة لسه' : 'مفيش حصص متسجلة الشهر ده', type === 'exam' ? '<p>ارفع شيت درجات أسئلة الشاشة من «📥 ارفع شيت الدرجات» فوق، أو في شاشة الحصة دوس «📝 امتحان» واكتب الدرجات</p>' : '')}`;
+        ${s.phone ? `${contactBtns(s, 1, 1)}<button class="ib nw${s.noWa ? ' on' : ''}" data-act="noWa" data-id="${s.id}" aria-label="مالوش واتساب">📵</button><a class="ib" style="color:${s.noWa ? '#2563eb' : '#128c7e'}" href="${sendLink(s)}" target="_blank" rel="noopener" data-act="markSent" data-id="${s.id}" data-k="${key}">${ic(s.noWa ? 'sms' : 'chat')}</a>` : `<a class="ib" style="width:auto;padding:0 12px;font-weight:900" data-go="student" data-id="${s.id}">➕ ضيف رقمه</a>`}</div>`).join('')
+      : empty(type === 'abs' ? '🙌' : '📭', type === 'abs' ? 'مفيش غياب في اليوم ده' : type === 'exam' ? 'مفيش درجات متسجلة لسه' : days.length ? 'علّم فوق على الحصة اللي عايز تبعتها' : 'مفيش حصص متسجلة الشهر ده', type === 'exam' ? '<p>ارفع شيت درجات أسئلة الشاشة من «📥 ارفع شيت الدرجات» فوق، أو في شاشة الحصة دوس «📝 امتحان» واكتب الدرجات</p>' : '')}`;
 };
+ACT.mDay = a => {
+  const p = cur().p, on = new Set(p.ds === 'all' ? [] : (a.dataset.all || '').split(',').filter(Boolean)), d = a.dataset.v;
+  if (on.has(d)) on.delete(d); else on.add(d);
+  p.ds = [...on].join(','); p.off = ''; refresh();
+};
+ACT.mMonth = () => { const p = cur().p; p.ds = p.ds === 'all' ? undefined : 'all'; p.off = ''; refresh(); };
 ACT.mxid = a => { cur().p.xid = a.dataset.v; refresh(); };
 // رسالة نصية واحدة لكل الأرقام بدوسة (الواتساب ما بيسمحش بده)
 let MSGMAKE = () => '', MSGKEY = '';
