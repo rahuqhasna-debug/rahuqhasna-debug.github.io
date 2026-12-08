@@ -146,15 +146,23 @@
   }
   var viewing = false;
   var LOGO = new URL('../logo.webp', location.href).href;
+  var FONT = 'https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap';
+  function addCss(d, href) { var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = href; d.head.appendChild(l); }
+  addCss(document, FONT);
   function brand() {
     var d;
     try { d = $('frame').contentDocument; } catch (e) { return; }
     if (!d || !d.body || d.location.href === 'about:blank' || d.getElementById('shwm')) return;
     var st = d.createElement('style');
-    st.textContent = '#shlogo{display:block;width:112px;height:112px;margin:8px auto}' +
-      '#shwm{position:fixed;top:50%;left:50%;width:72vmin;height:72vmin;margin:-36vmin 0 0 -36vmin;opacity:.07;pointer-events:none;z-index:2147483000}' +
+    st.textContent = '#shlogo{display:block;width:88px;height:88px;margin:4px auto}' +
+      '#shwm{position:fixed;top:50%;left:50%;width:72vmin;height:72vmin;margin:-36vmin 0 0 -36vmin;opacity:.05;pointer-events:none;z-index:2147483000}' +
       '@media print{#shwm{opacity:.13;-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
     d.head.appendChild(st);
+    addCss(d, FONT);
+    addCss(d, new URL('../theme.css', location.href).href);
+    var js = d.createElement('script');
+    js.src = new URL('../theme.js', location.href).href;
+    d.head.appendChild(js);
     function img(id) { var i = d.createElement('img'); i.id = id; i.src = LOGO; i.alt = ''; return i; }
     d.body.insertBefore(img('shlogo'), d.body.firstChild);
     d.body.appendChild(img('shwm'));
