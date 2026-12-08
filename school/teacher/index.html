@@ -534,12 +534,38 @@ function tlaby() {
   (d.groups || []).forEach(function (g) { gm[g.id] = g; });
   return d.students.filter(function (s) { return s.name && gm[s.gid] && gradeOfGroup(gm[s.gid]) === grade; });
 }
-function waCode(name, code) {
+function phoneOf(name) {
   var s = tlaby().filter(function (x) { return nz(x.name) === nz(name); })[0];
   var p = s ? String(s.phone || '').replace(/\D/g, '') : '';
   if (/^01\d{9}$/.test(p)) p = '2' + p;
-  var txt = 'يا ' + name + '، ده الكود الخاص بيك (ما تديهوش لحد):\n\n' + code + '\n\nافتح التطبيق والصق الكود:\nhttps://rahuqhasna-debug.github.io/school/' + grade + '/\nالكود شغال شهر.\nمستر شريف حشيش';
-  return 'https://wa.me/' + (/^\d{11,15}$/.test(p) ? p : '') + '?text=' + encodeURIComponent(txt);
+  return /^\d{11,15}$/.test(p) ? p : '';
+}
+function codeText(name, code) {
+  var site = 'https://rahuqhasna-debug.github.io/school/';
+  var b = btoa(code).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+  return 'يا ' + name + '، ده الكود الخاص بيك (ما تديهوش لحد):\n\n' + code + '\n\n📋 عشان تنسخه دوس هنا:\n' + site + 'code.html#g=' + grade + '&c=' + b +
+    '\n\n📱 التطبيق:\n' + site + grade + '/\nالكود شغال شهر.\nمستر شريف حشيش';
+}
+function waCode(name, code) {
+  return 'https://wa.me/' + phoneOf(name) + '?text=' + encodeURIComponent(codeText(name, code));
+}
+function smsCode(name, code) {
+  var p = phoneOf(name);
+  return 'sms:' + (p ? '+' + p : '') + '?&body=' + encodeURIComponent(codeText(name, code));
+}
+function copyText(text, btn) {
+  var was = btn.textContent;
+  function done() { btn.textContent = '✅ اتنسخ'; setTimeout(function () { btn.textContent = was; }, 2000); }
+  function old() {
+    var t = document.createElement('textarea');
+    t.value = text; document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+    if (ok) done(); else prompt('انسخ من هنا:', text);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old);
+  else old();
 }
 function codesHome() {
   m.innerHTML = top('c') + gradeBar() +
@@ -562,8 +588,10 @@ function codesHome() {
       var left = Math.ceil((r.until - j.now) / 86400000);
       var st = r.off ? '⛔ مقفول' : !r.d ? '⏳ لسه ما دخلش' : left > 0 ? '✅ شغال، فاضل ' + left + ' يوم' : '⏰ الشهر خلص';
       return '<div class="card"><h3>' + esc(r.n) + '</h3><div>' + st + '</div><div dir="ltr" style="font:700 22px monospace;user-select:all;-webkit-user-select:all">' + esc(r.c) + '</div><div class="row">' +
-        '<a href="' + esc(waCode(r.n, r.c)) + '" target="_blank" rel="noopener"><button>📲 ابعته واتساب</button></a><button data-new="' + i + '">🔄 كود جديد</button><button data-off="' + i + '">' + (r.off ? '🔓 افتحه' : '⛔ اقفله') + '</button><button data-rm="' + i + '">🗑️ امسح</button></div></div>';
+        '<button data-cc="' + i + '">📋 انسخ الكود</button><button data-cm="' + i + '">📝 انسخ الرسالة</button><a href="' + esc(waCode(r.n, r.c)) + '" target="_blank" rel="noopener"><button>📲 ابعته واتساب</button></a><a href="' + esc(smsCode(r.n, r.c)) + '" target="_blank" rel="noopener"><button>✉️ ابعته رسالة</button></a><button data-new="' + i + '">🔄 كود جديد</button><button data-off="' + i + '">' + (r.off ? '🔓 افتحه' : '⛔ اقفله') + '</button><button data-rm="' + i + '">🗑️ امسح</button></div></div>';
     }).join('') : '<div class="msg">لسه مفيش أكواد للصف ده.</div>';
+    each('[data-cc]', function (b) { b.onclick = function () { copyText(list[b.getAttribute('data-cc')].c, b); }; });
+    each('[data-cm]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-cm')]; copyText(codeText(r.n, r.c), b); }; });
     each('[data-new]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-new')]; if (confirm('كود جديد لـ ' + r.n + '؟ القديم هيقف.')) make(r.n); }; });
     each('[data-off]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-off')]; call({ a: 'codeoff', g: g, n: r.n, off: r.off ? 0 : 1 }, codesHome); }; });
     each('[data-rm]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-rm')]; if (confirm('تمسح ' + r.n + '؟ التطبيق هيقف عنده.')) call({ a: 'codedel', g: g, n: r.n }, codesHome); }; });
