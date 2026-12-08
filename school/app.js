@@ -37,7 +37,7 @@
   document.title = 'مستر شريف — ' + info[0];
 
   document.body.innerHTML =
-    '<header><div class="h1">مستر شريف حشيش</div><div class="h2" id="gname"></div></header>' +
+    '<header><img class="hlogo" src="../logo.webp" alt=""><div class="h1">مستر شريف حشيش</div><div class="h2" id="gname"></div></header>' +
     '<nav><button id="tabL" class="on">📚 الدروس</button><button id="tabA">💬 اسأل مستر شريف</button></nav>' +
     '<main>' +
       '<section id="secL">' +
@@ -57,10 +57,11 @@
         '<div id="ans"></div>' +
       '</section>' +
     '</main>' +
+    '<img id="wm" src="../logo.webp" alt="">' +
     '<div id="viewer" class="hide"><div class="vbar"><button id="back">➡ رجوع</button><span id="vtitle"></span></div><iframe id="frame" title="الدرس"></iframe></div>' +
     '<div id="exam" class="hide"></div>' +
     '<div id="lock" class="hide"><div class="lockbox">' +
-      '<div class="lh1">🔒 مستر شريف حشيش</div><div class="lh2" id="lgname"></div>' +
+      '<img class="llogo" src="../logo.webp" alt=""><div class="lh1">🔒 مستر شريف حشيش</div><div class="lh2" id="lgname"></div>' +
       '<p>عشان تفتح التطبيق محتاج <b>كود</b> من مستر شريف. اكتب اسمك واطلب الكود على واتساب.</p>' +
       '<input id="sname" placeholder="اكتب اسمك ثلاثي">' +
       '<a id="waBtn" class="btn wa" target="_blank" rel="noopener">📲 اطلب الكود من مستر شريف</a>' +
@@ -144,6 +145,21 @@
     try { f.contentWindow.location.replace(url); } catch (e) { f.src = url; }
   }
   var viewing = false;
+  var LOGO = new URL('../logo.webp', location.href).href;
+  function brand() {
+    var d;
+    try { d = $('frame').contentDocument; } catch (e) { return; }
+    if (!d || !d.body || d.location.href === 'about:blank' || d.getElementById('shwm')) return;
+    var st = d.createElement('style');
+    st.textContent = '#shlogo{display:block;width:112px;height:112px;margin:8px auto}' +
+      '#shwm{position:fixed;top:50%;left:50%;width:72vmin;height:72vmin;margin:-36vmin 0 0 -36vmin;opacity:.07;pointer-events:none;z-index:2147483000}' +
+      '@media print{#shwm{opacity:.13;-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+    d.head.appendChild(st);
+    function img(id) { var i = d.createElement('img'); i.id = id; i.src = LOGO; i.alt = ''; return i; }
+    d.body.insertBefore(img('shlogo'), d.body.firstChild);
+    d.body.appendChild(img('shwm'));
+  }
+  $('frame').addEventListener('load', brand);
   function openLesson(l) {
     if (!myName()) { askName(); return; }
     if (!l.ok && !navigator.onLine) { setStatus('الدرس ده لسه ماتنزلش. افتح النت ودوس «تحديث الدروس».'); return; }
