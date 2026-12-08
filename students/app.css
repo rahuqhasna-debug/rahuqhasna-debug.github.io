@@ -49,6 +49,7 @@ label.f{display:block;margin:12px 0 6px;font-weight:700;font-size:14px;color:var
 .sec{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 10px;font-weight:900;font-size:17px}
 .sec small{font-weight:600;color:var(--mut);font-size:13px}
 /* أيقونات الرئيسية: كارت كبير للحصص، والباقي مربعات ٢×٢ */
+.progframe{display:block;width:100%;height:calc(100vh - 96px);height:calc(100dvh - 96px);border:0;border-radius:18px;background:#f4eefc}
 .apps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .app{display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2);text-align:right;position:relative;animation:up .45s both;transition:transform .15s;min-width:0}
 .app:active{transform:scale(.96)}
