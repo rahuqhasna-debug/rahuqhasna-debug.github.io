@@ -22,6 +22,7 @@ const ICONS = {
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>', trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
   send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>', share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   down: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>', star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/>',
+  cap: '<path d="M22 9 12 5 2 9l10 4 10-4v6"/><path d="M6 11v5c3 3 9 3 12 0v-5"/>',
   sms: '<rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m22 7-10 6L2 7"/>'
 };
 const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
@@ -137,7 +138,7 @@ function filterRows(q, sel) { const n = norm(q); document.querySelectorAll(sel).
 const icS = (n, s = 22) => ic(n).replace('<svg', `<svg width="${s}" height="${s}"`);
 // [الشاشة، الاسم، الأيقونة، لونين] — الأولى كارت كبير، والباقي مربعات ٢×٢ بألوان فرايحي
 const APPS = [
-  ['pickSession', 'الحصص والطلاب', 'check'], ['money', 'الحساب', 'wallet', '#f59e0b', '#ea580c'], ['msgs', 'رسايل الأهالي', 'chat', '#34d399', '#128c7e'],
+  ['pickSession', 'الحصص والطلاب', 'check'], ['program', 'برنامج الطلاب', 'cap', '#8b5cf6', '#db2777'], ['money', 'الحساب', 'wallet', '#f59e0b', '#ea580c'], ['msgs', 'رسايل الأهالي', 'chat', '#34d399', '#128c7e'],
   ['board', 'الأوائل والإحصائيات', 'trophy', '#fbbf24', '#d97706'], ['settings', 'الإعدادات', 'gear', '#94a3b8', '#334155']
 ];
 // الرقم السري: أرقام الفلوس مستخبية لحد ما يتكتب
@@ -162,7 +163,7 @@ SCREENS.home = () => {
   const badges = { money: late, pickSession: tg.filter(g => !sessionOn(g.id, t)).length };
   // سطر صغير تحت اسم كل أيقونة
   const subs = { pickSession: (tg.length ? nOf(tg.length, 'حصة', 'حصص') + ' النهارده' : 'مفيش حصص النهارده') + ' · ' + nOf(S.students.length, 'طالب', 'طلاب'),
-    money: late ? nOf(late, 'طالب متأخر', 'طلاب متأخرين') : 'الاشتراكات والتحصيل', msgs: 'تقارير وغياب وامتحانات', board: 'لوحة الشرف والشهادات', settings: 'الإكسل والحفظ والمواعيد' };
+    money: late ? nOf(late, 'طالب متأخر', 'طلاب متأخرين') : 'الاشتراكات والتحصيل', msgs: 'تقارير وغياب وامتحانات', board: 'لوحة الشرف والشهادات', settings: 'الإكسل والحفظ والمواعيد', program: 'الأكواد والمتابعة والدرجات' };
   // الحصة اللي عليها الدور (حسب مواعيد المجموعات)
   const TT = g => timeOn(g, t), nm = nowMin(), timed = tg.filter(TT), curG = timed.find(g => nm >= tMin(TT(g)) - 15 && nm <= tMin(TT(g)) + 90), nxtG = timed.find(g => tMin(TT(g)) > nm && g !== curG);
   // ملخص النهارده
@@ -195,11 +196,13 @@ SCREENS.home = () => {
       return `<button class="tcard up" style="background:${gradOf(g)}" data-go="session" data-gid="${g.id}" data-date="${t}">${ring(n ? done / n : 0, 54)}${g === curG ? '<span class="tb">دلوقتي</span>' : g === nxtG ? '<span class="tb">الجاية</span>' : ''}<h3>${esc(g.name)}</h3><p>${isExtraOn(g, t) ? '➕ حصة زيادة · ' : ''}${TT(g) ? '⏰ ' + fmtTime(TT(g)) + ' · ' : ''}${ar(n)} طالب</p><span class="go">${done ? (done >= n ? 'خلصت ✓' : 'كمّل التحضير') : 'ابدأ التحضير'} ${icS('next', 16)}</span></button>`;
     }).join('')}</div>` : next}
     <div class="sec">كل حاجة في مكان واحد</div>
-    <div class="apps">${APPS.map(([k, tt, i, a, b], n) => `<button class="app${n ? '' : ' big'}" style="animation-delay:${n * 45}ms" data-go="${k}">${badges[k] ? `<span class="bd">${ar(badges[k])}</span>` : ''}<div class="ic"${a ? ` style="background:linear-gradient(145deg,${a},${b});box-shadow:0 10px 18px -10px ${b}"` : ''}>${ic(i)}</div><div class="tx"><b>${tt}</b><small>${subs[k]}</small></div>${n ? '' : `<span class="chev">${ic('next')}</span>`}</button>`).join('')}</div>
+    <div class="apps">${APPS.map(([k, tt, i, a, b], n) => `<button class="app${n && k !== 'program' ? '' : ' big'}" style="animation-delay:${n * 45}ms" data-go="${k}">${badges[k] ? `<span class="bd">${ar(badges[k])}</span>` : ''}<div class="ic"${a ? ` style="background:linear-gradient(145deg,${a},${b});box-shadow:0 10px 18px -10px ${b}"` : ''}>${ic(i)}</div><div class="tx"><b>${tt}</b><small>${subs[k]}</small></div>${n && k !== 'program' ? '' : `<span class="chev">${ic('next')}</span>`}</button>`).join('')}</div>
     <p class="c muted" style="font-size:12.5px;margin-top:28px">🔒 كل البيانات محفوظة على الموبايل ده بس · شغال من غير نت</p>`;
 };
 ACT.absSheet = () => openSheet(`<h3>📵 غابوا آخر حصتين ورا بعض</h3><p class="muted" style="margin-top:0">اطمّن عليهم أو كلّم ولي الأمر</p>` + lastAbsent(2).map(({ s, dates }) =>
   `<div class="row">${avatar(s)}<div class="t" data-go="student" data-id="${s.id}"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')} · ${dates.map(d => ar(pdate(d).getDate()) + '/' + ar(pdate(d).getMonth() + 1)).join(' و ')}</small></div>${contactBtns(s)}</div>`).join(''));
+// برنامج الأكواد والمتابعة والدرجات، مفتوح جوه «طلابي» (محتاج نت)
+SCREENS.program = () => bar('برنامج الطلاب', 'الأكواد والمتابعة والدرجات') + '<iframe class="progframe" src="../school/teacher/" title="برنامج الطلاب"></iframe>';
 function welcome() {
   return `<div style="min-height:92vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px">
     <div style="width:120px;height:120px;margin:0 auto;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 24px 48px -18px rgba(162,28,175,.8);animation:pop .7s both"><img src="icon-512.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>
