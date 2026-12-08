@@ -71,3 +71,34 @@ textarea { display: block; width: 100%; margin: 10px 0; padding: 12px; border: 1
 .llogo { display: block; width: 170px; height: 170px; margin: 0 auto 6px; }
 #wm { position: fixed; top: 50%; left: 50%; width: 72vmin; height: 72vmin; margin: -36vmin 0 0 -36vmin; opacity: .06; pointer-events: none; z-index: 19; }
 @media print { #wm { opacity: .13; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* ألوان فرايحي وخط عريض في التطبيق كله */
+body, button, input, textarea, select { font-family: Cairo, "Segoe UI", Tahoma, Arial, sans-serif; }
+body { font-weight: 700; background: linear-gradient(180deg, #fdf0ff, #eef6ff 45%, #fff6e3); background-attachment: fixed; }
+header, .vbar { background: linear-gradient(135deg, #7b2ff7, #e6399b 65%, #ff8a3d); }
+.h1 { font-size: 26px; font-weight: 900; }
+.h2 { display: inline-block; font-size: 17px; font-weight: 900; background: #ffe45c; color: #4c0fa8; border-radius: 30px; padding: 2px 18px; margin-top: 6px; opacity: 1; }
+nav { background: #fff7d1; border-bottom: 3px solid #ffd23f; }
+nav button { font-size: 18px; font-weight: 900; color: #6b4ba8; }
+nav button.on { color: #fff; background: linear-gradient(135deg, #7b2ff7, #e6399b); border-bottom-color: #ffd23f; }
+.card { border: 3px solid #d9c2fb; background: #fbf7ff; }
+.card b { color: #6a17d6; font-size: 19px; }
+.card p { color: #2a1650; }
+.btn { font-size: 20px; font-weight: 900; background: linear-gradient(135deg, #7b2ff7, #e6399b); box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+.btn.wa { background: #16a34a; }
+.unit { font-size: 21px; font-weight: 900; }
+.lesson { border: 3px solid; box-shadow: 0 4px 0 rgba(0,0,0,.1); }
+.lesson .lt { font-size: 20px; font-weight: 900; line-height: 1.6; }
+.lesson .num { width: 44px; height: 44px; font-size: 18px; }
+.lesson .tag { font-size: 14px; font-weight: 800; }
+#lessons .lesson:nth-of-type(5n+1) { background: #f3e9ff; border-color: #8b3dff; } #lessons .lesson:nth-of-type(5n+1) .num { background: #8b3dff; } #lessons .lesson:nth-of-type(5n+1) .lt { color: #4c0fa8; }
+#lessons .lesson:nth-of-type(5n+2) { background: #e4f3ff; border-color: #1e90ff; } #lessons .lesson:nth-of-type(5n+2) .num { background: #1e90ff; } #lessons .lesson:nth-of-type(5n+2) .lt { color: #084b96; }
+#lessons .lesson:nth-of-type(5n+3) { background: #e5fbec; border-color: #22b455; } #lessons .lesson:nth-of-type(5n+3) .num { background: #22b455; } #lessons .lesson:nth-of-type(5n+3) .lt { color: #0c6a30; }
+#lessons .lesson:nth-of-type(5n+4) { background: #fff3dc; border-color: #ff9514; } #lessons .lesson:nth-of-type(5n+4) .num { background: #f27d00; } #lessons .lesson:nth-of-type(5n+4) .lt { color: #96440a; }
+#lessons .lesson:nth-of-type(5n) { background: #ffe8f2; border-color: #ee3d8f; } #lessons .lesson:nth-of-type(5n) .num { background: #ee3d8f; } #lessons .lesson:nth-of-type(5n) .lt { color: #a30d58; }
+.status, .more { font-size: 16px; color: #4b2f7a; font-weight: 800; }
+.answer .aq { font-size: 20px; color: #6a17d6; }
+.answer .aa { font-size: 20px; color: #2a1650; background: #fffbe6; border-radius: 12px; padding: 8px 12px; }
+.sug { font-size: 18px; font-weight: 800; color: #084b96; background: #e4f3ff; border: 2px solid #9fd0ff; }
+#exam { font-size: 19px; }
+.lockbox { border: 4px solid #d9c2fb; }
