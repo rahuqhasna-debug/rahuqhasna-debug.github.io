@@ -353,8 +353,48 @@
   /* ---------- التثبيت ---------- */
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
   var deferred = null;
+  var UA = navigator.userAgent;
+  var ios = /iphone|ipad|ipod/i.test(UA);
+  // متصفح جوه فيسبوك أو ماسنجر وأمثالهم: مينفعش يثبّت منه
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|; wv\)/i.test(UA);
+  function install(then) {
+    if (!deferred) return false;
+    deferred.prompt();
+    if (then && deferred.userChoice) deferred.userChoice.then(function (c) { if (c && c.outcome === 'accepted') then(); });
+    deferred = null;
+    $('installBtn').classList.add('hide');
+    return true;
+  }
+  function steps(a) { return '<ol>' + a.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>'; }
+  function installed() {
+    var g = $('gate');
+    if (!g) return;
+    g.innerHTML = '<div class="gbox"><div class="gok">✅</div><h2>التطبيق اتثبّت</h2><p>اقفل الصفحة دي، ودوّر على الأيقونة دي في تليفونك وافتح منها:</p><img src="app-192.png" alt=""><p><b>' + info[0] + '</b></p></div>';
+  }
+  function showGate() {
+    var g = el('div');
+    g.id = 'gate';
+    var body;
+    if (inApp) {
+      body = '<p class="gwarn">إنت فاتح اللينك من جوه تطبيق تاني، ومن هنا مينفعش يتثبّت.</p>' +
+        (ios ? steps(['دوس على <b>⋯</b> فوق أو تحت', 'اختار <b>«فتح في Safari»</b>'])
+          : '<a class="gbtn" href="intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end">🌐 افتح في جوجل كروم</a>' +
+            steps(['لو الزرار ما فتحش: دوس على <b>⋮</b> فوق', 'اختار <b>«فتح في Chrome»</b>']));
+    } else if (ios) {
+      body = steps(['افتح اللينك من <b>Safari</b>', 'دوس على زرار المشاركة <b>⬆️</b> تحت', 'اختار <b>«إضافة إلى الشاشة الرئيسية»</b>', 'دوس <b>«إضافة»</b>', 'افتح التطبيق من <b>الأيقونة</b> واكتب الكود هناك']);
+    } else {
+      body = '<button class="gbtn" id="gateBtn">📲 ثبّت التطبيق</button><div id="gateHow"><p>لو الزرار ما ثبّتش، اعمل كده:</p>' +
+        steps(['دوس على الـ٣ نقط <b>⋮</b> فوق في جوجل كروم', 'اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>', 'دوس <b>«تثبيت»</b>', 'افتح التطبيق من <b>الأيقونة</b> اللي على تليفونك']) + '</div>';
+    }
+    g.innerHTML = '<div class="gbox"><img src="app-512.png" alt=""><h2>ثبّت التطبيق على تليفونك</h2><p><b>' + info[0] + '</b></p>' + body +
+      '<button class="gskip" id="gateSkip">التطبيق متثبّت عندي أو مش عايز أثبّت ← كمّل</button></div>';
+    document.body.appendChild(g);
+    $('gateSkip').onclick = function () { g.parentNode.removeChild(g); };
+    if ($('gateBtn')) $('gateBtn').onclick = function () {
+      if (!install(installed)) { $('gateHow').className = 'gflash'; $('gateHow').scrollIntoView(); }
+    };
+  }
   if (!standalone) {
-    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     $('installTxt').textContent = ios
       ? 'افتح الصفحة من Safari، دوس زرار المشاركة ⬆ واختار «إضافة إلى الشاشة الرئيسية».'
       : 'دوس على الـ٣ نقط ⋮ فوق في جوجل كروم واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
@@ -364,13 +404,8 @@
       deferred = e;
       $('installBtn').classList.remove('hide');
     });
-    $('installBtn').onclick = function () {
-      if (!deferred) return;
-      deferred.prompt();
-      deferred = null;
-      $('installBtn').classList.add('hide');
-    };
-    window.addEventListener('appinstalled', function () { $('install').classList.add('hide'); });
+    $('installBtn').onclick = function () { install(); };
+    window.addEventListener('appinstalled', function () { $('install').classList.add('hide'); installed(); });
   }
 
   /* ---------- القفل: كود من مستر شريف، شهر، موبايل واحد. الخادم هو اللي بيتأكد ---------- */
@@ -389,6 +424,8 @@
   var DEV = deviceId();
   var act = load('act', null);
   if (act && (act.d !== DEV || !act.c)) act = null;   // تفعيل بالنظام القديم أو لجهاز تاني
+  // اللي لسه ما دخلش الكود يشوف شرح التثبيت الأول
+  if (!standalone && !act) showGate();
   var WHY = {
     bad: 'الكود ده مش صحيح. انسخه من رسالة مستر شريف زي ما هو (الحروف الكبيرة والصغيرة بتفرق).',
     off: 'مستر شريف قفل التطبيق على الكود ده. كلّمه.',
@@ -415,6 +452,7 @@
   }
   function unlock() {
     $('lock').classList.add('hide');
+    if (act && act.n) setName(act.n);
     if (!myName()) askName();
     flush();
     renderNews();
@@ -429,7 +467,7 @@
     showLock(why);
   }
   function keep(c, j) {
-    act = { d: DEV, c: c, until: Date.now() + j.left, seen: Date.now() };
+    act = { d: DEV, c: c, n: j.n, until: Date.now() + j.left, seen: Date.now() };
     save('act', act);
     setName(j.n);
   }
