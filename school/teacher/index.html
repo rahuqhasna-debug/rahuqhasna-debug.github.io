@@ -6,7 +6,6 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>برنامج الطلاب</title>
-<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#7b2ff7">
@@ -45,6 +44,8 @@ h3{margin:2px 0;color:#c0198a}
 textarea{width:100%;font:inherit;border:3px solid #d9c2fb;border-radius:14px;padding:10px;color:#2a1650}
 a.big{text-align:center;text-decoration:none;border-radius:14px;font-weight:700;background:#1faa59}
 .big{display:block;width:100%;margin:10px 0;padding:14px;font-size:20px;color:#fff;background:linear-gradient(135deg,#7b2ff7,#e6399b)}
+body.in header{display:none}
+body.in main{padding:6px}
 </style>
 </head>
 <body>
@@ -305,10 +306,10 @@ function detail(s, back) {
     call({ a: 'del', g: grade, d: s.d }, function (j) { if (j && j.ok) load(); else alert('ما اتمسحش. اتأكد من النت.'); });
   };
 }
-var TABS = [['s', '👨‍🎓 الطلاب', 'load'], ['g', '📊 درجات الصف', 'gradesHome'], ['c', '🔑 الأكواد', 'codesHome'], ['x', '📝 الامتحانات والواجب', 'examsHome'], ['n', '📣 الحصة الجاية', 'newsHome'], ['p', '👨‍👩‍👦 أولياء الأمور', 'parentsHome'], ['t', '💰 طلابي', 'tlabyHome']];
+var TABS = [['s', '👨‍🎓 الطلاب', 'load'], ['g', '📊 درجات الصف', 'gradesHome'], ['c', '🔑 الأكواد', 'codesHome'], ['x', '📝 الامتحانات والواجب', 'examsHome'], ['n', '📣 الحصة الجاية', 'newsHome'], ['p', '👨‍👩‍👦 أولياء الأمور', 'parentsHome']];
 function top(on) { return '<div class="row">' + TABS.map(function (t) { return '<button class="tabb' + (on === t[0] ? ' on' : '') + '" id="tab-' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
 function wireTop() {
-  var go = { load: load, gradesHome: gradesHome, codesHome: codesHome, examsHome: examsHome, newsHome: newsHome, parentsHome: parentsHome, tlabyHome: tlabyHome };
+  var go = { load: load, gradesHome: gradesHome, codesHome: codesHome, examsHome: examsHome, newsHome: newsHome, parentsHome: parentsHome };
   TABS.forEach(function (t) { document.getElementById('tab-' + t[0]).onclick = go[t[2]]; });
 }
 /* ---------- الامتحانات والواجب ---------- */
@@ -568,12 +569,6 @@ function codesHome() {
     each('[data-rm]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-rm')]; if (confirm('تمسح ' + r.n + '؟ التطبيق هيقف عنده.')) call({ a: 'codedel', g: g, n: r.n }, codesHome); }; });
   });
 }
-/* ---------- طلابي (المجموعات والفلوس) جوه نفس الصفحة ---------- */
-function tlabyHome() {
-  m.innerHTML = top('t') + '<iframe src="../../students/" style="width:100%;height:82vh;border:0;border-radius:14px;background:#fff"></iframe>';
-  wireTop();
-}
-
 /* ---------- الحصة الجاية ---------- */
 var newsDraft = null;
 function pickGrade(again) {
@@ -661,7 +656,17 @@ function parentsHome() {
 }
 // حارس خاص بالصفحة: النت الأول، عشان التحديث يوصل على طول
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-if (!KEY) m.innerHTML = '<div class="msg">🔒 الصفحة دي للمدرس بس. افتحها من لينك المدرس.</div>';
+// جوه «طلابي»: من غير العنوان الكبير
+if (window.top !== window) document.body.className = 'in';
+function locked() {
+  m.innerHTML = '<div class="card"><h3>🔒 أول مرة بس</h3><div>الصق لينك المدرس بتاعك هنا:</div><input id="lk" dir="ltr" autocomplete="off" style="width:100%"><button id="lg" class="big">افتح</button></div>';
+  document.getElementById('lg').onclick = function () {
+    var v = (document.getElementById('lk').value.match(/tk-\w+/) || [])[0];
+    if (!v) { alert('ده مش لينك المدرس. انسخ اللينك كله والصقه.'); return; }
+    KEY = v; ls('school-tk', v); load();
+  };
+}
+if (!KEY) locked();
 else load();
 })();
 </script>
