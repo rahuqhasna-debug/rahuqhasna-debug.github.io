@@ -318,6 +318,36 @@ ACT.driveGet = async a => {
   catch (e) { toast('❌ محتاج نت'); }
 };
 
+/* ---------- درجات واصلة من الدرايف: بتدخل لوحدها مرة واحدة (البيانات في درايف المستر، مش في الموقع) ---------- */
+const PACK = { id: 'g1208', after: 1796759685000, until: 1796759685000 + 7 * 864e5 };
+let PACK_BUSY = false;
+async function fetchPack() {
+  const st = S && S.settings, k = st && driveKey();
+  if (!k || PACK_BUSY || !S.students.length || (st.packs || []).includes(PACK.id) || Date.now() > PACK.until || navigator.onLine === false) return;
+  PACK_BUSY = true;
+  try {
+    const base = DRIVE_URL + '?key=' + encodeURIComponent(k), j = await (await fetch(base)).json(); if (!j.ok) return;
+    // أول نسخ اتعملت بعد ما الدرجات اتحطت (هي أولهم)
+    for (const x of j.list.filter(x => x.at >= PACK.after).sort((a, b) => a.at - b.at).slice(0, 4)) {
+      const g = await (await fetch(base + '&id=' + encodeURIComponent(x.id))).json(); if (!g.ok) continue;
+      let d = null; try { d = JSON.parse(g.data); } catch (e) {}
+      if (d && d.app === 'tlaby-grades' && d.pack === PACK.id) return applyPack(d.items);
+    }
+  } catch (e) {} finally { PACK_BUSY = false; }
+}
+function applyPack(items) {
+  matchAll(items);
+  const rest = items.filter(i => !i.sid), added = addNew(rest);
+  const r = saveMsgItems(items.filter(i => i.sid).concat(rest.filter(i => i.pick).map(i => Object.assign({}, i, { sid: i.pick }))), today(), false);
+  if (!r.n) return;
+  S.settings.packs = (S.settings.packs || []).concat(PACK.id); save(true); ding(1318);
+  const send = () => go('msgs', { type: 'rep', mk: monthKey(r.dates[r.dates.length - 1]), ds: r.dates.join(','), gid: '' });
+  const msg = '🎯 وصلت ' + nOf(r.n, 'درجة', 'درجات') + (added ? ' واتضاف ' + nOf(added, 'طالب', 'طلاب') : '');
+  if (MODAL) return toast(msg);
+  openSheet(`<h3>${msg}</h3><p class="muted" style="margin-top:0">درجات ${r.dates.map(fmtDay).join(' و ')} اتسجلت عند كل طالب.</p><button class="btn wa w" data-act="packSend">${ic('send')} ابعتها للأهالي</button>`);
+  ACT.packSend = () => closeSheet(false, send);
+}
+
 /* ---------- الإعدادات ---------- */
 SCREENS.settings = () => {
   const s = S.settings;
