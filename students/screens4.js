@@ -167,41 +167,68 @@ ACT.msgFiles = () => {
   if (!S.students.length) return toast('دخّل الطلاب الأول');
   pickMany('.html,text/html', async files => {
     toast('بقرا الملفات…');
-    const items = []; let bad = 0;
-    for (const f of files) { let L = null; try { L = parseMsgFile(await f.text()); } catch (e) {} if (L && L.length) items.push(...L); else bad++; }
+    const items = []; let bad = 0, fi = 0;
+    for (const f of files) { let L = null; try { L = parseMsgFile(await f.text()); } catch (e) {} if (L && L.length) { fi++; L.forEach(i => { i.f = fi; }); items.push(...L); } else bad++; }
     if (!items.length) return toast('الملفات دي مش ملفات «رسايل أولياء الأمور»');
     msgReview(items, bad);
   });
 };
-function msgReview(items, badFiles) {
+// بيدوّر على كل طالب، واللي مش موجود خالص بيتقترح إضافته في مجموعة زمايله اللي في نفس الملف
+function matchAll(items) {
   items.forEach(i => { i.sid = (matchMsg(i) || {}).id || ''; });
+  const files = {};
+  items.forEach(i => { if (i.sid) { const g = stu(i.sid).gid, c = files[i.f] = files[i.f] || {}; c[g] = (c[g] || 0) + 1; } });
+  items.forEach(i => {
+    if (i.sid) return;
+    const c = files[i.f] || {}, n = norm(i.name);
+    // نفس الاسم بالظبط في مجموعة من مجموعات الملف = هو نفسه، حتى لو رقمه متغير
+    const same = S.students.filter(s => c[s.gid] && norm(s.name) === n);
+    if (same.length === 1) { i.sid = same[0].id; return; }
+    const main = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+    i.pick = main && !S.students.some(s => norm(s.name) === n) ? 'new:' + main : '';
+  });
+}
+function msgReview(items, badFiles) {
+  matchAll(items);
   const ok = items.filter(i => i.sid), no = items.filter(i => !i.sid), odd = items.filter(i => i.v > i.a);
   const all = S.students.slice().sort(byName), opt = s => `<option value="${s.id}">${esc(s.name)} — ${esc((grp(s.gid) || {}).name || '')}</option>`;
   openSheet(`<h3>📊 لقيت ${nOf(items.length, 'درجة', 'درجات')}</h3>
-    <p class="${no.length ? 'bad' : 'ok'} b9" style="margin-top:0">${no.length ? `✅ عرفت ${ar(ok.length)} · ⚠️ ${ar(no.length)} مش عارفهم — اختارهم تحت أو سيبهم` : `✅ عرفت كل الطلاب (${ar(ok.length)})`}</p>
+    <p class="${no.length ? 'bad' : 'ok'} b9" style="margin-top:0">${no.length ? `✅ عرفت ${ar(ok.length)} · ⚠️ ${ar(no.length)} مش موجودين عندك — راجعهم تحت` : `✅ عرفت كل الطلاب (${ar(ok.length)})`}</p>
     ${badFiles ? `<p class="bad">⚠️ ${ar(badFiles)} ملف ما اتقراش</p>` : ''}
     ${odd.length ? `<p class="bad">⚠️ راجع: ${odd.map(i => esc(i.name) + ' (' + ar(i.v) + ' من ' + ar(i.a) + ')').join('، ')}</p>` : ''}
     <label class="f">يوم الحصة</label><input id="mfD" type="date" value="${today()}">${items.some(i => i.d) ? '<p class="ok" style="margin:6px 0 0">📅 الملفات اللي فيها تاريخ هتتحفظ بتاريخها لوحدها</p>' : ''}
     <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="mfP" type="checkbox" style="width:22px;height:22px"> سجّلهم كمان «حضور» في اليوم ده</label>
-    <div class="qzl">${no.map((i, n) => `<div class="row nf" style="flex-wrap:wrap"><div class="t" style="flex-basis:100%"><b>${esc(i.name)}</b><small>${ar(i.v)} من ${ar(i.a)} · مين ده؟</small></div><select data-mq="${n}" style="width:100%"><option value="">— سيبه —</option>${all.map(opt).join('')}</select></div>`).join('')}
+    <div class="qzl">${no.map((i, n) => `<div class="row nf" style="flex-wrap:wrap"><div class="t" style="flex-basis:100%"><b>${esc(i.name)}</b><small>${ar(i.v)} من ${ar(i.a)} · مين ده؟</small></div><select data-mq="${n}" style="width:100%"><option value="">— سيبه —</option>${S.groups.map(g => `<option value="new:${g.id}" ${i.pick === 'new:' + g.id ? 'selected' : ''}>➕ ضيفه طالب جديد في ${esc(g.name)}</option>`).join('')}${all.map(opt).join('')}</select></div>`).join('')}
       ${ok.map(i => { const s = stu(i.sid); return `<div class="row"><div class="t"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')}${norm(s.name) !== norm(i.name) ? ' · في الملف: ' + esc(i.name) : ''}</small></div><span class="chip">${ar(i.v)} من ${ar(i.a)}</span></div>`; }).join('')}</div>
     <button class="btn w" style="margin-top:12px" data-act="mfSave">✅ احفظ الدرجات</button>`, root => {
     root.querySelectorAll('[data-mq]').forEach(sel => { sel.onchange = () => { no[+sel.dataset.mq].pick = sel.value; }; });
     ACT.mfSave = () => {
       const date = root.querySelector('#mfD').value || today(), mark = root.querySelector('#mfP').checked;
+      const added = addNew(no);
       const r = saveMsgItems(ok.concat(no.filter(i => i.pick).map(i => Object.assign({}, i, { sid: i.pick }))), date, mark);
       if (!r.n) return toast('مفيش ولا طالب متعرّف عليه');
       save(true); ding(1318);
-      closeSheet(false, () => { go('msgs', { type: 'exam', xid: 'q' + r.xid, gid: r.gid }); confetti(70); toast('🎯 اتحفظت ' + nOf(r.n, 'درجة', 'درجات') + ' في ' + nOf(r.groups, 'مجموعة', 'مجموعات')); });
+      closeSheet(false, () => { go('msgs', { type: 'rep', mk: monthKey(r.dates[r.dates.length - 1]), ds: r.dates.join(','), gid: '' }); confetti(70); toast('🎯 اتحفظت ' + nOf(r.n, 'درجة', 'درجات') + (added ? ' · واتضاف ' + nOf(added, 'طالب', 'طلاب') : '')); });
     };
   });
 }
+// «ضيفه طالب جديد»: بيتعمل مرة واحدة حتى لو اسمه في كذا ملف
+function addNew(L) {
+  const made = {};
+  L.forEach(i => {
+    if (!String(i.pick || '').startsWith('new:')) return;
+    const gid = i.pick.slice(4), key = gid + '|' + norm(i.name);
+    if (!made[key]) { made[key] = { id: uid(), gid, name: i.name, phone: i.phone, fee: null, note: '', joined: today(), added: today() }; S.students.push(made[key]); }
+    i.pick = made[key].id;
+  });
+  return Object.keys(made).length;
+}
 // كل طالب بيتحفظ له: درجته، ومن كام، ورسالته زي ما هي في الملف
 function saveMsgItems(L, date, mark) {
-  const pc = presentCode(), seen = {}, per = {};
+  const pc = presentCode(), seen = {}, per = {}, days = new Set();
   L.forEach(i => { const s = stu(i.sid); if (!s) return; if (!seen[i.sid] || i.a > seen[i.sid].a) seen[i.sid] = i; });
   Object.values(seen).forEach(i => {
-    const s = stu(i.sid), x = ensureSession(s.gid, i.d || date);
+    const s = stu(i.sid), x = ensureSession(s.gid, i.d || date); days.add(x.date);
     if (!x.qz) x.qz = { max: i.a, t: i.t, s: {} };
     x.qz.m = x.qz.m || {}; x.qz.txt = x.qz.txt || {}; x.qz.tt = x.qz.tt || {};
     x.qz.s[s.id] = i.v; x.qz.m[s.id] = i.a; x.qz.tt[s.id] = i.t; if (i.text) x.qz.txt[s.id] = i.text;
@@ -210,7 +237,7 @@ function saveMsgItems(L, date, mark) {
     per[s.gid] = per[s.gid] || { n: 0, xid: x.id }; per[s.gid].n++;
   });
   const top = Object.entries(per).sort((a, b) => b[1].n - a[1].n)[0];
-  return { n: Object.keys(seen).length, groups: Object.keys(per).length, gid: top && top[0], xid: top && top[1].xid };
+  return { n: Object.keys(seen).length, groups: Object.keys(per).length, gid: top && top[0], xid: top && top[1].xid, dates: [...days].sort() };
 }
 
 /* ---------- النسخة الاحتياطية ---------- */
