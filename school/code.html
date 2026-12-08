@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>انسخ الكود — مستر شريف</title>
+<style>
+body { margin: 0; padding: 22px 14px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; background: #f5f3ff; color: #1e1b4b; text-align: center; line-height: 1.8; }
+.box { max-width: 420px; margin: 0 auto; }
+h2 { color: #6d28d9; margin: 0 0 12px; }
+#c { direction: ltr; font: 700 30px monospace; background: #fff; border: 3px dashed #6d28d9; border-radius: 16px; padding: 18px 8px; word-break: break-all; user-select: all; -webkit-user-select: all; }
+button, a { display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 14px; padding: 15px; margin-top: 14px; font: 800 21px system-ui, 'Segoe UI', Tahoma, sans-serif; color: #fff; text-decoration: none; background: #16a34a; }
+a { background: #6d28d9; }
+.hide { display: none; }
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🔑 الكود بتاعك</h2>
+<div id="c">…</div>
+<button id="b">📋 انسخ الكود</button>
+<p id="m"></p>
+<a id="app" class="hide">📱 افتح التطبيق</a>
+<p>لو التطبيق متثبّت عندك، افتحه من <b>الأيقونة</b> ودوس «📋 الصق الكود».</p>
+</div>
+<script>
+(function () {
+  function $(i) { return document.getElementById(i); }
+  var q = {};
+  location.hash.slice(1).split('&').forEach(function (p) { var x = p.split('='); q[x[0]] = x[1] || ''; });
+  var code = '';
+  try { code = atob(q.c.replace(/-/g, '+').replace(/_/g, '/')); } catch (e) {}
+  if (!code) { $('c').textContent = 'اللينك ناقص'; $('b').className = 'hide'; return; }
+  $('c').textContent = code;
+  if (/^(g4|g5|g6|m1|m2|m3|s1)$/.test(q.g)) { $('app').href = q.g + '/'; $('app').className = ''; }
+  function done() { $('b').textContent = '✅ اتنسخ'; $('m').textContent = 'دلوقتي افتح التطبيق والصق الكود.'; }
+  function old() {
+    var t = document.createElement('textarea');
+    t.value = code; document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+    if (ok) done(); else $('m').textContent = 'دوس ضغطة طويلة على الكود واختار «نسخ».';
+  }
+  $('b').onclick = function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, old);
+    else old();
+  };
+})();
+</script>
+</body>
+</html>
