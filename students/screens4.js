@@ -18,7 +18,7 @@ SCREENS.files = p => {
     <div class="card up" style="animation-delay:.06s">${head('import', '#2dd4bf', '#0f766e', 'دخّل شيت إكسل', 'كل ورقة فيها «اسم الطالب» بتبقى مجموعة، وعمود «رقم ولي الأمر» بيتاخد، وأي عمود عنوانه تاريخ بيتسجل حصة برموزها')}
       <button class="btn g w" data-act="pickXlsx">${ic('import')} اختار ملف الإكسل</button></div>
     <div class="card up" style="animation-delay:.09s">${head('exam', '#f472b6', '#c026d3', 'ارفع شيت الدرجات', 'درجات أسئلة شاشة الشرح: تتحفظ لكل طالب وتتبعت لأولياء الأمور واحد ورا التاني')}
-      <button class="btn g w" data-act="qzSheet">📥 ارفع شيت الدرجات</button></div>
+      <button class="btn w" style="margin-bottom:8px" data-act="msgFiles">📊 ضيف ملفات الدرجات</button><button class="btn g w" data-act="qzSheet">📥 ارفع شيت الدرجات</button></div>
     <div class="card up" style="animation-delay:.12s">${head('shield', '#60a5fa', '#1d4ed8', 'النسخة الاحتياطية', (lb ? (days ? 'آخر نسخة من ' + ar(days) + ' يوم' : 'عملت نسخة النهارده ✓') : 'لسه ما عملتش نسخة') + ' · لو الموبايل ضاع أو اتمسح بترجّع كل حاجة')}
       ${driveKey() ? `<div class="btns" style="margin-bottom:6px"><button class="btn" data-act="driveSave">☁️ احفظ على الدرايف</button><button class="btn g" data-act="driveList">📂 النسخ اللي على الدرايف</button></div>
         <p class="muted" style="font-size:12.5px;margin:0 0 10px">☁️ ${driveStat()} · وبتتعمل نسخة لوحدها كل ساعة وبعد تحضير كل مجموعة، بس لو فيه جديد</p>`
@@ -138,6 +138,79 @@ function qzReview(d, Q) {
       closeSheet(false, () => { go('msgs', { type: 'exam', xid: 'q' + x.id, gid: Q.gid }); confetti(70); toast('🎯 اتحفظت ' + nOf(L.length, 'درجة', 'درجات') + (np ? ' · واتسجل حضور ' + ar(np) : '')); });
     };
   });
+}
+
+/* ---------- ملفات «رسايل أولياء الأمور» (من شاشة الشرح) ← تدخل الدرجات من غير كتابة ---------- */
+// بنقرا الأسامي والدرجات من الملف كبيانات بس، من غير ما نشغّل أي حاجة فيه
+function parseMsgFile(text) {
+  const m = String(text).match(/var D=(\[[\s\S]*?\]),K=/); if (!m) return null;
+  let rows; try { rows = JSON.parse(m[1]); } catch (e) { return null; }
+  const t = ((String(text).match(/<h1>[^<]*?—\s*([^<]*)<\/h1>/) || [])[1] || 'أسئلة الحصة').trim();
+  return rows.filter(r => r && typeof r.n === 'string' && isFinite(+r.r) && +r.a > 0)
+    .map(r => ({ name: r.n.replace(/\s+/g, ' ').trim(), phone: normPhone(String(r.p || '')), v: +r.r, a: +r.a, text: typeof r.t === 'string' ? r.t : '', t }));
+}
+// الرقم والاسم مع بعض. ولو الاسم زي واحد عندك بس رقمه مختلف، بنسيبه للمستر يختاره (عشان درجة ما تروحش لأهل طالب تاني)
+function matchMsg(i) {
+  const n = norm(i.name), first = n.split(' ')[0];
+  const like = s => { const m = norm(s.name); return m === n || m.startsWith(n + ' ') || n.startsWith(m + ' '); };
+  const one = L => L.length === 1 ? L[0] : null;
+  if (i.phone) {
+    const P = S.students.filter(s => s.phone === i.phone);
+    const hit = one(P.filter(s => norm(s.name) === n)) || one(P.filter(like)) || one(P.filter(s => norm(s.name).split(' ')[0] === first));
+    if (hit) return hit;
+  }
+  const free = S.students.filter(s => !i.phone || !s.phone);
+  return one(free.filter(s => norm(s.name) === n)) || one(free.filter(like));
+}
+function pickMany(accept, cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = true; i.onchange = () => { if (i.files.length) cb([...i.files]); }; i.click(); }
+ACT.msgFiles = () => {
+  if (!S.students.length) return toast('دخّل الطلاب الأول');
+  pickMany('.html,text/html', async files => {
+    toast('بقرا الملفات…');
+    const items = []; let bad = 0;
+    for (const f of files) { let L = null; try { L = parseMsgFile(await f.text()); } catch (e) {} if (L && L.length) items.push(...L); else bad++; }
+    if (!items.length) return toast('الملفات دي مش ملفات «رسايل أولياء الأمور»');
+    msgReview(items, bad);
+  });
+};
+function msgReview(items, badFiles) {
+  items.forEach(i => { i.sid = (matchMsg(i) || {}).id || ''; });
+  const ok = items.filter(i => i.sid), no = items.filter(i => !i.sid), odd = items.filter(i => i.v > i.a);
+  const all = S.students.slice().sort(byName), opt = s => `<option value="${s.id}">${esc(s.name)} — ${esc((grp(s.gid) || {}).name || '')}</option>`;
+  openSheet(`<h3>📊 لقيت ${nOf(items.length, 'درجة', 'درجات')}</h3>
+    <p class="${no.length ? 'bad' : 'ok'} b9" style="margin-top:0">${no.length ? `✅ عرفت ${ar(ok.length)} · ⚠️ ${ar(no.length)} مش عارفهم — اختارهم تحت أو سيبهم` : `✅ عرفت كل الطلاب (${ar(ok.length)})`}</p>
+    ${badFiles ? `<p class="bad">⚠️ ${ar(badFiles)} ملف ما اتقراش</p>` : ''}
+    ${odd.length ? `<p class="bad">⚠️ راجع: ${odd.map(i => esc(i.name) + ' (' + ar(i.v) + ' من ' + ar(i.a) + ')').join('، ')}</p>` : ''}
+    <label class="f">يوم الحصة</label><input id="mfD" type="date" value="${today()}">
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="mfP" type="checkbox" style="width:22px;height:22px"> سجّلهم كمان «حضور» في اليوم ده</label>
+    <div class="qzl">${no.map((i, n) => `<div class="row nf" style="flex-wrap:wrap"><div class="t" style="flex-basis:100%"><b>${esc(i.name)}</b><small>${ar(i.v)} من ${ar(i.a)} · مين ده؟</small></div><select data-mq="${n}" style="width:100%"><option value="">— سيبه —</option>${all.map(opt).join('')}</select></div>`).join('')}
+      ${ok.map(i => { const s = stu(i.sid); return `<div class="row"><div class="t"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')}${norm(s.name) !== norm(i.name) ? ' · في الملف: ' + esc(i.name) : ''}</small></div><span class="chip">${ar(i.v)} من ${ar(i.a)}</span></div>`; }).join('')}</div>
+    <button class="btn w" style="margin-top:12px" data-act="mfSave">✅ احفظ الدرجات</button>`, root => {
+    root.querySelectorAll('[data-mq]').forEach(sel => { sel.onchange = () => { no[+sel.dataset.mq].pick = sel.value; }; });
+    ACT.mfSave = () => {
+      const date = root.querySelector('#mfD').value || today(), mark = root.querySelector('#mfP').checked;
+      const r = saveMsgItems(ok.concat(no.filter(i => i.pick).map(i => Object.assign({}, i, { sid: i.pick }))), date, mark);
+      if (!r.n) return toast('مفيش ولا طالب متعرّف عليه');
+      save(true); ding(1318);
+      closeSheet(false, () => { go('msgs', { type: 'exam', xid: 'q' + r.xid, gid: r.gid }); confetti(70); toast('🎯 اتحفظت ' + nOf(r.n, 'درجة', 'درجات') + ' في ' + nOf(r.groups, 'مجموعة', 'مجموعات')); });
+    };
+  });
+}
+// كل طالب بيتحفظ له: درجته، ومن كام، ورسالته زي ما هي في الملف
+function saveMsgItems(L, date, mark) {
+  const pc = presentCode(), seen = {}, per = {};
+  L.forEach(i => { const s = stu(i.sid); if (!s) return; if (!seen[i.sid] || i.a > seen[i.sid].a) seen[i.sid] = i; });
+  Object.values(seen).forEach(i => {
+    const s = stu(i.sid), x = ensureSession(s.gid, date);
+    if (!x.qz) x.qz = { max: i.a, t: i.t, s: {} };
+    x.qz.m = x.qz.m || {}; x.qz.txt = x.qz.txt || {}; x.qz.tt = x.qz.tt || {};
+    x.qz.s[s.id] = i.v; x.qz.m[s.id] = i.a; x.qz.tt[s.id] = i.t; if (i.text) x.qz.txt[s.id] = i.text;
+    if (!s.phone && i.phone) s.phone = i.phone;
+    if (mark && !x.marks[s.id] && pc) x.marks[s.id] = pc;
+    per[s.gid] = per[s.gid] || { n: 0, xid: x.id }; per[s.gid].n++;
+  });
+  const top = Object.entries(per).sort((a, b) => b[1].n - a[1].n)[0];
+  return { n: Object.keys(seen).length, groups: Object.keys(per).length, gid: top && top[0], xid: top && top[1].xid };
 }
 
 /* ---------- النسخة الاحتياطية ---------- */
