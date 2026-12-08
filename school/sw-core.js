@@ -3,7 +3,7 @@ var SCOPE = self.registration.scope;                       // .../school/g4/
 var GRADE = SCOPE.replace(/\/$/, '').split('/').pop();     // g4
 var SHELL = 'shell-' + GRADE + '-v1';
 var LESSONS = 'lessons-' + GRADE;
-var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', '../app.js', '../app.css', '../logo.webp'];
+var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', '../app.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) {
@@ -20,6 +20,14 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    e.respondWith(caches.open('fonts-v1').then(function (c) {
+      return c.match(url.href).then(function (hit) {
+        return hit || fetch(req).then(function (r) { if (r.ok || r.type === 'opaque') c.put(url.href, r.clone()); return r; });
+      });
+    }));
+    return;
+  }
   if (url.origin !== location.origin) return;
   if (/devices\.json$/.test(url.pathname)) return; // قائمة الأرقام السرية: من النت دايمًا، مش من المحفوظ
 
