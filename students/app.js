@@ -18,6 +18,9 @@ addEventListener('error', e => { if (Date.now() - errShown > 4000) { errShown = 
   setTimeout(() => $('#splash').classList.add('hide'), 700);
   // النسخة التلقائية على الدرايف: لما البرنامج يتفتح، ولما يرجعله، ولما النت يرجع
   setTimeout(() => autoDrive(), 5000);
+  setTimeout(() => fetchPack(), 1500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchPack(); });
+  addEventListener('online', () => fetchPack());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => autoDrive(), 3000); });
   addEventListener('online', () => setTimeout(() => autoDrive(), 3000));
   setInterval(() => autoDrive(), 5 * 6e4); // كل ٥ دقايق يبص: عدّت ساعة واتغير حاجة؟
