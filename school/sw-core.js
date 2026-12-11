@@ -3,7 +3,7 @@ var SCOPE = self.registration.scope;                       // .../school/g4/
 var GRADE = SCOPE.replace(/\/$/, '').split('/').pop();     // g4
 var SHELL = 'shell-' + GRADE + '-v1';
 var LESSONS = 'lessons-' + GRADE;
-var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', '../app.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js'];
+var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', 'qbank.json', '../app.js', '../qb.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) {
