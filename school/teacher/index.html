@@ -306,10 +306,10 @@ function detail(s, back) {
     call({ a: 'del', g: grade, d: s.d }, function (j) { if (j && j.ok) load(); else alert('ما اتمسحش. اتأكد من النت.'); });
   };
 }
-var TABS = [['s', '👨‍🎓 الطلاب', 'load'], ['g', '📊 درجات الصف', 'gradesHome'], ['c', '🔑 الأكواد', 'codesHome'], ['x', '📝 الامتحانات والواجب', 'examsHome'], ['n', '📣 الحصة الجاية', 'newsHome'], ['p', '👨‍👩‍👦 أولياء الأمور', 'parentsHome']];
+var TABS = [['l', '📚 الدروس', 'lessonsHome'], ['s', '👨‍🎓 الطلاب', 'load'], ['g', '📊 درجات الصف', 'gradesHome'], ['c', '🔑 الأكواد', 'codesHome'], ['x', '📝 الامتحانات والواجب', 'examsHome'], ['n', '📣 الحصة الجاية', 'newsHome'], ['p', '👨‍👩‍👦 أولياء الأمور', 'parentsHome']];
 function top(on) { return '<div class="row">' + TABS.map(function (t) { return '<button class="tabb' + (on === t[0] ? ' on' : '') + '" id="tab-' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
 function wireTop() {
-  var go = { load: load, gradesHome: gradesHome, codesHome: codesHome, examsHome: examsHome, newsHome: newsHome, parentsHome: parentsHome };
+  var go = { load: load, gradesHome: gradesHome, codesHome: codesHome, examsHome: examsHome, newsHome: function () { NT = 'n'; newsHome(); }, lessonsHome: lessonsHome, parentsHome: parentsHome };
   TABS.forEach(function (t) { document.getElementById('tab-' + t[0]).onclick = go[t[2]]; });
 }
 /* ---------- الامتحانات والواجب ---------- */
@@ -598,24 +598,27 @@ function codesHome() {
   });
 }
 /* ---------- الحصة الجاية ---------- */
-var newsDraft = null;
+var newsDraft = null, NT = 'n';
+// «الدروس»: نفس شاشة الحصة الجاية، بس الرسالة «ذاكر النهارده»
+function lessonsHome() { NT = 'l'; newsHome(); }
 function pickGrade(again) {
   wireTop();
   each('[data-eg]', function (b) { b.onclick = function () { grade = b.getAttribute('data-eg'); ls('school-tg', grade); draft = null; newsDraft = null; again(); }; });
 }
 function waText(n) {
   var name = GRADES.filter(function (g) { return g[0] === grade; })[0][1];
-  return '📣 مراجعة الحصة الجاية — ' + name + '\n' + n.lessons.map(function (l) { return '📌 ' + l; }).join('\n') + (n.note ? '\n\n' + n.note : '') +
+  return (NT === 'l' ? '📚 ذاكر النهارده — ' : '📣 مراجعة الحصة الجاية — ') + name + '\n' + n.lessons.map(function (l) { return '📌 ' + l; }).join('\n') + (n.note ? '\n\n' + n.note : '') +
     '\n\nذاكروها من التطبيق:\nhttps://rahuqhasna-debug.github.io/school/' + grade + '/\n\nمستر شريف حشيش';
 }
 function newsHome() {
-  m.innerHTML = top('n') + gradeBar() +
+  m.innerHTML = top(NT) + gradeBar() +
     '<div id="now"><div class="msg">⏳ لحظة…</div></div>' +
-    '<div class="card"><h3>١) هنراجع على إيه؟</h3><div id="ll"><div class="small">⏳</div></div></div>' +
+    '<div class="card"><h3>' + (NT === 'l' ? '١) دروس الصف: افتح أي درس وشوفه زي الطالب، وعلّم على اللي هيذاكروه' : '١) هنراجع على إيه؟') + '</h3><div id="ll"><div class="small">⏳</div></div></div>' +
     '<div class="card"><h3>٢) كلمة للطلاب (لو حبيت)</h3><textarea id="nt" rows="3" placeholder="مثال: من أول «حدود القارة» لحد «أهمية الموقع»، وهنعمل امتحان صغير"></textarea></div>' +
-    '<button id="pub" class="big">📣 انشر في التطبيق</button>' +
+    '<button id="pub" class="big">' + (NT === 'l' ? '📚 ابعت «ذاكر النهارده» للطلاب' : '📣 انشر في التطبيق') + '</button>' +
+    '<button id="wheel" class="big" style="background:#7c3aed">🎡 ابدأ الحصة على الشاشة بالدروس دي</button><div class="small">افتح البرنامج ده على الشاشة، وعلّم على الدروس، ودوس الزرار ده: العجلة هتفتح بأسئلة الدروس دي بس (محتاج نت على الشاشة). ومن غير نت استخدم ملف «شاشة الحصة».</div>' +
     '<button id="scr" class="big" style="background:#0f766e">🖥️ نزّل ملف الشرح للشاشة</button><div class="small">ملف واحد فيه الدروس اللي علّمت عليها، تنقله للشاشة بفلاشة وتفتحه بكروم، وبيشتغل من غير نت.</div>';
-  pickGrade(newsHome);
+  pickGrade(NT === 'l' ? lessonsHome : newsHome);
   if (!newsDraft) newsDraft = { lessons: {}, note: '' };
   var nt = $('nt'), g = grade;
   nt.value = newsDraft.note;
@@ -623,8 +626,10 @@ function newsHome() {
   loadBank(function (bank) {
     if (g !== grade || !$('ll')) return;
     $('ll').innerHTML = bank.length ? bank.map(function (l, i) {
-      return '<label class="w" style="display:block"><input type="checkbox" data-l="' + i + '"' + (newsDraft.lessons[l.t] ? ' checked' : '') + ' style="flex:none;min-width:0;width:22px;height:22px;vertical-align:middle"> ' + esc(l.t) + '</label>';
+      return '<div class="w" style="display:block;padding:6px 0;border-bottom:1px dashed #ddd"><label><input type="checkbox" data-l="' + i + '"' + (newsDraft.lessons[l.t] ? ' checked' : '') + ' style="flex:none;min-width:0;width:22px;height:22px;vertical-align:middle"> ' + esc(l.t) + '</label>' +
+        '<div style="display:flex;gap:6px;margin-top:6px"><button data-vw="' + i + '" data-m="p" style="flex:1;margin:0">📖 اعرض الدرس</button><button data-vw="' + i + '" data-m="g" style="flex:1;margin:0">🎮 اعرض التدريبات</button></div></div>';
     }).join('') : '<div class="small">مفيش دروس للصف ده، اكتب في الخانة اللي تحت.</div>';
+    each('[data-vw]', function (b) { b.onclick = function () { viewLesson(g, bank[b.getAttribute('data-vw')].t, b.getAttribute('data-m')); }; });
     each('[data-l]', function (c) { c.onchange = function () { var t = bank[c.getAttribute('data-l')].t; if (c.checked) newsDraft.lessons[t] = 1; else delete newsDraft.lessons[t]; }; });
   });
   function show(n) {
@@ -643,6 +648,12 @@ function newsHome() {
     if (!j || !j.ok) { if ($('now')) $('now').innerHTML = '<div class="msg">مفيش اتصال دلوقتي.</div>'; return; }
     show(j.news);
   });
+  $('wheel').onclick = function () {
+    var ls = Object.keys(newsDraft.lessons).map(function (t) { return (t.match(/^\d+\.\d+/) || [''])[0]; }).filter(Boolean).sort();
+    if (!ls.length) { alert('علّم على الدروس الأول.'); return; }
+    var u = '../screen/#g=' + g + '&l=' + ls.join(',');
+    if (window.top !== window) window.open(u, '_blank'); else location.href = u;
+  };
   $('scr').onclick = function () { screenFile(g, Object.keys(newsDraft.lessons).sort()); };
   $('pub').onclick = function () {
     var n = { lessons: Object.keys(newsDraft.lessons).sort(), note: newsDraft.note.trim() };
@@ -656,6 +667,27 @@ function newsHome() {
       window.scrollTo(0, 0);
     });
   };
+}
+/* ---------- عرض الدرس زي ما الطالب بيشوفه بالظبط (الشرح أو التدريبات) ---------- */
+function viewLesson(g, t, mode) {
+  var o = document.getElementById('lv');
+  if (!o) {
+    o = document.createElement('div'); o.id = 'lv';
+    o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;background:#fff;display:flex;flex-direction:column';
+    document.body.appendChild(o);
+  }
+  o.innerHTML = '<div style="display:flex;gap:6px;align-items:center;padding:6px;background:#1e1b4b;color:#fff"><button id="lvX" style="margin:0;flex:none">➡ رجوع</button>' +
+    '<button id="lvP" style="margin:0;flex:none">📖 الشرح</button><button id="lvG" style="margin:0;flex:none">🎮 التدريبات</button><b style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px">' + esc(t) + '</b></div>' +
+    '<iframe id="lvF" style="flex:1;width:100%;border:0"></iframe>';
+  var f = document.getElementById('lvF'), want = mode;
+  // بيفتح الدرس من أوله ويدوس على زرار الشرح أو التدريبات اللي في صفحة الدرس نفسها
+  function press() { try { var d = f.contentDocument, b = d && d.getElementById(want === 'g' ? 'bg' : 'bx'); if (b) b.click(); else setTimeout(press, 200); } catch (e) {} }
+  function go(m) { want = m; try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; } }
+  f.onload = function () { press(); };
+  f.src = '../' + g + '/lessons/' + encodeURIComponent(t) + '.html';
+  document.getElementById('lvX').onclick = function () { o.remove(); };
+  document.getElementById('lvP').onclick = function () { go('p'); };
+  document.getElementById('lvG').onclick = function () { go('g'); };
 }
 /* ---------- ملف الشرح للشاشة: الدروس المختارة في ملف HTML واحد بيشتغل من غير نت ---------- */
 function screenFile(g, names) {
