@@ -613,7 +613,8 @@ function newsHome() {
     '<div id="now"><div class="msg">⏳ لحظة…</div></div>' +
     '<div class="card"><h3>١) هنراجع على إيه؟</h3><div id="ll"><div class="small">⏳</div></div></div>' +
     '<div class="card"><h3>٢) كلمة للطلاب (لو حبيت)</h3><textarea id="nt" rows="3" placeholder="مثال: من أول «حدود القارة» لحد «أهمية الموقع»، وهنعمل امتحان صغير"></textarea></div>' +
-    '<button id="pub" class="big">📣 انشر في التطبيق</button>';
+    '<button id="pub" class="big">📣 انشر في التطبيق</button>' +
+    '<button id="scr" class="big" style="background:#0f766e">🖥️ نزّل ملف الشرح للشاشة</button><div class="small">ملف واحد فيه الدروس اللي علّمت عليها، تنقله للشاشة بفلاشة وتفتحه بكروم، وبيشتغل من غير نت.</div>';
   pickGrade(newsHome);
   if (!newsDraft) newsDraft = { lessons: {}, note: '' };
   var nt = $('nt'), g = grade;
@@ -642,6 +643,7 @@ function newsHome() {
     if (!j || !j.ok) { if ($('now')) $('now').innerHTML = '<div class="msg">مفيش اتصال دلوقتي.</div>'; return; }
     show(j.news);
   });
+  $('scr').onclick = function () { screenFile(g, Object.keys(newsDraft.lessons).sort()); };
   $('pub').onclick = function () {
     var n = { lessons: Object.keys(newsDraft.lessons).sort(), note: newsDraft.note.trim() };
     if (!n.lessons.length && !n.note) { alert('اختار درس أو اكتب كلمة.'); return; }
@@ -654,6 +656,41 @@ function newsHome() {
       window.scrollTo(0, 0);
     });
   };
+}
+/* ---------- ملف الشرح للشاشة: الدروس المختارة في ملف HTML واحد بيشتغل من غير نت ---------- */
+function screenFile(g, names) {
+  if (!names.length) { alert('علّم على الدروس الأول.'); return; }
+  var b = $('scr'), got = [], i = 0;
+  b.disabled = true; b.textContent = '⏳ بجهّز الملف…';
+  (function next() {
+    if (i >= names.length) return done();
+    var t = names[i++], x = new XMLHttpRequest();
+    x.open('GET', '../' + g + '/lessons/' + encodeURIComponent(t) + '.html', true);
+    x.onload = function () { if (x.status === 200) got.push([t, x.responseText]); next(); };
+    x.onerror = function () { next(); };
+    x.send();
+  })();
+  function done() {
+    b.disabled = false; b.textContent = '🖥️ نزّل ملف الشرح للشاشة';
+    if (!got.length) { alert('ما قدرتش أجيب الدروس. اتأكد من النت.'); return; }
+    var gname = GRADES.filter(function (x) { return x[0] === g; })[0][1];
+    var data = JSON.stringify(got).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!' + '--');
+    var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>شرح ' + esc(gname) + '</title>' +
+      '<style>html,body{margin:0;height:100%;font-family:Tahoma,Arial,sans-serif;background:#1e1b4b}#bar{display:flex;gap:8px;padding:8px;overflow-x:auto;background:#1e1b4b}#bar button{flex:none;font:bold 20px Tahoma,Arial,sans-serif;padding:10px 18px;border-radius:14px;border:0;background:#4338ca;color:#fff;cursor:pointer}#bar button.on{background:#facc15;color:#1e1b4b}iframe{display:block;width:100%;height:calc(100% - 64px);border:0;background:#fff}</style></head><body>' +
+      '<div id="bar"></div><iframe id="f"></iframe><scr' + 'ipt>var L=' + data + ';var bar=document.getElementById("bar"),f=document.getElementById("f");' +
+      'function open(i){f.srcdoc=L[i][1];[].forEach.call(bar.children,function(b,j){b.className=j===i?"on":""});}' +
+      'L.forEach(function(l,i){var b=document.createElement("button");b.textContent="📖 "+l[0];b.onclick=function(){open(i)};bar.appendChild(b)});open(0);<\/script></body></html>';
+    var name = 'شرح ' + gname + ' - ' + new Date().toISOString().slice(0, 10) + '.html';
+    var blob = new Blob([html], { type: 'text/html' });
+    try {
+      var file = new File([blob], name, { type: 'text/html' });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && confirm('تبعت الملف (مثلاً لنفسك على الواتس أو للكمبيوتر)؟\nلو دوست «إلغاء» هينزل على التليفون.')) { navigator.share({ files: [file], title: name }).catch(function () {}); return; }
+    } catch (e) {}
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    alert('✅ الملف نزل في «التنزيلات» باسم:\n' + name);
+  }
 }
 /* ---------- أولياء الأمور ---------- */
 function parentsHome() {
