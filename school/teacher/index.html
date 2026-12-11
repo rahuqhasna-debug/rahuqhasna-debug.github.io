@@ -681,9 +681,12 @@ function viewLesson(g, t, mode) {
     '<iframe id="lvF" style="flex:1;width:100%;border:0"></iframe>';
   var f = document.getElementById('lvF'), want = mode;
   // بيفتح الدرس من أوله ويدوس على زرار الشرح أو التدريبات اللي في صفحة الدرس نفسها
-  function press() { try { var d = f.contentDocument, b = d && d.getElementById(want === 'g' ? 'bg' : 'bx'); if (b) b.click(); else setTimeout(press, 200); } catch (e) {} }
-  function go(m) { want = m; try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; } }
-  f.onload = function () { press(); };
+  // دروس تالتة إعدادي معمولة بشكل تاني: الزرار اللي عليه الكلمة دي
+  function byText(d, w) { var all = d.querySelectorAll('button,a,[onclick],[role=button]'), best = null; for (var i = 0; i < all.length; i++) { var t = (all[i].textContent || '').replace(/\s+/g, ' '); if (t.indexOf(w) >= 0 && t.length < 80 && (!best || t.length < best.textContent.length)) best = all[i]; } return best; }
+  var tries = 0;
+  function press() { try { try { f.contentWindow.AUTOFS = true; } catch (e) {} var d = f.contentDocument, b = d && (d.getElementById(want === 'g' ? 'bg' : 'bx') || d.querySelector(want === 'g' ? '[data-go="games"]' : '[data-go="parts"]') || byText(d, want === 'g' ? 'الألعاب' : 'الشرح')); if (b) b.click(); else if (++tries < 15) setTimeout(press, 200); } catch (e) {} }
+  function go(m) { want = m; tries = 0; try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; } }
+  f.onload = function () { tries = 0; press(); };
   f.src = '../' + g + '/lessons/' + encodeURIComponent(t) + '.html';
   document.getElementById('lvX').onclick = function () { o.remove(); };
   document.getElementById('lvP').onclick = function () { go('p'); };
