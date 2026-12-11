@@ -118,6 +118,12 @@ function migrate(d) {
   // المستر بدأ يحسب الفلوس على البرنامج من ديسمبر ٢٠٢٦: نوفمبر ما يتحسبش لو مفيش فيه دفع متسجل
   if (!d.m3) { if (d.settings.startMonth < '2026-12' && !d.pays.some(p => p.month < '2026-12')) d.settings.startMonth = '2026-12'; d.m3 = 1; }
   // رسالة الغياب بقت رسالة المستر هو بس (٤ ديسمبر ٢٠٢٦) — بتتحط مرة واحدة، وبعدها بيعدّلها من خانة الكلام
+  // ١١ ديسمبر ٢٠٢٦: الفلوس اللي اتلمت لحد دلوقتي كانت اشتراك نوفمبر مش ديسمبر (اتسجلت ١٢ غلط لأن البرنامج كان بياخد الشهر من التاريخ).
+  // بتتنقل كلها لنوفمبر مرة واحدة، والشهر اللي بيتلم بقى خانة المستر بيغيّرها بإيده.
+  if (!d.m5) {
+    if (today() < '2027-01-01') { let n = 0; d.pays.forEach(p => { if (p.month === '2026-12') { p.month = '2026-11'; n++; } }); if (d.settings.startMonth > '2026-11') d.settings.startMonth = '2026-11'; if (!d.settings.payMonth) d.settings.payMonth = '2026-11'; d.m5n = n; }
+    d.m5 = 1;
+  }
   if (!d.m4) { d.settings.msgX = d.settings.msgX || {}; d.settings.msgX.abs = ABS_MSG; d.m4 = 1; }
   return d;
 }
@@ -222,17 +228,19 @@ function ranking(gid, mk) {
 }
 
 /* ---------- الفلوس ---------- */
+// الشهر اللي المستر بيلمّه دلوقتي (بيتغيّر بإيده من الإعدادات أو من شاشة الفلوس) — مش بالتاريخ
+const feeCur = () => (S && S.settings.payMonth) || monthKey(today());
 const has = v => v !== null && v !== undefined && v !== '';
 function feeOf(st) { const g = grp(st.gid); if (has(st.fee)) return +st.fee; if (g && has(g.fee)) return +g.fee; return +S.settings.fees[(g && g.stage) || 'p'] || 0; }
 const paidIn = (sid, mk) => S.pays.filter(p => p.sid === sid && p.month === mk).reduce((a, p) => a + (+p.amount || 0), 0);
 function dueMonths(st) {
-  const out = [], cur = monthKey(today()); let k = S.settings.startMonth; const j = st.joined ? monthKey(st.joined) : k; if (j > k) k = j;
+  const out = [], cur = feeCur(); let k = S.settings.startMonth; const j = st.joined ? monthKey(st.joined) : k; if (j > k) k = j;
   for (let i = 0; k <= cur && i < 36; i++) { out.push(k); k = addMonth(k, 1); }
   return out;
 }
 const exIn = (sid, mk) => S.pays.some(p => p.sid === sid && p.month === mk && p.ex); // معفي من الشهر ده بس
 // المتأخر: شهور فاتت وما اتدفعتش (الشهر اللي احنا فيه بيتدفع في آخره، فمش متأخر)
-function owed(st) { const fee = feeOf(st), cm = monthKey(today()); if (!fee) return []; return dueMonths(st).filter(k => k < cm && !exIn(st.id, k)).map(k => ({ k, due: fee - paidIn(st.id, k) })).filter(x => x.due > 0); }
+function owed(st) { const fee = feeOf(st), cm = feeCur(); if (!fee) return []; return dueMonths(st).filter(k => k < cm && !exIn(st.id, k)).map(k => ({ k, due: fee - paidIn(st.id, k) })).filter(x => x.due > 0); }
 const owedTotal = st => owed(st).reduce((a, x) => a + x.due, 0);
 const monthIncome = mk => S.pays.filter(p => p.month === mk).reduce((a, p) => a + (+p.amount || 0), 0);
 const monthExpected = mk => S.students.filter(s => dueMonths(s).includes(mk) && !exIn(s.id, mk)).reduce((a, s) => a + feeOf(s), 0);
@@ -247,13 +255,13 @@ const activeExtras = s => S.extras.filter(e => !e.closed && (!e.gid || e.gid ===
 function exMonth(sid, mk) { unpay(sid, mk); S.pays.push({ id: uid(), sid, month: mk, amount: 0, ex: 1, date: today() }); save(); }
 // شهور كارت الفلوس: من أول الحساب لحد آخر السنة الدراسية (يونيو)
 function cardMonths() {
-  const s = S.settings.startMonth, [y, m] = s.split('-').map(Number), end0 = (m >= 7 ? y + 1 : y) + '-06', cur = monthKey(today()), end = cur > end0 ? cur : end0, out = [];
+  const s = S.settings.startMonth, [y, m] = s.split('-').map(Number), end0 = (m >= 7 ? y + 1 : y) + '-06', cur = feeCur(), end = cur > end0 ? cur : end0, out = [];
   for (let k = s, i = 0; k <= end && i < 24; i++, k = addMonth(k, 1)) out.push(k);
   return out;
 }
 // حالة الشهر للطالب: paid دفع · part جزء · late متأخر · now الشهر ده · soon لسه ما جاش · ex معفي الشهر ده · free معفي خالص · pre قبل ما يبدأ
 function monthState(st, mk) {
-  const fee = feeOf(st), j = st.joined ? monthKey(st.joined) : S.settings.startMonth, cur = monthKey(today());
+  const fee = feeOf(st), j = st.joined ? monthKey(st.joined) : S.settings.startMonth, cur = feeCur();
   if (mk < S.settings.startMonth || mk < j) return { s: 'pre', fee, paid: 0 };
   if (!fee) return { s: 'free', fee, paid: 0 };
   if (exIn(st.id, mk)) return { s: 'ex', fee, paid: 0 };
