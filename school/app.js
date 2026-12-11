@@ -43,8 +43,10 @@
       '<section id="secL">' +
         '<div id="nameCard" class="card hide"><b>✍️ اكتب اسمك الثلاثي</b><p>عشان مستر شريف يعرف مذاكرتك ودرجاتك.</p><input id="nm" maxlength="60" placeholder="اسمك الثلاثي" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid #ccc;margin-bottom:8px"><button id="nmBtn" class="btn">حفظ</button></div>' +
         '<div id="install" class="card hide"><b>📲 ثبّت التطبيق على جهازك</b><p id="installTxt"></p><button id="installBtn" class="btn hide">تثبيت</button></div>' +
+        '<div id="todo"></div>' +
         '<div id="news"></div>' +
         '<div id="exams"></div>' +
+        '<div id="feed"></div>' +
         '<button id="parentBtn" class="exbtn par"><b>👨‍👩‍👦 ولي الأمر: امتحن ابنك</b><span>اختار الدروس، وشوف نتيجته بنفسك</span></button>' +
         '<button id="upd" class="btn">🔄 تحديث الدروس</button>' +
         '<div id="status" class="status"></div>' +
@@ -78,7 +80,10 @@
     '#exam textarea{width:100%;box-sizing:border-box;font:inherit;border:3px solid #b98af0;border-radius:14px;padding:10px;margin-top:8px}.exopt{display:block;width:100%;text-align:right;font:inherit;background:#fff;color:#2a1650;border:3px solid #d9c2fb;border-radius:14px;padding:10px 12px;margin-top:8px;cursor:pointer}.exopt.on{background:#7b2ff7;border-color:#7b2ff7;color:#fff;font-weight:700}' +
     '.exscore{font-size:22px;font-weight:800;text-align:center}.exgood,.exbad,.exwait{display:inline-block;border-radius:10px;padding:2px 12px;font-weight:700}.exgood{background:#d7f9e0;color:#0d7a35}.exbad{background:#ffe0e5;color:#b3122f}.exwait{background:#fff3c4;color:#8a5a00}' +
     '.exbtn.par{background:#e3fbef;border-color:#12a866}.news{background:#ffe3f3;border:3px solid #e6399b;border-radius:18px;color:#2a1650;padding:12px 14px;margin:0 0 12px}.news b{display:block;font-size:19px;color:#b0126e}' +
-    '#exam input.pin{width:100%;box-sizing:border-box;font:inherit;font-size:24px;text-align:center;border:3px solid #b98af0;border-radius:14px;padding:10px;margin-top:8px}.chk{display:block;padding:8px 2px;border-bottom:2px dashed #e5d5fb}.chk input{width:22px;height:22px;vertical-align:middle;margin:0 0 0 8px}#exam summary{font-weight:700;padding:8px 0;cursor:pointer}';
+    '#exam input.pin{width:100%;box-sizing:border-box;font:inherit;font-size:24px;text-align:center;border:3px solid #b98af0;border-radius:14px;padding:10px;margin-top:8px}.chk{display:block;padding:8px 2px;border-bottom:2px dashed #e5d5fb}.chk input{width:22px;height:22px;vertical-align:middle;margin:0 0 0 8px}#exam summary{font-weight:700;padding:8px 0;cursor:pointer}' +
+    '.todo{background:#ff3b5c;color:#fff;border-radius:16px;padding:10px 14px;margin:0 0 10px;font-size:19px;font-weight:800}.todo i{font-style:normal;display:inline-block;min-width:28px;text-align:center;background:#fff;color:#ff3b5c;border-radius:14px;margin-inline-start:8px;padding:0 6px}' +
+    '.exbtn.fd{background:#e6f4ff;border-color:#1c7ed6}.fdrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fdc{border-radius:10px;padding:3px 9px;font-weight:700;font-size:15px;color:#2a1650;border:2px solid rgba(0,0,0,.08)}' +
+    '.fdses{background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px;border-inline-start:8px solid #ccc}.fdses small{display:block;color:#6b5a8a}.fdm{display:flex;justify-content:space-between;background:#fff;border-radius:12px;padding:8px 12px;margin-top:6px;font-weight:700}';
   document.head.appendChild(css);
   $('gname').textContent = info[0];
   $('lgname').textContent = info[0];
@@ -520,6 +525,7 @@
     flush();
     renderNews();
     renderExams();
+    renderFeed();
     inbox();
     if (navigator.onLine) update(false);
   }
@@ -645,6 +651,100 @@
       b.onclick = function () { openExam(x.id); };
       box.appendChild(b);
     });
+    renderTodo();
+  }
+  // «📌 مطلوب منك»: الامتحانات اللي لسه ما اتحلتش + مراجعة الحصة الجاية
+  function renderTodo() {
+    var box = $('todo'), n = exams.filter(function (x) { return !x.res && !x.send; }).length, nw = load('news', null);
+    if (nw && Date.now() - nw.at <= 14 * 86400000 && (nw.lessons || []).length + (nw.note ? 1 : 0)) n++;
+    box.innerHTML = '';
+    if (!n) return;
+    var t = el('div', 'todo', '📌 مطلوب منك');
+    t.appendChild(el('i', null, ar(n)));
+    box.appendChild(t);
+  }
+
+  /* ---------- اللي مستر شريف سجّله لابنك: الحصص والغياب والواجب والامتحانات والفلوس ---------- */
+  var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
+  function dayName(d) { var x = new Date(d + 'T12:00:00'); return WD[x.getDay()] + ' ' + ar(x.getDate()) + ' ' + MON[x.getMonth()]; }
+  function monName(m) { return MON[+m.slice(5, 7) - 1] + ' ' + ar(m.slice(0, 4)); }
+  function feedMonths(f) {
+    var out = [], paid = Object.keys(f.pays || {}).sort(), m = f.from;
+    if (!m || !f.to) return paid;
+    if (paid[0] && paid[0] < m) m = paid[0];
+    while (m <= f.to && out.length < 24) {
+      out.push(m);
+      var y = +m.slice(0, 4), k = +m.slice(5, 7) + 1;
+      if (k > 12) { k = 1; y++; }
+      m = y + '-' + (k < 10 ? '0' : '') + k;
+    }
+    return out;
+  }
+  function attOf(x) { return x.k ? x.k.a : x.c ? 'p' : ''; }
+  function chip(x) {
+    var a = attOf(x), t = a === 'a' ? '❌ غياب' : a === 'e' ? '🙏 بعذر' : x.k ? x.k.n.split(' + ')[0] : x.c || '';
+    var c = el('span', 'fdc', ar(dayName(x.d).split(' ').slice(1).join(' ')) + ': ' + t);
+    c.style.background = x.k && x.k.c ? x.k.c : '#eee';
+    return c;
+  }
+  function renderFeed() {
+    var box = $('feed'), f = load('feed', null);
+    box.innerHTML = '';
+    if (!f || !f.ses) return;
+    var b = el('button', 'exbtn fd');
+    b.appendChild(el('b', null, '📊 متابعة مستر شريف: الحصص والغياب والفلوس'));
+    var row = el('div', 'fdrow');
+    f.ses.filter(function (x) { return x.c; }).slice(0, 4).forEach(function (x) { row.appendChild(chip(x)); });
+    b.appendChild(row);
+    b.onclick = openFeed;
+    box.appendChild(b);
+  }
+  function openFeed() {
+    var f = load('feed', null);
+    if (!f) return;
+    var body = sheet('📊 متابعة ' + f.n);
+    var card = el('div', 'card');
+    var mk = new Date().toISOString().slice(0, 7), here = 0, gone = 0;
+    f.ses.forEach(function (x) { if (x.d.slice(0, 7) !== mk || !x.c) return; var a = attOf(x); if (a === 'a' || a === 'e') gone++; else here++; });
+    card.appendChild(el('b', null, '👤 ' + f.n + '، ' + f.gn));
+    card.appendChild(el('div', null, '📅 الشهر ده: حضر ' + ar(here) + ' حصة، وغاب ' + ar(gone)));
+    var hw = f.ses.filter(function (x) { return x.hw; })[0];
+    if (hw) card.appendChild(el('div', null, '📝 آخر واجب (' + dayName(hw.d) + '): ' + hw.hw));
+    if (f.at) card.appendChild(el('small', null, 'آخر تحديث من مستر شريف: ' + dayName(new Date(f.at).toISOString().slice(0, 10))));
+    body.appendChild(card);
+
+    var mo = feedMonths(f);
+    if (mo.length && f.fee) {
+      var c2 = el('div', 'card');
+      c2.appendChild(el('b', null, '💰 الاشتراك (' + ar(f.fee) + ' جنيه في الشهر)'));
+      mo.slice().reverse().forEach(function (m) {
+        var paid = (f.pays || {})[m] || 0, r = el('div', 'fdm');
+        r.appendChild(el('span', null, monName(m)));
+        r.appendChild(el('span', null, (f.ex || {})[m] ? '🎁 معفي' : paid >= f.fee ? '✅ مدفوع' : paid ? '🟡 مدفوع ' + ar(paid) + ' من ' + ar(f.fee) : '⏳ لسه'));
+        c2.appendChild(r);
+      });
+      body.appendChild(c2);
+    }
+
+    var c3 = el('div', 'card');
+    c3.appendChild(el('b', null, '📚 الحصص'));
+    f.ses.forEach(function (x) {
+      if (!x.c && !x.hw && !x.l && !x.q && !x.sc) return;
+      var s = el('div', 'fdses');
+      if (x.k && x.k.c) s.style.borderInlineStartColor = x.k.c;
+      s.appendChild(el('b', null, dayName(x.d)));
+      var a = attOf(x);
+      s.appendChild(el('div', null, a === 'a' ? '❌ غايب' : a === 'e' ? '🙏 غايب بعذر' : x.k ? '✅ ' + x.k.n : x.c ? '✅ ' + x.c : '⚪ مش متسجل'));
+      if (x.late) s.appendChild(el('div', null, '⏰ اتأخر'));
+      if (x.l) s.appendChild(el('small', null, '📖 الدرس: ' + x.l));
+      if (x.q) s.appendChild(el('div', null, '🎯 أسئلة الشاشة: ' + ar(x.q[0]) + ' صح من ' + ar(x.q[1])));
+      if (x.sc) s.appendChild(el('div', null, '📝 درجة الامتحان: ' + ar(x.sc[0]) + ' من ' + ar(x.sc[1])));
+      if (x.hw) s.appendChild(el('small', null, '🏠 الواجب: ' + x.hw));
+      c3.appendChild(s);
+    });
+    body.appendChild(c3);
   }
   // طلب صغير: بينزل أسئلة الامتحان مرة واحدة بس
   function inbox() {
@@ -655,6 +755,7 @@
         asking = false;
         if (!j || !j.ok) return;
         if (j.news !== undefined) { save('news', j.news); renderNews(); }
+        if (j.feed) { save('feed', j.feed); renderFeed(); }
         exams = j.exams.map(function (n) {
           var o = findExam(n.id);
           if (o && !n.res) { n.qs = n.qs || o.qs; n.draft = o.draft; n.send = o.send; }
@@ -782,6 +883,7 @@
     });
     if (n.note) c.appendChild(el('div', null, n.note));
     box.appendChild(c);
+    renderTodo();
   }
 
   /* ---------- امتحان ولي الأمر ---------- */
