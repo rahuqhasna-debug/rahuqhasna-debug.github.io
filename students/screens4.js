@@ -252,7 +252,7 @@ function restoreText(text) {
     if (!d || !Array.isArray(d.groups) || !Array.isArray(d.students)) return toast('الملف ده مش نسخة من البرنامج');
     const key = S.settings.driveKey;
     ask('ترجّع النسخة دي؟', `فيها ${ar(d.groups.length)} مجموعة و${ar(d.students.length)} طالب. البيانات اللي على الموبايل دلوقتي هتتبدل بيها.`, 'رجّعها', () => {
-      S = migrate(d); if (key && !S.settings.driveKey) S.settings.driveKey = key; refreshCodes(); save(true); applyTheme(); NAV = [{ s: 'home', p: {} }]; render('fwd'); confetti(); toast('✅ النسخة رجعت');
+      const tk = S.settings.tk; S = migrate(d); if (tk) { S.settings.tk = tk; Sync.setBase(null, -1); } if (key && !S.settings.driveKey) S.settings.driveKey = key; refreshCodes(); save(true); applyTheme(); NAV = [{ s: 'home', p: {} }]; render('fwd'); confetti(); toast('✅ النسخة رجعت');
     });
   } catch (e) { toast('الملف بايظ أو مش نسخة'); }
 }
@@ -361,7 +361,10 @@ SCREENS.settings = () => {
     <label class="f">المادة</label><input data-set="subject" value="${esc(s.subject)}">
     <label class="f">التوقيع في آخر رسايل الأهالي</label><input data-set="sign" value="${esc(s.sign)}"></div>
     <div class="card up"><b>سعر الشهر</b>${Object.entries(STAGES).map(([k, v]) => `<label class="f">${v.n}</label><input type="number" inputmode="numeric" data-set="fee.${k}" value="${s.fees[k]}">`).join('')}
+    <label class="f">💰 الشهر اللي بنلمّه دلوقتي</label><input type="month" data-set="payMonth" value="${feeCur()}"><small class="muted">أي فلوس تتسجل هتروح على الشهر ده. غيّره لما تبدأ تلم الشهر الجديد.</small>
     <label class="f">بداية حساب الاشتراكات من شهر</label><input type="month" data-set="startMonth" value="${s.startMonth}"></div>
+    <button class="row up" data-act="syncSetup"><div class="av" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)">🔄</div><div class="t"><b>مزامنة التليفونين</b><small>${S.settings.tk ? Sync.text() : 'كل اللي يتسجّل على تليفون يبان على التاني، والدرجات والفلوس توصل لولي الأمر'}</small></div><span class="chev">${ic('next')}</span></button>
+    <button class="row up" data-act="rosterOut"><div class="av" style="background:linear-gradient(135deg,#34d399,#0f766e)">📤</div><div class="t"><b>ابعت كشف الطلاب لشاشة الحصة</b><small>ملف بالأسماء والمجموعات تنقله للشاشة لما تضيف طلاب جداد</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-act="qzSheet"><div class="av" style="background:linear-gradient(135deg,#f472b6,#c026d3)">📥</div><div class="t"><b>ارفع شيت الدرجات</b><small>درجات أسئلة شاشة الشرح ← تتبعت لكل ولي أمر</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-go="files"><div class="av" style="background:linear-gradient(135deg,#60a5fa,#1d4ed8)">${icS('grid')}</div><div class="t"><b>الإكسل والحفظ</b><small>شيت إكسل · دخّل شيت · النسخة الاحتياطية</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-act="timesSheet"><div class="av" style="background:linear-gradient(135deg,#34d399,#047857)">⏰</div><div class="t"><b>مواعيد المجموعات</b><small>الأيام والساعة لكل مجموعة</small></div><span class="chev">${ic('next')}</span></button>
