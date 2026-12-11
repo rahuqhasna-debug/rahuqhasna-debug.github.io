@@ -188,10 +188,13 @@ function studentForm(s, gid) {
   ACT.saveStudent = () => {
     const name = $('#sName').value.replace(/\s+/g, ' ').trim(); if (!name) return toast('اكتب اسم الطالب');
     const o = s || { id: uid(), joined: today(), added: today() }, fee = st.mode === 'n' ? null : st.mode === 'z' ? 0 : +$('#sFee').value || 0;
+    const oldPh = s ? s.phone : '', wasSms = !!(s && s.noWa);
     Object.assign(o, { name, phone: normPhone($('#sPhone').value), gid: $('#sGroup').value, fee, note: $('#sNote').value.trim() }); if (st.sx) o.sex = st.sx; o.joined = $('#sJoin').value || o.joined || today();
     if (!s) S.students.push(o); save();
     toast(s ? 'اتحفظ ✓' : 'الطالب اتضاف 🎉');
-    closeSheet(false, () => refresh());
+    // الرقم اتغيّر وكان الطالب متعلّم إنه مالوش واتساب: نسأل المستر الرقم الجديد عليه واتساب ولا لأ
+    const phChanged = wasSms && o.phone && o.phone !== oldPh;
+    closeSheet(false, () => { refresh(); if (phChanged) setTimeout(() => ask('📱 الرقم اتغيّر', `<b>«${esc(o.name)}»</b> كان متعلّم إن رقمه <b>مالوش واتساب</b> 📵، فرسايله بتروح رسالة نصية.<br><br>الرقم الجديد <b>${esc(showPhone(o.phone))}</b> عليه واتساب؟`, '💬 أيوه، عليه واتساب', () => { o.noWa = false; save(); refresh(); toast('💬 رسايله هتروح واتساب من دلوقتي'); }), 250); });
   };
   ACT.delStudent = () => closeSheet(false, () => ask('🗑️ متأكد تمسح الطالب؟', `هيتمسح <b>«${esc(s.name)}»</b> من البرنامج خالص: حضوره وغيابه ودرجاته وفلوسه وملاحظاته، وربطه بإخواته.<br><br>💰 الفلوس اللي دفعها هتتشال كمان من أرقام «الحساب».<br>☁️ لو مسحته بالغلط تقدر ترجّعه من نسخة الدرايف.`, '🗑️ أيوه امسحه', () => {
     removeStudent(s); save(); toast('🗑️ اتمسح ' + s.name); ['student', 'record'].includes(cur().s) ? back() : refresh();
