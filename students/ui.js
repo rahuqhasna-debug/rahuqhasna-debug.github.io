@@ -139,6 +139,7 @@ const icS = (n, s = 22) => ic(n).replace('<svg', `<svg width="${s}" height="${s}
 // [الشاشة، الاسم، الأيقونة، لونين] — الأولى كارت كبير، والباقي مربعات ٢×٢ بألوان فرايحي
 const APPS = [
   ['pickSession', 'الحصص والطلاب', 'check'], ['program', 'برنامج الطلاب', 'cap', '#8b5cf6', '#db2777'], ['money', 'الحساب', 'wallet', '#f59e0b', '#ea580c'], ['msgs', 'رسايل الأهالي', 'chat', '#34d399', '#128c7e'],
+  ['looks', 'بص على تقييمات طلابك', 'chart', '#0ea5e9', '#6366f1'],
   ['board', 'الأوائل والإحصائيات', 'trophy', '#fbbf24', '#d97706'], ['settings', 'الإعدادات', 'gear', '#94a3b8', '#334155']
 ];
 // الرقم السري: أرقام الفلوس مستخبية لحد ما يتكتب
@@ -184,7 +185,9 @@ SCREENS.home = () => {
   let next = '';
   if (!tg.length) for (let i = 1; i <= 7; i++) { const d = addDays(t, i), gs = S.groups.filter(g => isGroupDay(g, d)); if (gs.length) { next = `<div class="card nextc up"><span>😴</span><div><b>النهارده مفيش حصص</b><small>الجاية ${i === 1 ? 'بكرة' : 'يوم ' + DAYS[dow(d)]}: ${gs.map(g => esc(g.name) + (g.time ? ' ' + fmtTime(g.time) : '')).join('، ')}</small></div></div>`; break; } }
   return `<div class="hero"><div class="top"><div class="logo"><img src="icon-192.png" alt=""></div><div><h1>${greet} يا مستر ${esc(name)}</h1><p>${fmtDay(t)} · ${esc(S.settings.subject)}</p>${curG ? `<p class="nx">🔔 دلوقتي: حصة ${esc(curG.name)}</p>` : nxtG ? `<p class="nx">⏰ الحصة الجاية: ${esc(nxtG.name)} الساعة ${fmtTime(TT(nxtG))}</p>` : ''}</div><div class="wx">${wx}</div></div>
+    <button class="btn w" style="margin:10px 0 4px;font-size:17px;background:linear-gradient(135deg,#10b981,#0d9488)" data-act="scanMenu">📷 امسح الباركود · درجات شاشة الحصة</button>
     <div class="drv"><button class="dvb" id="dvb" data-act="driveSave">☁️ نسخة على الدرايف</button><small id="drvS">${driveStat()}</small></div>
+    <div class="drv"><button class="dvb" data-act="${S.settings.tk ? 'syncNow' : 'syncSetup'}">🔄 ${S.settings.tk ? 'زامن دلوقتي' : 'اربط التليفون التاني'}</button><small id="syncLine">${Sync.text()}</small></div>
     <div class="kpis"><div class="kpi" data-go="students" role="button"><b>${ar(S.students.length)}</b><small>طالب</small></div><div class="kpi" data-go="pickSession" role="button"><b>${ar(tg.length)}</b><small>حصص النهارده</small></div>
     <div class="kpi" data-go="money" role="button"><b>${unlocked() ? ar(dayIncome(t)) : '<span data-act="unlock">🔒</span>'}</b><small>اتجمع النهارده</small></div><div class="kpi" data-go="debts" role="button"><b>${ar(debtors)}</b><small>عليهم فلوس</small></div></div>
     <div class="hsearch">${ic('search')}<input id="hq" placeholder="دوّر على أي طالب بالاسم أو الرقم" autocomplete="off" enterkeyhint="search"></div></div>
@@ -210,6 +213,7 @@ function welcome() {
     <p class="muted up" style="margin:0 0 10px;animation-delay:.1s">البرنامج اللي هيشيل عنك الغياب والمستويات والفلوس.<br>هات الشيت بتاعك وكل مجموعاتك هتتنقل في ثانية.</p>
     <button class="btn w up" style="animation-delay:.2s" data-act="pickXlsx">${ic('import')} استورد شيت الإكسل بتاعك</button>
     <button class="btn g w up" style="animation-delay:.28s" data-act="restorePick">${ic('shield')} رجّع نسخة احتياطية</button>
+    <button class="btn w up" style="animation-delay:.24s;background:linear-gradient(135deg,#0ea5e9,#6366f1)" data-act="syncSetup">🔄 ده التليفون التاني؟ هات بياناتك من النت</button>
     <button class="btn g w up" style="animation-delay:.36s" data-act="addGroup">${ic('plus')} ابدأ من الصفر</button>
     <p class="muted" style="font-size:13px">🔒 كل حاجة بتتحفظ على الموبايل ده بس · شغال من غير نت</p></div>`;
 }
