@@ -7,7 +7,7 @@ ACT.pshow = a => { cur().p.show = a.dataset.v; refresh(); };
 
 /* ---------- الفلوس ---------- */
 SCREENS.money = p => {
-  const mk = p.mk || monthKey(today()), show = p.show || 'all', cm = monthKey(today());
+  const mk = p.mk || feeCur(), show = p.show || 'all', cm = feeCur();
   const base = S.students.filter(s => (!p.f || s.gid === p.f) && (!p.sx || sexOf(s) === p.sx));
   const ms = new Map(base.map(s => [s.id, monthState(s, mk).s])), sOf = s => ms.get(s.id);
   const T = { all: () => true, no: s => ['now', 'late', 'part', 'soon'].includes(sOf(s)), late: s => owed(s).some(x => x.k < cm), paid: s => sOf(s) === 'paid', ex: s => ['free', 'ex'].includes(sOf(s)) };
@@ -27,6 +27,7 @@ SCREENS.money = p => {
   return bar('الحساب', monthName(mk)) +
     `<div class="ktiles up"><button class="kt" data-act="dayList"><small>💰 اتجمع النهارده</small><b>${secret(dayIncome(today()))}</b><i>كل يوم اتجمع كام ›</i></button><button class="kt" data-act="dayList"><small>📊 الإجمالي لحد النهارده</small><b>${secret(monthIncome(mk))}</b><i>اشتراك ${mn} · دفعوا ${ar(nPaid)} من ${ar(due.length)}</i></button>${S.extras.length ? `<button class="kt" data-act="dayList"><small>📝 الامتحانات والتحصيلات</small><b>${secret(xIncome(mk))}</b><i>بعيد عن الاشتراك</i></button>` : ''}</div>` + mnav(mk) +
     `<div class="chips"><span class="muted" style="align-self:center;font-size:13px;white-space:nowrap">📝 تحصيلات:</span>${S.extras.filter(e => !e.closed && (!p.f || !e.gid || e.gid === p.f)).map(e => `<button class="chip" data-act="xMenu" data-e="${e.id}">${esc(e.name)} · ${ar(e.amount)}</button>`).join('')}<button class="chip" data-act="xNew">➕ تحصيل جديد</button></div>
+    <div class="card" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1">💰 بنلمّ دلوقتي: ${monthName(feeCur())}</b><button class="btn sm g" data-act="payMonthNext">ابدأ لمّ ${monthName(addMonth(feeCur(), 1))} ›</button></div>
     ${owing.length ? `<div class="banner red">⚠️ متأخرين من الشهور اللي فاتت: ${nOf(owing.length, 'طالب', 'طلاب')} · ${money(owing.reduce((a, t) => a + t, 0))}<button class="btn sm" data-go="debts" data-f="${p.f || ''}">شوفهم</button></div>` : ''}${filterChips(p, 'pfilter', gCnt)}
     <div class="chips">${[['all', 'الكل'], ['no', 'ما دفعوش ' + mn], ['late', 'عليهم متأخرات'], ['paid', 'دفعوا ' + mn], ['ex', 'معفيين 🎁']].map(([v, t]) => `<button class="chip ${show === v ? 'on' : ''}" data-act="pshow" data-v="${v}">${t} <small>${ar(base.filter(T[v]).length)}</small></button>`).join('')}</div>
     <div class="srow"><div class="search">${ic('search')}<input id="mq" placeholder="دوّر على طالب" autocomplete="off"></div><div class="seg">${[['', 'الكل'], ['f', '👧'], ['m', '👦']].map(([v, t]) => `<button class="${(p.sx || '') === v ? 'on' : ''}" data-act="psx" data-v="${v}">${t} <small>${ar(sxCnt(v))}</small></button>`).join('')}</div></div>
@@ -34,10 +35,11 @@ SCREENS.money = p => {
     ${p.f && nPaid < due.length ? `<button class="btn g w" style="margin-bottom:12px" data-act="payGroup">✓ علّم «${esc((grp(p.f) || {}).name || '')}» كلها دفعت ${mn}</button>` : ''}
     ${head}<div id="ml">${list.length ? list.slice(0, 400).map((s, i) => moneyCard(s, mk, i)).join('') : empty('🎉', show === 'no' ? 'كله دفع!' : 'مفيش حد هنا')}</div>`;
 };
+ACT.payMonthNext = () => { const nx = addMonth(feeCur(), 1); ask('💰 تبدأ تلم ' + monthName(nx) + '؟', `من دلوقتي أي فلوس تتسجل هتروح على <b>${monthName(nx)}</b>. واللي ما دفعش ${monthName(feeCur())} هيظهر في المتأخرين.`, 'أيوه ابدأ', () => { S.settings.payMonth = nx; cur().p.mk = nx; save(); refresh(); toast('💰 بقينا بنلم ' + monthName(nx)); }); };
 ACT.psx = a => { cur().p.sx = a.dataset.v; refresh(); };
 // كارت الطالب: الشهر ده بس — والمتأخر بس اللي يظهرله الشهر اللي فات — والشهور الجاية مستخبية ورا السهم
 const OPENC = new Set();
-function moneyCard(s, mk = monthKey(today()), i = 0) {
+function moneyCard(s, mk = feeCur(), i = 0) {
   const g = grp(s.gid), fee = feeOf(s), m = monthState(s, mk), mn = k => MONTHS[+k.slice(5) - 1];
   const lates = dueMonths(s).filter(k => k < mk).map(k => [k, monthState(s, k)]).filter(([, x]) => x.s === 'late' || x.s === 'part');
   const lt = lates.reduce((a, [, x]) => a + x.fee - x.paid, 0), fut = [];
@@ -131,11 +133,11 @@ ACT.feeType = a => {
   ACT.ftSave = () => { const v = +$('#ftAmt').value; if (!(v > 0)) return toast('اكتب السعر'); s.fee = v; save(); toast('✂️ السعر بقى ' + money(v)); closeSheet(false, refresh); };
 };
 ACT.payGroup = () => {
-  const p = cur().p, mk = p.mk || monthKey(today()), g = grp(p.f), left = groupStudents(p.f).filter(s => dueMonths(s).includes(mk) && !exIn(s.id, mk) && feeOf(s) > paidIn(s.id, mk));
+  const p = cur().p, mk = p.mk || feeCur(), g = grp(p.f), left = groupStudents(p.f).filter(s => dueMonths(s).includes(mk) && !exIn(s.id, mk) && feeOf(s) > paidIn(s.id, mk));
   ask('كل المجموعة دفعت؟', `هيتسجل دفع ${monthName(mk)} لـ ${ar(left.length)} طالب في «${esc(g.name)}».`, 'أيوه سجّل', () => { left.forEach(s => payFull(s.id, mk)); confetti(90); ding(1046); toast('💰 اتسجل لـ ' + ar(left.length) + ' طالب'); refresh(); });
 };
 ACT.payMenu = a => {
-  const st = stu(a.dataset.id), mk = cur().p.mk || monthKey(today()), fee = feeOf(st), pd = paidIn(st.id, mk);
+  const st = stu(a.dataset.id), mk = cur().p.mk || feeCur(), fee = feeOf(st), pd = paidIn(st.id, mk);
   openSheet(`<h3 style="display:flex;align-items:center;gap:10px">${avatar(st)}<span>${esc(st.name)}<small class="muted" style="display:block;font-size:13px">${monthName(mk)} · الاشتراك ${money(fee)} · دفع ${money(pd)}</small></span></h3>
     <label class="f">دفع مبلغ</label><div style="display:flex;gap:8px"><input id="pAmt" type="number" inputmode="numeric" value="${Math.max(0, fee - pd) || ''}"><button class="btn" data-act="payAmt">سجّل</button></div>
     <div class="btns" style="margin-top:14px">${pd ? `<button class="btn g" data-act="payUndo">${ic('trash')} إلغاء دفع الشهر</button>` : ''}<button class="btn g" data-go="student" data-id="${st.id}">صفحة الطالب</button></div>`);
