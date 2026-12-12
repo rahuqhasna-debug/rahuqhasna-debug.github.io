@@ -51,6 +51,7 @@ body.in main{padding:6px}
 <body>
 <header>🎓 برنامج الطلاب</header>
 <main id="m"></main>
+<script src="essay.js"></script>
 <script>
 (function () {
 var TRACK_URL = 'https://script.google.com/macros/s/AKfycbyPa7ruyFQzxySODbd3O2CE7EGuzHk--TmAZmOgCKT1YWx-nrVHRXeO4QyA_zkbb2U/exec';
@@ -406,10 +407,11 @@ function loadBank(done) {
   x.send();
 }
 function newExam() {
-  if (!draft || draft.g !== grade) draft = { g: grade, title: '', kind: 'exam', all: true, to: {}, qs: [], lesson: '' };
+  if (!draft || draft.g !== grade) draft = { g: grade, title: '', kind: 'exam', all: true, to: {}, qs: [], ls: {}, auto: true };
+  if (!draft.ls) draft.ls = {};
   m.innerHTML = '<button id="bk">➡ رجوع</button>' +
     '<div class="card"><h3>١) الاسم والنوع</h3><div class="row"><input id="tt" placeholder="مثال: امتحان الوحدة الأولى" value="' + esc(draft.title) + '"><select id="kd"><option value="exam">📝 امتحان</option><option value="hw">📚 واجب</option></select></div></div>' +
-    '<div class="card"><h3>٢) الأسئلة</h3><b>من أسئلة الدروس:</b><div class="row"><select id="ls"><option value="">⏳ لحظة…</option></select></div><div class="row" id="ft"></div><div id="bq"></div>' +
+    '<div class="card"><h3>٢) الدروس والأسئلة</h3><b>علّم على وحدة كاملة أو أكتر، أو دروس من وحدات مختلفة:</b><div id="ls"><div class="small">⏳ لحظة…</div></div><div id="auto"></div><div class="row" id="ft"></div><div id="bq"></div>' +
     '<details><summary style="color:#6a1fd0">✍️ أو اكتب سؤال من عندك</summary><div class="row"><select id="ot"><option value="c">اختيار من متعدد</option><option value="t">صواب وخطأ</option><option value="e">مقالي</option></select></div><div class="row"><input id="oq" placeholder="اكتب السؤال"></div><div id="of"></div><button id="oa" class="big">➕ ضيف السؤال</button></details></div>' +
     '<div class="card"><h3>٣) الأسئلة اللي اخترتها (<span id="cnt">0</span>)</h3><div id="sel"></div></div>' +
     '<div class="card"><h3>٤) يتبعت لمين؟</h3><div class="row"><button id="all">كل الصف</button><button id="some">طلاب أختارهم</button></div><div id="who"></div></div>' +
@@ -417,17 +419,56 @@ function newExam() {
   window.scrollTo(0, 0);
   $('bk').onclick = examsHome;
   $('kd').value = draft.kind;
-  $('tt').oninput = function () { draft.title = $('tt').value; };
-  $('kd').onchange = function () { draft.kind = $('kd').value; };
+  $('tt').oninput = function () { draft.title = $('tt').value; draft.auto = !draft.title; };
+  $('kd').onchange = function () { draft.kind = $('kd').value; autoTitle(); };
   var filter = '';
+  // اسم الواجب بيتكتب لوحده من الدروس اللي اخترتها (لحد ما تكتب اسم بإيدك)
+  function autoTitle() {
+    if (!draft.auto) return;
+    var bank = BANK[grade] || [], titles = bank.map(function (l) { return l.t; }), pick = titles.filter(function (t, i) { return draft.ls[i]; });
+    if (!pick.length) { draft.title = ''; $('tt').value = ''; return; }
+    var us = ESSAY.units(titles), full = [], rest = [];
+    us.forEach(function (u) { var on = u.ix.filter(function (i) { return draft.ls[i]; }); if (on.length === u.ix.length) full.push(u.u); else on.forEach(function (i) { rest.push(titles[i]); }); });
+    var parts = full.concat(rest.length > 3 ? ['دروس ' + rest.map(function (t) { return ESSAY.num(t); }).join('، ')] : rest.map(function (t) { return 'درس ' + shortName(t).replace(/\s*\([^)]*\)/g, ''); }));
+    draft.title = (draft.kind === 'hw' ? 'واجب ' : 'امتحان ') + (parts.length > 1 ? parts.slice(0, -1).join('، ') + ' و' + parts[parts.length - 1] : parts[0]);
+    $('tt').value = draft.title;
+  }
   loadBank(function (bank) {
     var s = $('ls');
     if (!s) return;
-    s.innerHTML = '<option value="">' + (bank.length ? '— اختار الدرس —' : 'مفيش أسئلة جاهزة للصف ده') + '</option>' + bank.map(function (l, i) { return '<option value="' + i + '">' + esc(l.t) + '</option>'; }).join('');
-    s.value = draft.lesson;
-    s.onchange = function () { draft.lesson = s.value; showBank(); };
+    if (!bank.length) { s.innerHTML = '<div class="small">مفيش أسئلة جاهزة للصف ده.</div>'; return; }
+    var titles = bank.map(function (l) { return l.t; }), us = ESSAY.units(titles);
+    s.innerHTML = us.map(function (u, ui) {
+      var on = u.ix.every(function (i) { return draft.ls[i]; });
+      return '<div style="border:2px solid #e8d9ff;border-radius:14px;padding:4px 8px;margin:6px 0"><label style="display:block;font-weight:800;color:#5a1fb5"><input type="checkbox" data-hu="' + ui + '"' + (on ? ' checked' : '') + ' style="flex:none;min-width:0;width:22px;height:22px;vertical-align:middle"> 📚 ' + esc(u.u) + ' كلها</label>' +
+        u.ix.map(function (i) { return '<label class="w" style="display:block;padding:3px 18px 3px 0"><input type="checkbox" data-hl="' + i + '"' + (draft.ls[i] ? ' checked' : '') + ' style="flex:none;min-width:0;width:20px;height:20px;vertical-align:middle"> ' + esc(bank[i].t) + ' <span class="small">(' + bank[i].q.length + ' سؤال)</span></label>'; }).join('') + '</div>';
+    }).join('');
+    function sync() {
+      us.forEach(function (u, ui) { var c = s.querySelector('[data-hu="' + ui + '"]'); if (c) c.checked = u.ix.every(function (i) { return draft.ls[i]; }); });
+      autoTitle(); showBank();
+    }
+    each('[data-hl]', function (c) { c.onchange = function () { var i = c.getAttribute('data-hl'); if (c.checked) draft.ls[i] = 1; else delete draft.ls[i]; sync(); }; });
+    each('[data-hu]', function (c) {
+      c.onchange = function () {
+        us[c.getAttribute('data-hu')].ix.forEach(function (i) { if (c.checked) draft.ls[i] = 1; else delete draft.ls[i]; var x = s.querySelector('[data-hl="' + i + '"]'); if (x) x.checked = c.checked; });
+        sync();
+      };
+    });
     showBank();
   });
+  // أسئلة الواجب تلقائي من الدروس المختارة: من كل درس اختيار وصواب وخطأ ومقالي
+  function autoPick() {
+    var bank = BANK[grade] || [], n = { c: +$('nC').value || 0, t: +$('nT').value || 0, e: +$('nE').value || 0 }, added = 0;
+    Object.keys(draft.ls).forEach(function (i) {
+      var l = bank[i]; if (!l) return;
+      ['c', 't', 'e'].forEach(function (k) {
+        var pool = l.q.filter(function (r) { return r[0] === k && !has(fromBank(r)); }).sort(function () { return Math.random() - 0.5; });
+        pool.slice(0, n[k]).forEach(function (r) { draft.qs.push(fromBank(r)); added++; });
+      });
+    });
+    showSel(); showBank();
+    alert(added ? '✅ اتضاف ' + added + ' سؤال. تقدر تشيل أو تزوّد من تحت.' : 'مفيش أسئلة جديدة تتضاف.');
+  }
   function has(q) { return draft.qs.some(function (x) { return x.q === q.q && x.t === q.t; }); }
   function fromBank(r) {
     if (r[0] === 'c') return { t: 'c', q: r[1], o: r[2], a: r[3], m: 1 };
@@ -435,17 +476,22 @@ function newExam() {
     return { t: 'e', q: r[1], pts: r[2], m: 2 };
   }
   function showBank() {
-    var bank = BANK[grade] || [], l = draft.lesson === '' ? null : bank[draft.lesson];
-    if (!l) { $('bq').innerHTML = ''; $('ft').innerHTML = ''; return; }
-    $('ft').innerHTML = [['', 'الكل'], ['c', 'اختيار'], ['t', 'صواب وخطأ'], ['e', 'مقالي']].map(function (f) { return '<button data-f="' + f[0] + '"' + (filter === f[0] ? ' class="on"' : '') + '>' + f[1] + '</button>'; }).join('');
-    $('bq').innerHTML = '<div style="max-height:340px;overflow:auto">' + l.q.map(function (r, i) {
-      if (filter && r[0] !== filter) return '';
-      return '<label class="w" style="display:block"><input type="checkbox" data-b="' + i + '"' + (has(fromBank(r)) ? ' checked' : '') + ' style="flex:none;min-width:0;width:22px;height:22px;vertical-align:middle"> <span class="pill">' + TYPE[r[0]] + '</span> ' + esc(r[1]) + '</label>';
+    var bank = BANK[grade] || [], sel = Object.keys(draft.ls).map(Number).sort(function (a, b) { return a - b; }).filter(function (i) { return bank[i]; });
+    if (!sel.length) { $('bq').innerHTML = ''; $('ft').innerHTML = ''; $('auto').innerHTML = ''; return; }
+    var nq = 0; sel.forEach(function (i) { nq += bank[i].q.length; });
+    if (!$('nC')) $('auto').innerHTML = '<div style="background:#ecfdf5;border:2px solid #86efac;border-radius:14px;padding:8px;margin:8px 0"><b>⚡ طلّع الأسئلة تلقائي</b> <span class="small">(من كل درس مختار)</span><div class="row" style="align-items:center"><span>اختيار</span><input id="nC" type="number" min="0" value="4" style="flex:none;min-width:0;width:64px"><span>صواب وخطأ</span><input id="nT" type="number" min="0" value="3" style="flex:none;min-width:0;width:64px"><span>مقالي</span><input id="nE" type="number" min="0" value="2" style="flex:none;min-width:0;width:64px"><button id="ap" style="background:#16a34a;color:#fff">⚡ ضيفهم</button></div></div>';
+    $('ap').onclick = autoPick;
+    $('ft').innerHTML = [['', 'الكل'], ['c', 'اختيار'], ['t', 'صواب وخطأ'], ['e', 'مقالي']].map(function (f) { return '<button data-f="' + f[0] + '"' + (filter === f[0] ? ' class="on"' : '') + '>' + f[1] + '</button>'; }).join('') + '<span class="small" style="align-self:center">' + nq + ' سؤال في ' + sel.length + (sel.length > 2 && sel.length < 11 ? ' دروس' : ' درس') + '</span>';
+    $('bq').innerHTML = '<div style="max-height:380px;overflow:auto">' + sel.map(function (li) {
+      return '<div style="font-weight:800;color:#c0198a;margin-top:6px">📌 ' + esc(bank[li].t) + '</div>' + bank[li].q.map(function (r, i) {
+        if (filter && r[0] !== filter) return '';
+        return '<label class="w" style="display:block"><input type="checkbox" data-b="' + li + ':' + i + '"' + (has(fromBank(r)) ? ' checked' : '') + ' style="flex:none;min-width:0;width:22px;height:22px;vertical-align:middle"> <span class="pill">' + TYPE[r[0]] + '</span> ' + esc(r[1]) + '</label>';
+      }).join('');
     }).join('') + '</div>';
     each('[data-f]', function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); showBank(); }; });
     each('[data-b]', function (c) {
       c.onchange = function () {
-        var q = fromBank(l.q[c.getAttribute('data-b')]);
+        var p = c.getAttribute('data-b').split(':'), q = fromBank(bank[p[0]].q[p[1]]);
         if (c.checked) { if (!has(q)) draft.qs.push(q); }
         else draft.qs = draft.qs.filter(function (x) { return !(x.q === q.q && x.t === q.t); });
         showSel();
@@ -619,7 +665,7 @@ function newsHome() {
     '<div class="card"><h3>٢) كلمة للطلاب (لو حبيت)</h3><textarea id="nt" rows="3" placeholder="مثال: من أول «حدود القارة» لحد «أهمية الموقع»، وهنعمل امتحان صغير"></textarea></div>' +
     '<button id="pub" class="big">' + (NT === 'l' ? '📚 ابعت «ذاكر النهارده» للطلاب' : '📣 انشر في التطبيق') + '</button>' +
     '<button id="wheel" class="big" style="background:#7c3aed">🎡 ابدأ الحصة على الشاشة بالدروس دي</button><div class="small">افتح البرنامج ده على الشاشة، وعلّم على الدروس، ودوس الزرار ده: العجلة هتفتح بأسئلة الدروس دي بس (محتاج نت على الشاشة). ومن غير نت استخدم ملف «شاشة الحصة».</div>' +
-    '<button id="scr" class="big" style="background:#0f766e">🖥️ نزّل ملف الشرح للشاشة</button><div class="small">ملف واحد فيه الدروس اللي علّمت عليها (تختار: شرح، تدريبات، أو الاتنين) وبنك أسئلة من كل الدروس، تنقله للشاشة بفلاشة وتفتحه بكروم، وبيشتغل من غير نت.</div>';
+    '<button id="scr" class="big" style="background:#0f766e">🖥️ نزّل ملف الطالب / الشاشة</button><div class="small">ملف واحد فيه الدروس اللي علّمت عليها (تختار: الشرح، التدريبات، الملخص، وصيغة الملخص HTML أو PDF أو الاتنين) وبنك أسئلة من كل الدروس، تنقله للشاشة بفلاشة وتفتحه بكروم، وبيشتغل من غير نت.</div>';
   pickGrade(NT === 'l' ? lessonsHome : newsHome);
   if (!newsDraft) newsDraft = { lessons: {}, note: '' };
   var nt = $('nt'), g = grade;
@@ -627,13 +673,35 @@ function newsHome() {
   nt.oninput = function () { newsDraft.note = nt.value; };
   loadBank(function (bank) {
     if (g !== grade || !$('ll')) return;
-    $('ll').innerHTML = bank.length ? bank.map(function (l, i) {
-      return '<div class="w" style="display:block;padding:6px 0;border-bottom:1px dashed #ddd"><label><input type="checkbox" data-l="' + i + '"' + (newsDraft.lessons[l.t] ? ' checked' : '') + ' style="flex:none;min-width:0;width:22px;height:22px;vertical-align:middle"> ' + esc(l.t) + '</label>' +
-        '<div style="display:flex;gap:6px;margin-top:6px"><button data-vw="' + i + '" data-m="p" style="flex:1;margin:0">📖 اعرض الدرس</button><button data-vw="' + i + '" data-m="g" style="flex:1;margin:0">🎮 اعرض التدريبات</button><button data-sh="' + i + '" style="flex:none;margin:0;background:#16a34a;color:#fff">📤 إرسال</button></div></div>';
-    }).join('') : '<div class="small">مفيش دروس للصف ده، اكتب في الخانة اللي تحت.</div>';
+    var titles = bank.map(function (l) { return l.t; });
+    // الدروس متقسمة وحدات، وكل درس: عرض الدرس، عرض التدريبات، عرض التلخيص
+    $('ll').innerHTML = bank.length ? (NT === 'l' ? '<div class="row" style="margin-bottom:6px"><button id="sumAll" style="flex:1;background:#b45309;color:#fff">📚 تلخيص المنهج بالكامل</button><button id="eLib" style="flex:1;background:#0f766e;color:#fff">🗂️ مكتبة الأسئلة المقالية</button></div>' : '') +
+      ESSAY.units(titles).map(function (u, ui) {
+        var allOn = u.ix.every(function (i) { return newsDraft.lessons[titles[i]]; });
+        return '<details open style="margin:6px 0;border:2px solid #e8d9ff;border-radius:14px;padding:4px 8px"><summary style="color:#5a1fb5;font-size:18px">📚 ' + esc(u.u) + ' <span class="small">(' + u.ix.length + ' دروس)</span></summary>' +
+          '<label class="small" style="display:block;margin:4px 0"><input type="checkbox" data-ul="' + ui + '"' + (allOn ? ' checked' : '') + ' style="flex:none;min-width:0;width:20px;height:20px;vertical-align:middle"> علّم على الوحدة كلها</label>' +
+          u.ix.map(function (i) {
+            var l = bank[i];
+            return '<div class="w" style="display:block;padding:6px 0;border-bottom:1px dashed #ddd"><label><input type="checkbox" data-l="' + i + '"' + (newsDraft.lessons[l.t] ? ' checked' : '') + ' style="flex:none;min-width:0;width:22px;height:22px;vertical-align:middle"> ' + esc(l.t) + '</label>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><button data-vw="' + i + '" data-m="p" style="flex:1;margin:0">📖 عرض الدرس</button><button data-vw="' + i + '" data-m="g" style="flex:1;margin:0">🎮 عرض التدريبات</button><button data-su="' + i + '" style="flex:1;margin:0;background:#fef3c7;color:#92400e">📝 عرض التلخيص</button><button data-sh="' + i + '" style="flex:none;margin:0;background:#16a34a;color:#fff">📤 إرسال</button></div></div>';
+          }).join('') + '</details>';
+      }).join('') : '<div class="small">مفيش دروس للصف ده، اكتب في الخانة اللي تحت.</div>';
+    var us = ESSAY.units(titles);
     each('[data-vw]', function (b) { b.onclick = function () { viewLesson(g, bank[b.getAttribute('data-vw')].t, b.getAttribute('data-m')); }; });
+    each('[data-su]', function (b) { b.onclick = function () { viewSummary(g, sumScope(g, titles, [bank[b.getAttribute('data-su')].t])); }; });
     each('[data-sh]', function (b) { b.onclick = function () { shareLesson(g, bank[b.getAttribute('data-sh')].t); }; });
     each('[data-l]', function (c) { c.onchange = function () { var t = bank[c.getAttribute('data-l')].t; if (c.checked) newsDraft.lessons[t] = 1; else delete newsDraft.lessons[t]; }; });
+    each('[data-ul]', function (c) {
+      c.onchange = function () {
+        us[c.getAttribute('data-ul')].ix.forEach(function (i) {
+          var t = titles[i], x = m.querySelector('[data-l="' + i + '"]');
+          if (c.checked) newsDraft.lessons[t] = 1; else delete newsDraft.lessons[t];
+          if (x) x.checked = c.checked;
+        });
+      };
+    });
+    if ($('sumAll')) $('sumAll').onclick = function () { viewSummary(g, { full: true, titles: titles }); };
+    if ($('eLib')) $('eLib').onclick = function () { essayLib(g, titles); };
   });
   function show(n) {
     var box = $('now');
@@ -727,24 +795,193 @@ function shareLesson(g, t) {
     b.textContent = ok ? '✅ اتنسخت، الصقها في أي مكان' : 'ما اتنسختش';
   };
 }
+/* ---------- التلخيص: أهم الأسئلة المقالية وإجاباتها (من بنك أسئلة الصف: الكتاب والتقييمات) ---------- */
+function gname(g) { return (GRADES.filter(function (x) { return x[0] === g; })[0] || ['', ''])[1]; }
+function fname(s) { return String(s).replace(/\s*\([^)]*\)/g, '').replace(/[\\\/:*?"<>|،]+/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 80); }
+function shortName(t) { return t.replace(/^\d+\.\d+\s*/, ''); }
+// الدروس المختارة ← {title, sub, nums} (درس مراجعة الوحدة = الوحدة كلها، مراجعة الكتاب = المنهج كله)
+function sumScope(g, titles, picked) {
+  var E = ESSAY, nums = {}, real = titles.filter(function (t) { return !E.reviewOf(t); });
+  if (picked.length === 1 && E.reviewOf(picked[0]) === 'all') return { full: true, titles: titles };
+  picked.forEach(function (t) {
+    if (E.reviewOf(t) === 'unit') real.forEach(function (r) { if (E.unitOf(r) === E.unitOf(t)) nums[E.num(r)] = 1; });
+    else nums[E.num(t)] = 1;
+  });
+  var chosen = real.filter(function (t) { return nums[E.num(t)]; }), us = E.units(chosen), whole = us.length && us.every(function (u) {
+    return real.filter(function (t) { return E.unitOf(t) === u.u; }).length === u.ix.length;
+  });
+  var title = chosen.length === 1 ? 'تلخيص درس ' + shortName(chosen[0]) :
+    whole ? 'تلخيص ' + us.map(function (u) { return u.u; }).join(' و') :
+    'تلخيص ' + chosen.map(function (t) { return 'درس ' + E.num(t); }).join(' و');
+  return { nums: nums, title: title, sub: gname(g) + (us.length === 1 && !whole ? ' • ' + us[0].u : ''), lessons: chosen };
+}
+function sumList(g, sc, cb) {
+  ESSAY.load(g, function (d) {
+    if (!d) { cb(null); return; }
+    if (sc.full) { sc.title = 'تلخيص المنهج بالكامل'; sc.sub = gname(g) + (sc.all ? ' • كل الأسئلة المقالية' : ' • أهم الأسئلة المقالية (كتاب التقييمات الأول)'); }
+    cb(sc.full ? ESSAY.pick(sc.all ? d.lib : ESSAY.essential(d.lib), null) : ESSAY.pick(d.lib, sc.nums));
+  });
+}
+// عرض التلخيص جوه البرنامج، وزرار التنزيل (HTML أو PDF أو الاتنين)
+function viewSummary(g, sc) {
+  var o = document.getElementById('sv');
+  if (!o) { o = document.createElement('div'); o.id = 'sv'; document.body.appendChild(o); }
+  o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:#fff;display:flex;flex-direction:column';
+  o.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;background:#1e1b4b;color:#fff"><button id="svX" style="margin:0;flex:none">➡ رجوع</button>' +
+    '<button id="svD" style="margin:0;flex:none;background:#16a34a;color:#fff">⬇ تنزيل التلخيص</button>' +
+    (sc.full ? '<button id="svA" style="margin:0;flex:none;background:#facc15;color:#1e1b4b">' + (sc.all ? '⭐ أهم الأسئلة بس' : '📋 كل الأسئلة') + '</button>' : '') +
+    '<b id="svT" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px">⏳ بجهّز التلخيص…</b></div>' +
+    '<iframe id="svF" style="flex:1;width:100%;border:0"></iframe>';
+  document.getElementById('svX').onclick = function () { o.parentNode.removeChild(o); };
+  if (sc.full) document.getElementById('svA').onclick = function () { sc.all = !sc.all; viewSummary(g, sc); };
+  sumList(g, sc, function (list) {
+    var t = document.getElementById('svT'), f = document.getElementById('svF');
+    if (!t) return;
+    if (!list) { t.textContent = 'ما قدرتش أجيب الأسئلة. اتأكد من النت.'; return; }
+    t.textContent = sc.title + ' (' + list.length + ' سؤال)';
+    var d = f.contentWindow.document;
+    d.open(); d.write(list.length ? ESSAY.doc(sc.title, sc.sub, list) : '<p dir="rtl" style="font:bold 20px Tahoma;text-align:center;padding:30px">مفيش أسئلة مقالية للدرس ده في بنك الأسئلة.</p>'); d.close();
+    document.getElementById('svD').onclick = function () {
+      if (!list.length) return;
+      var b = this;
+      sumFormat(function (fmt) { sumDownload(sc, list, fmt, b); });
+    };
+  });
+}
+// بيسأل: HTML ولا PDF ولا الاتنين
+function sumFormat(cb, opts) {
+  opts = opts || {};
+  var o = document.createElement('div');
+  o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:130;background:rgba(15,10,40,.6);display:flex;align-items:center;justify-content:center;padding:12px';
+  function ck(id, label, on) { return '<label style="display:block;text-align:right;font-size:18px;padding:10px;margin:6px 0;border:3px solid #e8d9ff;border-radius:14px;cursor:pointer"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + ' style="width:22px;height:22px;min-width:0;flex:none;vertical-align:middle"> ' + label + '</label>'; }
+  o.innerHTML = '<div style="background:#fff;border-radius:18px;padding:18px;max-width:420px;width:100%;text-align:center;font-family:Tahoma,Arial,sans-serif">' +
+    '<div style="font-weight:bold;font-size:19px;margin-bottom:8px;color:#1e1b4b">' + (opts.q || 'تنزّل التلخيص بأنهي صيغة؟') + '</div>' +
+    ck('fmH', '🌐 HTML <span class="small">(يتفتح على أي موبايل أو كمبيوتر، وفيه «المهم بس» و«خبّي الإجابات»)</span>', true) +
+    ck('fmP', '📄 PDF <span class="small">(للطباعة والواتساب)</span>', false) +
+    '<button id="fmOk" class="big" style="width:100%;margin:8px 0 0;background:#16a34a;color:#fff">⬇ نزّل</button><button id="fmX" style="width:100%;margin:8px 0 0">إلغاء</button></div>';
+  document.body.appendChild(o);
+  function close() { if (o.parentNode) o.parentNode.removeChild(o); }
+  o.querySelector('#fmX').onclick = close;
+  o.querySelector('#fmOk').onclick = function () {
+    var h = o.querySelector('#fmH').checked, p = o.querySelector('#fmP').checked;
+    if (!h && !p) { alert('اختار HTML أو PDF أو الاتنين.'); return; }
+    close(); cb({ html: h, pdf: p });
+  };
+}
+function sumDownload(sc, list, fmt, b) {
+  var files = [], name = fname(sc.title);
+  if (fmt.html) files.push({ name: name + '.html', blob: new Blob(['﻿' + ESSAY.doc(sc.title, sc.sub, list)], { type: 'text/html;charset=utf-8' }) });
+  if (!fmt.pdf) { saveFiles(files); return; }
+  var old = b ? b.textContent : '';
+  if (b) { b.disabled = true; b.textContent = '⏳ بعمل الـ PDF…'; }
+  ESSAY.pdf(sc.title, sc.sub, list, function (blob) {
+    if (b) { b.disabled = false; b.textContent = old; }
+    if (!blob) { alert('ما عرفتش أعمل الـ PDF على الجهاز ده. نزّل HTML وافتحه واضغط «اطبع» واختار «حفظ كـ PDF».'); if (files.length) saveFiles(files); return; }
+    files.push({ name: name + '.pdf', blob: blob });
+    saveFiles(files);
+  });
+}
+// تنزيل ملف أو أكتر (على الموبايل: يسأل يبعتهم ولا ينزلوا)
+function saveFiles(fs) {
+  if (!fs.length) return;
+  try {
+    var arr = fs.map(function (x) { return new File([x.blob], x.name, { type: String(x.blob.type).split(';')[0] }); });
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: arr }) && confirm('تبعت ' + (fs.length > 1 ? 'الملفات' : 'الملف') + ' (مثلاً لنفسك على الواتس أو للكمبيوتر)؟\nلو دوست «إلغاء» هين' + (fs.length > 1 ? 'زلوا' : 'زل') + ' على التليفون.')) { navigator.share({ files: arr, title: fs[0].name }).catch(function () {}); return; }
+  } catch (e) {}
+  fs.forEach(function (x, k) {
+    setTimeout(function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(x.blob); a.download = x.name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 4000);
+    }, k * 800);
+  });
+  sentBox(fs.map(function (x) { return x.name; }).join(' + '), fs[0].blob, fs);
+}
+/* ---------- مكتبة الأسئلة المقالية: حسب الوحدة والدرس ونوع السؤال ---------- */
+function essayLib(g, titles) {
+  if (!document.getElementById('esCss')) { var s = document.createElement('style'); s.id = 'esCss'; s.textContent = ESSAY.CSS; document.head.appendChild(s); }
+  var F = essayLib.f && essayLib.f.g === g ? essayLib.f : (essayLib.f = { g: g, u: '', l: '', k: '', imp: false, rep: false, s: '' });
+  m.innerHTML = '<button id="bk">➡ رجوع للدروس</button><div class="card"><h3>🗂️ مكتبة الأسئلة المقالية — ' + esc(gname(g)) + '</h3>' +
+    '<div class="small">كل الأسئلة المقالية بإجاباتها من الكتاب المدرسي وكتاب التقييمات وتدريبات الدروس، من غير تكرار. 📘 = كتاب التقييمات، 📗 = الكتاب المدرسي، 🔁 = متكرر.</div>' +
+    '<div class="row"><select id="fU"><option value="">كل الوحدات</option></select><select id="fL"><option value="">كل الدروس</option></select><select id="fK"><option value="">كل الأنواع</option>' +
+    ESSAY.TYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[2] + ' ' + esc(t[1]) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="row"><label class="pill y" style="padding:6px 10px"><input type="checkbox" id="fI" style="width:20px;height:20px;min-width:0;flex:none;vertical-align:middle"> ⭐ المهم بس</label><label class="pill r" style="padding:6px 10px"><input type="checkbox" id="fR" style="width:20px;height:20px;min-width:0;flex:none;vertical-align:middle"> 🔁 المتكرر بس</label><input id="fS" placeholder="🔎 دوّر على كلمة"></div>' +
+    '<button id="fD" class="big" style="background:#16a34a">⬇ نزّل الأسئلة اللي ظاهرة (HTML / PDF)</button></div><div id="out"><div class="msg">⏳ لحظة…</div></div>';
+  window.scrollTo(0, 0);
+  $('bk').onclick = lessonsHome;
+  ESSAY.load(g, function (d) {
+    if (!$('out') || essayLib.f !== F) return;
+    if (!d) { $('out').innerHTML = '<div class="msg">ما قدرتش أجيب الأسئلة. اتأكد من النت.</div>'; return; }
+    var lib = d.lib, us = [], ls = [];
+    lib.forEach(function (x) { if (us.indexOf(x.u) < 0) us.push(x.u); if (ls.indexOf(x.lt) < 0) ls.push(x.lt); });
+    $('fU').innerHTML += us.map(function (u) { return '<option>' + esc(u) + '</option>'; }).join('');
+    function lessonsOpts() { $('fL').innerHTML = '<option value="">كل الدروس</option>' + ls.filter(function (t) { return !F.u || lib.some(function (x) { return x.lt === t && x.u === F.u; }); }).map(function (t) { return '<option>' + esc(t) + '</option>'; }).join(''); $('fL').value = F.l; }
+    $('fU').value = F.u; lessonsOpts(); $('fK').value = F.k; $('fI').checked = F.imp; $('fR').checked = F.rep; $('fS').value = F.s;
+    var cur = [];
+    function show() {
+      var q = ESSAY.nz(F.s).replace(/^\s+|\s+$/g, '');
+      cur = ESSAY.pick(lib.filter(function (x) {
+        return (!F.u || x.u === F.u) && (!F.l || x.lt === F.l) && (!F.k || x.k === F.k) && (!F.imp || x.imp) && (!F.rep || x.rep >= 2) &&
+          (!q || ESSAY.nz(x.q + ' ' + x.a.join(' ')).indexOf(q) >= 0);
+      }), null);
+      var bl = ESSAY.blocks(cur);
+      $('out').innerHTML = '<div class="card" style="text-align:center"><b>' + cur.length + '</b> سؤال</div>' + (cur.length ? '<div class="es">' + bl.map(function (b) { return b.h; }).join('') + '</div>' : '<div class="msg">مفيش أسئلة بالاختيارات دي.</div>');
+    }
+    $('fU').onchange = function () { F.u = this.value; F.l = ''; lessonsOpts(); show(); };
+    $('fL').onchange = function () { F.l = this.value; show(); };
+    $('fK').onchange = function () { F.k = this.value; show(); };
+    $('fI').onchange = function () { F.imp = this.checked; show(); };
+    $('fR').onchange = function () { F.rep = this.checked; show(); };
+    var tm = null;
+    $('fS').oninput = function () { var v = this.value; clearTimeout(tm); tm = setTimeout(function () { F.s = v; show(); }, 300); };
+    $('fD').onclick = function () {
+      if (!cur.length) { alert('مفيش أسئلة.'); return; }
+      var tk = F.k ? ESSAY.TYPES.filter(function (t) { return t[0] === F.k; })[0][1].replace(/[؟?]/g, '') : '';
+      var sc = { title: 'أسئلة مقالية' + (tk ? ' (' + tk + ')' : '') + ' - ' + (F.l ? shortName(F.l) : F.u || 'المنهج كله'), sub: gname(g) + (F.imp ? ' • المهم بس' : '') + (F.rep ? ' • المتكرر بس' : '') };
+      var b = this;
+      sumFormat(function (fmt) { sumDownload(sc, cur, fmt, b); });
+    };
+    show();
+  });
+}
 /* ---------- ملف الشرح للشاشة: الدروس المختارة في ملف HTML واحد بيشتغل من غير نت ---------- */
-// بيسأل الأول: شرح بس، تدريبات بس، ولا الاتنين
+// «ملف الطالب»: يختار الشرح والتدريبات والملخص، وصيغة الملخص (HTML جوه نفس الملف، PDF ملف لوحده)
 function screenMode(cb) {
   var o = document.createElement('div');
-  o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:120;background:rgba(15,10,40,.6);display:flex;align-items:center;justify-content:center;padding:12px';
-  o.innerHTML = '<div style="background:#fff;border-radius:18px;padding:18px;max-width:420px;width:100%;text-align:center;font-family:Tahoma,Arial,sans-serif">' +
-    '<div style="font-weight:bold;font-size:19px;margin-bottom:12px;color:#1e1b4b">عايز إيه في ملف الشاشة؟</div>' +
-    '<button data-sm="p" class="big" style="width:100%;margin:6px 0;background:#4338ca;color:#fff">📖 شرح بس</button>' +
-    '<button data-sm="g" class="big" style="width:100%;margin:6px 0;background:#db2777;color:#fff">🎮 تدريبات بس</button>' +
-    '<button data-sm="pg" class="big" style="width:100%;margin:6px 0;background:#0f766e;color:#fff">📖 + 🎮 شرح وتدريبات</button>' +
-    '<button data-sm="" style="width:100%;margin:8px 0 0">إلغاء</button></div>';
+  o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:120;background:rgba(15,10,40,.6);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto';
+  function ck(id, label, on, bg) { return '<label style="display:block;text-align:right;font-size:18px;font-weight:bold;padding:10px;margin:6px 0;border-radius:14px;cursor:pointer;background:' + bg + '"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + ' style="width:22px;height:22px;min-width:0;flex:none;vertical-align:middle"> ' + label + '</label>'; }
+  o.innerHTML = '<div style="background:#fff;border-radius:18px;padding:18px;max-width:440px;width:100%;text-align:center;font-family:Tahoma,Arial,sans-serif">' +
+    '<div style="font-weight:bold;font-size:19px;margin-bottom:8px;color:#1e1b4b">عايز إيه في ملف الطالب؟</div>' +
+    ck('smP', '📖 الشرح', true, '#e0e7ff') + ck('smG', '🎮 التدريبات', true, '#fce7f3') + ck('smS', '📝 الملخص (أهم الأسئلة المقالية بإجاباتها)', false, '#fef3c7') +
+    '<div id="smF" style="display:none;border:3px dashed #f59e0b;border-radius:14px;padding:6px 10px;margin:4px 0;text-align:right"><div class="small" style="font-weight:bold;color:#92400e">صيغة الملخص:</div>' +
+    '<label style="display:block;font-size:17px;padding:4px 0"><input type="checkbox" id="smH" checked style="width:20px;height:20px;min-width:0;flex:none;vertical-align:middle"> 🌐 HTML <span class="small">(بيتجمع مع الشرح والتدريبات في نفس الملف)</span></label>' +
+    '<label style="display:block;font-size:17px;padding:4px 0"><input type="checkbox" id="smD" style="width:20px;height:20px;min-width:0;flex:none;vertical-align:middle"> 📄 PDF <span class="small">(بينزل ملف لوحده)</span></label></div>' +
+    '<button id="smOk" class="big" style="width:100%;margin:8px 0 0;background:#0f766e;color:#fff">⬇ نزّل</button><button id="smX" style="width:100%;margin:8px 0 0">إلغاء</button></div>';
   document.body.appendChild(o);
-  var bs = o.querySelectorAll('[data-sm]');
-  for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { var m = this.getAttribute('data-sm'); o.parentNode.removeChild(o); if (m) cb(m); };
+  function q(id) { return o.querySelector('#' + id); }
+  function close() { if (o.parentNode) o.parentNode.removeChild(o); }
+  q('smS').onchange = function () { q('smF').style.display = this.checked ? 'block' : 'none'; };
+  q('smX').onclick = close;
+  q('smOk').onclick = function () {
+    var x = { p: q('smP').checked, g: q('smG').checked, s: q('smS').checked, html: q('smH').checked, pdf: q('smD').checked };
+    if (!x.p && !x.g && !x.s) { alert('اختار حاجة واحدة على الأقل.'); return; }
+    if (x.s && !x.html && !x.pdf) { alert('اختار صيغة الملخص: HTML أو PDF أو الاتنين.'); return; }
+    close(); cb(x);
+  };
 }
-function screenFile(g, names, mode) {
+function screenFile(g, names, opt, sum) {
   if (!names.length) { alert('علّم على الدروس الأول.'); return; }
-  if (!mode) { screenMode(function (m) { screenFile(g, names, m); }); return; }
+  if (!opt) { screenMode(function (x) { screenFile(g, names, x); }); return; }
+  var sc = null;
+  if (opt.s && !sum) {
+    sc = sumScope(g, (BANK[g] || []).map(function (l) { return l.t; }), names);
+    var b0 = $('scr'); b0.disabled = true; b0.textContent = '⏳ بجهّز الملخص…';
+    sumList(g, sc, function (list) { b0.disabled = false; b0.textContent = '🖥️ نزّل ملف الطالب / الشاشة'; if (!list) { alert('ما قدرتش أجيب الأسئلة. اتأكد من النت.'); return; } screenFile(g, names, opt, { sc: sc, list: list }); });
+    return;
+  }
+  // الملخص بس من غير شرح ولا تدريبات: ملف الملخص لوحده
+  if (!opt.p && !opt.g) { sumDownload(sum.sc, sum.list, opt, $('scr')); return; }
+  var mode = opt.p && opt.g ? 'pg' : opt.p ? 'p' : 'g';
   var b = $('scr'), got = [], i = 0, qb = null;
   b.disabled = true; b.textContent = '⏳ بجهّز الملف…';
   function get(u, ok) { var x = new XMLHttpRequest(); x.open('GET', u, true); x.onload = function () { ok(x.status === 200 ? x.responseText : null); }; x.onerror = function () { ok(null); }; x.send(); }
@@ -792,7 +1029,7 @@ function screenFile(g, names, mode) {
     return out;
   }
   function done() {
-    b.disabled = false; b.textContent = '🖥️ نزّل ملف الشرح للشاشة';
+    b.disabled = false; b.textContent = '🖥️ نزّل ملف الطالب / الشاشة';
     if (!got.length) { alert('ما قدرتش أجيب الدروس. اتأكد من النت.'); return; }
     var gname = GRADES.filter(function (x) { return x[0] === g; })[0][1];
     var av = '', fb = 'https://www.facebook.com/share/1ARASBHeCB/';
@@ -848,6 +1085,7 @@ function screenFile(g, names, mode) {
       '#gm h3{margin:0 0 6px;font-size:28px;color:#1e1b4b;text-align:center}#gm p{margin:0 0 14px;text-align:center;color:#555;font-size:17px}' +
       '#gm button{display:block;width:100%;max-width:560px;margin:0 auto 10px;font-size:22px;padding:14px;background:#db2777;text-align:right}' +
       '#bk{display:none}' +
+      '#sm{display:none;position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;background:#f5f3ff;padding:16px 22px 40px;box-sizing:border-box}.qb.sum{background:#b45309}' + ESSAY.CSS +
       /* الموبايل: كل حاجة تحت بعض، والدرس بيفتح ملو الشاشة */
       '@media (max-width:819px){' +
       'html,body{overflow:auto;height:auto;background:#f3f0ff}#w{height:auto;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}' +
@@ -859,7 +1097,7 @@ function screenFile(g, names, mode) {
       '#qs{max-height:none;overflow:visible;padding:0 10px 18px}#qs h4{color:#312e81;font-size:18px}.qb{font-size:17px;padding:12px}' +
       '#main{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:20}body.inq #main{display:block}#tg{display:none}' +
       '#bk{display:block;position:absolute;top:0;left:0;right:0;height:48px;z-index:6;border-radius:0;background:#312e81;font-size:18px;text-align:right;padding:0 14px}' +
-      '#qz,#gm{top:48px;padding:10px 10px 30px}.qtop{padding-left:0}.ch{font-size:13px;padding:3px 9px;margin:0 0 5px 4px}.bar{height:8px;margin-bottom:10px}' +
+      '#qz,#gm,#sm{top:48px;padding:10px 10px 30px}.es-hd h1{font-size:20px}.es-qt{font-size:16px}.es-a{font-size:15px}.es-ty{font-size:17px}.qtop{padding-left:0}.ch{font-size:13px;padding:3px 9px;margin:0 0 5px 4px}.bar{height:8px;margin-bottom:10px}' +
       '.card{padding:12px 14px;border-radius:16px}.tags span{font-size:12px;padding:2px 8px}.qt{font-size:20px}' +
       '.op{font-size:18px;padding:9px 10px;border-radius:14px;margin-bottom:8px}.op .lt{width:34px;height:34px;line-height:34px;font-size:17px;margin-left:10px}' +
       '.ex .yes{font-size:20px}.why,.ans{font-size:18px;padding:10px 12px}.self{font-size:17px}.show,.go,.yes2,.no2,.again{font-size:18px;padding:12px}.fin h3{font-size:21px}.fin p{font-size:18px}.fin .big{font-size:54px}' +
@@ -868,9 +1106,9 @@ function screenFile(g, names, mode) {
       '</style></head><body>' +
       '<div id="nojs" style="padding:24px;font:bold 20px Tahoma,Arial,sans-serif;color:#fff;background:#312e81;text-align:center;line-height:1.8">⏳ بيفتح…<br><small style="font-weight:normal">لو الصفحة فضلت كده، افتح الملف بـ Google Chrome</small></div>' +
       '<div id="w"><div id="side"><h2>📚 ' + esc(gname) + '</h2><div id="ls"></div></div>' +
-      '<div id="main"><button id="tg" title="كبّر/صغّر">⛶</button><button id="bk">➡ رجوع للدروس</button><iframe id="f"></iframe><div id="qz"></div><div id="gm"></div></div>' +
+      '<div id="main"><button id="tg" title="كبّر/صغّر">⛶</button><button id="bk">➡ رجوع للدروس</button><iframe id="f"></iframe><div id="qz"></div><div id="gm"></div><div id="sm"></div></div>' +
       '<div id="me">' + (av ? '<img src="' + av + '" alt="">' : '') + '<div><div class="n">مستر شريف حشيش</div><div class="s">دراسات اجتماعية • ' + esc(gname) + '</div></div></div></div>' +
-      '<scr' + 'ipt>var L=' + safe(got) + ',MODE=' + safe(mode) + ',FB=' + safe(fb) + ',Q=' + safe(bank()) + ';' + SCREEN_RT + '<\/script></body></html>';
+      '<scr' + 'ipt>var L=' + safe(got) + ',MODE=' + safe(mode) + ',FB=' + safe(fb) + ',Q=' + safe(bank()) + ',SUM=' + safe(sum && opt.html ? ESSAY.body(sum.sc.title, sum.sc.sub, sum.list) : '') + ';' + SCREEN_RT + '<\/script></body></html>';
     // اسم الملف: «مراجعة» + أسماء الدروس المختارة
     var ln0 = got.map(function (x) { return x[0].replace(/^\d+\.\d+\s*/, ''); });
     var short = ln0.map(function (s) { return s.replace(/\s*\([^)]*\)/g, ''); });
@@ -879,24 +1117,25 @@ function screenFile(g, names, mode) {
     name = name.replace(/[\\\/:*?"<>|،]+/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
     name += '.html';
     var blob = new Blob(['\ufeff' + html], { type: 'text/html;charset=utf-8' });
-    try {
-      var file = new File([blob], name, { type: 'text/html' });
-      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] }) && confirm('تبعت الملف (مثلاً لنفسك على الواتس أو للكمبيوتر)؟\nلو دوست «إلغاء» هينزل على التليفون.')) { navigator.share({ files: [file], title: name }).catch(function () {}); return; }
-    } catch (e) {}
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-    sentBox(name, blob);
+    var files = [{ name: name, blob: blob }];
+    // ملخص PDF: ملف لوحده جنب ملف الـ HTML
+    if (!sum || !opt.pdf) { saveFiles(files); return; }
+    b.disabled = true; b.textContent = '⏳ بعمل ملخص PDF…';
+    ESSAY.pdf(sum.sc.title, sum.sc.sub, sum.list, function (pb) {
+      b.disabled = false; b.textContent = '🖥️ نزّل ملف الطالب / الشاشة';
+      if (pb) files.push({ name: fname(sum.sc.title) + '.pdf', blob: pb }); else alert('ما عرفتش أعمل الـ PDF على الجهاز ده، نزل ملف الـ HTML بس.');
+      saveFiles(files);
+    });
   }
 }
 // بعد ما الملف ينزل على الكمبيوتر: يفتح الواتساب، أو يبعته على طول زي الأول
-function sentBox(name, blob) {
-  var file = null; try { file = new File([blob], name, { type: 'text/html' }); } catch (e) {}
-  var canSh = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+function sentBox(name, blob, list) {
+  var file = null, files = null; try { files = (list || [{ name: name, blob: blob }]).map(function (x) { return new File([x.blob], x.name, { type: String(x.blob.type || 'text/html').split(';')[0] }); }); file = files[0]; } catch (e) {}
+  var canSh = !!(file && navigator.canShare && navigator.canShare({ files: files }));
   var o = document.createElement('div');
   o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:120;background:rgba(15,10,40,.6);display:flex;align-items:center;justify-content:center;padding:12px';
   o.innerHTML = '<div style="background:#fff;border-radius:18px;padding:18px;max-width:460px;width:100%;text-align:center;font-family:Tahoma,Arial,sans-serif">' +
-    '<div style="font-weight:bold;font-size:19px;color:#15803d">✅ الملف نزل في «التنزيلات»</div><div id="sbN" style="margin:6px 0 12px;font-size:15px;color:#333"></div>' +
+    '<div style="font-weight:bold;font-size:19px;color:#15803d">✅ نزل في «التنزيلات»</div><div id="sbN" style="margin:6px 0 12px;font-size:15px;color:#333"></div>' +
     '<button id="sbW" class="big" style="width:100%;margin:6px 0;background:#16a34a;color:#fff">🟢 افتح الواتساب وابعته<br><small style="font-weight:normal">دوس 📎 ثم «مستند» واختار الملف • الاسم بيفضل عربي سليم</small></button>' +
     '<a id="sbWW" href="javascript:void 0" style="display:block;margin:2px 0 6px;color:#15803d;font-size:14px">أو افتح واتساب ويب</a>' +
     (canSh ? '<button id="sbS" class="big" style="width:100%;margin:6px 0;background:#2563eb;color:#fff">📤 ابعته على طول زي الأول<br><small style="font-weight:normal">أسرع، بس الاسم العربي ممكن يوصل مكسّر</small></button>' : '') +
@@ -908,7 +1147,7 @@ function sentBox(name, blob) {
     close(); location.href = 'whatsapp://send';
   };
   o.querySelector('#sbWW').onclick = function () { close(); window.open('https://web.whatsapp.com/', '_blank'); };
-  if (canSh) o.querySelector('#sbS').onclick = function () { close(); navigator.share({ files: [file], title: name }).catch(function () {}); };
+  if (canSh) o.querySelector('#sbS').onclick = function () { close(); navigator.share({ files: files, title: name }).catch(function () {}); };
   o.querySelector('#sbX').onclick = close;
 }
 function __sbEnd() {
@@ -927,7 +1166,7 @@ var SCREEN_RT = (function () {
     f.onload = function () { tries = 0; if (cur !== null) press(); };
     var ab = null;
     function mark(btn) { var a = document.querySelectorAll('#side button'); for (var i = 0; i < a.length; i++) a[i].className = (' ' + a[i].className + ' ').replace(' on ', ' ').replace(/^\s+|\s+$/g, ''); if (btn) btn.className = (btn.className ? btn.className + ' ' : '') + 'on'; }
-    function panes(which) { f.style.display = which === 'f' ? 'block' : 'none'; qz.style.display = which === 'q' ? 'block' : 'none'; gm.style.display = which === 'g' ? 'block' : 'none'; }
+    function panes(which) { f.style.display = which === 'f' ? 'block' : 'none'; qz.style.display = which === 'q' ? 'block' : 'none'; gm.style.display = which === 'g' ? 'block' : 'none'; var sm = $('sm'); if (sm) sm.style.display = which === 's' ? 'block' : 'none'; }
     // على الموبايل: الدرس بياخد الصفحة كلها، وزرار صغير يرجّع لقايمة الدروس
     function writeLesson(i, m) {
       var add = '<div id="zzBack" onclick="location.reload()" style="position:fixed;left:8px;bottom:8px;z-index:99999;background:#312e81;color:#fff;font:bold 15px Tahoma,Arial,sans-serif;padding:9px 12px;border-radius:22px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer">📚 الدروس</div>' +
@@ -999,6 +1238,13 @@ var SCREEN_RT = (function () {
     $('side').appendChild(qs);
     var fbb = document.createElement('button'); fbb.id = 'fb'; fbb.textContent = '💬 رأيك في مستر شريف';
     fbb.onclick = function () { var w = null; try { w = window.open(FB, '_blank'); } catch (e) {} if (!w) location.href = FB; };
+    // الملخص (أهم الأسئلة المقالية بإجاباتها)
+    if (SUM) {
+      var sh = document.createElement('div'); sh.id = 'qs2'; sh.style.padding = '0 8px 8px'; sh.innerHTML = '<h4 style="margin:6px 0;font-size:17px;color:#facc15">📝 الملخص</h4>';
+      var sb = document.createElement('button'); sb.className = 'qb sum'; sb.innerHTML = '<span class="tx">📝 أهم الأسئلة المقالية وإجاباتها</span>';
+      sb.onclick = function () { cur = null; f.srcdoc = ''; panes('s'); cls('inq', true); mark(sb); var sm = $('sm'); if (!sm.firstChild) sm.innerHTML = SUM; sm.scrollTop = 0; try { window.scrollTo(0, 0); } catch (e) {} };
+      sh.appendChild(sb); $('side').appendChild(sh);
+    }
     $('side').appendChild(fbb);
     // المؤشر اللي على كل زرار: حلّيت كام وباقي كام
     function badge(id) {
