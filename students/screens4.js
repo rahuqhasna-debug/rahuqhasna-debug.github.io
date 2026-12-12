@@ -357,22 +357,29 @@ SCREENS.settings = () => {
     save(); if (k === 'theme') applyTheme(); toast('اتحفظ ✓');
   }; });
   const tg = (k, t) => `<label class="row" style="cursor:pointer"><div class="t"><b>${t}</b></div><input type="checkbox" data-set="${k}" ${s[k] ? 'checked' : ''} style="width:24px;height:24px;accent-color:#7c3aed"></label>`;
-  return bar('الإعدادات') + `<div class="card up"><label class="f" style="margin-top:0">اسم المستر</label><input data-set="teacher" value="${esc(s.teacher)}">
+  return bar('الإعدادات') + `<div class="sec">👤 بياناتك</div><div class="card up"><label class="f" style="margin-top:0">اسم المستر</label><input data-set="teacher" value="${esc(s.teacher)}">
     <label class="f">المادة</label><input data-set="subject" value="${esc(s.subject)}">
     <label class="f">التوقيع في آخر رسايل الأهالي</label><input data-set="sign" value="${esc(s.sign)}"></div>
+    <div class="sec">💰 الفلوس</div>
     <div class="card up"><b>سعر الشهر</b>${Object.entries(STAGES).map(([k, v]) => `<label class="f">${v.n}</label><input type="number" inputmode="numeric" data-set="fee.${k}" value="${s.fees[k]}">`).join('')}
     <label class="f">💰 الشهر اللي بنلمّه دلوقتي</label><input type="month" data-set="payMonth" value="${feeCur()}"><small class="muted">أي فلوس تتسجل هتروح على الشهر ده. غيّره لما تبدأ تلم الشهر الجديد.</small>
     <label class="f">بداية حساب الاشتراكات من شهر</label><input type="month" data-set="startMonth" value="${s.startMonth}"></div>
+    <button class="row up" data-act="pinReset"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>الرقم السري للحسابات</b><small>${s.pin ? 'متحطّ · دوس تغيّره' : 'لسه ما اتحطّش'}</small></div><span class="chev">${ic('next')}</span></button>
+    <div class="sec">👨‍🎓 الطلاب والحصص</div>
+    <button class="row up" data-act="timesSheet"><div class="av" style="background:linear-gradient(135deg,#34d399,#047857)">⏰</div><div class="t"><b>مواعيد المجموعات</b><small>الأيام والساعة لكل مجموعة</small></div><span class="chev">${ic('next')}</span></button>
+    <button class="row up" data-go="codes"><div class="av" style="background:linear-gradient(135deg,#e879f9,#a21caf)">${icS('tag')}</div><div class="t"><b>دليل الرموز</b><small>معنى كل رمز ونقطه ورسالته لولي الأمر</small></div><span class="chev">${ic('next')}</span></button>
+    <button class="row up" data-act="schoolApp"><div class="av" style="background:linear-gradient(135deg,#2dd4bf,#0f766e)">📚</div><div class="t"><b>تطبيق الطلبة «مستر شريف»</b><small>ابعت للطالب لينك الدروس ورقمه السري من أسمائهم هنا</small></div><span class="chev">${ic('next')}</span></button>
+    <div class="sec">🔄 الربط بين الأجهزة والشاشة</div>
     <button class="row up" data-act="syncSetup"><div class="av" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)">🔄</div><div class="t"><b>مزامنة التليفونين</b><small>${S.settings.tk ? Sync.text() : 'كل اللي يتسجّل على تليفون يبان على التاني، والدرجات والفلوس توصل لولي الأمر'}</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-act="rosterOut"><div class="av" style="background:linear-gradient(135deg,#34d399,#0f766e)">📤</div><div class="t"><b>ابعت كشف الطلاب لشاشة الحصة</b><small>ملف بالأسماء والمجموعات تنقله للشاشة لما تضيف طلاب جداد</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-act="qzSheet"><div class="av" style="background:linear-gradient(135deg,#f472b6,#c026d3)">📥</div><div class="t"><b>ارفع شيت الدرجات</b><small>درجات أسئلة شاشة الشرح ← تتبعت لكل ولي أمر</small></div><span class="chev">${ic('next')}</span></button>
+    <div class="sec">💾 الإكسل والحفظ</div>
     <button class="row up" data-go="files"><div class="av" style="background:linear-gradient(135deg,#60a5fa,#1d4ed8)">${icS('grid')}</div><div class="t"><b>الإكسل والحفظ</b><small>شيت إكسل · دخّل شيت · النسخة الاحتياطية</small></div><span class="chev">${ic('next')}</span></button>
-    <button class="row up" data-act="timesSheet"><div class="av" style="background:linear-gradient(135deg,#34d399,#047857)">⏰</div><div class="t"><b>مواعيد المجموعات</b><small>الأيام والساعة لكل مجموعة</small></div><span class="chev">${ic('next')}</span></button>
-    <button class="row up" data-act="pinReset"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>الرقم السري للحسابات</b><small>${s.pin ? 'متحطّ · دوس تغيّره' : 'لسه ما اتحطّش'}</small></div><span class="chev">${ic('next')}</span></button>
-    <button class="row up" data-go="codes"><div class="av" style="background:linear-gradient(135deg,#e879f9,#a21caf)">${icS('tag')}</div><div class="t"><b>دليل الرموز</b><small>معنى كل رمز ونقطه ورسالته لولي الأمر</small></div><span class="chev">${ic('next')}</span></button>
-    <button class="row up" data-act="schoolApp"><div class="av" style="background:linear-gradient(135deg,#2dd4bf,#0f766e)">📚</div><div class="t"><b>تطبيق الطلبة «مستر شريف»</b><small>ابعت للطالب لينك الدروس ورقمه السري من أسمائهم هنا</small></div><span class="chev">${ic('next')}</span></button>
+    <div class="sec">🎨 الشكل والصوت</div>
     <div class="card up"><b>الشكل</b><select data-set="theme" style="margin-top:10px"><option value="auto" ${s.theme === 'auto' ? 'selected' : ''}>تلقائي مع الموبايل</option><option value="light" ${s.theme === 'light' ? 'selected' : ''}>فاتح ☀️</option><option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>غامق 🌙</option></select></div>
-    ${tg('sound', '🔔 أصوات خفيفة مع التسجيل')}    <button class="btn bad w" style="margin-top:16px" data-act="wipe">${ic('trash')} مسح كل البيانات</button>
+    ${tg('sound', '🔔 أصوات خفيفة مع التسجيل')}
+    <div class="sec">⚠️ خطر</div>
+    <button class="btn bad w" style="margin-top:8px" data-act="wipe">${ic('trash')} مسح كل البيانات</button>
     <p class="muted c" style="font-size:12.5px;margin-top:18px">طلابي · نسخة ٥ · شغال من غير نت 💜</p>`;
 };
 // تطبيق الطلبة (دروس + اسأل مستر شريف): تطبيق الإدارة بيقرا أسماء وأرقام الطلبة من هنا (نفس الموقع ← نفس تخزين الموبايل)
