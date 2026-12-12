@@ -863,12 +863,12 @@ function screenFile(g, names, mode) {
     var blob = new Blob(['\ufeff' + html], { type: 'text/html;charset=utf-8' });
     try {
       var file = new File([blob], name, { type: 'text/html' });
-      if (navigator.canShare && navigator.canShare({ files: [file] }) && confirm('تبعت الملف (مثلاً لنفسك على الواتس أو للكمبيوتر)؟\nلو دوست «إلغاء» هينزل على التليفون.')) { navigator.share({ files: [file], title: name }).catch(function () {}); return; }
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] }) && confirm('تبعت الملف (مثلاً لنفسك على الواتس أو للكمبيوتر)؟\nلو دوست «إلغاء» هينزل على التليفون.')) { navigator.share({ files: [file], title: name }).catch(function () {}); return; }
     } catch (e) {}
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-    alert('✅ الملف نزل في «التنزيلات» باسم:\n' + name);
+    alert('✅ الملف نزل في «التنزيلات» باسم:\n' + name + '\n\nابعته من الواتساب بزرار 📎 (مستند) واختاره من «التنزيلات».');
   }
 }
 // الكود اللي بيشتغل جوه ملف الشاشة (ES5 عشان كروم القديم والموبايلات القديمة)
