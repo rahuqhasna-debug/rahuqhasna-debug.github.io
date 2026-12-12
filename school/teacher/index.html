@@ -629,9 +629,10 @@ function newsHome() {
     if (g !== grade || !$('ll')) return;
     $('ll').innerHTML = bank.length ? bank.map(function (l, i) {
       return '<div class="w" style="display:block;padding:6px 0;border-bottom:1px dashed #ddd"><label><input type="checkbox" data-l="' + i + '"' + (newsDraft.lessons[l.t] ? ' checked' : '') + ' style="flex:none;min-width:0;width:22px;height:22px;vertical-align:middle"> ' + esc(l.t) + '</label>' +
-        '<div style="display:flex;gap:6px;margin-top:6px"><button data-vw="' + i + '" data-m="p" style="flex:1;margin:0">📖 اعرض الدرس</button><button data-vw="' + i + '" data-m="g" style="flex:1;margin:0">🎮 اعرض التدريبات</button></div></div>';
+        '<div style="display:flex;gap:6px;margin-top:6px"><button data-vw="' + i + '" data-m="p" style="flex:1;margin:0">📖 اعرض الدرس</button><button data-vw="' + i + '" data-m="g" style="flex:1;margin:0">🎮 اعرض التدريبات</button><button data-sh="' + i + '" style="flex:none;margin:0;background:#16a34a;color:#fff">📤 إرسال</button></div></div>';
     }).join('') : '<div class="small">مفيش دروس للصف ده، اكتب في الخانة اللي تحت.</div>';
     each('[data-vw]', function (b) { b.onclick = function () { viewLesson(g, bank[b.getAttribute('data-vw')].t, b.getAttribute('data-m')); }; });
+    each('[data-sh]', function (b) { b.onclick = function () { shareLesson(g, bank[b.getAttribute('data-sh')].t); }; });
     each('[data-l]', function (c) { c.onchange = function () { var t = bank[c.getAttribute('data-l')].t; if (c.checked) newsDraft.lessons[t] = 1; else delete newsDraft.lessons[t]; }; });
   });
   function show(n) {
@@ -679,7 +680,7 @@ function viewLesson(g, t, mode) {
     document.body.appendChild(o);
   }
   o.innerHTML = '<div style="display:flex;gap:6px;align-items:center;padding:6px;background:#1e1b4b;color:#fff"><button id="lvX" style="margin:0;flex:none">➡ رجوع</button>' +
-    '<button id="lvP" style="margin:0;flex:none">📖 الشرح</button><button id="lvG" style="margin:0;flex:none">🎮 التدريبات</button><b style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px">' + esc(t) + '</b></div>' +
+    '<button id="lvP" style="margin:0;flex:none">📖 الشرح</button><button id="lvG" style="margin:0;flex:none">🎮 التدريبات</button><button id="lvS" style="margin:0;flex:none;background:#16a34a;color:#fff">📤 إرسال</button><b style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px">' + esc(t) + '</b></div>' +
     '<iframe id="lvF" style="flex:1;width:100%;border:0"></iframe>';
   var f = document.getElementById('lvF'), want = mode;
   // بيفتح الدرس من أوله ويدوس على زرار الشرح أو التدريبات اللي في صفحة الدرس نفسها
@@ -693,6 +694,38 @@ function viewLesson(g, t, mode) {
   document.getElementById('lvX').onclick = function () { o.remove(); };
   document.getElementById('lvP').onclick = function () { go('p'); };
   document.getElementById('lvG').onclick = function () { go('g'); };
+  document.getElementById('lvS').onclick = function () { shareLesson(g, t); };
+}
+/* ---------- إرسال الدرس: تختار هتبعته فين (واتس، فيس، تليجرام، أو أي تطبيق) ---------- */
+function shareLesson(g, t) {
+  var url = 'https://rahuqhasna-debug.github.io/school/' + g + '/lessons/' + encodeURIComponent(t) + '.html';
+  var name = (GRADES.filter(function (x) { return x[0] === g; })[0] || ['', ''])[1];
+  var txt = '📖 درس: ' + t.replace(/^[0-9.]+\s*/, '') + ' (' + name + ')\nادخل على الدرس من هنا، وفيه الشرح والتدريبات:\n' + url + '\n\nمستر شريف حشيش';
+  var o = document.getElementById('shs');
+  if (o) o.remove();
+  o = document.createElement('div'); o.id = 'shs';
+  o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:120;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';
+  function a(href, bg, label) { return '<a href="' + href + '" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:#fff;background:' + bg + ';padding:12px;border-radius:10px;margin:6px 0;font-size:18px;font-weight:700">' + label + '</a>'; }
+  o.innerHTML = '<div style="background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:12px 14px 18px;direction:rtl">' +
+    '<div style="font-weight:800;font-size:18px;margin-bottom:4px">📤 تبعت الدرس فين؟</div><div class="small" style="margin-bottom:6px">' + esc(t) + '</div>' +
+    a('https://wa.me/?text=' + encodeURIComponent(txt), '#16a34a', '🟢 واتساب') +
+    a('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url), '#1d4ed8', '🔵 فيسبوك') +
+    a('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(txt.replace(url, '')), '#0284c7', '✈️ تليجرام') +
+    (navigator.share ? '<button id="shO" style="display:block;width:100%;margin:6px 0;padding:12px;font-size:18px;font-weight:700;background:#7c3aed;color:#fff;border:0;border-radius:10px">📲 تطبيقات تانية</button>' : '') +
+    '<button id="shC" style="display:block;width:100%;margin:6px 0;padding:12px;font-size:18px;font-weight:700;background:#334155;color:#fff;border:0;border-radius:10px">📋 انسخ الرسالة</button>' +
+    '<button id="shX" style="display:block;width:100%;margin:6px 0;padding:10px;font-size:16px;background:#e5e7eb;color:#000;border:0;border-radius:10px">إلغاء</button></div>';
+  document.body.appendChild(o);
+  o.onclick = function (e) { if (e.target === o) o.remove(); };
+  document.getElementById('shX').onclick = function () { o.remove(); };
+  if (document.getElementById('shO')) document.getElementById('shO').onclick = function () { try { navigator.share({ title: t, text: txt.replace(url, ''), url: url }).catch(function () {}); } catch (e) {} };
+  document.getElementById('shC').onclick = function () {
+    var b = this, ta = document.createElement('textarea');
+    ta.value = txt; ta.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    if (!ok && navigator.clipboard) { navigator.clipboard.writeText(txt); ok = true; }
+    b.textContent = ok ? '✅ اتنسخت، الصقها في أي مكان' : 'ما اتنسختش';
+  };
 }
 /* ---------- ملف الشرح للشاشة: الدروس المختارة في ملف HTML واحد بيشتغل من غير نت ---------- */
 function screenFile(g, names) {
