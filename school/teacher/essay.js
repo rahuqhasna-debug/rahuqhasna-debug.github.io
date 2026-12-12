@@ -1,0 +1,319 @@
+/* مكتبة الأسئلة المقالية + التلخيص (HTML و PDF). ES5 عشان كروم القديم.
+   كل الأسئلة والإجابات من بنك أسئلة الصف (qbank.json) زي ما هي: من الكتاب المدرسي وكتاب التقييمات والتدريبات،
+   من غير أي إضافة من برّه. السؤال المتكرر بيتجمع مرة واحدة ومعاه كل مصادره. */
+(function () {
+  var E = {};
+  var ORD = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة'];
+  E.num = function (t) { return (String(t).match(/^\d+\.\d+/) || [''])[0]; };
+  E.unitOf = function (t) {
+    if (/مراجعة الكتاب|ليلة الامتحان|أسئلة الكتاب المدرسي/.test(t)) return 'المراجعة العامة';
+    var n = parseInt(t, 10);
+    return n ? 'الوحدة ' + (ORD[n] || n) : 'دروس أخرى';
+  };
+  // قايمة دروس ← وحدات بنفس الترتيب: [{u:'الوحدة الأولى', ix:[0,1,2]}]
+  E.units = function (titles) {
+    var out = [], at = {};
+    titles.forEach(function (t, i) { var u = E.unitOf(t); if (!(u in at)) { at[u] = out.length; out.push({ u: u, ix: [] }); } out[at[u]].ix.push(i); });
+    return out;
+  };
+  // درس مراجعة؟ (مراجعة وحدة ← تلخيص الوحدة، مراجعة الكتاب/ليلة الامتحان ← المنهج كله)
+  E.reviewOf = function (t) {
+    if (/مراجعة الكتاب|ليلة الامتحان|أسئلة الكتاب المدرسي/.test(t)) return 'all';
+    if (/مراجعة الوحدة/.test(t)) return 'unit';
+    return '';
+  };
+
+  // ---------- أنواع الأسئلة (بالترتيب اللي بيظهر في التلخيص) ----------
+  var T = [
+    ['mq', 'ما المقصود؟', '📖', '#4338ca'],
+    ['al', 'ما العلاقة؟', '🔗', '#0e7490'],
+    ['dl', 'دلّل', '🧾', '#7c3aed'],
+    ['tf', 'بمَ تفسر؟ (علّل)', '💡', '#c2410c'],
+    ['nt', 'ما النتائج؟', '🎯', '#15803d'],
+    ['yh', 'ماذا يحدث لو…؟', '⚡', '#b91c1c'],
+    ['qr', 'قارن', '⚖️', '#1d4ed8'],
+    ['sh', 'أوجه الشبه والاختلاف', '🔀', '#0f766e'],
+    ['st', 'استنتج', '🧠', '#9333ea'],
+    ['zk', 'اذكر', '📝', '#a16207'],
+    ['wd', 'وضّح', '🔍', '#0369a1'],
+    ['ah', 'ما أهمية / ما دور؟', '⭐', '#be185d'],
+    ['ms', 'المصطلحات والشخصيات', '🏷️', '#475569'],
+    ['sn', 'صنّف ورتّب', '🗂️', '#4d7c0f'],
+    ['ry', 'رأيك ومقترحاتك', '💬', '#6d28d9'],
+    ['ot', 'أسئلة متنوعة', '❓', '#334155']
+  ];
+  E.TYPES = T;
+  var TI = {};
+  T.forEach(function (t, i) { TI[t[0]] = i; });
+  function nz(s) {
+    return String(s || '').replace(/[ً-ْٰـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); });
+  }
+  E.nz = nz;
+  // نوع السؤال من كلامه. null = مش سؤال مقالي للتلخيص (أكمل، صوّب، خريطة أو صورة)
+  E.kind = function (text) {
+    var s = nz(text).replace(/^[\s«"(\-–•.0-9]+/, '');
+    if (/\.{4,}|…|_{3,}/.test(s)) return null;
+    if (/^(اكمل|صوب|ضع|تخير|اختر)|خريطه|خريطة|الصوره|صوره|الشكل|الرسم|لاحظ|الجدول التالي|مستوي القمه/.test(s)) return null;
+    if (/المقصود|ما مدلول|اشرح مدلول|ما مفهوم|ما معني|^عرف/.test(s)) return 'mq';
+    if (/قارن/.test(s)) return 'qr';
+    if (/اوجه الشبه|وجه الشبه|اوجه الاختلاف|وجه الاختلاف|الفرق بين|ما الفرق|حدد المختلف|حدد وجه|حدد اوجه|ما اوجه/.test(s)) return 'sh';
+    if (/العلاقه|العلاقة/.test(s)) return 'al';
+    if (/^(دلل|برهن)|دلل علي صحه|دلل علي صحة|^(اثبت|ثبت|ايد|اكد) صح|^اثبت|^حدد مدي صحه|^حدد مدي صحة|اثبت مدي صحه|اثبت مدي صحة|اثبت صحه|اثبت صحة/.test(s)) return 'dl';
+    if (/^(بم|بما|بماذا) تفسر|^فسر|^علل|^لماذا|^لم /.test(s)) return 'tf';
+    if (/ماذا يحدث|ماذا يترتب|ماذا لو|ماذا كان سيحدث|ماذا كان يحدث|ماذا سيحدث/.test(s)) return 'yh';
+    if (/النتائج|نتائج|نتيجه|نتيجة|ترتب علي|المترتبه|المترتبة|الاثر|^ما اثر|^حدد اثر|وضح اثر/.test(s)) return 'nt';
+    if (/استنتج|استخلص|علام يدل|ما مدلول/.test(s)) return 'st';
+    if (/اهميه|اهمية|^ما دور|^وضح دور|^اذكر دور/.test(s)) return 'ah';
+    if (/^(اذكر|عدد|اكتب (اثنين|ثلاث|هدفين|احد|مثال|اسباب|بعض)|حدد|ما اهم|ما اسباب|ما مظاهر|ما خصائص|ما مميزات|ما العوامل|ما الجهود|ما مراحل|ما صفات|ما اجراءات|ما الحدود|ما اشكال|ما انواع|ما مصادر|ما طرق|ما وسائل)|اذكر مثال/.test(s)) return 'zk';
+    if (/^(وضح|اشرح|بين|كيف|لخص|صف)/.test(s)) return 'wd';
+    if (/^(اكتب المصطلح|اكتب المفهوم|اكتب ما|ما اسم|من هو|من هي|لمن (تنسب|ينسب)|ما الاسم)/.test(s)) return 'ms';
+    if (/^(صنف|رتب)/.test(s)) return 'sn';
+    if (/رايك|مقترح|توقع|لو كنت|^اقترح|اكتب فقره|اكتب فقرة/.test(s)) return 'ry';
+    return 'ot';
+  };
+  function key(text) { return nz(text).replace(/[^ء-ي0-9a-z]+/gi, ''); }
+
+  // ---------- المكتبة من بنك الأسئلة ----------
+  // كل سؤال: {q, a:[نقط], k, ln:'1.1', lt, u, src:[أسماء المصادر], taq, book, n:مرات ظهوره}
+  var BOOK = /الكتاب المدرسي|اختبر نفسك/;
+  E.lib = function (qb) {
+    var B = (qb && qb.B) || [], st = B.indexOf('كتاب التقييمات'), out = [];
+    ((qb && qb.L) || []).forEach(function (l) {
+      var ln = E.num(l.t), at = {}, u = l.u || E.unitOf(l.t);
+      (l.q || []).forEach(function (q) {
+        if (q[0] !== 'e') return;
+        var k = E.kind(q[2]);
+        if (!k) return;
+        var pts = [].concat(q[4] || []).filter(function (x) { return String(x).replace(/\s+/g, ''); });
+        if (!pts.length) return;
+        var kk = key(q[2]), src = [].concat(q[1] || []), x = at[kk];
+        if (!x) { x = at[kk] = { q: String(q[2]).replace(/^\s+|\s+$/g, ''), a: pts, k: k, ln: ln, lt: l.t, u: u, src: [], taq: false, book: false, n: 0, key: kk }; out.push(x); }
+        x.n++;
+        var isT = st >= 0 && src.indexOf(st) >= 0;
+        // الإجابة: بتاعة كتاب التقييمات الأول، وبعدين الأكمل
+        if (isT && !x.taq) x.a = pts;
+        else if (!x.taq && pts.join(' ').length > x.a.join(' ').length) x.a = pts;
+        src.forEach(function (i) { var nm = B[i]; if (nm && x.src.indexOf(nm) < 0) x.src.push(nm); });
+        if (isT) x.taq = true;
+        if (src.some(function (i) { return BOOK.test(B[i] || ''); })) x.book = true;
+      });
+    });
+    out.forEach(function (x) { x.rep = Math.max(x.src.length, x.n); x.imp = x.taq || x.book || x.rep >= 2; });
+    return out;
+  };
+  // أسئلة دروس معينة (nums = {'1.1':1} أو null للكل)، من غير تكرار حتى لو السؤال في أكتر من درس
+  E.pick = function (lib, nums, onlyImp) {
+    var seen = {}, out = [];
+    lib.forEach(function (x) {
+      if (nums && !nums[x.ln]) return;
+      if (onlyImp && !x.imp) return;
+      var s = seen[x.key];
+      if (s) { // نفس السؤال في درس تاني: يتجمع مع الأول
+        x.src.forEach(function (n) { if (s.src.indexOf(n) < 0) s.src.push(n); });
+        s.n += x.n; s.rep = Math.max(s.src.length, s.n); s.taq = s.taq || x.taq; s.book = s.book || x.book; s.imp = true;
+        return;
+      }
+      var c = {}; for (var p in x) c[p] = x[p];
+      c.src = x.src.slice();
+      seen[x.key] = c; out.push(c);
+    });
+    return out;
+  };
+  // «أهم الأسئلة» لتلخيص المنهج: كل المهم (تقييمات، كتاب، متكرر)، ولو الدرس أسئلته المهمة قليلة
+  // يتكمّل لحد min سؤال من باقي أسئلة الدرس، بالتبادل بين الأنواع
+  E.essential = function (lib, min) {
+    min = min || 25;
+    var by = {}, order = [], out = [];
+    lib.forEach(function (x) { if (!by[x.ln]) { by[x.ln] = []; order.push(x.ln); } by[x.ln].push(x); });
+    order.forEach(function (ln) {
+      var a = by[ln], got = a.filter(function (x) { return x.imp; }), rest = {}, ks = [];
+      a.forEach(function (x) { if (x.imp) return; if (!rest[x.k]) { rest[x.k] = []; ks.push(x.k); } rest[x.k].push(x); });
+      ks.sort(function (p, q) { return TI[p] - TI[q]; });
+      var more = true;
+      while (got.length < min && more) { more = false; ks.forEach(function (k) { if (got.length < min && rest[k].length) { got.push(rest[k].shift()); more = true; } }); }
+      a.forEach(function (x) { if (got.indexOf(x) >= 0) out.push(x); });
+    });
+    return out;
+  };
+  function rank(x) { return (x.taq ? 0 : x.book ? 1 : 2) * 1000 - Math.min(x.rep, 999); }
+  // [{k,label,icon,color,items}] بترتيب الأنواع؛ جوه كل نوع: التقييمات، الكتاب، الأكتر تكرار
+  E.group = function (list) {
+    var by = {};
+    list.forEach(function (x, i) { x._i = i; (by[x.k] = by[x.k] || []).push(x); });
+    var out = [];
+    T.forEach(function (t) {
+      var a = by[t[0]];
+      if (!a) return;
+      a.sort(function (p, q) { return rank(p) - rank(q) || p._i - q._i; });
+      out.push({ k: t[0], label: t[1], icon: t[2], color: t[3], items: a });
+    });
+    return out;
+  };
+  // وحدات ← أنواع (للتلخيص اللي فيه أكتر من وحدة)
+  E.byUnit = function (list) {
+    var us = [], at = {};
+    list.forEach(function (x) { if (!(x.u in at)) { at[x.u] = us.length; us.push({ u: x.u, list: [] }); } us[at[x.u]].list.push(x); });
+    return us.map(function (u) { return { u: u.u, groups: E.group(u.list), count: u.list.length }; });
+  };
+
+  // ---------- الشكل ----------
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  E.CSS =
+    '.es{direction:rtl;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#1e1b4b;line-height:1.75}' +
+    '.es-hd{background:#312e81;background:linear-gradient(135deg,#312e81,#7c3aed 60%,#db2777);color:#fff;border-radius:18px;padding:16px 18px;margin:0 0 14px;text-align:center}' +
+    '.es-hd h1{margin:0;font-size:26px;line-height:1.5}.es-hd .es-sub{font-size:15px;opacity:.95;margin-top:4px}' +
+    '.es-hd .es-tch{display:inline-block;margin-top:8px;background:rgba(255,255,255,.18);border-radius:20px;padding:2px 14px;font-weight:bold;font-size:15px}' +
+    '.es-key{font-size:13px;color:#475569;text-align:center;margin:-4px 0 12px}.es-key span{display:inline-block;margin:2px 4px}' +
+    '.es-un{margin:18px 0 10px;padding:10px 14px;border-radius:14px;background:#fef3c7;border:3px solid #f59e0b;color:#78350f;font-size:22px;font-weight:bold;text-align:center}' +
+    '.es-ty{margin:14px 0 8px;padding:8px 14px;border-radius:12px;color:#fff;font-size:20px;font-weight:bold}' +
+    '.es-ty small{font-weight:normal;font-size:14px;opacity:.9;margin-right:6px}' +
+    '.es-q{background:#fff;border:2px solid #e2e8f0;border-right:7px solid #7c3aed;border-radius:12px;padding:9px 12px;margin:0 0 9px;page-break-inside:avoid}' +
+    '.es-q.es-imp{background:#fffbeb;border-color:#fde68a}' +
+    '.es-qt{font-size:18px;font-weight:bold;color:#1e1b4b}.es-qt .es-n{display:inline-block;min-width:26px;height:26px;line-height:26px;border-radius:13px;background:#1e1b4b;color:#fff;text-align:center;font-size:14px;margin-left:6px;padding:0 4px}' +
+    '.es-a{margin-top:6px;background:#ecfdf5;border-radius:10px;padding:6px 10px;font-size:17px;color:#14532d}' +
+    '.es-a b.es-al{color:#15803d}.es-a ul{margin:2px 0 0;padding:0 20px 0 0}.es-a li{margin:1px 0}' +
+    '.es-bd{margin-top:5px}.es-bd span{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;margin:0 0 0 5px;font-weight:bold}' +
+    '.es-t{background:#fde68a;color:#78350f}.es-b{background:#dbeafe;color:#1e3a8a}.es-r{background:#fce7f3;color:#9d174d}.es-l{background:#e0f2fe;color:#075985}' +
+    'mark.es-m{background:#fef08a;color:inherit;padding:0 2px;border-radius:3px}' +
+    '.es-ft{text-align:center;color:#64748b;font-size:13px;margin-top:16px}';
+  // تظليل أول كلمة/كلمتين من السؤال (نوعه) عشان تبان
+  function qHtml(q) {
+    var m = String(q).match(/^(\s*(?:ما المقصود|ما العلاقة بين|ما العلاقة|بمَ تفسر|بم تفسر|بما تفسر|دلّل على|دلل على|دلّل|دلل|ما النتائج المترتبة على|ما النتائج|ماذا يحدث إذا|ماذا يحدث لو|ماذا يحدث|قارن بين|استنتج|اذكر|وضّح|وضح|علل|فسّر|فسر|ما أهمية|ما دور)[\s:،]*)/);
+    if (!m) return esc(q);
+    return '<mark class="es-m">' + esc(m[1]) + '</mark>' + esc(q.slice(m[1].length));
+  }
+  function aHtml(a) {
+    var pts = [];
+    a.forEach(function (p) { String(p).split(/\s+•\s+/).forEach(function (s) { s = s.replace(/^\s+|\s+$/g, ''); if (s) pts.push(s); }); });
+    if (pts.length === 1) return '<div class="es-a"><b class="es-al">الإجابة: </b>' + esc(pts[0]) + '</div>';
+    return '<div class="es-a"><b class="es-al">الإجابة:</b><ul>' + pts.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>';
+  }
+  // قطع HTML منفصلة (عشان تتقسم على صفحات الـ PDF): [{h:'...', t:'u'|'ty'|'q'}]
+  E.blocks = function (list, opts) {
+    opts = opts || {};
+    var out = [], n = 0, multiU = false, u0 = null;
+    list.forEach(function (x) { if (u0 === null) u0 = x.u; else if (x.u !== u0) multiU = true; });
+    var multiL = {}; list.forEach(function (x) { multiL[x.ln] = 1; });
+    var showL = Object.keys(multiL).length > 1;
+    function grp(groups) {
+      groups.forEach(function (g) {
+        out.push({ t: 'ty', h: '<div class="es-ty" style="background:' + g.color + '">' + g.icon + ' ' + esc(g.label) + '<small>(' + g.items.length + ')</small></div>' });
+        g.items.forEach(function (x) {
+          var bd = (x.taq ? '<span class="es-t">📘 كتاب التقييمات</span>' : '') + (x.book ? '<span class="es-b">📗 الكتاب المدرسي</span>' : '') +
+            (x.rep >= 2 ? '<span class="es-r">🔁 متكرر ' + x.rep + ' مرات</span>' : '') + (showL ? '<span class="es-l">درس ' + esc(x.ln) + '</span>' : '');
+          out.push({ t: 'q', h: '<div class="es-q' + (x.imp ? ' es-imp' : '') + '" style="border-right-color:' + g.color + '"><div class="es-qt"><span class="es-n">' + (++n) + '</span>' + qHtml(x.q) + '</div>' + aHtml(x.a) + (bd ? '<div class="es-bd">' + bd + '</div>' : '') + '</div>' });
+        });
+      });
+    }
+    if (multiU) E.byUnit(list).forEach(function (u) { out.push({ t: 'u', h: '<div class="es-un">📚 ' + esc(u.u) + ' <small style="font-size:15px">(' + u.count + ' سؤال)</small></div>' }); grp(u.groups); });
+    else grp(E.group(list));
+    return out;
+  };
+  E.head = function (title, sub, count) {
+    return '<div class="es-hd"><h1>📝 ' + esc(title) + '</h1>' + (sub ? '<div class="es-sub">' + esc(sub) + '</div>' : '') +
+      '<div class="es-tch">مستر شريف حشيش • ' + count + ' سؤال بإجابته</div></div>' +
+      '<div class="es-key"><span>📘 من كتاب التقييمات</span><span>📗 من الكتاب المدرسي</span><span>🔁 متكرر</span><span style="background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:0 6px">الخلفية الصفرا = سؤال مهم</span></div>';
+  };
+  // جسم التلخيص (من غير <html>) — بيتحط في ملف الشاشة أو في الصفحة
+  E.body = function (title, sub, list) {
+    return '<div class="es">' + E.head(title, sub, list.length) + E.blocks(list).map(function (b) { return b.h; }).join('') +
+      '<div class="es-ft">الأسئلة والإجابات من الكتاب المدرسي وكتاب التقييمات وتدريبات الدروس • مستر شريف حشيش</div></div>';
+  };
+  // ملف HTML كامل لوحده (بيشتغل من غير نت وبيتطبع)
+  E.doc = function (title, sub, list) {
+    var js = 'function t(c,b){var e=document.body;e.className=(" "+e.className+" ").indexOf(" "+c+" ")>=0?(" "+e.className+" ").replace(" "+c+" "," ").replace(/^\\s+|\\s+$/g,""):(e.className+" "+c);b.className=b.className.indexOf("on")>=0?"":"on";}';
+    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + '</title><style>' +
+      'body{margin:0;background:#f5f3ff}.wrap{max-width:900px;margin:0 auto;padding:12px}' + E.CSS +
+      '.tb{position:sticky;top:0;z-index:5;background:#1e1b4b;padding:6px;text-align:center}.tb button{font:bold 15px Tahoma,Arial,sans-serif;border:0;border-radius:10px;padding:7px 12px;margin:3px;background:#fff;color:#1e1b4b;cursor:pointer}.tb button.on{background:#facc15}' +
+      'body.ha .es-a{visibility:hidden}body.ha .es-q:hover .es-a,body.ha .es-q:active .es-a{visibility:visible}body.oi .es-q{display:none}body.oi .es-q.es-imp{display:block}' +
+      '@media print{.tb{display:none}body{background:#fff}.wrap{padding:0}.es-ty,.es-un,.es-hd{-webkit-print-color-adjust:exact;print-color-adjust:exact}.es-q{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
+      '@media (max-width:600px){.es-hd h1{font-size:20px}.es-qt{font-size:16px}.es-a{font-size:15px}.es-ty{font-size:17px}.es-un{font-size:18px}}' +
+      '</style></head><body><div class="tb"><button onclick="t(\'oi\',this)">⭐ المهم بس</button><button onclick="t(\'ha\',this)">🙈 خبّي الإجابات</button><button onclick="window.print()">🖨️ اطبع</button></div><div class="wrap">' +
+      E.body(title, sub, list) + '</div><script>' + js + '<\/script></body></html>';
+  };
+
+  // ---------- PDF: صفحات A4، كل صفحة صورة واضحة (زي صانع الامتحانات) ----------
+  E.pdf = function (title, sub, list, cb) {
+    var W = 794, H = 1123, PAD = 30, S = 1.4, CW = W - PAD * 2, MAXH = H - PAD * 2 - 30;
+    var blocks = [{ t: 'h', h: E.head(title, sub, list.length) }].concat(E.blocks(list));
+    var PC = '.es{line-height:1.6}.es-qt{font-size:15.5px}.es-qt .es-n{min-width:22px;height:22px;line-height:22px;font-size:12px}.es-a{font-size:14.5px;padding:4px 9px;margin-top:4px}.es-q{padding:6px 10px}.es-bd{margin-top:3px}.es-ty{font-size:18px;padding:6px 12px}';
+    var box = document.createElement('div');
+    box.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + CW + 'px;background:#fff';
+    var MG = '.es-q{margin:0 0 6px}.es-ty{margin:6px 0 8px}.es-un{margin:6px 0 10px}.es-hd{margin:0 0 12px}.es-w{overflow:hidden}';
+    box.innerHTML = '<style>' + E.CSS + PC + MG + '</style><div class="es" id="esM"></div>';
+    document.body.appendChild(box);
+    var host = box.querySelector('#esM'), hs = [];
+    blocks.forEach(function (b) { var d = document.createElement('div'); d.className = 'es-w'; d.innerHTML = b.h; host.appendChild(d); hs.push(d.offsetHeight); });
+    var xs = new XMLSerializer();
+    var css = '<style xmlns="http://www.w3.org/1999/xhtml">' + (E.CSS + PC + MG).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</style>';
+    var nodes = host.childNodes, pages = [], cur = [], h = 0;
+    for (var i = 0; i < blocks.length; i++) {
+      var bh = hs[i];
+      // العنوان ما يفضلش لوحده في آخر الصفحة
+      var need = bh + ((blocks[i].t === 'ty' || blocks[i].t === 'u') && i + 1 < blocks.length ? hs[i + 1] : 0);
+      if (cur.length && h + need > MAXH) { pages.push(cur); cur = []; h = 0; }
+      var s = xs.serializeToString(nodes[i]);
+      if (bh > MAXH) s = '<div xmlns="http://www.w3.org/1999/xhtml" style="zoom:' + (MAXH / bh).toFixed(3) + '">' + s + '</div>', bh = MAXH;
+      cur.push(s); h += bh;
+    }
+    if (cur.length) pages.push(cur);
+    box.parentNode.removeChild(box);
+    var imgs = [];
+    function one(k) {
+      if (k >= pages.length) { cb(pdfBlob(imgs)); return; }
+      var foot = '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:' + PAD + 'px;right:' + PAD + 'px;bottom:14px;text-align:center;font:13px Tahoma,Arial,sans-serif;color:#64748b;direction:rtl">' +
+        esc(title) + ' • مستر شريف حشيش • صفحة ' + (k + 1) + ' من ' + pages.length + '</div>';
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * S) + '" height="' + Math.round(H * S) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' +
+        '<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;box-sizing:border-box;padding:' + PAD + 'px">' + css +
+        '<div class="es">' + pages[k].join('') + '</div>' + foot + '</div></foreignObject></svg>';
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var cv = document.createElement('canvas'); cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+          var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+          imgs.push({ w: cv.width, h: cv.height, d: cv.toDataURL('image/jpeg', 0.8) });
+        } catch (e) { cb(null); return; }
+        setTimeout(function () { one(k + 1); }, 0);
+      };
+      im.onerror = function () { cb(null); };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+    one(0);
+  };
+  function pdfBlob(imgs) {
+    var chunks = [], len = 0, offs = [], n = 2 + imgs.length * 3;
+    function add(x) { if (typeof x === 'string') { var u = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) u[i] = x.charCodeAt(i) & 255; x = u; } chunks.push(x); len += x.length; }
+    function obj(id, body, bin) { offs[id] = len; add(id + ' 0 obj\n' + body); if (bin) { add(bin); add('\nendstream'); } add('\nendobj\n'); }
+    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    var kids = [];
+    for (var i = 0; i < imgs.length; i++) kids.push((3 + i * 3) + ' 0 R');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + imgs.length + ' >>');
+    imgs.forEach(function (im, i) {
+      var p = 3 + i * 3, raw = atob(im.d.split(',')[1]), bin = new Uint8Array(raw.length);
+      for (var j = 0; j < raw.length; j++) bin[j] = raw.charCodeAt(j);
+      var cs = 'q 595.28 0 0 841.89 0 0 cm /Im' + i + ' Do Q';
+      obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im' + i + ' ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
+      obj(p + 1, '<< /Length ' + cs.length + ' >>\nstream\n', cs);
+      obj(p + 2, '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bin.length + ' >>\nstream\n', bin);
+    });
+    var x = len, t = 'xref\n0 ' + (n + 1) + '\n0000000000 65535 f \n';
+    for (var k = 1; k <= n; k++) t += ('0000000000' + offs[k]).slice(-10) + ' 00000 n \n';
+    add(t + 'trailer\n<< /Size ' + (n + 1) + ' /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF');
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  // بنك الأسئلة بتاع كل صف (بيتحمّل مرة واحدة)
+  var QB = {};
+  E.load = function (g, cb) {
+    if (QB[g]) return cb(QB[g]);
+    var x = new XMLHttpRequest();
+    x.open('GET', '../' + g + '/qbank.json', true);
+    x.onload = function () { var j = null; try { if (x.status === 200) j = JSON.parse(x.responseText); } catch (e) {} if (j) QB[g] = { qb: j, lib: E.lib(j) }; cb(QB[g] || null); };
+    x.onerror = function () { cb(null); };
+    x.send();
+  };
+  if (typeof window !== 'undefined') window.ESSAY = E;
+  if (typeof module !== 'undefined') module.exports = E;
+})();
