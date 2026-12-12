@@ -244,13 +244,14 @@ async function certImage(s, kind, rank, mk) {
   const fr = x.createLinearGradient(0, 0, W, H); fr.addColorStop(0, '#6d28d9'); fr.addColorStop(.5, '#a21caf'); fr.addColorStop(1, '#db2777');
   x.lineWidth = 26; x.strokeStyle = fr; x.strokeRect(13, 13, W - 26, H - 26); x.lineWidth = 3; x.strokeStyle = '#d4a017'; x.strokeRect(48, 48, W - 96, H - 96);
   x.fillStyle = 'rgba(0,0,0,.6)'; x.font = '50px sans-serif'; [[105, 105], [W - 105, 105], [105, H - 105], [W - 105, H - 105]].forEach(([a, b]) => x.fillText('⭐', a, b));
-  x.fillStyle = '#000'; x.font = '118px sans-serif'; x.fillText(kind === 'top' ? ['🥇', '🥈', '🥉'][rank - 1] || '🏅' : kind === 'imp' ? '🌟' : '🔥', W / 2, 160);
+  x.fillStyle = '#000'; x.font = '118px sans-serif'; x.fillText(kind === 'top' ? ['🥇', '🥈', '🥉'][rank - 1] || '🏅' : kind === 'imp' ? '🌟' : kind === 'star' ? '⭐' : '🔥', W / 2, 160);
   const tg = x.createLinearGradient(W / 2 - 300, 0, W / 2 + 300, 0); tg.addColorStop(0, '#6d28d9'); tg.addColorStop(1, '#db2777');
   x.fillStyle = tg; x.font = `900 96px ${CF}`; x.fillText('شهادة تقدير', W / 2, 295);
   x.fillStyle = '#6b5b7b'; x.font = `700 36px ${CF}`; x.fillText(girl ? 'تُمنح هذه الشهادة للطالبة المتميزة' : 'تُمنح هذه الشهادة للطالب المتميز', W / 2, 380);
   x.fillStyle = '#1e1b4b'; x.fillText(fitTxt(x, s.name, 1000, 80, 44, 900), W / 2, 475);
   x.strokeStyle = '#d4a017'; x.lineWidth = 3; x.beginPath(); x.moveTo(W / 2 - 340, 532); x.lineTo(W / 2 + 340, 532); x.stroke();
   const why = kind === 'top' ? (girl ? 'لحصولها على المركز ' : 'لحصوله على المركز ') + (R[rank - 1] || '') + ' في مجموعة ' + g.name + ' — ' + mn
+    : kind === 'star' ? (girl ? 'لتميّزها في مادة ' : 'لتميّزه في مادة ') + S.settings.subject + ' في شهر ' + mn
     : kind === 'imp' ? (girl ? 'لتحسّن مستواها الملحوظ في شهر ' : 'لتحسّن مستواه الملحوظ في شهر ') + mn : (girl ? 'لانتظامها في حضور كل الحصص في شهر ' : 'لانتظامه في حضور كل الحصص في شهر ') + mn;
   x.fillStyle = '#3b2f52'; x.fillText(fitTxt(x, why, 1140, 42, 26, 800), W / 2, 605);
   x.fillStyle = '#a21caf'; x.font = `800 36px ${CF}`; x.fillText('مع أطيب التمنيات بدوام التفوق والنجاح ✨', W / 2, 685);
