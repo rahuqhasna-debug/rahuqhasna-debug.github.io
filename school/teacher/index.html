@@ -792,7 +792,8 @@ function screenFile(g, names, mode) {
       'button{font:bold 17px Tahoma,Arial,sans-serif;border:0;border-radius:10px;cursor:pointer;padding:8px 10px;background:#4338ca;color:#fff}' +
       '.l button{display:block;width:100%;margin-top:4px;text-align:right}' +
       '.l button.on{background:#facc15;color:#1e1b4b}' +
-      '#allQ{margin:8px;padding:14px 10px;font-size:19px;background:#db2777}#allQ.on{background:#facc15;color:#1e1b4b}' +
+      '#qs{padding:0 8px 8px}.qb span{font-weight:bold}#qs h4{margin:6px 0;font-size:17px;color:#facc15}.qb{display:block;width:100%;text-align:right;margin:0 0 8px;padding:11px 10px;font-size:16px;line-height:1.5;background:#7c3aed}.qb.all{background:#db2777;font-size:17px}.qb.stq{background:#d97706}.qb small{opacity:.9;white-space:nowrap}.qb.on{background:#facc15;color:#1e1b4b}' +
+      '#side{overflow-y:auto}#ls{-webkit-flex:none;flex:none;overflow:visible}' +
       '#main{-webkit-flex:1;flex:1;position:relative;background:#fff;min-width:0}' +
       'iframe{display:block;width:100%;height:100%;border:0;background:#fff}' +
       '#me{width:190px;-webkit-flex:none;flex:none;background:#1e1b4b;color:#fff;text-align:center;padding:14px 8px;box-sizing:border-box}' +
@@ -820,7 +821,7 @@ function screenFile(g, names, mode) {
       '#side{width:auto;background:#f3f0ff;color:#1e1b4b}#side h2{font-size:18px;background:#312e81;color:#fff}#ls{overflow:visible;padding:10px}' +
       '.l{background:#fff;border:2px solid #ddd6fe;box-shadow:0 2px 6px rgba(0,0,0,.06)}.l b{font-size:17px;color:#1e1b4b}' +
       '.l button{font-size:17px;padding:11px 12px;margin-top:6px}' +
-      '#allQ{display:block;margin:4px 10px 18px;width:auto;font-size:18px}' +
+      '#qs{max-height:none;overflow:visible;padding:0 10px 18px}#qs h4{color:#312e81;font-size:18px}.qb{font-size:17px;padding:12px}' +
       '#main{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:20}body.inq #main{display:block}#tg{display:none}' +
       '#bk{display:block;position:absolute;top:0;left:0;right:0;height:48px;z-index:6;border-radius:0;background:#312e81;font-size:18px;text-align:right;padding:0 14px}' +
       '#qz,#gm{top:48px;padding:12px}#qh{padding-left:0;font-size:14px;margin-bottom:10px}#qh span{padding:3px 8px;margin:0 0 4px 4px;display:inline-block}' +
@@ -832,7 +833,11 @@ function screenFile(g, names, mode) {
       '<div id="main"><button id="tg" title="كبّر/صغّر">⛶</button><button id="bk">➡ رجوع للدروس</button><iframe id="f"></iframe><div id="qz"><div id="qh"></div><div id="qt"></div><div id="qo"></div><div id="qa"></div><div id="qn"></div></div><div id="gm"></div></div>' +
       '<div id="me">' + (av ? '<img src="' + av + '" alt="">' : '') + '<div><div class="n">مستر شريف حشيش</div><div class="s">دراسات اجتماعية • ' + esc(gname) + '</div></div></div></div>' +
       '<scr' + 'ipt>var L=' + safe(got) + ',MODE=' + safe(mode) + ',Q=' + safe(bank()) + ';' + SCREEN_RT + '<\/script></body></html>';
-    var name = 'شرح ' + gname + ' - ' + new Date().toISOString().slice(0, 10) + '.html';
+    // اسم الملف: «مراجعة» + أسماء الدروس المختارة
+    var ln = got.map(function (x) { return x[0].replace(/^\d+\.\d+\s*/, ''); });
+    var name = ('مراجعة ' + (ln.length > 1 ? ln.slice(0, -1).join('، ') + ' و' + ln[ln.length - 1] : ln[0])).replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ');
+    if (name.length > 140) name = name.slice(0, 140).replace(/\s+\S*$/, '') + '…';
+    name += '.html';
     var blob = new Blob([html], { type: 'text/html' });
     try {
       var file = new File([blob], name, { type: 'text/html' });
@@ -856,7 +861,7 @@ var SCREEN_RT = (function () {
     function press() { try { var d = f.contentDocument, b = d && (d.getElementById(want === 'g' ? 'bg' : 'bx') || d.querySelector(want === 'g' ? '[data-go="games"]' : '[data-go="parts"]') || byText(d, want === 'g' ? 'الألعاب' : 'الشرح')); if (b) b.click(); else if (++tries < 15) setTimeout(press, 200); } catch (e) {} }
     f.onload = function () { tries = 0; if (cur !== null) press(); };
     var ab = null;
-    function mark(btn) { var a = document.querySelectorAll('#side button'); for (var i = 0; i < a.length; i++) a[i].className = ''; if (btn) btn.className = 'on'; }
+    function mark(btn) { var a = document.querySelectorAll('#side button'); for (var i = 0; i < a.length; i++) a[i].className = (' ' + a[i].className + ' ').replace(' on ', ' ').replace(/^\s+|\s+$/g, ''); if (btn) btn.className = (btn.className ? btn.className + ' ' : '') + 'on'; }
     function panes(which) { f.style.display = which === 'f' ? 'block' : 'none'; qz.style.display = which === 'q' ? 'block' : 'none'; gm.style.display = which === 'g' ? 'block' : 'none'; }
     // على الموبايل: الدرس بياخد الصفحة كلها، وزرار صغير يرجّع لقايمة الدروس
     function writeLesson(i, m) {
@@ -880,13 +885,13 @@ var SCREEN_RT = (function () {
       ls.appendChild(d);
     });
     // بنك الأسئلة: التقييمات الأول، وبعدين كل ١٠ أسئلة من نوع
-    var O = [], qi = 0, K = ['اختر', 'صح ولا غلط', 'علّل (بمَ تفسر؟)', 'أكمل', 'دلّل', 'ما العلاقة؟', 'ماذا يحدث إذا…؟', 'أجب'];
+    var O = [], qi = 0, SET = Q, TTL = '', K = ['اختر', 'صح ولا غلط', 'علّل (بمَ تفسر؟)', 'أكمل', 'دلّل', 'ما العلاقة؟', 'ماذا يحدث إذا…؟', 'أجب'];
     function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     function arrange() {
       O = [];
       [1, 0].forEach(function (s) {
         var by = {}, keys = [];
-        Q.forEach(function (q) { if (q[3] !== s) return; if (!by[q[0]]) { by[q[0]] = []; keys.push(q[0]); } by[q[0]].push(q); });
+        SET.forEach(function (q) { if (q[3] !== s) return; if (!by[q[0]]) { by[q[0]] = []; keys.push(q[0]); } by[q[0]].push(q); });
         keys.sort(function (a, b) { var x = K.indexOf(a), y = K.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
         keys.forEach(function (k) { by[k] = shuf(by[k]); });
         var left = true;
@@ -896,7 +901,7 @@ var SCREEN_RT = (function () {
     }
     function show() {
       var q = O[qi]; if (!q) return;
-      $('qh').innerHTML = '<span><b>' + (qi + 1) + '</b> من ' + O.length + '</span><span>' + q[0] + '</span>' + (q[3] ? '<span class="st">⭐ من كتاب التقييمات</span>' : '') + '<span>' + q[4] + '</span>';
+      $('qh').innerHTML = '<span class="st">' + TTL + '</span><span><b>' + (qi + 1) + '</b> من ' + O.length + '</span><span>' + q[0] + '</span>' + (q[3] ? '<span class="st">⭐ من كتاب التقييمات</span>' : '') + '<span>' + q[4] + '</span>';
       $('qt').textContent = q[1];
       var qo = $('qo'), qa = $('qa'); qo.innerHTML = ''; qa.style.display = 'none'; qa.textContent = '';
       if (q[0] === 'اختر') {
@@ -920,12 +925,31 @@ var SCREEN_RT = (function () {
       L.forEach(function (l, i) { var b = document.createElement('button'); b.textContent = '🎮 ' + l[0]; b.onclick = function () { open(i, 'g', null); }; gm.appendChild(b); });
       gm.scrollTop = 0; try { window.scrollTo(0, 0); } catch (e) {}
     }
-    if (Q.length) {
-      ab = document.createElement('button'); ab.id = 'allQ'; ab.textContent = '🧩 كل الدروس المختارة (' + Q.length + ' سؤال)';
-      ab.onclick = function () { cur = null; f.srcdoc = ''; panes('q'); cls('inq', true); mark(null); ab.className = 'on'; if (!O.length) arrange(); show(); };
-      $('side').appendChild(ab);
+    // أزرار التدريبات: الشاملة، وكل درس لوحده، وكتاب التقييمات لوحده (الأعداد بتتحسب من الأسئلة نفسها)
+    function nm(t) { return t.replace(/^\d+\.\d+\s*/, ''); }
+    function cnt(n) { return n + (n > 2 && n < 11 ? ' أسئلة' : ' سؤال'); }
+    var qN = 0;
+    function qBtn(box, label, c, set, ttl) {
+      if (!set.length) return;
+      label = (++qN) + '. ' + label;
+      var b = document.createElement('button'); b.className = 'qb ' + c;
+      b.innerHTML = '<span></span> <small>(' + cnt(set.length) + ')</small>'; b.firstChild.textContent = label;
+      b.onclick = function () { cur = null; f.srcdoc = ''; panes('q'); cls('inq', true); mark(b); SET = set; TTL = ttl; arrange(); show(); };
+      box.appendChild(b); return b;
     }
-    $('bk').onclick = function () { cls('inq', false); panes(''); if (ab) ab.className = ''; try { window.scrollTo(0, 0); } catch (e) {} };
+    if (Q.length) {
+      var qs = document.createElement('div'); qs.id = 'qs'; qs.innerHTML = '<h4>📝 التدريبات</h4>';
+      var names = L.map(function (l) { return 'درس ' + nm(l[0]); });
+      var allT = L.length > 1 ? 'تدريبات شاملة على ' + names.slice(0, -1).join('، ') + ' و' + names[names.length - 1] : 'تدريبات ' + names[0];
+      qBtn(qs, '🧩 ' + allT, 'all', Q, '🧩 تدريبات شاملة');
+      if (L.length > 1) L.forEach(function (l) {
+        var num = (l[0].match(/^\d+\.\d+/) || [''])[0];
+        qBtn(qs, '📘 تدريبات درس ' + nm(l[0]), '', Q.filter(function (q) { return q[4] === 'درس ' + num; }), '📘 درس ' + nm(l[0]));
+      });
+      qBtn(qs, '⭐ تدريبات كتاب التقييمات', 'stq', Q.filter(function (q) { return q[3] === 1; }), '⭐ كتاب التقييمات');
+      $('side').appendChild(qs);
+    }
+    $('bk').onclick = function () { cls('inq', false); panes(''); mark(null); try { window.scrollTo(0, 0); } catch (e) {} };
     document.addEventListener('keydown', function (e) {
       if (qz.style.display !== 'block') return;
       if (e.keyCode === 37 || e.keyCode === 32) { if (qi < O.length - 1) { qi++; show(); } e.preventDefault(); }
