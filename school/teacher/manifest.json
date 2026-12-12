@@ -5,6 +5,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "dir": "rtl",
   "lang": "ar",
   "background_color": "#f4eefc",
