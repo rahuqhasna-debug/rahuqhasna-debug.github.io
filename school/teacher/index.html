@@ -313,6 +313,7 @@ function wireTop() {
   TABS.forEach(function (t) { document.getElementById('tab-' + t[0]).onclick = go[t[2]]; });
 }
 /* ---------- الامتحانات والواجب ---------- */
+var MKC = {};
 var BANK = {}, EX = { exams: [], results: [] }, draft = null;
 var KIND = { exam: '📝 امتحان', hw: '📚 واجب' };
 var TYPE = { c: 'اختيار', t: 'صواب وخطأ', e: 'مقالي' };
@@ -322,10 +323,11 @@ function gradeBar(next) {
   return '<div class="row">' + GRADES.map(function (g) { return '<button data-eg="' + g[0] + '"' + (g[0] === grade ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>';
 }
 function examsHome() {
-  m.innerHTML = top('x') + gradeBar() + '<button id="new" class="big">➕ اعمل امتحان أو واجب جديد</button><div id="out"><div class="msg">⏳ لحظة…</div></div>';
+  m.innerHTML = top('x') + gradeBar() + '<button id="new" class="big">➕ اعمل امتحان أو واجب جديد</button><button id="mkr" class="big" style="background:linear-gradient(135deg,#ea580c,#e6399b)">🧾 صانع الامتحانات (ورقة من ٢٠ بنموذجين)</button><div id="out"><div class="msg">⏳ لحظة…</div></div>';
   wireTop();
   each('[data-eg]', function (b) { b.onclick = function () { grade = b.getAttribute('data-eg'); ls('school-tg', grade); draft = null; examsHome(); }; });
   $('new').onclick = newExam;
+  $('mkr').onclick = function () { if (!window.MAKER) { alert('لحظة، لسه بيحمّل. جرّب تاني.'); return; } window.MAKER({ grade: grade, gname: (GRADES.filter(function (x) { return x[0] === grade; })[0] || [])[1], m: m, call: call, back: examsHome, cache: MKC }); };
   var g = grade;
   call({ a: 'exams', g: g }, function (j) {
     if (g !== grade || !$('new')) return;
@@ -770,5 +772,6 @@ if (!KEY) locked();
 else load();
 })();
 </script>
+<script src="maker.js"></script>
 </body>
 </html>
