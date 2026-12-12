@@ -848,16 +848,19 @@ function screenFile(g, names, mode) {
       '#gm h3{font-size:20px}#gm button{font-size:18px}#fb{margin:4px 10px 20px;font-size:17px}' +
       '}' +
       '</style></head><body>' +
+      '<div id="nojs" style="padding:24px;font:bold 20px Tahoma,Arial,sans-serif;color:#fff;background:#312e81;text-align:center;line-height:1.8">⏳ بيفتح…<br><small style="font-weight:normal">لو الصفحة فضلت كده، افتح الملف بـ Google Chrome</small></div>' +
       '<div id="w"><div id="side"><h2>📚 ' + esc(gname) + '</h2><div id="ls"></div></div>' +
       '<div id="main"><button id="tg" title="كبّر/صغّر">⛶</button><button id="bk">➡ رجوع للدروس</button><iframe id="f"></iframe><div id="qz"></div><div id="gm"></div></div>' +
       '<div id="me">' + (av ? '<img src="' + av + '" alt="">' : '') + '<div><div class="n">مستر شريف حشيش</div><div class="s">دراسات اجتماعية • ' + esc(gname) + '</div></div></div></div>' +
       '<scr' + 'ipt>var L=' + safe(got) + ',MODE=' + safe(mode) + ',FB=' + safe(fb) + ',Q=' + safe(bank()) + ';' + SCREEN_RT + '<\/script></body></html>';
     // اسم الملف: «مراجعة» + أسماء الدروس المختارة
     var ln0 = got.map(function (x) { return x[0].replace(/^\d+\.\d+\s*/, ''); });
-    var name = ('مراجعة ' + (ln.length > 1 ? ln.slice(0, -1).join('، ') + ' و' + ln[ln.length - 1] : ln[0])).replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ');
-    if (name.length > 140) name = name.slice(0, 140).replace(/\s+\S*$/, '') + '…';
+    var short = ln0.map(function (s) { return s.replace(/\s*\([^)]*\)/g, ''); });
+    var name = 'مراجعة ' + (short.length > 1 ? short.slice(0, -1).join(' و') + ' و' + short[short.length - 1] : short[0]);
+    if (name.length > 60) name = 'مراجعة ' + gname + ' ' + got.map(function (x) { return (x[0].match(/^\d+\.\d+/) || [''])[0]; }).join(' و');
+    name = name.replace(/[\\\/:*?"<>|،]+/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
     name += '.html';
-    var blob = new Blob([html], { type: 'text/html' });
+    var blob = new Blob(['\ufeff' + html], { type: 'text/html;charset=utf-8' });
     try {
       var file = new File([blob], name, { type: 'text/html' });
       if (navigator.canShare && navigator.canShare({ files: [file] }) && confirm('تبعت الملف (مثلاً لنفسك على الواتس أو للكمبيوتر)؟\nلو دوست «إلغاء» هينزل على التليفون.')) { navigator.share({ files: [file], title: name }).catch(function () {}); return; }
@@ -870,7 +873,8 @@ function screenFile(g, names, mode) {
 }
 // الكود اللي بيشتغل جوه ملف الشاشة (ES5 عشان كروم القديم والموبايلات القديمة)
 var SCREEN_RT = (function () {
-  return '(' + function () {
+  return '(function(){try{(' + function () {
+    var nj = document.getElementById('nojs'); if (nj) nj.parentNode.removeChild(nj);
     function $(id) { return document.getElementById(id); }
     var ls = $('ls'), f = $('f'), qz = $('qz'), gm = $('gm'), B = document.body, cur = null, want = 'p', n = 0;
     function cls(c, on) { var a = (' ' + B.className + ' ').replace(' ' + c + ' ', ' '); B.className = (on ? a + c : a).replace(/^\s+|\s+$/g, ''); }
@@ -1058,7 +1062,7 @@ var SCREEN_RT = (function () {
     // على الشاشة الكبيرة يفتح أول درس على طول، وعلى الموبايل تظهر القايمة الأول
     var first = ls.querySelector('.l button');
     if (!phone()) { if (first) first.onclick(); else games(gb); }
-  } + ')();';
+  } + ')();}catch(e){var d=document.getElementById("nojs")||document.body.appendChild(document.createElement("div"));d.id="nojs";d.style.cssText="padding:24px;font:18px Tahoma,Arial,sans-serif;color:#fff;background:#991b1b";d.innerHTML="حصلت مشكلة في فتح الملف 😕<br>صوّر الرسالة دي وابعتها لمستر شريف:<br><small></small>";d.querySelector("small").appendChild(document.createTextNode(String(e&&e.message||e)+" | "+navigator.userAgent));}})();';
 })();
 
 /* ---------- أولياء الأمور ---------- */
