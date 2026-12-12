@@ -42,7 +42,7 @@
       ['دلتا النيل', 31.0, 30.85, 'الدلتا'], ['القاهرة', 31.24, 30.05, 'القاهره'], ['الإسكندرية', 29.9, 31.2, 'الاسكندريه'],
       ['أسوان', 32.9, 24.1, 'اسوان'], ['الأقصر', 32.64, 25.7, 'الاقصر|طيبه'], ['جبل سانت كاترين', 33.95, 28.5, 'كاترين'],
       ['هضبة الجلف الكبير', 25.7, 23.3, 'الجلف'], ['الصحراء الغربية', 27.0, 26.0, 'الصحراء الغربيه'], ['الصحراء الشرقية', 33.3, 26.8, 'الصحراء الشرقيه'],
-      ['بحيرة المنزلة', 32.0, 31.25, 'المنزله'], ['بحيرة البردويل', 33.2, 31.12, 'البردويل'], ['بورسعيد', 32.3, 31.26, 'بورسعيد|بور سعيد'],
+      ['جزيرة شدوان', 33.98, 27.5, 'شدوان'], ['بحيرة المنزلة', 32.0, 31.25, 'المنزله'], ['بحيرة البردويل', 33.2, 31.12, 'البردويل'], ['بورسعيد', 32.3, 31.26, 'بورسعيد|بور سعيد'],
       ['السودان', 27.5, 21.75, 'السودان'], ['ليبيا', 24.6, 27.0, 'ليبيا']
     ],
     arab: [
@@ -106,6 +106,18 @@
       ['نيوزيلندا', 172.0, -41.5, 'نيوزيلندا'], ['جزيرة جرينلاند', -42.0, 72.0, 'جرينلاند']
     ]
   };
+  // نوع المكان اللي بيتكتب للطالب جنب الرقم: «مدينة: ......»
+  var CITY = /^(القاهرة|الإسكندرية|أسوان|الأقصر|بورسعيد|مكة المكرمة|المدينة المنورة|بغداد|دمشق|روما)$/;
+  var KINDS = [[/^نهر /, 'نهر'], [/^(البحر|بحر) /, 'بحر'], [/^المحيط /, 'محيط'], [/^(الخليج|خليج) /, 'خليج'], [/^قناة /, 'قناة'], [/^مضيق /, 'مضيق'],
+    [/^هضبة /, 'هضبة'], [/^(بحيرة|البحيرات) /, 'بحيرة'], [/^جبل /, 'جبل'], [/^جبال /, 'سلسلة جبال'], [/^(صحراء|الصحراء) /, 'صحراء'], [/^منخفض /, 'منخفض'],
+    [/^(واحة|الواحات) /, 'واحة'], [/^شبه (جزيرة|الجزيرة) /, 'شبه جزيرة'], [/^(جزيرة|جزر) /, 'جزيرة'], [/^دلتا /, 'منطقة زراعية'], [/^(قارة|أمريكا) /, 'قارة'],
+    [/^رأس /, 'رأس'], [/^حشائش /, 'إقليم حشائش'], [/^السهول /, 'سهول'], [/^منابع /, 'منابع نهر'], [/^مصب /, 'مصب نهر']];
+  function placeKind(n) {
+    n = String(n || '');
+    if (CITY.test(n)) return 'مدينة';
+    for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(n)) return KINDS[i][1];
+    return 'دولة';
+  }
   function proj(m, lon, lat) {
     var b = MAPS[m].b, k = Math.cos((b[2] + b[3]) / 2 * Math.PI / 180), sx = 1000 / ((b[1] - b[0]) * k);
     return [Math.round((lon - b[0]) * k * sx), Math.round((b[3] - lat) * sx), Math.round((b[3] - b[2]) * sx)];
@@ -210,6 +222,10 @@
       var free = list.filter(function (o) { return !used[o.id] && far(o); });
       if (!free.length) free = list.filter(function (o) { return !used[o.id]; });
       if (!free.length) return null;
+      // نوّع: مدينة، دولة، نهر، هضبة… مش نوعين زي بعض لو ينفع
+      var kinds = (sib || []).map(function (q) { return q ? placeKind(q.ans) : ''; });
+      var diff = free.filter(function (o) { return kinds.indexOf(placeKind(o.q)) < 0; });
+      if (diff.length) free = diff;
       var top = free.filter(function (o) { return o.r === free[0].r; });
       return itemOf(s, top[Math.floor(Math.random() * top.length)]);
     }
@@ -330,7 +346,7 @@
   }
   function ansLine(it) {
     if (!it) return '';
-    if (it.k === 'map') return it.ans;
+    if (it.k === 'map') return placeKind(it.ans) + ': ' + it.ans;
     if (it.k === 'mc') return it.c;
     if (it.k === 'tf') return it.v ? '✓' : '✗ ' + (it.x ? '(' + it.x + ')' : '');
     return (it.a || []).join(' – ');
@@ -348,12 +364,25 @@
     var m = ST.map, t = SVG[m];
     if (!t) return '<div class="mp0">الخريطة</div>';
     var H = proj(m, 0, 0)[2], sc = Math.min(mw / 1000, mh / H), w = Math.round(1000 * sc), h = Math.round(H * sc), r = Math.round(15 / sc), f = Math.round(21 / sc), mk = '';
-    (arr || []).forEach(function (it, i) {
-      if (!it || it.m !== m) return;
-      var cx = Math.max(r + 6, Math.min(1000 - r - 6, it.x)), cy = Math.max(r + 6, Math.min(H - r - 6, it.y));
-      it = { x: cx, y: cy };
-      mk += '<circle cx="' + it.x + '" cy="' + it.y + '" r="' + r + '" fill="#fff" stroke="#000" stroke-width="' + Math.round(2.5 / sc) + '"/>' +
-        '<text x="' + it.x + '" y="' + (it.y + Math.round(f * 0.36)) + '" text-anchor="middle" font-size="' + f + '" font-weight="bold" font-family="Tahoma,Arial,sans-serif" fill="#000">' + ar(i + 1) + '</text>';
+    // نقطة سودا على المكان بالظبط، والرقم في دايرة جنبها بخط واصل، عشان الرقم ما يغطيش المكان
+    var dots = [], put = [], DIR = [[0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7], [0, -1], [0, 1], [1, 0], [-1, 0]], d = r * 2.3, lw = Math.round(2.2 / sc);
+    (arr || []).forEach(function (it) { if (it && it.m === m) dots.push([Math.max(8, Math.min(992, it.x)), Math.max(8, Math.min(H - 8, it.y))]); else dots.push(null); });
+    dots.forEach(function (p, i) {
+      if (!p) return;
+      var best = null;
+      for (var k = 0; k < DIR.length && !best; k++) {
+        var c = [p[0] + DIR[k][0] * d, p[1] + DIR[k][1] * d];
+        if (c[0] < r + 4 || c[0] > 1000 - r - 4 || c[1] < r + 4 || c[1] > H - r - 4) continue;
+        var ok = put.every(function (q) { return Math.abs(q[0] - c[0]) + Math.abs(q[1] - c[1]) > r * 2.6; }) &&
+          dots.every(function (q, n) { return !q || n === i || Math.abs(q[0] - c[0]) + Math.abs(q[1] - c[1]) > r * 1.4; });
+        if (ok) best = c;
+      }
+      if (!best) best = [Math.max(r + 4, Math.min(1000 - r - 4, p[0] + d * 0.7)), Math.max(r + 4, Math.min(H - r - 4, p[1] - d * 0.7))];
+      put.push(best);
+      mk += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + Math.round(best[0]) + '" y2="' + Math.round(best[1]) + '" stroke="#000" stroke-width="' + lw + '"/>' +
+        '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + Math.round(4.5 / sc) + '" fill="#000"/>' +
+        '<circle cx="' + Math.round(best[0]) + '" cy="' + Math.round(best[1]) + '" r="' + r + '" fill="#fff" stroke="#000" stroke-width="' + Math.round(2.5 / sc) + '"/>' +
+        '<text x="' + Math.round(best[0]) + '" y="' + Math.round(best[1] + f * 0.36) + '" text-anchor="middle" font-size="' + f + '" font-weight="bold" font-family="Tahoma,Arial,sans-serif" fill="#000">' + ar(i + 1) + '</text>';
     });
     return t.replace(/<svg[^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 ' + H + '" width="' + w + '" height="' + h + '" style="display:block;margin:0 auto">').replace(/<\/svg>\s*$/, mk + '</svg>');
   }
@@ -513,7 +542,7 @@
       if (s.s !== lastS) { lastS = s.s; h += '<div class="q">السؤال ' + ['', 'الأول', 'الثاني', 'الثالث'][s.s] + ':<span>(' + ar(SECM[s.s]) + ' درجات)</span></div>'; }
       if (s.k === 'map' && svgOk) {
         var lis = '';
-        md.map.forEach(function (it, i) { lis += '<li>' + ar(i + 1) + '- ' + (withAns ? (it ? '<span class="an">' + esc(it.ans) + '</span>' : '') : '.............................') + '</li>'; });
+        md.map.forEach(function (it, i) { lis += '<li>' + ar(i + 1) + '- ' + (it ? placeKind(it.ans) + ': ' : '') + (withAns ? (it ? '<span class="an">' + esc(it.ans) + '</span>' : '') : '.......................') + '</li>'; });
         h += '<div class="p">' + s.p + ') ' + esc(hdr(s)) + '</div>';
         // الخريطة يمين، والأرقام وسؤال (ب) جنبها عشان الورقة تيجي في صفحة
         skip.dll = 1;
