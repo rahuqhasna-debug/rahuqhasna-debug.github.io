@@ -207,5 +207,22 @@
     })(bs[i]);
     var h = app.querySelector('.card p'); if (h) h.textContent = 'لكل جزء: 📖 الشرح، و📝 الملخص وأهم الأسئلة، و🎮 اللعبة — كل واحد لوحده';
   }
+  // زرار الرجوع: خطوة واحدة لورا جوه الدرس (الجملة/الخطوة اللي قبلها، ولا قائمة الأجزاء، ولا أول الدرس)
+  function shown(e) { return !!(e && !e.disabled && (e.offsetWidth || e.offsetHeight)); }
+  window.__lxBack = function () {
+    var pv = document.getElementById('pv'); if (shown(pv)) { pv.click(); return true; }
+    var b = document.querySelector('[data-back]'); if (shown(b)) { b.click(); return true; }
+    return false;
+  };
+  if (window.top === window && window.history && history.pushState) {
+    var armed = false;
+    var arm = function () { try { history.pushState({ lbk: 1 }, ''); armed = true; } catch (e) {} };
+    window.addEventListener('popstate', function () {
+      if (!armed) return; armed = false;
+      if (window.__lxBack()) arm(); else try { history.back(); } catch (e) {}
+    });
+    var first = function () { document.removeEventListener('click', first, true); if (!armed) arm(); };
+    document.addEventListener('click', first, true);
+  }
   window.LXP = { menu: menu, sum: sum };
 })();
