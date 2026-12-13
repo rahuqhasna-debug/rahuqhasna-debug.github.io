@@ -90,18 +90,34 @@ async function scanFrames(onText) {
   let st = null, stop = false;
   const end = () => { stop = true; try { st && st.getTracks().forEach(t => t.stop()); } catch (e) {} box.remove(); SCAN = null; };
   box.querySelector('#scX').onclick = end; SCAN = end;
-  try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } }); }
-  catch (e) { end(); toast('❌ الكاميرا مش متاحة. اسمح للبرنامج يستخدم الكاميرا، أو افتح ملف الدرجات'); return; }
+  // 2026-12-13: الكاميرا كانت بتفتح ومش بتقرا. بقينا نستخدم الطريقتين مع بعض (قارئ الموبايل + jsQR)،
+  // ونقرا المربع الأخضر بس بدقة أعلى، ونطلب فوكس تلقائي ودقة أعلى.
+  try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); }
+  catch (e) { try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch (e2) { end(); toast('❌ الكاميرا مش متاحة. اسمح للبرنامج يستخدم الكاميرا، أو افتح ملف الدرجات'); return; } }
+  if (stop) { try { st.getTracks().forEach(t => t.stop()); } catch (e) {} return; }
   v.srcObject = st; await v.play().catch(() => {});
-  let det = null;
-  if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; } }
-  if (!det && !window.jsQR) await new Promise(ok => { const s = document.createElement('script'); s.src = 'jsqr.js'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+  try { const tr = st.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes('continuous')) await tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+  let det = null, detBad = 0;
+  if ('BarcodeDetector' in window) { try { const f = BarcodeDetector.getSupportedFormats ? await BarcodeDetector.getSupportedFormats() : ['qr_code']; if (f.includes('qr_code')) det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; } }
+  if (!window.jsQR) await new Promise(ok => { const s = document.createElement('script'); s.src = 'jsqr.js'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
   const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  let n = 0;
+  const viaJs = full => {
+    const vw = v.videoWidth, vh = v.videoHeight; if (!window.jsQR || !vw) return [];
+    // المربع الأخضر = 70% من أصغر بعد في الشاشة، والفيديو object-fit:cover
+    let sx = 0, sy = 0, sw = vw, sh = vh;
+    if (!full) { const k = Math.max(innerWidth / vw, innerHeight / vh), side = Math.min(vw, vh, Math.min(innerWidth, innerHeight) * 0.8 / k); sw = sh = side; sx = (vw - side) / 2; sy = (vh - side) / 2; }
+    const sc = Math.min(1, 1000 / Math.max(sw, sh)), w = Math.round(sw * sc), h = Math.round(sh * sc);
+    cv.width = w; cv.height = h; cx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+    const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' }); return r ? [r.data] : [];
+  };
   const read = async () => {
-    if (det) { const r = await det.detect(v); return r.map(x => x.rawValue); }
-    if (!window.jsQR || !v.videoWidth) return [];
-    const w = Math.min(960, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
-    const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }); return r ? [r.data] : [];
+    n++;
+    if (det && detBad < 5) {
+      try { const r = await det.detect(v); detBad = 0; if (r.length) return r.map(x => x.rawValue); }
+      catch (e) { detBad++; }
+    }
+    return viaJs(n % 3 === 0);
   };
   const tick = async () => {
     if (stop) return;
@@ -117,7 +133,7 @@ async function scanFrames(onText) {
         if (got >= total) { let t = ''; for (let i = 1; i <= total; i++) t += parts[i]; end(); onText(t); return; }
       }
     } catch (e) {}
-    setTimeout(tick, det ? 120 : 200);
+    setTimeout(tick, 60);
   };
   tick();
 }
