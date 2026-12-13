@@ -53,6 +53,14 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;
   if (/\.(mp4|webm|apk)$/i.test(url.pathname)) return;   // الفيديو والتطبيق ماينفعش يعدّوا من الـ SW (طلبات Range)
+  // 2026-12-13: شاشة الحصة لازم تفتح بآخر نسخة على طول (كانت بتفتح نسخة قديمة محفوظة) — من النت الأول، ولو مفيش نت من المحفوظ
+  if (url.pathname.indexOf('/school/screen/') === 0) {
+    e.respondWith(fetch(e.request.url, {cache: 'no-store'}).then(r => {
+      if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)).catch(() => {}); }
+      return r;
+    }).catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || new Response('', {status: 504}))));
+    return;
+  }
   // ⚡ 2026-11-25 (شريف: «عايزه ياخد الأمر على طول»): الصفحة بتفتح من المحفوظ على طول — من غير ما تستنى النت خالص
   // (قبل كده كان بيستنى النت لحد ثانيتين ونص كل مرة البرنامج يتفتح أو ترجع من المراسلات).
   // النسخة الجديدة بتتجاب في الخلفية (مرة كل 10 دقايق بالكتير)، ولو الملف اتغيّر ← الصفحة بيوصلها «upd» وبتعرض «⬆️ فيه تحديث».
