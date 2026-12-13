@@ -1,3 +1,4 @@
+/* © 2026 مستر شريف حشيش — جميع الحقوق محفوظة. ممنوع النسخ أو التعديل أو إعادة الاستخدام أو النشر بدون إذن كتابي من مستر شريف حشيش. */
 /* مكتبة الأسئلة المقالية + التلخيص (HTML و PDF). ES5 عشان كروم القديم.
    كل الأسئلة والإجابات من بنك أسئلة الصف (qbank.json) زي ما هي: من الكتاب المدرسي وكتاب التقييمات والتدريبات،
    من غير أي إضافة من برّه. السؤال المتكرر بيتجمع مرة واحدة ومعاه كل مصادره. */
@@ -298,7 +299,8 @@
   };
   // ملف HTML كامل لوحده (بيشتغل من غير نت وبيتطبع)
   // الطباعة: اللوجو علامة مائية + ترويسة وتذييل في كل صفحة + رقم الصفحة
-  E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف اللي في تطبيق الطالب
+  E.COPY = '© 2026 مستر شريف حشيش — جميع الحقوق محفوظة، ممنوع النسخ أو إعادة النشر بدون إذن';
+E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف اللي في تطبيق الطالب
   E.LOGO = '';
   try { var CS = document.currentScript && document.currentScript.src; if (CS) E.LOGO = CS.replace(/teacher\/essay\.js.*$/, 'logo.webp'); } catch (e) {}
   E.PCSS =
@@ -317,7 +319,7 @@
     var L = E.LOGO ? '<img src="' + esc(E.LOGO) + '" alt="">' : '';
     return {
       top: '<img class="wm" src="' + esc(E.LOGO) + '" alt="">' + '<table class="pt"><thead><tr><td><div class="phd">' + L + '<span class="r">📞 واتساب: ' + E.PHONE + '</span><div class="m"><b>مستر شريف حشيش</b> • الدراسات أسهل • ' + esc(title) + '</div></div></td></tr></thead><tbody><tr><td>',
-      end: '</td></tr></tbody><tfoot><tr><td><div class="pft">مستر شريف حشيش • الدراسات أسهل • للتواصل والواتساب: ' + E.PHONE + '</div></td></tr></tfoot></table>'
+      end: '</td></tr></tbody><tfoot><tr><td><div class="pft">مستر شريف حشيش • الدراسات أسهل • للتواصل والواتساب: ' + E.PHONE + '<br><small>' + E.COPY + '</small></div></td></tr></tfoot></table>'
     };
   };
   E.doc = function (title, sub, list) {
@@ -377,7 +379,7 @@
     function one(k) {
       if (k >= pages.length) { cb(pdfBlob(imgs)); return; }
       var foot = '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:' + PAD + 'px;right:' + PAD + 'px;bottom:14px;text-align:center;font:13px Tahoma,Arial,sans-serif;color:#64748b;direction:rtl">' +
-        'مستر شريف حشيش • الدراسات أسهل • واتساب ' + E.PHONE + ' • صفحة ' + (k + 1) + ' من ' + pages.length + '</div>';
+        'مستر شريف حشيش • الدراسات أسهل • واتساب ' + E.PHONE + ' • صفحة ' + (k + 1) + ' من ' + pages.length + '<br>' + E.COPY + '</div>';
       var LD = E.LOGOD || '';
       var hd = '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:' + PAD + 'px;right:' + PAD + 'px;top:' + (PAD - 14) + 'px;height:' + (HD - 6) + 'px;border-bottom:1.5px solid #334155;font:13px Tahoma,Arial,sans-serif;color:#1e293b;direction:rtl;line-height:' + (HD - 8) + 'px;overflow:hidden">' +
         (LD ? '<img src="' + LD + '" style="height:' + (HD - 10) + 'px;float:right;margin:1px 0 0 8px"/>' : '') +
@@ -465,7 +467,7 @@
       '<div class="pill"><b>الدراسات أسهل</b><i>مع مستر شريف</i></div><div class="art">📚🌍</div></div>';
   };
   E.nFoot = function (pg) {
-    return '<div class="ft">' + WAVE_B + '<div class="row"><span>👤 مستر شريف حشيش</span><i class="sep"></i><span class="gd">الدراسات أسهل</span><i class="sep"></i><span><span class="wa">🟢 ' + E.PHONE + '</span></span></div>' + (pg ? '<div class="pgn">' + pg + '</div>' : '') + '</div>';
+    return '<div class="ft">' + WAVE_B + '<div class="row"><span>👤 مستر شريف حشيش</span><i class="sep"></i><span class="gd">الدراسات أسهل</span><i class="sep"></i><span><span class="wa">🟢 ' + E.PHONE + '</span></span></div>' + (pg ? '<div class="pgn">' + pg + '</div>' : '') + '<div style="text-align:center;font-size:9px;opacity:.75;margin-top:2px">' + E.COPY + '</div></div>';
   };
   function nTab(ic, label, n) { return '<div class="tab"><span class="ic">' + ic + '</span>' + esc(label) + (n != null ? '<small>(' + n + ')</small>' : '') + '</div><div class="tabl"></div>'; }
   // قطع منفصلة (عشان صفحات الـ PDF): info = نقط «أهم المعلومات» (HTML من ملف الدرس)
