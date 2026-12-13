@@ -451,15 +451,15 @@
     '.nx .qb{background:#dce8fb}.nx .qa.imp .qb{background:#fdf3dc;border-color:#e8b84a}.nx .ab{background:#fdf3dc;border-color:#e8b84a}.nx .ab .tx{font-weight:700;color:#14213d}' +
     '.nx .src{font-size:12.5px;color:#64748b;margin:-2px 8px 0 0}.nx mark.es-m{background:#fde9b0;color:inherit;border-radius:4px;padding:0 2px}' +
     '.nx .es-ol li{background:transparent}.nx .es-cmp{margin:2px 0}' +
-    '.nx .ft{position:relative;height:84px;margin-top:6px}.nx .ft svg{position:absolute;bottom:0;left:0;width:100%;height:84px}' +
-    '.nx .ft .row{position:absolute;bottom:12px;left:0;right:0;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;align-items:center;color:#fff;font-weight:800;font-size:16px}' +
+    '.nx .ft{position:relative;height:84px;margin-top:14px;clear:both}.nx .ft svg{position:absolute;bottom:0;left:0;width:100%;height:84px}' +
+    '.nx .ft .row{position:absolute;bottom:12px;left:0;right:0;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;align-items:center;color:#fdf3dc;font-weight:800;font-size:16px;line-height:1.4;white-space:nowrap}' +
     '.nx .ft .row span{padding:0 16px}.nx .ft .row .sep{width:3px;height:22px;background:#e8b84a;padding:0}.nx .ft .gd{color:#f2c14e;font-weight:900;font-size:18px}.nx .ft .wa{direction:ltr;display:inline-block}' +
     '.nx .pgn{position:absolute;bottom:0;left:0;right:0;text-align:center;color:#f2c14e;font-size:11px;font-weight:700}' +
     '@media (max-width:440px){.nx .mt{display:none!important}}' +
     '@media (max-width:600px){.nx .ct{padding:4px 10px 10px}.nx .hd{height:132px}.nx .pill{width:210px;margin-left:-105px}.nx .pill b{font-size:23px}.nx .pill i{font-size:14px}.nx .art{font-size:30px;left:8px}.nx .mt{font-size:17px;right:6px}.nx .mt svg{width:80px}' +
     '.nx .title{font-size:19px}.nx .un{font-size:17px}.nx .tab{font-size:16px}.nx .bar .lb{width:62px;font-size:13px}.nx .bar .lb s{display:none}.nx .bar .tx{font-size:15.5px;padding:6px 10px}.nx .box li{font-size:15.5px}.nx .ft .row{font-size:12px}.nx .ft .row span{padding:0 7px}.nx .ft .gd{font-size:13px}}' + ACSS;
   var WAVE_T = '<svg xmlns="http://www.w3.org/2000/svg" class="wave" viewBox="0 0 800 120" preserveAspectRatio="none"><path d="M0 0H800V78C640 118 520 70 400 92C270 116 140 70 0 98Z" fill="#13234f"/><path d="M0 104C140 76 270 122 400 98C520 76 640 124 800 84" fill="none" stroke="#e8b84a" stroke-width="5"/></svg>';
-  var WAVE_B = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 84" preserveAspectRatio="none"><path d="M0 30C150 6 270 40 400 22C540 4 650 36 800 16V84H0Z" fill="#13234f"/><path d="M0 22C150 -2 270 32 400 14C540 -4 650 28 800 8" fill="none" stroke="#e8b84a" stroke-width="4"/></svg>';
+  var WAVE_B = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 84" preserveAspectRatio="none"><path d="M0 30C150 6 270 40 400 22C540 4 650 36 800 16V84H0Z" fill="#0f4c5c"/><path d="M0 22C150 -2 270 32 400 14C540 -4 650 28 800 8" fill="none" stroke="#e8b84a" stroke-width="4"/><path d="M0 34C150 12 270 44 400 28C540 12 650 40 800 22" fill="none" stroke="#fdf3dc" stroke-width="1.5" opacity=".7"/></svg>';
   E.nHead = function () {
     return '<div class="hd">' + WAVE_T + '<div class="mt">معاً نحو التميّز<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 14"><path d="M4 10C40 2 80 2 116 8" fill="none" stroke="#e8b84a" stroke-width="3.5" stroke-linecap="round"/></svg></div>' +
       '<div class="pill"><b>الدراسات أسهل</b><i>مع مستر شريف</i></div><div class="art">📚🌍</div></div>';
@@ -523,33 +523,46 @@
   // PDF بنفس التصميم: صفحات A4 (كل صفحة صورة)، الترويسة والتذييل ورقم الصفحة واللوجو في كل صفحة
   E.pdf = function (title, sub, list, cb, info) {
     if (E.LOGOD === undefined && E.LOGO) return E.logoData(function () { E.pdf(title, sub, list, cb, info); });
-    var W = 794, H = 1123, HH = 118, FH = 74, S = 1.4, CW = W, MAXH = H - HH - FH - 14;
+    if (E.FONTD === undefined) return E.fontData(function () { E.pdf(title, sub, list, cb, info); });
+    // نفس الخط اللي هيترسم بيه الـ PDF لازم يكون جاهز قبل القياس (علشان مفيش كلام يدخل تحت التذييل)
+    var W = 794, H = 1123, HH = 118, FH = 74, S = 1.4, CW = W, CH = H - HH - FH - 16, MAXH = CH - 18;
     var blocks = E.nblocks(title, sub, list, info);
-    var PC = '.nx .hd{height:' + HH + 'px}.nx .hd svg.wave{height:96px}.nx .pill{top:10px}.nx .ft{height:' + FH + 'px;margin:0}.nx .ft svg{height:' + FH + 'px}.nx .ft .row{bottom:16px}.nx .ct{padding:0 26px}.nx .w{overflow:hidden}';
-    var box = document.createElement('div');
-    box.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + CW + 'px;background:#fff';
-    box.innerHTML = '<style>' + E.NCSS + PC + '</style><div class="nx"><div class="ct" id="nxM"></div></div>';
-    document.body.appendChild(box);
-    var host = box.querySelector('#nxM'), hs = [];
-    blocks.forEach(function (b) { var d = document.createElement('div'); d.className = 'w'; d.innerHTML = b.h; host.appendChild(d); hs.push(d.offsetHeight); });
-    var xs = new XMLSerializer(), nodes = host.childNodes, pages = [], cur = [], h = 0;
-    var css = '<style xmlns="http://www.w3.org/1999/xhtml">' + (E.NCSS + PC).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</style>';
-    for (var i = 0; i < blocks.length; i++) {
-      var bh = hs[i], nd = bh + ((blocks[i].t === 'ty' || blocks[i].t === 'u') && i + 1 < blocks.length ? hs[i + 1] : 0);
-      if (cur.length && h + nd > MAXH) { pages.push(cur); cur = []; h = 0; }
-      var s = xs.serializeToString(nodes[i]);
-      if (bh > MAXH) s = '<div xmlns="http://www.w3.org/1999/xhtml" style="zoom:' + (MAXH / bh).toFixed(3) + '">' + s + '</div>', bh = MAXH;
-      cur.push(s); h += bh;
+    var PC = '.nx .hd{height:' + HH + 'px}.nx .hd svg.wave{height:96px}.nx .pill{top:10px}.nx .ft{height:' + FH + 'px;margin:0}.nx .ft svg{height:' + FH + 'px}.nx .ft .row{bottom:16px}.nx .ct{padding:0 26px}.nx .w{overflow:hidden}' + (E.FONTD ? '' : '.nx,.nx *{font-family:Tahoma,Arial,sans-serif!important}');
+    // القياس جوه iframe نضيف بنفس الخط والتنسيق اللي هيترسم بيهم الصفحة بالظبط
+    var fr = document.createElement('iframe');
+    fr.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + CW + 'px;height:400px;border:0';
+    document.body.appendChild(fr);
+    var fd = fr.contentWindow.document;
+    fd.open(); fd.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>' + E.FONTD + E.NCSS + PC + 'html,body{margin:0;background:#fff}</style></head><body><div class="nx"><div class="ct" id="nxM"></div></div></body></html>'); fd.close();
+    var host = fd.getElementById('nxM');
+    blocks.forEach(function (b) { var d = fd.createElement('div'); d.className = 'w'; d.innerHTML = b.h; host.appendChild(d); });
+    var measured = false; host.offsetHeight;
+    function measure() {
+      if (measured) return; measured = true;
+      var hs = [], nodes = host.childNodes, xs = new XMLSerializer(), pages = [], cur = [], h = 0;
+      for (var i = 0; i < nodes.length; i++) hs.push(nodes[i].getBoundingClientRect().height);
+      for (i = 0; i < blocks.length; i++) {
+        var bh = Math.ceil(hs[i]) + 1, nd = bh + ((blocks[i].t === 'ty' || blocks[i].t === 'u') && i + 1 < blocks.length ? Math.ceil(hs[i + 1]) : 0);
+        if (cur.length && h + nd > MAXH) { pages.push(cur); cur = []; h = 0; }
+        var s = xs.serializeToString(nodes[i]);
+        if (bh > MAXH) s = '<div xmlns="http://www.w3.org/1999/xhtml" style="zoom:' + (MAXH / bh).toFixed(3) + '">' + s + '</div>', bh = MAXH;
+        cur.push(s); h += bh;
+      }
+      if (cur.length) pages.push(cur);
+      fr.parentNode.removeChild(fr);
+      draw(pages);
     }
-    if (cur.length) pages.push(cur);
-    box.parentNode.removeChild(box);
+    if (E.FONTD && fd.fonts && fd.fonts.ready) { fd.fonts.ready.then(function () { setTimeout(measure, 60); }, measure); setTimeout(measure, 4000); }
+    else setTimeout(measure, 60);
+    function draw(pages) {
+    var css = '<style xmlns="http://www.w3.org/1999/xhtml">' + (E.FONTD + E.NCSS + PC).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</style>';
     var LD = E.LOGOD || '', imgs = [];
     function one(k) {
       if (k >= pages.length) { cb(pdfBlob(imgs)); return; }
       var wm = LD ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 240) + 'px;width:' + W + 'px;height:480px;text-align:center;direction:ltr;opacity:.08"><img src="' + LD + '" style="width:480px;height:480px;display:inline-block"/></div>' : '';
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * S) + '" height="' + Math.round(H * S) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' +
-        '<div xmlns="http://www.w3.org/1999/xhtml" class="nx" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;overflow:hidden">' + css + E.nHead() +
-        '<div class="ct">' + pages[k].join('') + '</div><div style="position:absolute;left:0;right:0;bottom:0">' + E.nFoot('صفحة ' + (k + 1) + ' من ' + pages.length) + '</div>' + wm + '</div></foreignObject></svg>';
+        '<div xmlns="http://www.w3.org/1999/xhtml" class="nx" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;overflow:hidden">' + css + wm + '<div style="position:absolute;left:0;top:0;width:' + W + 'px;height:' + HH + 'px">' + E.nHead() + '</div>' +
+        '<div class="ct" style="position:absolute;left:0;top:' + (HH + 8) + 'px;width:' + W + 'px;height:' + (H - HH - FH - 16) + 'px;overflow:hidden;box-sizing:border-box">' + pages[k].join('') + '</div><div style="position:absolute;left:0;bottom:0;width:' + W + 'px;height:' + FH + 'px;background:#fff">' + E.nFoot('صفحة ' + (k + 1) + ' من ' + pages.length) + '</div></div></foreignObject></svg>';
       var im = new Image();
       im.onload = function () {
         try {
@@ -563,6 +576,30 @@
       im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
     one(0);
+    }
+  };
+  E.fontData = function (cb) {
+    var done = function (s) { E.FONTD = s || ''; cb(); };
+    try {
+      var x = new XMLHttpRequest(); x.open('GET', 'https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap', true);
+      x.onload = function () {
+        var css = x.status === 200 ? x.responseText : '', urls = css.match(/url\([^)]+\)/g) || [], left = urls.length, map = {};
+        if (!left) return done('');
+        urls.forEach(function (w) {
+          var src = w.slice(4, -1).replace(/["']/g, ''), r = new XMLHttpRequest();
+          r.open('GET', src, true); r.responseType = 'arraybuffer';
+          r.onload = r.onerror = function () {
+            try { if (r.status === 200) { var b = new Uint8Array(r.response), s = ''; for (var i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); map[w] = 'url(data:font/woff2;base64,' + btoa(s) + ')'; } } catch (e) {}
+            if (--left) return;
+            var ok = true; urls.forEach(function (u) { if (!map[u]) ok = false; else css = css.split(u).join(map[u]); });
+            done(ok ? css.replace(/\/\*[^*]*\*\//g, '') : '');
+          };
+          r.send();
+        });
+      };
+      x.onerror = function () { done(''); };
+      x.send();
+    } catch (e) { done(''); }
   };
   // «أهم المعلومات» من ملف الدرس (ملخص كل جزء) — نص HTML بسيط
   E.lessonInfo = function (html) {
