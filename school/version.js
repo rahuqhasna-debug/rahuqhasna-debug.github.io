@@ -1,9 +1,9 @@
 /* رقم الإصدار — مكان واحد لكل التطبيقات (تطبيق الطالب، برنامج الطلاب، طلابي).
    غيّره مع كل رفع: السنة.الشهر.اليوم — ولو رفعت أكتر من مرة في نفس اليوم زوّد .2 / .3  */
-window.APP_VERSION = '2026.12.14';
+window.APP_VERSION = '2026.12.14.2';
 
 (function () {
-  var TXT = 'الإصدار ' + window.APP_VERSION;
+  var TXT = '© 2026 مستر شريف حشيش — جميع الحقوق محفوظة • الإصدار ' + window.APP_VERSION;
   function host() { return document.getElementById('secL') || document.getElementById('m') || document.getElementById('view'); }
   function put(h) {
     var l = h.lastChild;
