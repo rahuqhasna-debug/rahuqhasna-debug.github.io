@@ -3,7 +3,7 @@ var SCOPE = self.registration.scope;                       // .../school/g4/
 var GRADE = SCOPE.replace(/\/$/, '').split('/').pop();     // g4
 var SHELL = 'shell-' + GRADE + '-v1';
 var LESSONS = 'lessons-' + GRADE;
-var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', 'qbank.json', '../app.js', '../qb.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js', '../sum.js', '../teacher/essay.js'];
+var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', 'qbank.json', '../app.js', '../qb.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js', '../sum.js', '../teacher/essay.js', '../extra.js', '../lx.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) {
@@ -12,6 +12,15 @@ self.addEventListener('install', function (e) {
       return fetch(u, { cache: 'no-store' }).then(function (r) { if (r.ok) return c.put(u, r); }).catch(function () {});
     }));
   }).then(function () { return self.skipWaiting(); }));
+});
+
+// الضغط على إشعار مستر شريف يفتح التطبيق
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) if (cs[i].url.indexOf(SCOPE) === 0 && 'focus' in cs[i]) return cs[i].focus();
+    if (self.clients.openWindow) return self.clients.openWindow(SCOPE);
+  }));
 });
 
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
