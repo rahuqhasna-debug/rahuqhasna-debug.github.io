@@ -23,7 +23,9 @@
     '.qbbig{display:block;width:100%;font:inherit;font-size:18px;font-weight:800;padding:13px;border-radius:14px;border:0;margin:0 0 10px;color:#fff;background:#7b2ff7;cursor:pointer}' +
     '.qbbig.t{background:#e6399b}.qbbig.r{background:#12a866}.qbbig.g{background:#64748b}.qbbig:disabled{opacity:.5}' +
     '.qbq{background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-right:6px solid #d9c2fb}' +
-    '.qbq.star{border-right-color:#f5b301}.qbstar{display:inline-block;background:#fff3c4;color:#8a5a00;border-radius:10px;padding:1px 10px;font-size:13px;font-weight:800;margin-bottom:6px}' +
+    '.qbq.star{border-right-color:#7b2ff7;background:#fbf8ff;box-shadow:0 1px 3px rgba(0,0,0,.08),inset 0 0 0 1px #e9dcff}.qbstar{display:inline-block;background:#f1e8ff;color:#4c1d95;border:1px solid #c9b0f5;border-radius:10px;padding:1px 10px;font-size:13px;font-weight:800;margin-bottom:6px}' +
+    '.qbpick{text-align:right;cursor:pointer;font-weight:700;color:#2a1650}.qbpanel{border:2px solid #d9c2fb;border-radius:14px;padding:6px 10px;margin:0 0 8px;background:#fff;max-height:55vh;overflow:auto;-webkit-overflow-scrolling:touch}' +
+    '.qbck{display:block;padding:7px 2px;border-bottom:1px dashed #eadcff;font-size:15px;cursor:pointer}.qbck input{width:20px;height:20px;vertical-align:middle;margin:0 0 0 8px}.qbck.u{font-weight:800;color:#2a1650;background:#f6f0ff;border-radius:10px;padding:8px 6px;margin-top:6px}.qbck.l{padding-right:26px}' +
     '.qbtx{font-size:18px;font-weight:700;line-height:1.8;color:#0f172a}.qbsrc{font-size:12px;color:#64748b;margin-top:6px;line-height:1.6}' +
     '.qbo{display:block;width:100%;text-align:right;font:inherit;font-size:16px;background:#fff;color:#2a1650;border:2px solid #d9c2fb;border-radius:12px;padding:9px 12px;margin-top:7px;cursor:pointer}' +
     '.qbo.pick{background:#ede3ff;border-color:#7b2ff7;font-weight:800}.qbo.ok{background:#d7f9e0;border-color:#12a866;color:#0d7a35;font-weight:800}.qbo.no{background:#ffe0e5;border-color:#e11d48;color:#b3122f}' +
@@ -97,10 +99,45 @@
         else if (o.k === 't') { o.v = x[3]; o.x = x[4] || ''; }
         else { o.code = x[3]; o.a = x[4] || []; }
         o.id = o.k + hash(norm(o.q));
+        o.b = o.b.slice();
         o.star = STAR >= 0 && o.b.indexOf(STAR) >= 0;
-        if (BY[o.id]) return;
+        var had = BY[o.id];
+        if (had) { o.b.forEach(function (b) { if (had.b.indexOf(b) < 0) had.b.push(b); }); if (o.star) had.star = true; return; }
         BY[o.id] = o; Q.push(o);
       });
+    });
+    // تصنيف المصادر: التقييمات والمدرسة / سلاح التلميذ / الأضواء / كتاب الامتحان
+    BC = (j.B || []).map(function (n) { var c = {}; for (var k in CRE) if (CRE[k].test(n)) c[k] = 1; return c; });
+    Q.forEach(function (o) { o.cat = {}; o.b.forEach(function (i) { var c = BC[i] || {}; for (var k in c) o.cat[k] = 1; }); });
+    important();
+  }
+  /* الأسئلة المهمة: المعلومة اللي بتتكرر في أكتر من مصدر حتى لو الصياغة مختلفة + كل أسئلة كتاب التقييمات */
+  var BC = [], NSMIN = 2;
+  var CRE = { ts: /التقييمات|الكتاب المدرسي|اختبر نفسك|التقييم الأسبوعي|اختبار الدرس|أنشطة الدرس/, sl: /سلاح التلميذ/, ad: /الأضواء/, ex: /كتاب الامتحان/ };
+  var CATS = [['all', '📋 الكل'], ['ts', '📘 التقييمات والمدرسة'], ['sl', '📗 سلاح التلميذ'], ['ad', '💡 الأضواء'], ['ex', '📕 كتاب الامتحان'], ['imp', '⭐ الأسئلة المهمة']];
+  function important() {
+    NSMIN = (D.B || []).length >= 8 ? 3 : 2;
+    var byL = {};
+    Q.forEach(function (o) { (byL[o.l] = byL[o.l] || []).push(o); o.nb = []; o.it = tk(o).filter(function (w) { return w.length > 2; }); });
+    for (var l in byL) {
+      var a = byL[l], inv = {};
+      a.forEach(function (o, i) { o.it.forEach(function (w) { (inv[w] = inv[w] || []).push(i); }); });
+      a.forEach(function (o, i) {
+        var cnt = {};
+        o.it.forEach(function (w) { var v = inv[w]; if (v.length > 40) return; v.forEach(function (k) { if (k > i) cnt[k] = (cnt[k] || 0) + 1; }); });
+        for (var k in cnt) {
+          var p = a[k], c = cnt[k];
+          if (c >= 3 && c / Math.min(o.it.length, p.it.length) >= 0.7 && c / Math.max(o.it.length, p.it.length) >= 0.5) { o.nb.push(p); p.nb.push(o); }
+        }
+      });
+    }
+    Q.forEach(function (o) {
+      var s = {};
+      o.b.forEach(function (b) { s[b] = 1; });
+      o.nb.forEach(function (p) { p.b.forEach(function (b) { s[b] = 1; }); });
+      o.allB = Object.keys(s).map(Number);
+      o.ns = o.allB.length;
+      o.imp = o.star || o.ns >= NSMIN;
     });
   }
   function tk(o) {
@@ -123,25 +160,52 @@
   }
 
   /* ---------- الفلتر ---------- */
-  var F = load('qbf', { s: 'all', b: -1, st: 0, k: '' });
+  var F = load('qbf', { s: 'all', k: '' });
+  if (!F.c) F.c = F.st ? 'imp' : 'all';
   function saveF() { save('qbf', F); }
+  // الدروس المختارة (أكتر من درس/وحدة مع بعض). فاضية = كل المنهج
+  function lsOk() {
+    if (!F.ls) { // ترحيل الاختيار القديم (درس واحد أو وحدة)
+      F.ls = [];
+      if (F.s && F.s.indexOf('l:') === 0 && D.L[+F.s.slice(2)]) F.ls = [+F.s.slice(2)];
+      else if (F.s && F.s.indexOf('u:') === 0) D.L.forEach(function (l, i) { if (l.u === F.s.slice(2)) F.ls.push(i); });
+    }
+    F.ls = F.ls.filter(function (i) { return !!D.L[i]; });
+    var m = {}; F.ls.forEach(function (i) { m[i] = 1; }); return m;
+  }
   function pick() {
-    return Q.filter(function (o) {
-      if (F.s !== 'all') {
-        if (F.s.indexOf('u:') === 0) { if (D.L[o.l].u !== F.s.slice(2)) return false; }
-        else if (String(o.l) !== F.s.slice(2)) return false;
-      }
-      if (F.b >= 0 && o.b.indexOf(F.b) < 0) return false;
-      if (F.st && !o.star) return false;
+    var ls = lsOk(), any = F.ls.length > 0, seen = {};
+    var r = Q.filter(function (o) {
+      if (any && !ls[o.l]) return false;
+      if (F.c === 'imp') { if (!o.imp) return false; }
+      else if (F.c !== 'all' && !o.cat[F.c]) return false;
       if (F.k && o.k !== F.k) return false;
       return true;
     });
+    if (F.c !== 'imp') return r;
+    // المهمة: المعلومة تظهر مرة واحدة، ومعاها كل مصادرها
+    return r.filter(function (o) {
+      if (seen[o.id]) return false;
+      seen[o.id] = 1;
+      o.nb.forEach(function (p) { seen[p.id] = 1; });
+      return true;
+    });
   }
+  function units() { var u = [], at = {}; D.L.forEach(function (l, i) { if (!(l.u in at)) { at[l.u] = u.length; u.push({ u: l.u, ix: [] }); } u[at[l.u]].ix.push(i); }); return u; }
   function scopeName() {
-    if (F.s === 'all') return 'كل المنهج';
-    if (F.s.indexOf('u:') === 0) return F.s.slice(2);
-    var l = D.L[+F.s.slice(2)]; return l ? l.t : '';
+    var ls = lsOk();
+    if (!F.ls.length) return 'كل المنهج';
+    var parts = [], rest = 0;
+    units().forEach(function (u) {
+      var n = u.ix.filter(function (i) { return ls[i]; }).length;
+      if (n && n === u.ix.length) parts.push(u.u);
+      else if (n === 1 && F.ls.length === 1) parts.push(D.L[u.ix.filter(function (i) { return ls[i]; })[0]].t);
+      else rest += n;
+    });
+    if (rest) parts.push(ar(rest) + (rest === 1 ? ' درس' : ' دروس'));
+    return parts.join(' + ');
   }
+  function catName() { var c = CATS.filter(function (p) { return p[0] === F.c; })[0]; return c && F.c !== 'all' ? ' • ' + c[1].replace(/^\S+\s/, '') : ''; }
 
   /* ---------- المراجعة (الأسئلة اللي غلط فيها بترجع بعد يوم، ٣، ٧) ---------- */
   var REV = load('rev', {});
@@ -159,11 +223,12 @@
   function seeded(id) { var s = parseInt(hash(id), 36) || 1; return function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
   function shuffled(a, id) { var r = seeded(id), b = a.slice(); for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
   function srcLine(o) {
-    var names = o.b.map(function (i) { return D.B[i]; }).filter(Boolean);
+    var names = (F.c === 'imp' && o.allB ? o.allB : o.b).map(function (i) { return D.B[i]; }).filter(Boolean);
     return names.length ? '📗 ' + names.join(' • ') : '';
   }
   function head(o, box, num) {
-    if (o.star) box.appendChild(el('div', 'qbstar', '⭐ سؤال مهم من كتاب التقييمات'));
+    if (o.star) box.appendChild(el('div', 'qbstar', '⭐ مهم • من كتاب التقييمات'));
+    else if (o.imp) box.appendChild(el('div', 'qbstar', '⭐ مهم • المعلومة متكررة في ' + ar(o.ns) + ' مصادر'));
     var t = el('div', 'qbtx');
     if (num) t.appendChild(el('span', 'qbnum', ar(num)));
     t.appendChild(document.createTextNode(o.q));
@@ -184,7 +249,7 @@
   // كارت للمذاكرة: بيصحّح على طول
   function card(o, opts) {
     opts = opts || {};
-    var box = el('div', 'qbq' + (o.star ? ' star' : ''));
+    var box = el('div', 'qbq' + (o.imp ? ' star' : ''));
     head(o, box);
     var body = el('div'); box.appendChild(body);
     var done = false;
@@ -219,7 +284,10 @@
     } else {
       var sh = btn('qbo', '👀 اظهر الإجابة', function () {
         body.removeChild(sh);
-        body.appendChild(answerBox(o));
+        var ab = answerBox(o);
+        body.appendChild(ab);
+        var hb = btn('qblink', '🙈 خبّي الإجابة', function () { var h = ab.style.display === 'none'; ab.style.display = h ? '' : 'none'; hb.textContent = h ? '🙈 خبّي الإجابة' : '👀 اظهر الإجابة'; });
+        body.appendChild(hb);
         var row = el('div');
         row.appendChild(btn('qbhalf', '✔ كنت عارفها', function () { row.parentNode.removeChild(row); finish(true, 1); body.appendChild(el('div', 'qbmsg ok', '👏 برافو')); }));
         row.appendChild(btn('qbhalf b', '✘ ماكنتش عارفها', function () { row.parentNode.removeChild(row); finish(false, 1); body.appendChild(el('div', 'qbmsg no', 'هترجع لك في مراجعة بكرة')); }));
@@ -289,23 +357,40 @@
     sec.appendChild(rv);
 
     var f = el('div', 'card');
-    f.appendChild(el('div', 'qblbl', '📚 هتذاكر إيه؟'));
-    var s = el('select', 'qbsel');
-    function opt(v, t) { var o = el('option', null, t); o.value = v; if (F.s === v) o.selected = true; s.appendChild(o); }
-    opt('all', '🌍 كل المنهج');
-    var lastU = null;
-    D.L.forEach(function (l, i) {
-      if (l.u !== lastU) { lastU = l.u; opt('u:' + l.u, '📘 ' + l.u + ' كلها'); }
-      opt('l:' + i, '      ◂ ' + l.t);
-    });
-    s.onchange = function () { F.s = s.value; saveF(); refresh(); };
-    f.appendChild(s);
-    f.appendChild(el('div', 'qblbl', '📗 من أي كتاب؟'));
+    f.appendChild(el('div', 'qblbl', '📚 هتذاكر إيه؟ (تقدر تختار أكتر من درس أو وحدة)'));
+    var s = btn('qbsel qbpick', '', function () { pn.style.display = pn.style.display === 'none' ? '' : 'none'; setS(); });
+    var pn = el('div', 'qbpanel'); pn.style.display = 'none';
+    function setS() { s.textContent = '🗂️ ' + scopeName() + (pn.style.display === 'none' ? '  ▾' : '  ▴'); }
+    function drawPn() {
+      var ls = lsOk();
+      pn.innerHTML = '';
+      function ck(cls, text, on, mixed, fn) {
+        var l = el('label', 'qbck ' + cls), i = el('input'); i.type = 'checkbox'; i.checked = on; i.indeterminate = !!mixed;
+        i.onchange = function () { fn(i.checked); saveF(); drawPn(); setS(); refresh(); };
+        l.appendChild(i); l.appendChild(document.createTextNode(text)); pn.appendChild(l);
+      }
+      ck('u', '🌍 كل المنهج', !F.ls.length, false, function () { F.ls = []; });
+      units().forEach(function (u) {
+        var n = u.ix.filter(function (i) { return ls[i]; }).length;
+        ck('u', '📘 ' + u.u + ' (كلها)', n === u.ix.length, n && n < u.ix.length, function (v) {
+          F.ls = F.ls.filter(function (i) { return u.ix.indexOf(i) < 0; });
+          if (v) F.ls = F.ls.concat(u.ix);
+        });
+        u.ix.forEach(function (i) {
+          ck('l', D.L[i].t, !!ls[i], false, function (v) { if (v) F.ls.push(i); else F.ls = F.ls.filter(function (x) { return x !== i; }); });
+        });
+      });
+      pn.appendChild(btn('qbbig g', '✔ تمام', function () { pn.style.display = 'none'; setS(); }));
+    }
+    drawPn(); setS();
+    f.appendChild(s); f.appendChild(pn);
+    f.appendChild(el('div', 'qblbl', '📗 مصدر الأسئلة'));
     var bk = el('div');
-    bk.appendChild(chip('كل الكتب', F.b < 0, function () { F.b = -1; saveF(); home(); }));
-    D.B.forEach(function (b, i) { bk.appendChild(chip((i === STAR ? '⭐ ' : '') + b, F.b === i, function () { F.b = i; saveF(); home(); })); });
+    CATS.forEach(function (p) {
+      if (p[0] !== 'all' && !Q.filter(function (o) { return p[0] === 'imp' ? o.imp : o.cat[p[0]]; }).length) return;
+      bk.appendChild(chip(p[1], F.c === p[0], function () { F.c = p[0]; saveF(); home(); }));
+    });
     f.appendChild(bk);
-    if (STAR >= 0) f.appendChild(chip('⭐ أسئلة التقييمات بس', !!F.st, function () { F.st = F.st ? 0 : 1; saveF(); home(); }, 'st'));
     f.appendChild(el('div', 'qblbl', '✏️ نوع السؤال'));
     var kk = el('div');
     [['', 'الكل'], ['m', 'اختر'], ['t', 'صح وغلط'], ['e', 'أسئلة مقالية']].forEach(function (p) {
@@ -321,10 +406,10 @@
     refresh();
     function refresh() {
       shown = pick();
-      cnt.textContent = '📝 ' + ar(shown.length) + ' سؤال • ' + scopeName() + (F.b >= 0 ? ' • ' + D.B[F.b] : '');
+      cnt.textContent = '📝 ' + ar(shown.length) + ' سؤال • ' + scopeName() + catName();
       go.disabled = !shown.length;
       listBox.innerHTML = ''; shownN = 0;
-      if (!shown.length) { listBox.appendChild(el('div', 'empty', 'مفيش أسئلة بالاختيار ده. جرّب «كل الكتب» أو درس تاني.')); return; }
+      if (!shown.length) { listBox.appendChild(el('div', 'empty', 'مفيش أسئلة بالاختيار ده. جرّب «الكل» أو درس تاني.')); return; }
       more();
     }
   }
@@ -384,10 +469,20 @@
   function dg(x) { return String(x == null ? '' : x).replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }); }
   function yrQ(k,t,a){t=dg(t);a=dg(a);var Y=/\d{1,4}\s*(م|ق\s?\.?\s?م|هـ)(?![ء-ي])/;if(/(في|فى) (اي|أي|اى|أى) (سنة|سنه|عام)|(سنة|سنه|عام) كام|(^|[^ء-ي])(متى|متي)([^ء-ي]|$)|كم سنة|ما (تاريخ|سنة|عام) /.test(t))return true;if(k==='t')return /(عام|سنة|سنه)\s*\d{3,4}/.test(t)||/\d{3,4}\s*(م|ق\s?\.?\s?م|هـ)(?![ء-ي])/.test(t);if(k==='c')return(Y.test(a)&&a.replace(/[\d\s.()مقهـ]/g,'').length<6)||(/^\D{0,3}\d{1,4}\D{0,3}$/.test(a)&&/عام|سنة|سنه|تاريخ/.test(t));if(k==='e')return /\d/.test(a)&&a.replace(/[\d\s.،()]|عام|سنة|ق\.?\s?م|هـ|م(?![ء-ي])/g,'').length<6;return false;}
   function isDate(o) { return yrQ(o.k === 'm' ? 'c' : o.k, o.q, o.k === 'm' ? o.c : o.k === 'e' ? (o.a || []).join(' ') : ''); }
+  // حفظ أرقام مواد القوانين والاتفاقيات (مش مناسب للامتحان) — إلا لو السؤال أساسي (من التقييمات أو متكرر جدًا)
+  function rote(o) {
+    var t = dg(o.q), a = dg(o.k === 'm' ? o.c : o.k === 'e' ? (o.a || []).join(' ') : o.x || '');
+    if (/(المادة|مادة)\s*(رقم\s*)?\d|رقم\s*\d|(القانون|القرار) رقم/.test(t + ' ' + a)) return true;
+    return /اتفاقي|معاهد|مؤتمر|قانون|دستور|مادة/.test(t) && /\d/.test(a) && a.replace(/[\d\s.،()\-]|عام|سنة|سنه|رقم|م(?![ء-ي])|هـ/g, '').length < 8;
+  }
+  function core(o) { return o.star || o.ns > NSMIN; }
+  // أسئلة الفهم: علل، ماذا يترتب، النتائج، قارن، الفرق، استنتج، العلاقة، دلل
+  var UND = /تفسر|علل|فسر|لماذا|ماذا يحدث|ماذا لو|يترتب|ترتب|النتائج|نتيجة|قارن|الفرق|أوجه|اوجه|استنتج|العلاقة|العلاقه|دلل|برهن|أثر|اثر/;
   function choose(pool, n) {
-    var a = pool.filter(function (o) { return !isDate(o); }), out = [];
+    var a = pool.filter(function (o) { return core(o) || (!isDate(o) && !rote(o)); }), out = [];
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
     var auto = a.filter(function (o) { return o.k !== 'e'; }), es = a.filter(function (o) { return o.k === 'e'; });
+    es = es.map(function (o) { return [Math.random() * (UND.test(o.q) ? 1 : 0.45) + (o.imp ? 0.15 : 0), o]; }).sort(function (x, y) { return y[0] - x[0]; }).map(function (x) { return x[1]; });
     var ne = Math.min(es.length, Math.max(n - auto.length, Math.round(n * 0.3)));
     out = auto.slice(0, n - ne).concat(es.slice(0, ne));
     var order = { m: 0, t: 1, e: 2 };
