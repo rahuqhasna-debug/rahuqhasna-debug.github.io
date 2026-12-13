@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- © 2026 مستر شريف حشيش — جميع الحقوق محفوظة. ممنوع النسخ أو التعديل أو إعادة الاستخدام أو النشر بدون إذن كتابي من مستر شريف حشيش. -->
+<meta name="author" content="مستر شريف حشيش">
+<meta name="copyright" content="© 2026 مستر شريف حشيش — جميع الحقوق محفوظة">
+<meta name="robots" content="noindex,nofollow,noarchive">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -308,7 +312,54 @@ function detail(s, back) {
   };
 }
 var TABS = [['l', '📚 الدروس', 'lessonsHome'], ['s', '👨‍🎓 الطلاب', 'load'], ['g', '📊 درجات الصف', 'gradesHome'], ['c', '🔑 الأكواد', 'codesHome'], ['x', '📝 الامتحانات والواجب', 'examsHome'], ['n', '📣 الحصة الجاية', 'newsHome'], ['p', '👨‍👩‍👦 أولياء الأمور', 'parentsHome']];
-function top(on) { return '<div class="row">' + TABS.map(function (t) { return '<button class="tabb' + (on === t[0] ? ' on' : '') + '" id="tab-' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
+function top(on) { return '<div class="row">' + TABS.map(function (t) { return '<button class="tabb' + (on === t[0] ? ' on' : '') + '" id="tab-' + t[0] + '">' + t[1] + (t[0] === 'c' ? badge() : '') + '</button>'; }).join('') + '</div>'; }
+/* ---------- طلبات التفعيل: كل ٣٠ ثانية ---------- */
+var REQS = [], SEEN = null, DONE = [];
+function badge() { return REQS.length ? ' <span class="rqb" style="background:#dc2626;color:#fff;border-radius:10px;padding:0 7px;font-size:13px">' + REQS.length + '</span>' : ''; }
+function gname(g) { return (GRADES.filter(function (x) { return x[0] === g; })[0] || [])[1] || g; }
+function ping(r) {
+  var t = '🔑 طلب كود: ' + r.n, b = gname(r.g) + ' • ' + r.p;
+  try { if (!window.Notification || Notification.permission !== 'granted') return;
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(function (w) { w.showNotification(t, { body: b, tag: 'rq-' + r.id }); });
+    else new Notification(t, { body: b, tag: 'rq-' + r.id });
+  } catch (e) {}
+}
+function pollReqs() {
+  if (!KEY) return;
+  call({ a: 'reqs' }, function (j) {
+    if (!j || !j.ok) return;
+    REQS = j.rows.sort(function (a, b) { return a.at - b.at; });
+    var first = !SEEN; SEEN = SEEN || {};
+    REQS.forEach(function (r) { if (!SEEN[r.id + r.at]) { SEEN[r.id + r.at] = 1; if (!first) ping(r); } });
+    var tb = $('tab-c'); if (tb) tb.innerHTML = '🔑 الأكواد' + badge();
+    if ($('rq')) drawReqs();
+  });
+}
+setInterval(pollReqs, 30000);
+function byId(id) { return REQS.filter(function (x) { return x.id === id; })[0]; }
+function drawReqs() {
+  var box = $('rq'); if (!box) return;
+  var perm = window.Notification && Notification.permission === 'default' ? '<button id="nperm">🔔 فعّل إشعارات الطلبات</button>' : '';
+  box.innerHTML = '<div class="card"><h3>📩 طلبات التفعيل (' + REQS.length + ')</h3>' + perm + DONE.map(function (j) {
+    return '<div class="card"><b>✅ ' + esc(j.n) + '</b> — ' + esc(gname(j.g)) + ' — الكود: <span dir="ltr" style="font:700 18px monospace">' + esc(j.c) + '</span><div class="row"><a href="' + esc(waCode(j.n, j.c, j.p, j.g)) + '" target="_blank" rel="noopener"><button>📲 ابعت الكود لولي الأمر واتساب</button></a></div></div>';
+  }).join('') + (REQS.length ? REQS.map(function (r, i) {
+    return '<div class="card" id="rq' + i + '"><b>' + esc(r.n) + '</b> — ' + esc(gname(r.g)) + '<div dir="ltr">📞 +' + esc(r.p) + '</div><div class="row"><button data-ok="' + esc(r.id) + '">✅ وافق</button><button data-no="' + esc(r.id) + '">❌ ارفض</button></div></div>';
+  }).join('') : '<div class="msg">مفيش طلبات جديدة.</div>') + '</div>';
+  if ($('nperm')) $('nperm').onclick = function () { Notification.requestPermission().then(drawReqs, drawReqs); };
+  each('[data-ok]', function (b) { b.onclick = function () {
+    var r = byId(b.getAttribute('data-ok')), row = b.parentNode.parentNode; if (!r) return; b.disabled = true;
+    call({ a: 'reqok', id: r.id }, function (j) {
+      if (!j || !j.ok) { b.disabled = false; alert(j && j.e === 'gone' ? 'الطلب ده اتعمل قبل كده.' : 'ما اتعملش. اتأكد من النت.'); return; }
+      REQS = REQS.filter(function (x) { return x.id !== r.id; });
+      DONE.unshift(j); drawReqs();
+      var tb = $('tab-c'); if (tb) tb.innerHTML = '🔑 الأكواد' + badge();
+    });
+  }; });
+  each('[data-no]', function (b) { b.onclick = function () {
+    var r = byId(b.getAttribute('data-no')); if (!r || !confirm('ترفض طلب ' + r.n + '؟')) return;
+    call({ a: 'reqno', id: r.id }, function () { REQS = REQS.filter(function (x) { return x.id !== r.id; }); drawReqs(); var tb = $('tab-c'); if (tb) tb.innerHTML = '🔑 الأكواد' + badge(); });
+  }; });
+}
 function wireTop() {
   var go = { load: load, gradesHome: gradesHome, codesHome: codesHome, examsHome: examsHome, newsHome: function () { NT = 'n'; newsHome(); }, lessonsHome: lessonsHome, parentsHome: parentsHome };
   TABS.forEach(function (t) { document.getElementById('tab-' + t[0]).onclick = go[t[2]]; });
@@ -588,14 +639,15 @@ function phoneOf(name) {
   if (/^01\d{9}$/.test(p)) p = '2' + p;
   return /^\d{11,15}$/.test(p) ? p : '';
 }
-function codeText(name, code) {
+function codeText(name, code, g) {
+  g = g || grade;
   var site = 'https://rahuqhasna-debug.github.io/school/';
   var b = btoa(code).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-  return 'يا ' + name + '، ده الكود الخاص بيك (ما تديهوش لحد):\n\n' + code + '\n\n📋 عشان تنسخه دوس هنا:\n' + site + 'code.html#g=' + grade + '&c=' + b +
-    '\n\n📱 التطبيق:\n' + site + grade + '/\nالكود شغال شهر.\nمستر شريف حشيش';
+  return 'يا ' + name + '، ده الكود الخاص بيك (ما تديهوش لحد):\n\n' + code + '\n\n📋 عشان تنسخه دوس هنا:\n' + site + 'code.html#g=' + g + '&c=' + b +
+    '\n\n📱 التطبيق:\n' + site + g + '/\nالكود شغال شهر من يوم ما يتفعّل (لنفس اليوم الشهر الجاي)، على موبايل واحد بس.\nمستر شريف حشيش';
 }
-function waCode(name, code) {
-  return 'https://wa.me/' + phoneOf(name) + '?text=' + encodeURIComponent(codeText(name, code));
+function waCode(name, code, p, g) {
+  return 'https://wa.me/' + (p || phoneOf(name)) + '?text=' + encodeURIComponent(codeText(name, code, g));
 }
 function smsCode(name, code) {
   var p = phoneOf(name);
@@ -615,12 +667,18 @@ function copyText(text, btn) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old);
   else old();
 }
+function glink() { return 'https://rahuqhasna-debug.github.io/school/' + grade + '/'; }
+function gmsg() { return 'السلام عليكم 🌷\nده تطبيق مستر شريف حشيش لـ' + gname(grade) + ':\n' + glink() + '\n\n١) افتح الرابط وثبّت التطبيق\n٢) اكتب اسم الطالب ثلاثي ورقم واتساب ولي الأمر (المشترك في الجروب)\n٣) دوس «اطلب كود التفعيل من مستر شريف»، والكود هيوصلكم واتساب\n\nكل كود شغال على موبايل واحد ولمدة شهر من يوم التفعيل.\nمستر شريف حشيش'; }
 function codesHome() {
   m.innerHTML = top('c') + gradeBar() +
+    '<div id="rq"></div><div class="card"><h3>🔗 رابط ' + esc(gname(grade)) + ' للطلاب</h3><div dir="ltr" style="user-select:all;-webkit-user-select:all;word-break:break-all">' + esc(glink()) + '</div><div class="row"><button id="lkc">📋 انسخ الرابط</button><button id="lkm">📝 انسخ رسالة الجروب</button><a href="https://wa.me/?text=' + encodeURIComponent(gmsg()) + '" target="_blank" rel="noopener"><button>📲 ابعته لجروب الصف واتساب</button></a></div></div>' +
     '<div class="card"><h3>كود لطالب</h3><input id="cn" list="cl" placeholder="اسم الطالب"><datalist id="cl">' + tlaby().map(function (s) { return '<option value="' + esc(s.name) + '">'; }).join('') + '</datalist><button id="cm" class="big">🔑 اعمل الكود</button></div>' +
     '<div id="out"><div class="msg">⏳ لحظة…</div></div>';
   pickGrade(codesHome);
   var g = grade;
+  drawReqs(); pollReqs();
+  $('lkc').onclick = function () { copyText(glink(), $('lkc')); };
+  $('lkm').onclick = function () { copyText(gmsg(), $('lkm')); };
   function make(name) {
     call({ a: 'codenew', g: g, n: name }, function (j) {
       if (!j || !j.ok) { alert('ما اتعملش. اكتب الاسم (٣ حروف على الأقل) واتأكد من النت.'); return; }
@@ -634,13 +692,14 @@ function codesHome() {
     var list = j.rows.sort(function (a, b) { return a.n < b.n ? -1 : 1; });
     $('out').innerHTML = list.length ? list.map(function (r, i) {
       var left = Math.ceil((r.until - j.now) / 86400000);
-      var st = r.off ? '⛔ مقفول' : !r.d ? '⏳ لسه ما دخلش' : left > 0 ? '✅ شغال، فاضل ' + left + ' يوم' : '⏰ الشهر خلص';
+      var st = r.off ? '⛔ مقفول' : r.until && left <= 0 ? '⏰ الشهر خلص (محتاج كود جديد)' : !r.d ? (r.until ? '🔓 الجهاز متحرر — مستني جهاز جديد، فاضل ' + left + ' يوم' : '⏳ لسه ما دخلش') : '✅ شغال، فاضل ' + left + ' يوم (لحد ' + new Date(r.until).toLocaleDateString('ar-EG') + ')';
       return '<div class="card"><h3>' + esc(r.n) + '</h3><div>' + st + '</div><div dir="ltr" style="font:700 22px monospace;user-select:all;-webkit-user-select:all">' + esc(r.c) + '</div><div class="row">' +
-        '<button data-cc="' + i + '">📋 انسخ الكود</button><button data-cm="' + i + '">📝 انسخ الرسالة</button><a href="' + esc(waCode(r.n, r.c)) + '" target="_blank" rel="noopener"><button>📲 ابعته واتساب</button></a><a href="' + esc(smsCode(r.n, r.c)) + '" target="_blank" rel="noopener"><button>✉️ ابعته رسالة</button></a><button data-new="' + i + '">🔄 كود جديد</button><button data-off="' + i + '">' + (r.off ? '🔓 افتحه' : '⛔ اقفله') + '</button><button data-rm="' + i + '">🗑️ امسح</button></div></div>';
+        '<button data-cc="' + i + '">📋 انسخ الكود</button><button data-cm="' + i + '">📝 انسخ الرسالة</button><a href="' + esc(waCode(r.n, r.c, r.p)) + '" target="_blank" rel="noopener"><button>📲 ابعته واتساب</button></a><a href="' + esc(smsCode(r.n, r.c)) + '" target="_blank" rel="noopener"><button>✉️ ابعته رسالة</button></a><button data-new="' + i + '">🔄 كود جديد</button>' + (r.d ? '<button data-rel="' + i + '">🔓 تحرير الجهاز</button>' : '') + '<button data-off="' + i + '">' + (r.off ? '🔓 افتحه' : '⛔ اقفله') + '</button><button data-rm="' + i + '">🗑️ امسح</button></div></div>';
     }).join('') : '<div class="msg">لسه مفيش أكواد للصف ده.</div>';
     each('[data-cc]', function (b) { b.onclick = function () { copyText(list[b.getAttribute('data-cc')].c, b); }; });
     each('[data-cm]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-cm')]; copyText(codeText(r.n, r.c), b); }; });
     each('[data-new]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-new')]; if (confirm('كود جديد لـ ' + r.n + '؟ القديم هيقف.')) make(r.n); }; });
+    each('[data-rel]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-rel')]; if (confirm('تحرر جهاز ' + r.n + '؟ الكود هيشتغل على أول موبايل جديد يدخّله (ونفس الأيام الباقية).')) call({ a: 'release', g: g, n: r.n }, codesHome); }; });
     each('[data-off]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-off')]; call({ a: 'codeoff', g: g, n: r.n, off: r.off ? 0 : 1 }, codesHome); }; });
     each('[data-rm]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-rm')]; if (confirm('تمسح ' + r.n + '؟ التطبيق هيقف عنده.')) call({ a: 'codedel', g: g, n: r.n }, codesHome); }; });
   });
@@ -1393,7 +1452,7 @@ function locked() {
   };
 }
 if (!KEY) locked();
-else load();
+else { load(); pollReqs(); }
 })();
 </script>
 <script src="maker.js"></script>
