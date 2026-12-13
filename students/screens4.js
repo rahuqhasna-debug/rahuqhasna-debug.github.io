@@ -110,10 +110,21 @@ ACT.qzPick = () => pickFile('.xlsx,application/vnd.openxmlformats-officedocument
   const d = found[0];
   // المجموعة: اللي أسامي الشيت متطابقة معاها أكتر
   const score = gid => d.items.filter(i => matchStu(i.name, gid)).length;
-  const gBest = S.groups.map(g => [g, score(g.id)]).sort((a, b) => b[1] - a[1])[0], Q = { gid: gBest && gBest[1] ? gBest[0].id : ((cur().p.gid && grp(cur().p.gid)) || S.groups[0]).id, date: today(), max: d.max, t: 'أسئلة الحصة' };
+  const gBest = S.groups.map(g => [g, score(g.id)]).sort((a, b) => b[1] - a[1])[0], Q = { gid: gBest && gBest[1] ? gBest[0].id : ((cur().p.gid && grp(cur().p.gid)) || S.groups[0]).id, date: '', max: d.max, t: 'أسئلة الحصة' };
   qzReview(d, Q);
 });
+// يوم الحصة الافتراضي: آخر يوم حصة للمجموعة (مش يوم الإرسال)، عشان لو المستر بعت التقييم تاني يوم يتبعت بتاريخ الحصة
+function lastClassDay(gid) {
+  const g = grp(gid), t = today(); if (!g) return t;
+  for (let i = 0; i < 8; i++) {
+    const d = addDays(t, -i), x = sessionOn(g.id, d);
+    if (x && Object.keys(x.marks || {}).length) return d;
+    if (isGroupDay(g, d) || isExtraOn(g, d)) { const tm = timeOn(g, d); if (i === 0 && tm && tMin(tm) > nowMin()) continue; return d; }
+  }
+  return t;
+}
 function qzReview(d, Q) {
+  if (!Q.date) Q.date = lastClassDay(Q.gid);
   d.items.forEach(i => { i.sid = (matchStu(i.name, Q.gid) || {}).id || ''; delete i.pick; });
   const g = grp(Q.gid), ok = d.items.filter(i => i.sid), bad = d.items.filter(i => !i.sid), used = new Set(ok.map(i => i.sid)), free = groupStudents(Q.gid).filter(s => !used.has(s.id));
   openSheet(`<h3>📥 لقيت ${nOf(d.items.length, 'درجة', 'درجات')} في الشيت</h3>
@@ -126,7 +137,7 @@ function qzReview(d, Q) {
       ${ok.map(i => { const s = stu(i.sid); return `<div class="row"><div class="t"><b>${esc(s.name)}</b>${norm(s.name) !== norm(i.name) ? `<small>في الشيت: ${esc(i.name)}</small>` : ''}</div><span class="chip">${ar(i.v)}</span></div>`; }).join('')}</div>
     <button class="btn w" style="margin-top:12px" data-act="qzSave">✅ احفظ الدرجات وابعتها للأهالي</button>`, root => {
     const keep = () => { Q.date = root.querySelector('#qzD').value || Q.date; Q.max = +root.querySelector('#qzM').value || Q.max; Q.t = root.querySelector('#qzT').value.trim() || Q.t; };
-    root.querySelector('#qzGg').onchange = e => { keep(); Q.gid = e.target.value; qzReview(d, Q); };
+    root.querySelector('#qzGg').onchange = e => { keep(); Q.gid = e.target.value; Q.date = lastClassDay(Q.gid); qzReview(d, Q); };
     root.querySelectorAll('[data-qb]').forEach(sel => { sel.onchange = () => { bad[+sel.dataset.qb].pick = sel.value; }; });
     ACT.qzSave = () => {
       keep(); if (!(Q.max > 0)) return toast('اكتب الدرجة من كام');
@@ -196,7 +207,7 @@ function msgReview(items, badFiles) {
     <p class="${no.length ? 'bad' : 'ok'} b9" style="margin-top:0">${no.length ? `✅ عرفت ${ar(ok.length)} · ⚠️ ${ar(no.length)} مش موجودين عندك — راجعهم تحت` : `✅ عرفت كل الطلاب (${ar(ok.length)})`}</p>
     ${badFiles ? `<p class="bad">⚠️ ${ar(badFiles)} ملف ما اتقراش</p>` : ''}
     ${odd.length ? `<p class="bad">⚠️ راجع: ${odd.map(i => esc(i.name) + ' (' + ar(i.v) + ' من ' + ar(i.a) + ')').join('، ')}</p>` : ''}
-    <label class="f">يوم الحصة</label><input id="mfD" type="date" value="${today()}">${items.some(i => i.d) ? '<p class="ok" style="margin:6px 0 0">📅 الملفات اللي فيها تاريخ هتتحفظ بتاريخها لوحدها</p>' : ''}
+    <label class="f">يوم الحصة</label><input id="mfD" type="date" value="${(() => { const c = {}; ok.forEach(i => { const s = stu(i.sid); if (s) c[s.gid] = (c[s.gid] || 0) + 1; }); const top = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return top ? lastClassDay(top) : today(); })()}">${items.some(i => i.d) ? '<p class="ok" style="margin:6px 0 0">📅 الملفات اللي فيها تاريخ هتتحفظ بتاريخها لوحدها</p>' : ''}
     <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="mfP" type="checkbox" style="width:22px;height:22px"> سجّلهم كمان «حضور» في اليوم ده</label>
     <div class="qzl">${no.map((i, n) => `<div class="row nf" style="flex-wrap:wrap"><div class="t" style="flex-basis:100%"><b>${esc(i.name)}</b><small>${ar(i.v)} من ${ar(i.a)} · مين ده؟</small></div><select data-mq="${n}" style="width:100%"><option value="">— سيبه —</option>${S.groups.map(g => `<option value="new:${g.id}" ${i.pick === 'new:' + g.id ? 'selected' : ''}>➕ ضيفه طالب جديد في ${esc(g.name)}</option>`).join('')}${all.map(opt).join('')}</select></div>`).join('')}
       ${ok.map(i => { const s = stu(i.sid); return `<div class="row"><div class="t"><b>${esc(s.name)}</b><small>${esc((grp(s.gid) || {}).name || '')}${norm(s.name) !== norm(i.name) ? ' · في الملف: ' + esc(i.name) : ''}</small></div><span class="chip">${ar(i.v)} من ${ar(i.a)}</span></div>`; }).join('')}</div>
