@@ -130,6 +130,21 @@ const Sync = {
 })();
 addEventListener('online', () => Sync.later(1000));
 addEventListener('visibilitychange', () => { if (!document.hidden) Sync.later(1500); else if (Sync.timer && S && S.settings.tk) { clearTimeout(Sync.timer); Sync.run(); } });
+// 2026-12-13: المزامنة بتشتغل لوحدها من غير ما المستر يلصق حاجة:
+// لو صفحة المدرس اتفتحت قبل كده على نفس الموبايل (مفتاحها متشال في school-tk)، أو طلابي اتفتح بلينك فيه #k=
+(function () {
+  try {
+    const h = (location.hash.match(/[#&]k=([\w-]+)/) || [])[1];
+    if (h) { localStorage.setItem('school-tk', h); localStorage.removeItem('tlaby-sync-off'); history.replaceState(null, '', location.pathname + location.search); }
+    const tk = h || localStorage.getItem('school-tk');
+    const adopt = () => {
+      if (!S) return setTimeout(adopt, 300);
+      if (!S.settings.tk && tk && (h || !localStorage.getItem('tlaby-sync-off'))) { S.settings.tk = tk; Sync.setBase(null, -1); flush(); Sync.later(1500); }
+      if (S.settings.tk) localStorage.setItem('school-tk', S.settings.tk); // شاشة الحصة على نفس الجهاز تلاقي الأسامي لوحدها
+    };
+    adopt();
+  } catch (e) {}
+})();
 setTimeout(() => Sync.later(2500), 0);
 
 ACT.syncNow = () => Sync.run(true);
@@ -143,6 +158,6 @@ ACT.syncSetup = () => {
 ACT.syncSave = () => {
   const v = ($('#tkIn').value || '').trim(), m = v.match(/[#&?]k=([\w-]+)/) || v.match(/^(tk-[\w-]+)$/);
   if (!m) return toast('الصق اللينك كله زي ما هو');
-  S.settings.tk = m[1]; Sync.setBase(null, -1); save(true); closeSheet(false, () => { refresh(); Sync.run(true); });
+  S.settings.tk = m[1]; try { localStorage.setItem('school-tk', m[1]); localStorage.removeItem('tlaby-sync-off'); } catch (e) {} Sync.setBase(null, -1); save(true); closeSheet(false, () => { refresh(); Sync.run(true); });
 };
-ACT.syncOff = () => { delete S.settings.tk; Sync.setBase(null, -1); save(true); closeSheet(false, refresh); toast('اتقفلت على التليفون ده بس'); };
+ACT.syncOff = () => { try { localStorage.setItem('tlaby-sync-off', '1'); } catch (e) {} delete S.settings.tk; Sync.setBase(null, -1); save(true); closeSheet(false, refresh); toast('اتقفلت على التليفون ده بس'); };
