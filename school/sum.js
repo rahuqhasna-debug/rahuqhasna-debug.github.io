@@ -81,6 +81,7 @@
         if (!view || !view.parentNode) return;
         if (!d) { t.textContent = 'بنك الأسئلة لسه ما نزلش. افتح النت مرة وارجع.'; return; }
         all = sc.full ? E.pick(E.essential(d.lib), null) : E.pick(d.lib, sc.nums);
+        if (fb) { var bs = fb.querySelectorAll('button'); FIL.forEach(function (p, i) { if (p[0] && !all.filter(function (x) { return ok(x, p[0]); }).length) bs[i].style.display = 'none'; }); }
         draw();
       });
     });
