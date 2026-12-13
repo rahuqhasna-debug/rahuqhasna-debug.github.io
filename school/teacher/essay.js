@@ -169,7 +169,8 @@
     '.es-ty{margin:14px 0 8px;padding:8px 14px;border-radius:12px;color:#fff;font-size:20px;font-weight:bold}' +
     '.es-ty small{font-weight:normal;font-size:14px;opacity:.9;margin-right:6px}' +
     '.es-q{background:#fff;border:2px solid #e2e8f0;border-right:7px solid #7c3aed;border-radius:12px;padding:9px 12px;margin:0 0 9px;page-break-inside:avoid}' +
-    '.es-q.es-imp{background:#fffbeb;border-color:#fde68a}' +
+    '.es-q.es-imp{background:#faf7ff;border-color:#d8c8fb;box-shadow:inset 0 0 0 1px #efe7ff}' +
+    '.es-ib{display:inline-block;font-size:12px;font-weight:bold;line-height:1.6;color:#4c1d95;background:#f1e8ff;border:1px solid #b99cf0;border-radius:10px;padding:0 8px;margin-right:6px;vertical-align:middle;white-space:nowrap}' +
     '.es-qt{font-size:18px;font-weight:bold;color:#1e1b4b}.es-qt .es-n{display:inline-block;min-width:26px;height:26px;line-height:26px;border-radius:13px;background:#1e1b4b;color:#fff;text-align:center;font-size:14px;margin-left:6px;padding:0 4px}' +
     '.es-a{margin-top:6px;background:#ecfdf5;border-radius:10px;padding:6px 10px;font-size:17px;color:#14532d}' +
     '.es-a b.es-al{color:#15803d}.es-a ul{margin:2px 0 0;padding:0 20px 0 0}.es-a li{margin:1px 0}' +
@@ -277,7 +278,7 @@
         g.items.forEach(function (x) {
           var bd = (x.taq ? '<span class="es-t">📘 كتاب التقييمات</span>' : '') + (x.book ? '<span class="es-b">📗 الكتاب المدرسي</span>' : '') +
             (x.rep >= 2 ? '<span class="es-r">🔁 متكرر ' + x.rep + ' مرات</span>' : '') + (showL ? '<span class="es-l">درس ' + esc(x.ln) + '</span>' : '');
-          out.push({ t: 'q', h: '<div class="es-q' + (x.imp ? ' es-imp' : '') + '" style="border-right-color:' + g.color + '"><div class="es-qt"><span class="es-n">' + (++n) + '</span>' + qHtml(x.q) + '</div>' + aHtml(x.a, x.q) + (bd ? '<div class="es-bd">' + bd + '</div>' : '') + '</div>' });
+          out.push({ t: 'q', h: '<div class="es-q' + (x.imp ? ' es-imp' : '') + '" style="border-right-color:' + g.color + '"><div class="es-qt"><span class="es-n">' + (++n) + '</span>' + qHtml(x.q) + (x.imp ? '<span class="es-ib">⭐ مهم</span>' : '') + '</div>' + aHtml(x.a, x.q) + (bd ? '<div class="es-bd">' + bd + '</div>' : '') + '</div>' });
         });
       });
     }
@@ -288,7 +289,7 @@
   E.head = function (title, sub, count) {
     return '<div class="es-hd"><h1>📝 ' + esc(title) + '</h1>' + (sub ? '<div class="es-sub">' + esc(sub) + '</div>' : '') +
       '<div class="es-tch">مستر شريف حشيش • ' + count + ' سؤال بإجابته</div></div>' +
-      '<div class="es-key"><span>📘 من كتاب التقييمات</span><span>📗 من الكتاب المدرسي</span><span>🔁 متكرر</span><span style="background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:0 6px">الخلفية الصفرا = سؤال مهم</span></div>';
+      '<div class="es-key"><span>📘 من كتاب التقييمات</span><span>📗 من الكتاب المدرسي</span><span>🔁 متكرر</span><span><span class="es-ib">⭐ مهم</span> = سؤال مهم</span></div>';
   };
   // جسم التلخيص (من غير <html>) — بيتحط في ملف الشاشة أو في الصفحة
   E.body = function (title, sub, list) {
@@ -296,21 +297,59 @@
       '<div class="es-ft">الأسئلة والإجابات من الكتاب المدرسي وكتاب التقييمات وتدريبات الدروس • مستر شريف حشيش</div></div>';
   };
   // ملف HTML كامل لوحده (بيشتغل من غير نت وبيتطبع)
+  // الطباعة: اللوجو علامة مائية + ترويسة وتذييل في كل صفحة + رقم الصفحة
+  E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف اللي في تطبيق الطالب
+  E.LOGO = '';
+  try { var CS = document.currentScript && document.currentScript.src; if (CS) E.LOGO = CS.replace(/teacher\/essay\.js.*$/, 'logo.webp'); } catch (e) {}
+  E.PCSS =
+    '.pt,.pt>thead,.pt>tbody,.pt>tfoot,.pt tr,.pt td{display:block;width:auto}.phd,.pft,.wm{display:none}' +
+    '.es-q{position:relative}.es-tg{float:left;font:bold 13px Tahoma,Arial,sans-serif;border:1.5px solid #c9b0f5;background:#fff;color:#4c1d95;border-radius:10px;padding:2px 9px;margin:0 8px 4px 0;cursor:pointer}' +
+    '.es-q.hd .es-a{display:none}body.ha .es-q.sh .es-a{visibility:visible}' +
+    '@page{size:A4;margin:12mm 11mm 13mm;@bottom-left{content:"صفحة " counter(page) " من " counter(pages);font:11px Tahoma,Arial,sans-serif;color:#444}}' +
+    '@media print{.es-tg{display:none}.pt{display:table;width:100%;border-collapse:collapse}.pt>thead{display:table-header-group}.pt>tfoot{display:table-footer-group}.pt>tbody{display:table-row-group}.pt tr{display:table-row}.pt td{display:table-cell;padding:0}' +
+    '.phd,.pft{display:block;font:12px Tahoma,Arial,sans-serif;color:#222}.phd{border-bottom:1.5px solid #333;padding:0 0 4px;margin:0 0 8px;overflow:hidden}.phd img{height:30px;float:right;margin-left:8px}.phd b{font-size:14px}.phd .r{float:left;text-align:left;line-height:30px}.phd .m{line-height:30px}' +
+    '.pft{border-top:1px solid #555;padding:4px 0 0;margin-top:8px;text-align:center;font-size:11px}' +
+    '.wm{display:block;position:fixed;top:50%;left:50%;width:120mm;height:120mm;margin:-60mm 0 0 -60mm;opacity:.07;z-index:9;pointer-events:none;object-fit:contain}' +
+    '.es-hd{background:#fff!important;color:#111!important;border:2px solid #333;padding:8px 10px}.es-hd .es-tch{background:none!important;border:1px solid #555}' +
+    '.es-ty{background:#fff!important;color:#111!important;border:1.5px solid #555;border-right:8px solid #555;padding:4px 10px;page-break-after:avoid}.es-un{background:#fff!important;border:2px solid #333;color:#111}' +
+    '.es-q{border-color:#999;page-break-inside:avoid}.es-q.es-imp{border:2px solid #444;border-right-width:7px}.es-a{background:#fff!important;border:1px dashed #999}.es-ib{border-color:#444;color:#111;background:#fff}mark.es-m{background:none;font-weight:bold;text-decoration:underline}}';
+  E.printFrame = function (title) {
+    var L = E.LOGO ? '<img src="' + esc(E.LOGO) + '" alt="">' : '';
+    return {
+      top: '<img class="wm" src="' + esc(E.LOGO) + '" alt="">' + '<table class="pt"><thead><tr><td><div class="phd">' + L + '<span class="r">📞 واتساب: ' + E.PHONE + '</span><div class="m"><b>مستر شريف حشيش</b> • الدراسات أسهل • ' + esc(title) + '</div></div></td></tr></thead><tbody><tr><td>',
+      end: '</td></tr></tbody><tfoot><tr><td><div class="pft">مستر شريف حشيش • الدراسات أسهل • للتواصل والواتساب: ' + E.PHONE + '</div></td></tr></tfoot></table>'
+    };
+  };
   E.doc = function (title, sub, list) {
-    var js = 'function t(c,b){var e=document.body;e.className=(" "+e.className+" ").indexOf(" "+c+" ")>=0?(" "+e.className+" ").replace(" "+c+" "," ").replace(/^\\s+|\\s+$/g,""):(e.className+" "+c);b.className=b.className.indexOf("on")>=0?"":"on";}';
+    var js = 'function t(c,b){var e=document.body;e.className=(" "+e.className+" ").indexOf(" "+c+" ")>=0?(" "+e.className+" ").replace(" "+c+" "," ").replace(/^\\s+|\\s+$/g,""):(e.className+" "+c);b.className=b.className.indexOf("on")>=0?"":"on";' +
+      'if(c==="ha"){var q=document.querySelectorAll(".es-q");for(var i=0;i<q.length;i++)q[i].className=q[i].className.replace(/ (sh|hd)\\b/g,"");}}' +
+      'function tg(){var q=this.parentNode,k=/(^| )ha( |$)/.test(document.body.className)?"sh":"hd",c=" "+q.className+" ";q.className=(c.indexOf(" "+k+" ")>=0?c.replace(" "+k+" "," "):c+k).replace(/^\\s+|\\s+$/g,"");}' +
+      '(function(){var q=document.querySelectorAll(".es-q");for(var i=0;i<q.length;i++){var b=document.createElement("button");b.type="button";b.className="es-tg";b.textContent="👁️ الإجابة";b.title="اظهر / خبّي إجابة السؤال ده";b.onclick=tg;q[i].insertBefore(b,q[i].firstChild);}})();';
+    var PF = E.printFrame(title);
     return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + '</title><style>' +
       'body{margin:0;background:#f5f3ff}.wrap{max-width:900px;margin:0 auto;padding:12px}' + E.CSS +
       '.tb{position:sticky;top:0;z-index:5;background:#1e1b4b;padding:6px;text-align:center}.tb button{font:bold 15px Tahoma,Arial,sans-serif;border:0;border-radius:10px;padding:7px 12px;margin:3px;background:#fff;color:#1e1b4b;cursor:pointer}.tb button.on{background:#facc15}' +
       'body.ha .es-a{visibility:hidden}body.ha .es-q:hover .es-a,body.ha .es-q:active .es-a{visibility:visible}body.oi .es-q{display:none}body.oi .es-q.es-imp{display:block}' +
       '@media print{.tb{display:none}body{background:#fff}.wrap{padding:0}.es-ty,.es-un,.es-hd{-webkit-print-color-adjust:exact;print-color-adjust:exact}.es-q{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
-      '@media (max-width:600px){.es-hd h1{font-size:20px}.es-qt{font-size:16px}.es-a{font-size:15px}.es-ty{font-size:17px}.es-un{font-size:18px}}' +
-      '</style></head><body><div class="tb"><button onclick="t(\'oi\',this)">⭐ المهم بس</button><button onclick="t(\'ha\',this)">🙈 خبّي الإجابات</button><button onclick="window.print()">🖨️ اطبع</button></div><div class="wrap">' +
-      E.body(title, sub, list) + '</div><script>' + js + '<\/script></body></html>';
+      '@media (max-width:600px){.es-hd h1{font-size:20px}.es-qt{font-size:16px}.es-a{font-size:15px}.es-ty{font-size:17px}.es-un{font-size:18px}}' + E.PCSS +
+      '</style></head><body><div class="tb"><button onclick="t(\'oi\',this)">⭐ المهم بس</button><button onclick="t(\'ha\',this)">🙈 خبّي الإجابات</button><button onclick="window.print()">🖨️ اطبع / PDF</button></div>' + PF.top + '<div class="wrap">' +
+      E.body(title, sub, list) + '</div>' + PF.end + '<script>' + js + '<\/script></body></html>';
   };
 
   // ---------- PDF: صفحات A4، كل صفحة صورة واضحة (زي صانع الامتحانات) ----------
+  // اللوجو كـ data: عشان يبان جوه صفحات الـ PDF (العلامة المائية والترويسة)
+  E.logoData = function (cb) {
+    if (E.LOGOD !== undefined || !E.LOGO) return cb(E.LOGOD || '');
+    try {
+      var x = new XMLHttpRequest(); x.open('GET', E.LOGO, true); x.responseType = 'blob';
+      x.onload = function () { if (x.status !== 200) { E.LOGOD = ''; return cb(''); } var r = new FileReader(); r.onload = function () { E.LOGOD = r.result; cb(E.LOGOD); }; r.onerror = function () { E.LOGOD = ''; cb(''); }; r.readAsDataURL(x.response); };
+      x.onerror = function () { E.LOGOD = ''; cb(''); };
+      x.send();
+    } catch (e) { E.LOGOD = ''; cb(''); }
+  };
   E.pdf = function (title, sub, list, cb) {
-    var W = 794, H = 1123, PAD = 30, S = 1.4, CW = W - PAD * 2, MAXH = H - PAD * 2 - 30;
+    if (E.LOGOD === undefined && E.LOGO) return E.logoData(function () { E.pdf(title, sub, list, cb); });
+    var W = 794, H = 1123, PAD = 30, HD = 36, S = 1.4, CW = W - PAD * 2, MAXH = H - PAD * 2 - 30 - HD;
     var blocks = [{ t: 'h', h: E.head(title, sub, list.length) }].concat(E.blocks(list));
     var PC = '.es{line-height:1.6}.es-qt{font-size:15.5px}.es-qt .es-n{min-width:22px;height:22px;line-height:22px;font-size:12px}.es-a{font-size:14.5px;padding:4px 9px;margin-top:4px}.es-q{padding:6px 10px}.es-bd{margin-top:3px}.es-ty{font-size:18px;padding:6px 12px}';
     var box = document.createElement('div');
@@ -338,10 +377,15 @@
     function one(k) {
       if (k >= pages.length) { cb(pdfBlob(imgs)); return; }
       var foot = '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:' + PAD + 'px;right:' + PAD + 'px;bottom:14px;text-align:center;font:13px Tahoma,Arial,sans-serif;color:#64748b;direction:rtl">' +
-        esc(title) + ' • مستر شريف حشيش • صفحة ' + (k + 1) + ' من ' + pages.length + '</div>';
+        'مستر شريف حشيش • الدراسات أسهل • واتساب ' + E.PHONE + ' • صفحة ' + (k + 1) + ' من ' + pages.length + '</div>';
+      var LD = E.LOGOD || '';
+      var hd = '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:' + PAD + 'px;right:' + PAD + 'px;top:' + (PAD - 14) + 'px;height:' + (HD - 6) + 'px;border-bottom:1.5px solid #334155;font:13px Tahoma,Arial,sans-serif;color:#1e293b;direction:rtl;line-height:' + (HD - 8) + 'px;overflow:hidden">' +
+        (LD ? '<img src="' + LD + '" style="height:' + (HD - 10) + 'px;float:right;margin:1px 0 0 8px"/>' : '') +
+        '<span style="float:left;direction:ltr">📞 ' + E.PHONE + '</span><b>مستر شريف حشيش</b> • الدراسات أسهل • ' + esc(title) + '</div>';
+      var wm = LD ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 230) + 'px;width:' + W + 'px;height:460px;text-align:center;direction:ltr;opacity:.06"><img src="' + LD + '" style="width:460px;height:460px;display:inline-block"/></div>' : '';
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * S) + '" height="' + Math.round(H * S) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' +
-        '<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;box-sizing:border-box;padding:' + PAD + 'px">' + css +
-        '<div class="es">' + pages[k].join('') + '</div>' + foot + '</div></foreignObject></svg>';
+        '<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;box-sizing:border-box;padding:' + (PAD + HD) + 'px ' + PAD + 'px ' + PAD + 'px">' + css + hd +
+        '<div class="es">' + pages[k].join('') + '</div>' + foot + wm + '</div></foreignObject></svg>';
       var im = new Image();
       im.onload = function () {
         try {
