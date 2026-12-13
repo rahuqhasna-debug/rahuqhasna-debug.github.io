@@ -293,3 +293,38 @@
     document.body.appendChild(ov);
   }
 })();
+
+// زرار الرجوع (الموبايل/المتصفح): يرجّع خطوة واحدة بس — يقفل الشاشة اللي فوق، أو يرجع خطوة في الدرس، ولا يطلّعك برا التطبيق
+(function () {
+  if (!window.history || !history.pushState || window.top !== window) return;
+  var armed = false, home = 0;
+  function shown(e) { return !!(e && (e.offsetWidth || e.offsetHeight || e.getClientRects().length)); }
+  function arm() { try { history.pushState({ tbk: 1 }, ''); armed = true; } catch (e) {} }
+  function toast(t) {
+    var d = document.createElement('div');
+    d.textContent = t;
+    d.style.cssText = 'position:fixed;left:50%;bottom:70px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#13234f;color:#fff;padding:10px 18px;border-radius:22px;font:bold 15px Cairo,Tahoma,sans-serif;z-index:2147483647;direction:rtl;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2000);
+  }
+  function bar(a) { for (var i = 0; i < a.children.length; i++) { var c = a.children[i]; if (/(^|\s)(vbar|sbar)(\s|$)/.test(c.className) && shown(c)) return c; } return null; }
+  function step() {
+    var e = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+    for (; e && e !== document.body; e = e.parentNode) {
+      var b = bar(e); if (!b) continue;
+      if (e.id === 'viewer') { try { var w = document.getElementById('frame').contentWindow; if (w.__lxBack && w.__lxBack()) return true; } catch (x) {} }
+      var k = b.querySelector('button'); if (k) { k.click(); return true; }
+    }
+    var t = document.getElementById('tabL');
+    if (t && !/(^|\s)on(\s|$)/.test(t.className)) { t.click(); return true; }
+    return false;
+  }
+  window.addEventListener('popstate', function () {
+    if (!armed) return; armed = false;
+    if (step()) { home = 0; arm(); return; }
+    var n = Date.now();
+    if (n - home < 2500) { try { history.back(); } catch (x) {} return; }
+    home = n; toast('اضغط رجوع تاني علشان تخرج من التطبيق'); arm();
+  });
+  function first() { document.removeEventListener('click', first, true); document.removeEventListener('touchend', first, true); if (!armed) arm(); }
+  document.addEventListener('click', first, true); document.addEventListener('touchend', first, true);
+})();
