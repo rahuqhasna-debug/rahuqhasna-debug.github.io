@@ -379,8 +379,12 @@
     c.appendChild(btn('qbbig t', '▶️ ابدأ الامتحان', function () { mockNew(choose(pool, n), scopeName()); }));
     v.body.appendChild(c);
   }
+  // الامتحان من غير أسئلة السنين والتواريخ (مش بتيجي في الامتحانات). البنك نفسه زي ما هو
+  function dg(x) { return String(x == null ? '' : x).replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }); }
+  function yrQ(k,t,a){t=dg(t);a=dg(a);var Y=/\d{1,4}\s*(م|ق\s?\.?\s?م|هـ)(?![ء-ي])/;if(/(في|فى) (اي|أي|اى|أى) (سنة|سنه|عام)|(سنة|سنه|عام) كام|(^|[^ء-ي])(متى|متي)([^ء-ي]|$)|كم سنة|ما (تاريخ|سنة|عام) /.test(t))return true;if(k==='t')return /(عام|سنة|سنه)\s*\d{3,4}/.test(t)||/\d{3,4}\s*(م|ق\s?\.?\s?م|هـ)(?![ء-ي])/.test(t);if(k==='c')return(Y.test(a)&&a.replace(/[\d\s.()مقهـ]/g,'').length<6)||(/^\D{0,3}\d{1,4}\D{0,3}$/.test(a)&&/عام|سنة|سنه|تاريخ/.test(t));if(k==='e')return /\d/.test(a)&&a.replace(/[\d\s.،()]|عام|سنة|ق\.?\s?م|هـ|م(?![ء-ي])/g,'').length<6;return false;}
+  function isDate(o) { return yrQ(o.k === 'm' ? 'c' : o.k, o.q, o.k === 'm' ? o.c : o.k === 'e' ? (o.a || []).join(' ') : ''); }
   function choose(pool, n) {
-    var a = pool.slice(), out = [];
+    var a = pool.filter(function (o) { return !isDate(o); }), out = [];
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
     var auto = a.filter(function (o) { return o.k !== 'e'; }), es = a.filter(function (o) { return o.k === 'e'; });
     var ne = Math.min(es.length, Math.max(n - auto.length, Math.round(n * 0.3)));
