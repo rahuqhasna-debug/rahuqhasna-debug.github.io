@@ -250,47 +250,35 @@
     say(t, 'w');
   }, 2500);
 
-  /* ================= الإعدادات ================= */
-  var vx = el('button', 'exbtn vx');
-  vx.type = 'button';
-  vx.appendChild(el('b', null, '🔔 رسائل مستر شريف والأصوات'));
-  vx.onclick = openSet;
-  exams.parentNode.insertBefore(vx, exams);
-  var ov = null;
-  function closeSet() { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); ov = null; }
-  function row(box, label, input) { var r = el('div', 'vxrow'), l = el('label', null, label); r.appendChild(l); r.appendChild(input); box.appendChild(r); return r; }
-  function chk(on, fn) { var i = el('input'); i.type = 'checkbox'; i.checked = !!on; i.onchange = function () { fn(i.checked); saveV(); }; return i; }
-  function openSet() {
-    closeSet();
-    ov = el('div'); ov.id = 'vxov';
-    var bar = el('div', 'vbar'); bar.appendChild(btn(null, '➡ رجوع', closeSet)); bar.appendChild(el('span', null, '🔔 رسائل مستر شريف والأصوات')); ov.appendChild(bar);
-    var body = el('div', 'exbody'), c = el('div', 'card');
-    c.appendChild(el('b', null, 'كل ساعتين تقريبًا وإنت فاتح التطبيق، هتوصلك رسالة: ذكر («سبحان الله»، «الحمد لله»…) أو تشجيع من مستر شريف.'));
-    row(c, '🔊 تشغيل الصوت', chk(V.snd, function (v) { V.snd = v ? 1 : 0; }));
-    var vol = el('input'); vol.type = 'range'; vol.min = 0; vol.max = 100; vol.value = Math.round(V.vol * 100);
-    vol.onchange = function () { V.vol = (+vol.value) / 100; saveV(); say('سبحان الله', 'd1', true); };
-    row(c, '🎚️ علو الصوت', vol);
-    row(c, '📩 الرسائل والإشعارات شغالة', chk(V.ntf, function (v) { V.ntf = v ? 1 : 0; }));
-    var dr = row(c, '🌙 عدم الإزعاج', chk(V.dnd, function (v) { V.dnd = v ? 1 : 0; }));
-    var t1 = el('input'), t2 = el('input'); t1.type = t2.type = 'time'; t1.value = V.from; t2.value = V.to;
-    t1.onchange = function () { if (t1.value) { V.from = t1.value; saveV(); } };
-    t2.onchange = function () { if (t2.value) { V.to = t2.value; saveV(); } };
-    var tr = el('div', 'vxrow'); tr.appendChild(el('label', null, 'من')); tr.appendChild(t1); tr.appendChild(el('span', null, 'لحد')); tr.appendChild(t2); c.appendChild(tr);
-    c.appendChild(btn('btn', '▶️ جرّب رسالة دلوقتي', function () { var id = nextId(); saveV(); toast(MSG[id]); say(MSG[id], id, true); }));
-    if (window.Notification && Notification.requestPermission) {
-      var nb = btn('btn', Notification.permission === 'granted' ? '✅ الإشعارات مسموحة على الجهاز ده' : '🔔 اسمح بإشعارات مستر شريف', function () {
-        try {
-          var p = Notification.requestPermission(function (r) { done(r); });
-          if (p && p.then) p.then(done);
-        } catch (e) {}
-        function done(r) { nb.textContent = r === 'granted' ? '✅ الإشعارات مسموحة على الجهاز ده' : '🚫 الإشعارات مقفولة (ممكن تفتحها من إعدادات المتصفح)'; }
-      });
-      nb.style.marginTop = '10px';
-      c.appendChild(nb);
+  /* ================= السماح بالإشعارات (من غير شاشة إعدادات) ================= */
+  // الرسائل والصوت شغالين تلقائي. بنطلب الإذن مرة واحدة أول ما الطالب يلمس الشاشة،
+  // ولو لسه ما سمحش بيظهر زرار صغير «السماح بالإشعارات» يختفي أول ما يسمح.
+  if (window.Notification && Notification.requestPermission) {
+    var nb = null;
+    function ask() {
+      try {
+        var p = Notification.requestPermission(function (r) { after(r); });
+        if (p && p.then) p.then(after);
+      } catch (e) {}
     }
-    c.appendChild(el('div', 'vxnote', 'ملحوظة: الرسائل بتشتغل وإنت فاتح التطبيق (أو سايبه مفتوح في الخلفية). مش هتتكرر نفس الرسالة ورا بعض، ومش هتيجي في وقت عدم الإزعاج.'));
-    body.appendChild(c); ov.appendChild(body);
-    document.body.appendChild(ov);
+    function after(r) {
+      if (r === 'granted' && nb && nb.parentNode) nb.parentNode.removeChild(nb);
+      else if (r === 'denied' && nb) nb.querySelector('b').textContent = '🚫 الإشعارات مقفولة (افتحها من إعدادات المتصفح)';
+    }
+    if (Notification.permission === 'default') {
+      nb = el('button', 'exbtn vx'); nb.type = 'button';
+      nb.appendChild(el('b', null, '🔔 السماح بالإشعارات'));
+      nb.onclick = ask;
+      exams.parentNode.insertBefore(nb, exams);
+      if (!V.asked) {
+        var once = function () {
+          document.removeEventListener('click', once, true);
+          V.asked = 1; saveV();
+          if (Notification.permission === 'default') ask();
+        };
+        document.addEventListener('click', once, true);
+      }
+    }
   }
 })();
 
