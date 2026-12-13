@@ -1,9 +1,10 @@
+/* © 2026 مستر شريف حشيش — جميع الحقوق محفوظة. ممنوع النسخ أو التعديل أو إعادة الاستخدام أو النشر بدون إذن كتابي من مستر شريف حشيش. */
 /* Service worker مشترك — كل صف بيستدعيه من sw.js بتاعه بـ importScripts('../sw-core.js') */
 var SCOPE = self.registration.scope;                       // .../school/g4/
 var GRADE = SCOPE.replace(/\/$/, '').split('/').pop();     // g4
 var SHELL = 'shell-' + GRADE + '-v1';
 var LESSONS = 'lessons-' + GRADE;
-var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', 'qbank.json', '../app.js', '../qb.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js', '../sum.js', '../teacher/essay.js', '../extra.js', '../lx.js', '../version.js'];
+var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', 'qbank.json', '../app.js', '../qb.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js', '../sum.js', '../teacher/essay.js', '../extra.js', '../lx.js', '../version.js', '../guard.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) {
