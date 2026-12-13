@@ -364,7 +364,7 @@ function openExam(id) {
         '<details><summary>الإجابات</summary>' + e.qs.map(function (q, i) {
           var h = '<div class="w"><b>' + (i + 1) + '. ' + esc(q.q) + '</b><br>إجابته: ' + esc(ansText(q, r.ans[i])) + '<br>';
           if (q.t !== 'e') return h + '<span class="pill ' + (r.marks[i] ? 'g">✔ صح' : 'r">✖ غلط') + '</span></div>';
-          h += '<span class="small">الإجابة النموذجية: ' + esc((q.pts || []).join(' • ') || 'مفيش') + '</span><div class="row">' +
+          h += '<div class="small">الإجابة النموذجية: ' + (window.ESSAY && ESSAY.ans && (q.pts || []).length ? ESSAY.ans(q.pts, q.q) : esc((q.pts || []).join(' • ') || 'مفيش')) + '</div><div class="row">' +
             '<select data-mk="' + n + '_' + i + '"><option value="">لسه</option><option value="' + q.m + '">كاملة (' + q.m + ')</option><option value="' + (q.m / 2) + '">نصف (' + (q.m / 2) + ')</option><option value="0">صفر</option></select>' +
             '<input data-nt="' + n + '_' + i + '" placeholder="كلمة للطالب" value="' + esc(r.notes[i] || '') + '"></div>';
           return h + (r.flags && r.flags[i] ? '<span class="pill y">⚠️ ' + esc(r.flags[i]) + '</span>' : '') + '</div>';
