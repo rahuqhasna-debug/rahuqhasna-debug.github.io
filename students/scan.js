@@ -126,7 +126,8 @@ ACT.scanDay = () => scanFrames(reviewDay);
 ACT.dayFile = () => pickFile('.txt,text/plain', async f => reviewDay(await f.text()));
 ACT.scanMenu = () => openSheet(`<h3>📷 درجات شاشة الحصة</h3><p class="muted" style="margin-top:0">في آخر اليوم دوس على الشاشة «🔳 انقل درجات النهاردة للموبايل»، وصوّر الكود من هنا.</p>
   <div class="btns" style="flex-direction:column"><button class="btn w" data-act="scanGo">📷 امسح الباركود</button><button class="btn g w" data-act="dayFileGo">📄 عندي ملف الدرجات</button></div>`);
-ACT.scanGo = () => closeSheet(false, () => ACT.scanDay());
+// الكاميرا بتفتح بعد ما الـ popstate بتاع قفل القايمة يخلص، عشان ما يقفلهاش على طول
+ACT.scanGo = () => closeSheet(false, () => setTimeout(() => ACT.scanDay(), 60));
 ACT.dayFileGo = () => closeSheet(false, () => ACT.dayFile());
 addEventListener('popstate', () => { if (SCAN) SCAN(); });
 
