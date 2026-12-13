@@ -177,17 +177,92 @@
     '.es-t{background:#fde68a;color:#78350f}.es-b{background:#dbeafe;color:#1e3a8a}.es-r{background:#fce7f3;color:#9d174d}.es-l{background:#e0f2fe;color:#075985}' +
     'mark.es-m{background:#fef08a;color:inherit;padding:0 2px;border-radius:3px}' +
     '.es-ft{text-align:center;color:#64748b;font-size:13px;margin-top:16px}';
+  // ---------- عرض الإجابة: مقارنة = جدول ملون (بالطول مربعات تحت بعض)، نقط = ① ② ③ ملونة ----------
+  var CN = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳', KC = ['#7c3aed', '#2563eb', '#0d9488', '#ea580c', '#db2777', '#16a34a'], KB = ['#f5f3ff', '#eff6ff', '#f0fdfa', '#fff7ed', '#fdf2f8', '#f0fdf4'];
+  var ACSS = '.es-ol{list-style:none;margin:4px 0 0;padding:0}.es-ol li{position:relative;margin:4px 0;padding:4px 36px 4px 8px;border-radius:9px;border-right:4px solid #7c3aed;background:#fff;line-height:1.7}' +
+    '.es-cn{position:absolute;right:8px;top:3px;font-size:1.2em;font-weight:bold;line-height:1.5}.es-lb{font-weight:bold}' +
+    '.es-cmp{width:100%;border-collapse:separate;border-spacing:5px 0;margin:6px 0 2px;table-layout:fixed}.es-cmp th{color:#fff;padding:6px 8px;border-radius:10px 10px 0 0;font-size:1.05em;text-align:center}' +
+    '.es-cmp td{vertical-align:top;padding:0;border:2px solid #7c3aed;border-top:0;border-radius:0 0 10px 10px}.es-cv{padding:6px 9px}.es-cmp .es-ol li{background:transparent;border-right-width:3px}' +
+    '.es-cmp th,.es-cmp td,.es-cmp td:before,.es-ol li{-webkit-print-color-adjust:exact;print-color-adjust:exact}.es-ax{margin-top:6px}' +
+    '@media (orientation:portrait) and (max-width:700px){.es-cmp,.es-cmp tbody,.es-cmp tr,.es-cmp td{display:block;width:auto}.es-cmp thead{display:none}.es-cmp{border-spacing:0}' +
+    '.es-cmp td{border-top-width:2px;border-top-style:solid;border-radius:12px;margin:0 0 8px;overflow:hidden}.es-cmp td:before{content:attr(data-l);display:block;color:#fff;font-weight:bold;padding:5px 12px;font-size:1.05em}}';
+  for (var ki = 0; ki < 6; ki++) ACSS += '.es-k' + ki + ',td.es-k' + ki + ',li.es-k' + ki + '{border-color:' + KC[ki] + '}li.es-k' + ki + ',td.es-k' + ki + '{background:' + KB[ki] + '}.es-k' + ki + ' .es-cn{color:' + KC[ki] + '}th.es-k' + ki + ',td.es-k' + ki + ':before{background:' + KC[ki] + '}';
+  E.CSS += ACSS;
+  function trm(s) { return String(s).replace(/^\s+|\s+$/g, ''); }
+  function flat(a) {
+    var out = [];
+    [].concat(a == null ? [] : a).forEach(function (p) { String(p).split(/\s+•\s+|\s*\n+\s*/).forEach(function (s) { s = trm(s); if (s) out.push(s); }); });
+    return out;
+  }
+  // «آسيا: ... أوروبا: ...» → [{l,t}] أو null
+  var LB = /(^|[.؛!]\s+|\s+[–—-]\s+)([^\s.:،؛()«»"\-–0-9٠-٩][^.:،؛«»"]{0,30}?)\s*:\s+/g;
+  var NL = /^(و?(مثل|منها|مثال|مثلا|مثلًا|أي|وهي|هي|هو|وهو|يليه|يليها|أهمها|أبرزها|عددها|ومنها|منهم|ذلك|أشهرها)|نحو)$/;
+  function sides(s) {
+    var r = [], m, last = null;
+    LB.lastIndex = 0;
+    while ((m = LB.exec(s))) {
+      if (trm(m[2]).split(/\s+/).length > 5 || NL.test(trm(m[2]))) { if (!last) return null; continue; }
+      if (!last && m.index !== 0) return null;
+      if (last) last.t = s.slice(last.e, m.index + (/^[.؛!]/.test(m[1]) ? 1 : 0));
+      last = { l: trm(m[2]), e: m.index + m[0].length }; r.push(last);
+    }
+    if (!last) return null;
+    last.t = s.slice(last.e);
+    return r.map(function (x) { return { l: x.l, t: trm(x.t).replace(/؛$/, '') }; });
+  }
+  function cn(i) { return i < 20 ? CN.charAt(i) : '(' + (i + 1) + ')'; }
+  function lab(s) {
+    var m = s.match(/^([^.:،؛()«»"\-–0-9٠-٩][^.:،؛«»"]{0,30}?)\s*:\s+([\s\S]+)$/);
+    if (!m || trm(m[1]).split(/\s+/).length > 5) return esc(s);
+    return '<span class="es-lb">' + esc(trm(m[1])) + ':</span> ' + esc(m[2]);
+  }
+  function olHtml(pts, k) {
+    return '<ol class="es-ol">' + pts.map(function (s, i) {
+      s = s.replace(/^(?:[-–•▪*]|[0-9٠-٩]{1,2}\s*[-–.)])\s*/, '');
+      return '<li class="es-k' + (k == null ? i % 6 : k) + '"><span class="es-cn">' + cn(i) + '</span>' + lab(s) + '</li>';
+    }).join('') + '</ol>';
+  }
+  function css() {
+    if (css.d || typeof document === 'undefined' || !document.head) return;
+    css.d = 1; var s = document.createElement('style'); s.textContent = ACSS; document.head.appendChild(s);
+  }
+  // الإجابة (مصفوفة نقط أو نص) → HTML. q = نص السؤال (اختياري) عشان يعرف إنه سؤال مقارنة
+  E.ans = function (a, q) {
+    css();
+    var pts = flat(a);
+    if (!pts.length) return '';
+    var isC = q == null ? null : /قارن|اوجه الشبه|وجه الشبه|الاختلاف|الفرق بين|ما الفرق|التشابه/.test(nz(q)), by = {}, ord = [], seq = [], ok = true, cur = null;
+    pts.forEach(function (p) {
+      if (!ok) return;
+      var sd = sides(p);
+      if (!sd) { if (!cur) { ok = false; return; } by[cur].push(p); seq.push(p); return; }
+      sd.forEach(function (x) { if (!x.t) return; cur = x.l; seq.push(x.l + ': ' + x.t); if (!by[x.l]) { by[x.l] = []; ord.push(x.l); } by[x.l].push(x.t); });
+    });
+    if (ok && ord.length >= 2 && isC !== false && ord.length <= (isC ? 6 : 4)) {
+      return '<table class="es-cmp"><thead><tr>' + ord.map(function (l, i) { return '<th class="es-k' + i % 6 + '">' + esc(l) + '</th>'; }).join('') +
+        '</tr></thead><tbody><tr>' + ord.map(function (l, i) {
+          var p = by[l];
+          return '<td class="es-k' + i % 6 + '" data-l="' + esc(l) + '"><div class="es-cv">' + (p.length > 1 ? olHtml(p, i % 6) : esc(p[0])) + '</div></td>';
+        }).join('') + '</tr></tbody></table>';
+    }
+    if (ok && seq.length >= 2) pts = seq;
+    if (pts.length === 1) return lab(pts[0]);
+    return olHtml(pts);
+  };
+  // عنصر جاهز للصفحات اللي بتبني DOM (تطبيق الطالب)
+  E.ansEl = function (label, a, q) {
+    var d = document.createElement('div'); d.className = 'es-ax';
+    d.innerHTML = '<b>' + esc(label) + '</b> ' + E.ans(a, q);
+    return d;
+  };
   // تظليل أول كلمة/كلمتين من السؤال (نوعه) عشان تبان
   function qHtml(q) {
     var m = String(q).match(/^(\s*(?:ما المقصود|ما العلاقة بين|ما العلاقة|بمَ تفسر|بم تفسر|بما تفسر|دلّل على|دلل على|دلّل|دلل|ما النتائج المترتبة على|ما النتائج|ماذا يحدث إذا|ماذا يحدث لو|ماذا يحدث|قارن بين|استنتج|اذكر|وضّح|وضح|علل|فسّر|فسر|ما أهمية|ما دور)[\s:،]*)/);
     if (!m) return esc(q);
     return '<mark class="es-m">' + esc(m[1]) + '</mark>' + esc(q.slice(m[1].length));
   }
-  function aHtml(a) {
-    var pts = [];
-    a.forEach(function (p) { String(p).split(/\s+•\s+/).forEach(function (s) { s = s.replace(/^\s+|\s+$/g, ''); if (s) pts.push(s); }); });
-    if (pts.length === 1) return '<div class="es-a"><b class="es-al">الإجابة: </b>' + esc(pts[0]) + '</div>';
-    return '<div class="es-a"><b class="es-al">الإجابة:</b><ul>' + pts.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>';
+  function aHtml(a, q) {
+    return '<div class="es-a"><b class="es-al">الإجابة: </b>' + E.ans(a, q) + '</div>';
   }
   // قطع HTML منفصلة (عشان تتقسم على صفحات الـ PDF): [{h:'...', t:'u'|'ty'|'q'}]
   E.blocks = function (list, opts) {
@@ -202,7 +277,7 @@
         g.items.forEach(function (x) {
           var bd = (x.taq ? '<span class="es-t">📘 كتاب التقييمات</span>' : '') + (x.book ? '<span class="es-b">📗 الكتاب المدرسي</span>' : '') +
             (x.rep >= 2 ? '<span class="es-r">🔁 متكرر ' + x.rep + ' مرات</span>' : '') + (showL ? '<span class="es-l">درس ' + esc(x.ln) + '</span>' : '');
-          out.push({ t: 'q', h: '<div class="es-q' + (x.imp ? ' es-imp' : '') + '" style="border-right-color:' + g.color + '"><div class="es-qt"><span class="es-n">' + (++n) + '</span>' + qHtml(x.q) + '</div>' + aHtml(x.a) + (bd ? '<div class="es-bd">' + bd + '</div>' : '') + '</div>' });
+          out.push({ t: 'q', h: '<div class="es-q' + (x.imp ? ' es-imp' : '') + '" style="border-right-color:' + g.color + '"><div class="es-qt"><span class="es-n">' + (++n) + '</span>' + qHtml(x.q) + '</div>' + aHtml(x.a, x.q) + (bd ? '<div class="es-bd">' + bd + '</div>' : '') + '</div>' });
         });
       });
     }
