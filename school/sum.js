@@ -38,9 +38,10 @@
   // مصادر السؤال (للفلتر)
   var EXT = /الأضواء|سلاح التلميذ|كتاب الامتحان|امتحانات المحافظات|تراكمي/;
   var SCH = /التقييمات|الكتاب المدرسي|اختبر نفسك|التقييم الأسبوعي|اختبار الدرس|أنشطة الدرس/;
-  var FIL = [['', '📋 الكل'], ['b', '📚 أسئلة الكتب'], ['t', '📘 كتاب التقييمات والمدرسة'], ['i', '⭐ الأسئلة المهمة']];
+  // ٣ اختيارات بس: الكل (فيه أسئلة الكتب الخارجية كمان)، كتاب التقييمات، المدرسة والأسئلة المهمة
+  var FIL = [['', '📋 الكل'], ['t', '📘 كتاب التقييمات'], ['i', '🏫 المدرسة والأسئلة المهمة']];
   function has(x, re) { for (var i = 0; i < x.src.length; i++) if (re.test(x.src[i])) return true; return false; }
-  function ok(x, f) { return !f || (f === 'b' ? has(x, EXT) : f === 't' ? (x.taq || x.book || has(x, SCH)) : x.imp); }
+  function ok(x, f) { return !f || (f === 't' ? x.taq : (x.imp || x.book || has(x, SCH))); }
 
   // sc = {title, nums} أو {title, full:true}؛ filter = لو فيه فلتر المصادر
   var view = null;
@@ -51,6 +52,23 @@
     back.type = 'button';
     back.onclick = function () { if (history.state && history.state.sum) history.back(); else close(); };
     bar.appendChild(back); bar.appendChild(t); view.appendChild(bar);
+    // PDF جاهز للتحميل (لوجو علامة مائية + ترويسة وتذييل + أرقام الصفحات)
+    var pb = el('button', null, '📄 PDF'), cur = null; pb.type = 'button'; pb.style.display = 'none';
+    pb.onclick = function () {
+      if (!cur || !cur.list.length || pb.disabled) return;
+      pb.disabled = true; pb.textContent = '⏳ PDF';
+      window.ESSAY.pdf(cur.title, cur.sub, cur.list, function (b) {
+        pb.disabled = false; pb.textContent = '📄 PDF';
+        if (!b) { alert('ما قدرتش أعمل PDF على الجهاز ده. دوس «🖨️ اطبع / PDF» واختار «حفظ كـ PDF».'); return; }
+        try {
+          if (window.navigator.msSaveBlob) return window.navigator.msSaveBlob(b, cur.title + '.pdf');
+          var u = URL.createObjectURL(b), a = document.createElement('a');
+          a.href = u; a.download = cur.title + '.pdf'; document.body.appendChild(a); a.click();
+          setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(u); }, 5000);
+        } catch (e) { alert('ما قدرتش أنزّل الملف. دوس «🖨️ اطبع / PDF».'); }
+      });
+    };
+    bar.appendChild(pb);
     var fb = null;
     if (sc.filter) {
       fb = el('div', 'sf');
@@ -69,6 +87,8 @@
       var list = all.filter(function (x) { return ok(x, sc.f); });
       var fl = sc.f ? ' • ' + FIL.filter(function (p) { return p[0] === sc.f; })[0][1].replace(/^\S+\s/, '') : '';
       t.textContent = sc.title + ' (' + list.length + ' سؤال)';
+      cur = { title: sc.title, sub: (sc.sub || GN) + fl, list: list };
+      pb.style.display = list.length && window.ESSAY.pdf ? '' : 'none';
       var d = fr.contentWindow.document;
       d.open();
       d.write(list.length ? window.ESSAY.doc(sc.title, (sc.sub || GN) + fl, list) : '<p dir="rtl" style="font:bold 20px Tahoma;text-align:center;padding:30px">مفيش أسئلة مقالية هنا في بنك الأسئلة.</p>');
@@ -108,7 +128,7 @@
           if (/مراجعة الكتاب|ليلة الامتحان|أسئلة الكتاب المدرسي/.test(n)) return open(fullSc());
           if (/مراجعة الوحدة/.test(n)) return open(unitSc(uOf(n), 'الوحدة ' + uOf(n), LIST));
           var o = {}; o[num(n)] = 1;
-          open({ title: 'تلخيص درس ' + n.replace(/^[\d.]+\s*/, ''), nums: o });
+          open({ title: 'تلخيص درس ' + n.replace(/^[\d.]+\s*/, ''), nums: o, filter: true });
         };
         r.appendChild(b);
       });
