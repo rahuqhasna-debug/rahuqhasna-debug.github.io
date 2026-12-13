@@ -1,6 +1,6 @@
 // طلابي — يخلّي البرنامج يفتح من غير نت
 // اسم الكاش لازم يبدأ بـ shell- عشان برنامج الكتب (نفس الموقع) ما يمسحوش
-const CACHE = 'shell-students-v32';
+const CACHE = 'shell-students-v33';
 const FONTS = 'fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap';
 const FILES = ['./', './index.html', './app.css', './xlsx.js', './core.js', './ui.js', './screens1.js', './screens2.js',
@@ -38,12 +38,18 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  // من المحفوظ على طول، وفي الخلفية يجيب الجديد من النت
+  // 2026-12-13: من النت الأول عشان أي تصليح يوصل على طول (كان بيفتح النسخة القديمة المحفوظة).
+  // لو النت بطيء (أكتر من ٣ ثواني) أو مقطوع ← من المحفوظ.
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    const hit = (await c.match(e.request, { ignoreSearch: true })) || (e.request.mode === 'navigate' ? await c.match('./index.html') : null);
-    const net = fetch(e.request).then(r => { if (r.ok && r.type === 'basic') c.put(e.request, r.clone()).catch(() => {}); return r; });
-    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+    const hitP = c.match(e.request, { ignoreSearch: true }).then(h => h || (e.request.mode === 'navigate' ? c.match('./index.html') : null));
+    const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && r.type === 'basic') { const cp = r.clone(); c.put(e.request, cp).catch(() => {}); } return r; });
+    e.waitUntil(net.catch(() => {}));
+    const slow = new Promise(ok => setTimeout(ok, 3000, null));
+    const first = await Promise.race([net.catch(() => null), slow]);
+    if (first) return first;
+    const hit = await hitP;
+    if (hit) return hit;
     return net.catch(() => c.match('./index.html').then(r => r || new Response('', { status: 504 })));
   })());
 });
