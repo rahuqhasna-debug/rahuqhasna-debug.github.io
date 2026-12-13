@@ -173,6 +173,7 @@
     var a = el('div', 'qbans');
     if (o.k === 'm') a.textContent = '✅ الإجابة: ' + o.c + (o.x ? '\n' + o.x : '');
     else if (o.k === 't') a.textContent = o.v ? '✅ العبارة صح' : '❌ العبارة غلط' + (o.x ? '، والصح: ' + o.x : '');
+    else if (window.ESSAY && window.ESSAY.ans) a.innerHTML = window.ESSAY.ans(o.a, o.q);
     else {
       var ul = el('ul'); ul.style.margin = '0'; ul.style.paddingRight = '18px';
       o.a.forEach(function (p) { ul.appendChild(el('li', null, p)); });
