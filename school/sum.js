@@ -66,7 +66,7 @@
           a.href = u; a.download = cur.title + '.pdf'; document.body.appendChild(a); a.click();
           setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(u); }, 5000);
         } catch (e) { alert('ما قدرتش أنزّل الملف. دوس «🖨️ اطبع / PDF».'); }
-      });
+      }, cur.info);
     };
     bar.appendChild(pb);
     var fb = null;
@@ -81,17 +81,16 @@
     }
     var fr = el('iframe'); view.appendChild(fr);
     document.body.appendChild(view);
-    try { history.pushState({ sum: 1 }, ''); } catch (e) {}
     var all = null;
     function draw() {
       var list = all.filter(function (x) { return ok(x, sc.f); });
       var fl = sc.f ? ' • ' + FIL.filter(function (p) { return p[0] === sc.f; })[0][1].replace(/^\S+\s/, '') : '';
       t.textContent = sc.title + ' (' + list.length + ' سؤال)';
-      cur = { title: sc.title, sub: (sc.sub || GN) + fl, list: list };
+      cur = { title: sc.title, sub: (sc.sub || GN) + fl, list: list, info: sc.info };
       pb.style.display = list.length && window.ESSAY.pdf ? '' : 'none';
       var d = fr.contentWindow.document;
       d.open();
-      d.write(list.length ? window.ESSAY.doc(sc.title, (sc.sub || GN) + fl, list) : '<p dir="rtl" style="font:bold 20px Tahoma;text-align:center;padding:30px">مفيش أسئلة مقالية هنا في بنك الأسئلة.</p>');
+      d.write(window.ESSAY.doc(sc.title, (sc.sub || GN) + fl, list, sc.info));
       d.close();
     }
     need(function () {
@@ -102,12 +101,21 @@
         if (!d) { t.textContent = 'بنك الأسئلة لسه ما نزلش. افتح النت مرة وارجع.'; return; }
         all = sc.full ? E.pick(E.essential(d.lib), null) : E.pick(d.lib, sc.nums);
         if (fb) { var bs = fb.querySelectorAll('button'); FIL.forEach(function (p, i) { if (p[0] && !all.filter(function (x) { return ok(x, p[0]); }).length) bs[i].style.display = 'none'; }); }
+        // ملخص الدرس: «أهم المعلومات» من ملف الدرس نفسه (المحفوظ على الموبايل)
+        if (sc.file && E.lessonInfo && sc.info === undefined) {
+          sc.info = [];
+          try {
+            var x = new XMLHttpRequest(); x.open('GET', 'lessons/' + encodeURIComponent(sc.file), true);
+            x.onload = function () { if (x.status === 200) sc.info = E.lessonInfo(x.responseText); if (view && view.parentNode) draw(); };
+            x.onerror = function () { if (view && view.parentNode) draw(); };
+            x.send(); return;
+          } catch (e) {}
+        }
         draw();
       });
     });
   }
   function close(quiet) { if (view && view.parentNode) view.parentNode.removeChild(view); view = null; }
-  window.addEventListener('popstate', function () { if (view) close(); });
 
   function unitSc(u, uname, list) {
     var nums = {};
@@ -128,7 +136,7 @@
           if (/مراجعة الكتاب|ليلة الامتحان|أسئلة الكتاب المدرسي/.test(n)) return open(fullSc());
           if (/مراجعة الوحدة/.test(n)) return open(unitSc(uOf(n), 'الوحدة ' + uOf(n), LIST));
           var o = {}; o[num(n)] = 1;
-          open({ title: 'تلخيص درس ' + n.replace(/^[\d.]+\s*/, ''), nums: o, filter: true });
+          open({ title: 'تلخيص الدرس: ' + n.replace(/^[\d.]+\s*/, ''), nums: o, filter: true, file: l.name });
         };
         r.appendChild(b);
       });
