@@ -174,13 +174,31 @@
     F.ls = F.ls.filter(function (i) { return !!D.L[i]; });
     var m = {}; F.ls.forEach(function (i) { m[i] = 1; }); return m;
   }
-  function pick() {
+  // أنواع الأسئلة المقالية (بتتعرف من صيغة السؤال)
+  var ET = [['r', 'علل وفسّر'], ['d', 'دلل'], ['n', 'ماذا يحدث لو / النتائج'], ['l', 'العلاقة'], ['c', 'قارن والفرق'], ['p', 'المصطلحات (ما المقصود)'], ['f', 'أكمل'], ['z', 'اذكر ووضّح'], ['o', 'أسئلة قصيرة (مين/فين/إيه)']];
+  function etype(o) {
+    if (o.et) return o.et;
+    var t = String(o.q || '').replace(/[ًٌٍَُِّْـ]/g, '').replace(/^[\s\-–•*\d.()٠-٩]+/, '');
+    var r = /^(علل|عل |بم تفسر|بم نفسر|فسر|لماذا|لم )|(^|\s)(علل|بم تفسر)[:：]/.test(t) ? 'r'
+      : /^(دلل|دلل على|استدل|ما الدليل)/.test(t) ? 'd'
+      : /ماذا (يحدث|يترتب|حدث|لو|يتر)|ما (النتائج|نتائج|نتيجة|النتيجة|الذي يترتب|يترتب|أثر|اثر|الأثر|الاثر)|ما الذي (يحدث|ترتب|يترتب)|ماذا ترتب|توقع/.test(t) ? 'n'
+      : /ما العلاق|ما علاق|العلاقة بين/.test(t) ? 'l'
+      : /^(قارن|ما الفرق|وازن|ميز)|الفرق بين|(أوجه|وجه) (الشبه|الاختلاف)/.test(t) ? 'c'
+      : /ما المقصود|ما المراد|ما معنى|ماذا (تعني|يعني|نعني)|^عرف|ما مفهوم|اكتب (المصطلح|المفهوم|ما تشير|ما يشير)|المصطلح|ما تشير إليه|ما يشير إليه/.test(t) ? 'p'
+      : /\.{4,}|…|_{3,}|^أكمل|^اكمل/.test(t) ? 'f'
+      : /(اذكرهما|اذكرها|اذكرهم)|^(اذكر|أذكر|عدد|وضح|اشرح|اكتب|صف|بين|حدد|ما (أهمية|اهمية|دور|أهم|اهم|مميزات|خصائص|أسباب|اسباب|واجب|مظاهر|أنواع|انواع|عوامل|مصادر|فوائد))/.test(t) ? 'z' : 'o';
+    o.et = r; return r;
+  }
+  function pick(noK) {
     var ls = lsOk(), any = F.ls.length > 0, seen = {};
     var r = Q.filter(function (o) {
       if (any && !ls[o.l]) return false;
       if (F.c === 'imp') { if (!o.imp) return false; }
       else if (F.c !== 'all' && !o.cat[F.c]) return false;
-      if (F.k && o.k !== F.k) return false;
+      if (!noK) {
+        if (F.k && o.k !== F.k) return false;
+        if (F.k === 'e' && F.e && etype(o) !== F.e) return false;
+      }
       return true;
     });
     if (F.c !== 'imp') return r;
@@ -394,10 +412,23 @@
     f.appendChild(bk);
     f.appendChild(el('div', 'qblbl', '✏️ نوع السؤال'));
     var kk = el('div');
-    [['', 'الكل'], ['m', 'اختر'], ['t', 'صح وغلط'], ['e', 'أسئلة مقالية']].forEach(function (p) {
-      kk.appendChild(chip(p[1], F.k === p[0], function () { F.k = p[0]; saveF(); home(); }));
-    });
     f.appendChild(kk);
+    function drawK() {
+      var base = pick(1), kc = { m: 0, t: 0, e: 0 }, ec = {};
+      base.forEach(function (o) { kc[o.k] = (kc[o.k] || 0) + 1; if (o.k === 'e') { var t = etype(o); ec[t] = (ec[t] || 0) + 1; } });
+      kk.innerHTML = '';
+      [['', 'الكل', base.length], ['m', 'اختر', kc.m], ['t', 'صح وغلط', kc.t], ['e', 'أسئلة مقالية', kc.e]].forEach(function (p) {
+        if (p[0] && !p[2] && F.k !== p[0]) return; // النوع اللي مالوش أسئلة في المصدر ده مش بيظهر
+        kk.appendChild(chip(p[1] + ' (' + ar(p[2]) + ')', F.k === p[0], function () { F.k = p[0]; F.e = ''; saveF(); home(); }));
+      });
+      if (F.k !== 'e') return;
+      kk.appendChild(el('div', 'qblbl', '📝 أنهي نوع من المقالي؟'));
+      [['', 'كل المقالي']].concat(ET).forEach(function (p) {
+        var n = p[0] ? ec[p[0]] || 0 : kc.e;
+        if (p[0] && !n && F.e !== p[0]) return;
+        kk.appendChild(chip(p[1] + ' (' + ar(n) + ')', (F.e || '') === p[0], function () { F.e = p[0]; saveF(); home(); }));
+      });
+    }
     sec.appendChild(f);
 
     var cnt = el('div', 'qbcount'); sec.appendChild(cnt);
@@ -406,7 +437,7 @@
     listBox = el('div'); sec.appendChild(listBox);
     refresh();
     function refresh() {
-      shown = pick();
+      shown = pick(); drawK();
       cnt.textContent = '📝 ' + ar(shown.length) + ' سؤال • ' + scopeName() + catName();
       go.disabled = !shown.length;
       listBox.innerHTML = ''; shownN = 0;
