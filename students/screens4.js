@@ -18,8 +18,8 @@ SCREENS.files = p => {
       ${mnav(mk)}<div class="btns"><button class="btn" data-act="xlsDown">${ic('down')} نزّله</button><button class="btn wa" data-act="xlsShare">${ic('share')} ابعته</button></div></div>
     <div class="card up" style="animation-delay:.06s">${head('import', '#2dd4bf', '#0f766e', 'دخّل شيت إكسل', 'كل ورقة فيها «اسم الطالب» بتبقى مجموعة، وعمود «رقم ولي الأمر» بيتاخد، وأي عمود عنوانه تاريخ بيتسجل حصة برموزها')}
       <button class="btn g w" data-act="pickXlsx">${ic('import')} اختار ملف الإكسل</button></div>
-    <div class="card up" style="animation-delay:.09s">${head('exam', '#f472b6', '#c026d3', 'ارفع شيت الدرجات', 'درجات أسئلة شاشة الشرح: تتحفظ لكل طالب وتتبعت لأولياء الأمور واحد ورا التاني')}
-      <button class="btn w" style="margin-bottom:8px" data-act="msgFiles">📊 ضيف ملفات الدرجات</button><button class="btn g w" data-act="qzSheet">📥 ارفع شيت الدرجات</button></div>
+    <div class="card up" style="animation-delay:.09s">${head('exam', '#f472b6', '#c026d3', 'ملفات الدرجات', 'ضيف ملفات الدرجات وابعتها لأولياء الأمور')}
+      <button class="btn w" data-act="msgFiles">📊 ضيف ملفات الدرجات</button></div>
     <div class="card up" style="animation-delay:.12s">${head('shield', '#60a5fa', '#1d4ed8', 'النسخة الاحتياطية', (lb ? (days ? 'آخر نسخة من ' + ar(days) + ' يوم' : 'عملت نسخة النهارده ✓') : 'لسه ما عملتش نسخة') + ' · لو الموبايل ضاع أو اتمسح بترجّع كل حاجة')}
       ${driveKey() ? `<div class="btns" style="margin-bottom:6px"><button class="btn" data-act="driveSave">☁️ احفظ على الدرايف</button><button class="btn g" data-act="driveList">📂 النسخ اللي على الدرايف</button></div>
         <p class="muted" style="font-size:12.5px;margin:0 0 10px">☁️ ${driveStat()} · وبتتعمل نسخة لوحدها كل ساعة وبعد تحضير كل مجموعة، بس لو فيه جديد</p>`
@@ -360,31 +360,86 @@ function applyPack(items) {
   ACT.packSend = () => closeSheet(false, send);
 }
 
+
+/* ---------- لينكات وأكواد الطلاب (جوه «بياناتك») ---------- */
+const LK_SITE = 'https://rahuqhasna-debug.github.io/school/';
+const LK_GR = [['g4', 'رابعة ابتدائي'], ['g5', 'خامسة ابتدائي'], ['g6', 'سادسة ابتدائي'], ['m1', 'أولى إعدادي'], ['m2', 'تانية إعدادي'], ['m3', 'تالتة إعدادي'], ['s1', 'أولى ثانوي']];
+let LK_OPEN = false, LK_RUN = 0, LK_ITEMS = [];
+const lkTk = () => { try { return (S.settings && S.settings.tk) || localStorage.getItem('school-tk') || ''; } catch (e) { return ''; } };
+const lkCall = body => fetch(SYNC_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ k: lkTk() }, body)) }).then(r => r.json()).catch(() => null);
+const lkPhone = p => { p = String(p || '').replace(/\D/g, ''); if (/^01\d{9}$/.test(p)) p = '2' + p; return /^\d{11,15}$/.test(p) ? p : ''; };
+const lkText = (n, c, g) => 'يا ' + n + '، ده الكود الخاص بيك (ما تديهوش لحد):\n\n' + c + '\n\n📋 عشان تنسخه دوس هنا:\n' + LK_SITE + 'code.html#g=' + g + '&c=' + btoa(c).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '') + '\n\n📱 التطبيق:\n' + LK_SITE + g + '/\nالكود شغال شهر من يوم ما يتفعّل (لنفس اليوم الشهر الجاي)، على موبايل واحد بس.\nمستر شريف حشيش';
+const lkCopy = t => { try { navigator.clipboard.writeText(t).then(() => toast('اتنسخ ✓'), () => toast('مقدرتش أنسخ')); } catch (e) { toast('مقدرتش أنسخ'); } };
+ACT.lkToggle = () => {
+  LK_OPEN = !LK_OPEN;
+  const b = $('#lkBox'), a = $('#lkArw');
+  if (b) b.style.display = LK_OPEN ? 'block' : 'none';
+  if (a) a.style.transform = 'rotate(' + (LK_OPEN ? 90 : 0) + 'deg)';
+  if (LK_OPEN) lkLoad();
+};
+ACT.lkCopy = a => { const i = LK_ITEMS[+a.dataset.i]; if (i) lkCopy(i.t); };
+async function lkLoad() {
+  const box = $('#lkBox'), run = ++LK_RUN; if (!box) return;
+  const byG = {};
+  S.students.forEach(s => { const g = GRADE_OF((grp(s.gid) || {}).name || ''); if (g && String(s.name || '').trim().length >= 3) (byG[g] = byG[g] || []).push(s); });
+  const live = () => run === LK_RUN && $('#lkBox') === box;
+  LK_ITEMS = []; box.innerHTML = '';
+  const html = LK_GR.map(([g, n]) => `<div class="card up"><b>${n}</b><div dir="ltr" style="user-select:all;-webkit-user-select:all;word-break:break-all;margin:6px 0;font-size:13px">${LK_SITE}${g}/</div><button class="btn g" data-act="lkCopy" data-i="${LK_ITEMS.push({ t: LK_SITE + g + '/' }) - 1}">📋 انسخ اللينك</button><div data-lk="${g}" class="muted" style="margin-top:8px">${byG[g] ? '⏳ بجهّز الأكواد…' : 'مفيش طلاب في الصف ده'}</div></div>`).join('');
+  box.innerHTML = html;
+  if (!lkTk()) { box.querySelectorAll('[data-lk]').forEach(d => { if (byG[d.dataset.lk]) d.textContent = '⚠️ الأكواد محتاجة ربط بصفحة المدرس (افتح لينك صفحة المدرس مرة على الموبايل ده)'; }); return; }
+  for (const [g] of LK_GR) {
+    const list = byG[g]; if (!list) continue;
+    const d = () => box.querySelector('[data-lk="' + g + '"]');
+    const j = await lkCall({ a: 'codes', g }); if (!live()) return;
+    if (!j || !j.ok) { if (d()) d().textContent = '⚠️ مفيش اتصال دلوقتي'; continue; }
+    const have = new Map(j.rows.map(r => [norm(r.n), r]));
+    const miss = list.filter(s => !have.has(norm(s.name)));
+    for (let i = 0; i < miss.length; i += 5) {
+      const rs = await Promise.all(miss.slice(i, i + 5).map(s => lkCall({ a: 'codenew', g, n: String(s.name).trim(), p: lkPhone(s.phone) })));
+      if (!live()) return;
+      rs.forEach((r, k) => { if (r && r.ok) have.set(norm(miss[i + k].name), { n: r.n, c: r.c, p: r.p }); });
+    }
+    if (!d()) return;
+    d().innerHTML = list.map(s => {
+      const r = have.get(norm(s.name)); if (!r) return `<div class="row"><div class="t"><b>${esc(s.name)}</b><small>⚠️ الكود ما اتعملش</small></div></div>`;
+      const t = lkText(String(s.name).trim(), String(r.c), g), ph = lkPhone(s.phone) || lkPhone(r.p);
+      return `<div class="row"><div class="t"><b>${esc(s.name)}</b><small dir="ltr" style="text-align:right;font:700 16px monospace;user-select:all;-webkit-user-select:all">${esc(r.c)}</small></div><button class="btn g" data-act="lkCopy" data-i="${LK_ITEMS.push({ t }) - 1}">📋</button><a class="btn wa" href="${waLink(ph, t)}" target="_blank" rel="noopener">📲</a></div>`;
+    }).join('');
+  }
+}
+
 /* ---------- الإعدادات ---------- */
 SCREENS.settings = () => {
-  const s = S.settings;
-  MOUNT = () => document.querySelectorAll('[data-set]').forEach(inp => { inp.onchange = () => {
+  const s = S.settings, locked = !!s.pin && !unlocked();
+  MOUNT = () => { if (LK_OPEN) lkLoad(); document.querySelectorAll('[data-set]').forEach(inp => { inp.onchange = () => {
     const k = inp.dataset.set, v = inp.type === 'checkbox' ? inp.checked : inp.value;
     if (k.startsWith('fee.')) s.fees[k.slice(4)] = +v || 0; else s[k] = v;
     save(); if (k === 'theme') applyTheme(); toast('اتحفظ ✓');
-  }; });
+  }; }); };
   const tg = (k, t) => `<label class="row" style="cursor:pointer"><div class="t"><b>${t}</b></div><input type="checkbox" data-set="${k}" ${s[k] ? 'checked' : ''} style="width:24px;height:24px;accent-color:#7c3aed"></label>`;
   return bar('الإعدادات') + `<div class="sec">👤 بياناتك</div><div class="card up"><label class="f" style="margin-top:0">اسم المستر</label><input data-set="teacher" value="${esc(s.teacher)}">
     <label class="f">المادة</label><input data-set="subject" value="${esc(s.subject)}">
     <label class="f">التوقيع في آخر رسايل الأهالي</label><input data-set="sign" value="${esc(s.sign)}"></div>
-    <div class="sec">💰 الفلوس</div>
-    <div class="card up"><b>سعر الشهر</b>${Object.entries(STAGES).map(([k, v]) => `<label class="f">${v.n}</label><input type="number" inputmode="numeric" data-set="fee.${k}" value="${s.fees[k]}">`).join('')}
+    <div class="sec">💰 الحساب والفلوس</div>
+    ${locked ? `    <button class="row up" data-act="unlock"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>الحساب والفلوس مقفولة</b><small>دوس واكتب الرقم السري عشان تشوف الفلوس وتغيّر الرقم</small></div><span class="chev">${ic('next')}</span></button>
+    ` : `    <button class="row up" data-go="money"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">${icS('wallet')}</div><div class="t"><b>الحساب</b><small>رصيد الاشتراكات والمديونيات</small></div><span class="chev">${ic('next')}</span></button>
+    <div class="card up"><b>💰 سعر الشهر</b>${Object.entries(STAGES).map(([k, v]) => `<label class="f">${v.n}</label><input type="number" inputmode="numeric" data-set="fee.${k}" value="${s.fees[k]}">`).join('')}
     <label class="f">💰 الشهر اللي بنلمّه دلوقتي</label><input type="month" data-set="payMonth" value="${feeCur()}"><small class="muted">أي فلوس تتسجل هتروح على الشهر ده. غيّره لما تبدأ تلم الشهر الجديد.</small>
     <label class="f">بداية حساب الاشتراكات من شهر</label><input type="month" data-set="startMonth" value="${s.startMonth}"></div>
     <button class="row up" data-act="pinReset"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>الرقم السري للحسابات</b><small>${s.pin ? 'متحطّ · دوس تغيّره' : 'لسه ما اتحطّش'}</small></div><span class="chev">${ic('next')}</span></button>
+    `}
+    <div class="sec">🔗 لينكات وأكواد الطلاب</div>
+    <button class="row up" data-act="lkToggle"><div class="av" style="background:linear-gradient(135deg,#2dd4bf,#0f766e)">🔗</div><div class="t"><b>لينك وكود كل صف وطالب</b><small>بيتعملوا لوحدهم · دوس السهم تفتحهم أو تقفلهم</small></div><span class="chev" id="lkArw" style="transition:transform .2s;transform:rotate(${LK_OPEN ? 90 : 0}deg)">${ic('next')}</span></button>
+    <div id="lkBox" style="display:${LK_OPEN ? 'block' : 'none'}"></div>
+    <div class="sec">👨‍🎓 الطلاب والتقارير</div>
+    <button class="row up" data-go="students"><div class="av" style="background:linear-gradient(135deg,#60a5fa,#1d4ed8)">👨‍🎓</div><div class="t"><b>قائمة الطلاب</b><small>كل الطلاب بالبحث والفلاتر</small></div><span class="chev">${ic('next')}</span></button>
+    <button class="row up" data-go="reports"><div class="av" style="background:linear-gradient(135deg,#34d399,#047857)">📊</div><div class="t"><b>تقرير الطلاب</b><small>الحضور والمستوى والمحتاجين متابعة</small></div><span class="chev">${ic('next')}</span></button>
     <div class="sec">👨‍🎓 الطلاب والحصص</div>
     <button class="row up" data-act="timesSheet"><div class="av" style="background:linear-gradient(135deg,#34d399,#047857)">⏰</div><div class="t"><b>مواعيد المجموعات</b><small>الأيام والساعة لكل مجموعة</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-go="codes"><div class="av" style="background:linear-gradient(135deg,#e879f9,#a21caf)">${icS('tag')}</div><div class="t"><b>دليل الرموز</b><small>معنى كل رمز ونقطه ورسالته لولي الأمر</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-act="schoolApp"><div class="av" style="background:linear-gradient(135deg,#2dd4bf,#0f766e)">📚</div><div class="t"><b>تطبيق الطلبة «مستر شريف»</b><small>ابعت للطالب لينك الدروس ورقمه السري من أسمائهم هنا</small></div><span class="chev">${ic('next')}</span></button>
-    <div class="sec">🔄 الربط بين الأجهزة والشاشة</div>
-    <button class="row up" data-act="syncSetup"><div class="av" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)">🔄</div><div class="t"><b>مزامنة التليفونين</b><small>${S.settings.tk ? Sync.text() : 'كل اللي يتسجّل على تليفون يبان على التاني، والدرجات والفلوس توصل لولي الأمر'}</small></div><span class="chev">${ic('next')}</span></button>
+    <div class="sec">📺 الربط بالشاشة</div>
     <button class="row up" data-act="rosterOut"><div class="av" style="background:linear-gradient(135deg,#34d399,#0f766e)">📤</div><div class="t"><b>ابعت كشف الطلاب لشاشة الحصة</b><small>ملف بالأسماء والمجموعات تنقله للشاشة لما تضيف طلاب جداد</small></div><span class="chev">${ic('next')}</span></button>
-    <button class="row up" data-act="qzSheet"><div class="av" style="background:linear-gradient(135deg,#f472b6,#c026d3)">📥</div><div class="t"><b>ارفع شيت الدرجات</b><small>درجات أسئلة شاشة الشرح ← تتبعت لكل ولي أمر</small></div><span class="chev">${ic('next')}</span></button>
     <div class="sec">💾 الإكسل والحفظ</div>
     <button class="row up" data-go="files"><div class="av" style="background:linear-gradient(135deg,#60a5fa,#1d4ed8)">${icS('grid')}</div><div class="t"><b>الإكسل والحفظ</b><small>شيت إكسل · دخّل شيت · النسخة الاحتياطية</small></div><span class="chev">${ic('next')}</span></button>
     <div class="sec">🎨 الشكل والصوت</div>
