@@ -74,7 +74,7 @@
   var top = add(hm, 'div', 'hmtop'), ttl = add(top, 'div', 'hmttl');
   add(ttl, 'b', null, 'الدراسات أسهل');
   add(ttl, 'span', 'hmgr', '🎓 ' + (($('gname') && $('gname').textContent) || ''));
-  var logo = add(top, 'img', 'hmlogo'); logo.src = '../logo.webp'; logo.alt = '';
+  var logo = add(top, 'img', 'hmlogo'); logo.src = 'app-192.png'; logo.alt = '';
   var bell = add(top, 'button', 'hmbell'); bell.type = 'button';
   add(bell, 'i', null, '🔔'); add(bell, 'span', null, 'الإشعارات');
   var badge = add(bell, 'u', 'hide');
@@ -285,6 +285,39 @@
     rib.className = now && now.split('|').some(function (n) { return old.indexOf(n) < 0; }) ? '' : 'hide';
   }
 
+  /* ---------- الهيدر الموحد للصفحات الداخلية + شكل الصفحات ---------- */
+  var shh = el('div'); shh.id = 'shh';
+  var stt = add(shh, 'div', 'shht'); add(stt, 'b', null, 'الدراسات أسهل'); add(stt, 'span', null, '🎓 ' + (($('gname') && $('gname').textContent) || ''));
+  add(shh, 'img').src = 'app-192.png';
+  var sbl = add(shh, 'button', 'shhb'); sbl.type = 'button'; add(sbl, 'i', null, '🔔'); var sbg = add(sbl, 'u', 'hide');
+  var OVS = ['viewer', 'exam', 'hmp', 'qbov', 'moeOv', 'sumv', 'vxov'];
+  function up(id) { var e = $(id); return !!e && !/(^|\s)hide(\s|$)/.test(e.className); }
+  sbl.onclick = function () { var over = OVS.some(function (i) { return i !== 'hmp' && up(i); }); bell.onclick(); if (over && ov) ov.style.zIndex = 48; };
+  var scss = el('style'), B = 'body.shhon ';
+  function size() {
+    var H = Math.round(Math.max(48, Math.min(72, window.innerHeight * 0.065)));
+    scss.textContent = '#shh{display:none;position:fixed;top:0;left:0;right:0;height:' + H + 'px;z-index:50;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:0 12px;box-sizing:border-box;direction:rtl;color:#fff;background:radial-gradient(circle at 80% 0,rgba(255,255,255,.35),transparent 45%),linear-gradient(100deg,#5b12c9,#8b1fe0 40%,#d61fa8 75%,#ff3d7f);border-bottom:3px solid #ffcf2e;box-shadow:0 3px 8px rgba(91,18,201,.35)}' +
+      B + '#shh{display:-webkit-flex;display:flex}' +
+      '#shh .shht{text-align:center;line-height:1.2;min-width:0}#shh b{display:block;font-weight:900;white-space:nowrap;font-size:' + Math.round(H * 0.29) + 'px}#shh span{display:inline-block;white-space:nowrap;background:linear-gradient(#fff27a,#ffc31f);color:#3b0a8c;border-radius:2em;padding:0 8px;font-weight:900;font-size:' + Math.max(9, Math.round(H * 0.18)) + 'px}' +
+      '#shh>img{position:absolute;left:50%;top:2px;height:' + (H - 6) + 'px;width:' + (H - 6) + 'px;object-fit:contain;-webkit-transform:translateX(-50%);transform:translateX(-50%)}' +
+      '#shh .shhb{position:relative;background:none;border:0;padding:0 6px;cursor:pointer;font-size:' + Math.round(H * 0.45) + 'px}#shh i{font-style:normal}#shh u{position:absolute;top:0;right:0;background:#e3002f;color:#fff;border-radius:2em;font-size:11px;min-width:16px;text-decoration:none;font-weight:900}#shh u.hide{display:none}' +
+      'body.shhon:not(.onhome){padding-top:' + H + 'px}' +
+      OVS.map(function (i) { return B + '#' + i; }).join(',') + '{top:' + H + 'px!important}' +
+      'body>header,body>nav,#wm{display:none!important}' +
+      '#secL>#install,#secL>#todo,#secL>#news,#secL>#exams,#secL>#feed,#secL>#parentBtn,#secL>#upd,#secL>.exbtn{display:none!important}' +
+      'body{background:linear-gradient(180deg,#f3e2ff,#fbeafd 40%,#eef0ff 75%,#f6e9ff);background-attachment:fixed}' +
+      '.vbar,#sumv .sbar,#moeOv .bar{background:linear-gradient(100deg,#4a0fa8,#8b1fe0 60%,#c01fb0)!important}main .card{border:2px solid #e6d4ff;border-radius:18px}';
+  }
+  function sync() {
+    var on = !up('lock') && !$('gate') && (!/(^|\s)onhome(\s|$)/.test(document.body.className) || OVS.some(up));
+    if (on !== /(^|\s)shhon(\s|$)/.test(document.body.className)) document.body.classList[on ? 'add' : 'remove']('shhon');
+    if (sbg.textContent !== badge.textContent) sbg.textContent = badge.textContent;
+    if (sbg.className !== badge.className) sbg.className = badge.className;
+  }
+  size(); document.head.appendChild(scss); document.body.appendChild(shh); window.addEventListener('resize', size);
+  window.SH_NOWM = 1;
+  if (window.MutationObserver) new MutationObserver(sync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
   var tEl = null, tTm = 0;
   function toast(t) {
     if (tEl && tEl.parentNode) tEl.parentNode.removeChild(tEl);
@@ -314,4 +347,5 @@
   }
   setTimeout(drawVer, 1500);
   goHome();
+  sync();
 })();

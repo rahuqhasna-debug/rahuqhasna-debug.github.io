@@ -304,6 +304,8 @@
       if (e.id === 'viewer') { try { var w = document.getElementById('frame').contentWindow; if (w.__lxBack && w.__lxBack()) return true; } catch (x) {} }
       var k = b.querySelector('button'); if (k) { k.click(); return true; }
     }
+    var h = document.querySelector('.hmback button');
+    if (h && !/(^|\s)onhome(\s|$)/.test(document.body.className)) { h.click(); return true; }
     var t = document.getElementById('tabL');
     if (t && !/(^|\s)on(\s|$)/.test(t.className)) { t.click(); return true; }
     return false;

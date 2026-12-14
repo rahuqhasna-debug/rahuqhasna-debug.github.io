@@ -318,7 +318,7 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
   E.printFrame = function (title) {
     var L = E.LOGO ? '<img src="' + esc(E.LOGO) + '" alt="">' : '';
     return {
-      top: '<img class="wm" src="' + esc(E.LOGO) + '" alt="">' + '<table class="pt"><thead><tr><td><div class="phd">' + L + '<span class="r">📞 واتساب: ' + E.PHONE + '</span><div class="m"><b>مستر شريف حشيش</b> • الدراسات أسهل • ' + esc(title) + '</div></div></td></tr></thead><tbody><tr><td>',
+      top: (window.SH_NOWM ? '' : '<img class="wm" src="' + esc(E.LOGO) + '" alt="">') + '<table class="pt"><thead><tr><td><div class="phd">' + L + '<span class="r">📞 واتساب: ' + E.PHONE + '</span><div class="m"><b>مستر شريف حشيش</b> • الدراسات أسهل • ' + esc(title) + '</div></div></td></tr></thead><tbody><tr><td>',
       end: '</td></tr></tbody><tfoot><tr><td><div class="pft">مستر شريف حشيش • الدراسات أسهل • للتواصل والواتساب: ' + E.PHONE + '<br><small>' + E.COPY + '</small></div></td></tr></tfoot></table>'
     };
   };
@@ -384,7 +384,7 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
       var hd = '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:' + PAD + 'px;right:' + PAD + 'px;top:' + (PAD - 14) + 'px;height:' + (HD - 6) + 'px;border-bottom:1.5px solid #334155;font:13px Tahoma,Arial,sans-serif;color:#1e293b;direction:rtl;line-height:' + (HD - 8) + 'px;overflow:hidden">' +
         (LD ? '<img src="' + LD + '" style="height:' + (HD - 10) + 'px;float:right;margin:1px 0 0 8px"/>' : '') +
         '<span style="float:left;direction:ltr">📞 ' + E.PHONE + '</span><b>مستر شريف حشيش</b> • الدراسات أسهل • ' + esc(title) + '</div>';
-      var wm = LD ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 230) + 'px;width:' + W + 'px;height:460px;text-align:center;direction:ltr;opacity:.06"><img src="' + LD + '" style="width:460px;height:460px;display:inline-block"/></div>' : '';
+      var wm = LD && !window.SH_NOWM ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 230) + 'px;width:' + W + 'px;height:460px;text-align:center;direction:ltr;opacity:.06"><img src="' + LD + '" style="width:460px;height:460px;display:inline-block"/></div>' : '';
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * S) + '" height="' + Math.round(H * S) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' +
         '<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;box-sizing:border-box;padding:' + (PAD + HD) + 'px ' + PAD + 'px ' + PAD + 'px">' + css + hd +
         '<div class="es">' + pages[k].join('') + '</div>' + foot + wm + '</div></foreignObject></svg>';
@@ -518,7 +518,7 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
     return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + '</title>' +
       '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Aref+Ruqaa:wght@700&display=swap"><style>' + css + E.NCSS + '</style></head><body>' +
       '<div class="tb"><button onclick="t(\'oi\',this)">⭐ المهم بس</button><button onclick="t(\'ha\',this)">🙈 خبّي الإجابات</button><button onclick="window.print()">🖨️ اطبع / PDF</button></div>' +
-      '<div class="sheet nx">' + (E.LOGO ? '<img class="wm" src="' + esc(E.LOGO) + '" alt="">' : '') +
+      '<div class="sheet nx">' + (E.LOGO && !window.SH_NOWM ? '<img class="wm" src="' + esc(E.LOGO) + '" alt="">' : '') +
       '<table class="pt"><thead><tr><td>' + E.nHead() + '</td></tr></thead><tfoot><tr><td>' + E.nFoot() + '</td></tr></tfoot><tbody><tr><td><div class="ct">' +
       E.nblocks(title, sub, list, info).map(function (b) { return b.h; }).join('') + '</div></td></tr></tbody></table></div><script>' + js + '<\/script></body></html>';
   };
@@ -561,7 +561,7 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
     var LD = E.LOGOD || '', imgs = [];
     function one(k) {
       if (k >= pages.length) { cb(pdfBlob(imgs)); return; }
-      var wm = LD ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 240) + 'px;width:' + W + 'px;height:480px;text-align:center;direction:ltr;opacity:.08"><img src="' + LD + '" style="width:480px;height:480px;display:inline-block"/></div>' : '';
+      var wm = LD && !window.SH_NOWM ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 240) + 'px;width:' + W + 'px;height:480px;text-align:center;direction:ltr;opacity:.08"><img src="' + LD + '" style="width:480px;height:480px;display:inline-block"/></div>' : '';
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * S) + '" height="' + Math.round(H * S) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' +
         '<div xmlns="http://www.w3.org/1999/xhtml" class="nx" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;overflow:hidden">' + css + wm + '<div style="position:absolute;left:0;top:0;width:' + W + 'px;height:' + HH + 'px">' + E.nHead() + '</div>' +
         '<div class="ct" style="position:absolute;left:0;top:' + (HH + 8) + 'px;width:' + W + 'px;height:' + (H - HH - FH - 16) + 'px;overflow:hidden;box-sizing:border-box">' + pages[k].join('') + '</div><div style="position:absolute;left:0;bottom:0;width:' + W + 'px;height:' + FH + 'px;background:#fff">' + E.nFoot('صفحة ' + (k + 1) + ' من ' + pages.length) + '</div></div></foreignObject></svg>';
