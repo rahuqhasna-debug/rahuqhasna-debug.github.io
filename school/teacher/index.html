@@ -335,7 +335,7 @@ function pollReqs() {
     if ($('rq')) drawReqs();
   });
 }
-setInterval(pollReqs, 30000);
+setInterval(pollReqs, 8000);
 function byId(id) { return REQS.filter(function (x) { return x.id === id; })[0]; }
 function drawReqs() {
   var box = $('rq'); if (!box) return;
