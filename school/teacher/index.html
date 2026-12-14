@@ -415,6 +415,24 @@ function moeHome() {
     moeTab(); moeDraw();
   });
 }
+var MOER = null;
+function moeReview() {
+  var box = $('mo'); if (!box) return;
+  var d = document.createElement('div'); d.className = 'card'; d.id = 'mrv'; box.appendChild(d);
+  function draw() {
+    var it = (MOER && MOER.items || []).filter(function (x) { return MOEG === 'all' || x.g === MOEG; });
+    if (!it.length) { d.innerHTML = '<h3>📥 أسئلة الوزارة اللي مستنية مراجعة</h3><div class="small">مفيش.</div>'; return; }
+    var by = {}; it.forEach(function (x) { (by[x.why] = by[x.why] || []).push(x); });
+    d.innerHTML = '<h3>📥 أسئلة الوزارة اللي مستنية مراجعة (' + it.length + ')</h3><div class="small">دي أسئلة من ملفات الوزارة ما اتضافتش للطلاب لوحدها (المكرر اللي موجود في البنك اتساب). اطلب من Claude يراجعها ويضيفها.</div>' +
+      Object.keys(by).map(function (w) { return '<details><summary>' + esc(w) + ' (' + by[w].length + ')</summary>' + by[w].slice(0, 60).map(function (x) {
+        return '<div class="w"><span class="small">' + esc(gname(x.g)) + (x.lesson ? ' • ' + esc(x.lesson) : '') + ' • ص ' + esc(x.page) + '</span><br>' + esc(x.text) + (x.opts ? '<br><span class="small">' + esc(x.opts.join(' / ')) + '</span>' : '') + '</div>';
+      }).join('') + '</details>'; }).join('');
+  }
+  if (MOER) return draw();
+  var x = new XMLHttpRequest(); x.open('GET', '../moe/review.json?v=' + new Date().getTime(), true);
+  x.onload = function () { try { MOER = JSON.parse(x.responseText); } catch (e) { MOER = { items: [] }; } draw(); };
+  x.onerror = function () { MOER = { items: [] }; draw(); }; x.send();
+}
 function moeDraw() {
   var box = $('mo'); if (!box || !MOE) return;
   var perm = window.Notification && Notification.permission === 'default' ? '<button id="mperm">🔔 فعّل إشعارات الوزارة</button>' : '';
@@ -436,6 +454,7 @@ function moeDraw() {
         '<div class="row"><a href="' + esc(x.fileUrl ? '../moe/' + x.fileUrl : x.url) + '" target="_blank" rel="noopener"><button>' + (x.kind === 'news' ? '📰 اقرأ الخبر' : x.kind === 'live' ? '📺 افتح الحصة' : '📄 افتح الملف') + '</button></a>' + nt + '</div>' + (x.fileUrl ? '<div class="small"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">🔗 الملف على موقع الوزارة</a></div>' : '') + '</div>';
     }).join('') : '<div class="msg">مفيش حاجة هنا.</div>') +
     '<div class="small" style="text-align:center">آخر تحديث للقايمة: ' + esc(String(MOE.updated || '').replace('T', ' ').slice(0, 16)) + '</div>';
+  moeReview();
   if ($('mperm')) $('mperm').onclick = function () { Notification.requestPermission().then(moeDraw, moeDraw); };
   each('[data-mg]', function (b) { b.onclick = function () { MOEG = b.getAttribute('data-mg'); moeDraw(); }; });
   each('[data-mk]', function (b) { b.onclick = function () { MOEK2 = b.getAttribute('data-mk'); moeDraw(); }; });
