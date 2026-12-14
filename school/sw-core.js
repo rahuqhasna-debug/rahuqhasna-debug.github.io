@@ -4,7 +4,7 @@ var SCOPE = self.registration.scope;                       // .../school/g4/
 var GRADE = SCOPE.replace(/\/$/, '').split('/').pop();     // g4
 var SHELL = 'shell-' + GRADE + '-v1';
 var LESSONS = 'lessons-' + GRADE;
-var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', 'qbank.json', '../app.js', '../qb.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js', '../sum.js', '../teacher/essay.js', '../extra.js', '../home.js', '../lx.js', '../version.js', '../guard.js'];
+var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', 'qbank.json', '../app.js', '../qb.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js', '../sum.js', '../teacher/essay.js', '../extra.js', '../home.js', '../img/home/lessons.webp', '../img/home/qb.webp', '../img/home/ask.webp', '../img/home/parent.webp', '../img/home/update.webp', '../img/home/trophy.webp', '../img/home/star.webp', '../img/home/bulb.webp', '../img/home/pyramids.webp', '../img/home/hand.webp', '../img/home/chart.webp', '../img/home/camera.webp', '../lx.js', '../version.js', '../guard.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) {
