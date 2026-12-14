@@ -394,7 +394,7 @@ async function lkLoad() {
 let LK_REQS = [], LK_DONE = [];
 async function lkPoll() { const j = await lkCall({ a: 'reqs' }); if (j && j.ok && $('#lkBox')) { LK_REQS = j.rows.sort((a, b) => a.at - b.at); lkDraw(); } return j; }
 ACT.lkRef = async () => { toast('بحدّث…'); const j = await lkPoll(); toast(j && j.ok ? 'اتحدّث ✓' : 'مفيش اتصال دلوقتي'); };
-setInterval(() => { if (MY_OPEN && LK_OPEN && lkTk() && !document.hidden && $('#lkBox')) lkPoll(); }, 20000);
+setInterval(() => { if (MY_OPEN && LK_OPEN && lkTk() && !document.hidden && $('#lkBox')) lkPoll(); }, 8000);
 function lkDraw() {
   const box = $('#lkBox'); if (!box) return;
   const cnt = $('#lkCnt'); if (cnt) cnt.textContent = '📩 ' + ar(LK_REQS.length) + ' طلب كود مفتوح';
