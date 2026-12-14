@@ -225,6 +225,16 @@ async function main() {
   }
   log('items', keep.length, 'fresh', fresh.length, 'changed', changed);
 
+  // للطالب: ملفات المادة بس (تقييمات/أداءات) لكل صف — من غير مواصفات/جداول/أخبار/بث
+  for (const g of GRADE_RE.map((x) => x[0])) {
+    const st = keep.filter((x) => x.kind === 'assessment' && x.fileUrl && (x.grades || []).indexOf(g) >= 0)
+      .map((x) => ({ id: x.id, title: x.title, term: x.term, date: x.date, t: x.t, fileUrl: x.fileUrl, pages: x.pages }))
+      .sort((a, b) => (b.t || 0) - (a.t || 0) || String(b.date).localeCompare(String(a.date)));
+    const f = path.join(OUT, 'student-' + g + '.json');
+    const old = readJSON(f, { items: [] });
+    if (JSON.stringify(old.items) !== JSON.stringify(st)) fs.writeFileSync(f, JSON.stringify({ grade: g, items: st }), 'utf8');
+  }
+
   if (fresh.length) {
     const G = { g4: 'رابعة', g5: 'خامسة', g6: 'سادسة', m1: 'أولى إعدادي', m2: 'تانية إعدادي', m3: 'تالتة إعدادي', s1: 'أولى ثانوي' };
     const K = { assessment: '📘 تقييمات', specs: '📐 مواصفات امتحان', schedule: '🗓️ جدول', live: '📺 حصة بث مباشر', news: '📰 خبر' };
