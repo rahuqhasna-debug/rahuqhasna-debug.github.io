@@ -383,7 +383,8 @@ async function lkLoad() {
   const live = () => run === LK_RUN && $('#lkBox') === box;
   LK_ITEMS = [];
   const push = o => LK_ITEMS.push(o) - 1;
-  box.innerHTML = LK_GR.map(([g, n]) => `<div class="card up"><b>${n}</b><div dir="ltr" style="user-select:all;-webkit-user-select:all;word-break:break-all;margin:6px 0;font-size:13px">${LK_SITE}${g}/</div><button class="btn g" data-act="lkCopy" data-i="${push({ t: LK_SITE + g + '/' })}">📋 انسخ اللينك</button><div data-lk="${g}" class="muted" style="margin-top:8px">⏳ بجيب طلبات الأكواد…</div></div>`).join('');
+  box.innerHTML = LK_GR.map(([g, n]) => `<div class="card up"><b>${n}</b><div dir="ltr" style="user-select:all;-webkit-user-select:all;word-break:break-all;margin:6px 0;font-size:13px">${LK_SITE}${g}/</div><button class="btn g" data-act="lkCopy" data-i="${push({ t: LK_SITE + g + '/' })}">📋 انسخ اللينك</button><div data-lk="${g}" class="muted" style="margin-top:8px">⏳ بجيب طلبات الأكواد…</div></div>`).join('') + '<div id="lkOth"></div>';
+  box.insertAdjacentHTML('afterbegin', '<div class="row"><div class="t"><b id="lkCnt">طلبات الأكواد</b></div><button class="btn g" data-act="lkRef">🔄 حدّث</button></div>');
   if (!lkTk()) { box.querySelectorAll('[data-lk]').forEach(d => { d.textContent = '⚠ محتاج ربط بصفحة المدرس (افتح لينك صفحة المدرس مرة على الموبايل ده)'; }); return; }
   const j = await lkCall({ a: 'reqs' }); if (!live()) return;
   if (!j || !j.ok) { box.querySelectorAll('[data-lk]').forEach(d => { d.textContent = '⚠ مفيش اتصال دلوقتي'; }); return; }
@@ -391,8 +392,13 @@ async function lkLoad() {
   lkDraw();
 }
 let LK_REQS = [], LK_DONE = [];
+async function lkPoll() { const j = await lkCall({ a: 'reqs' }); if (j && j.ok && $('#lkBox')) { LK_REQS = j.rows.sort((a, b) => a.at - b.at); lkDraw(); } return j; }
+ACT.lkRef = async () => { toast('بحدّث…'); const j = await lkPoll(); toast(j && j.ok ? 'اتحدّث ✓' : 'مفيش اتصال دلوقتي'); };
+setInterval(() => { if (MY_OPEN && LK_OPEN && lkTk() && !document.hidden && $('#lkBox')) lkPoll(); }, 20000);
 function lkDraw() {
   const box = $('#lkBox'); if (!box) return;
+  const cnt = $('#lkCnt'); if (cnt) cnt.textContent = '📩 ' + ar(LK_REQS.length) + ' طلب كود مفتوح';
+  const oth = $('#lkOth'); if (oth) oth.innerHTML = LK_REQS.filter(r => !LK_GR.some(x => x[0] === r.g)).map(r => '<div class="card up"><b>' + esc(r.n) + '</b> — صف: ' + esc(r.g) + '<div class="row"><button class="btn" data-act="lkOk" data-id="' + esc(r.id) + '">✅ موافق</button></div></div>').join('');
   LK_GR.forEach(([g]) => {
     const d = box.querySelector('[data-lk="' + g + '"]'); if (!d) return;
     const rq = LK_REQS.filter(r => r.g === g), dn = LK_DONE.filter(r => r.g === g);
@@ -420,13 +426,12 @@ SCREENS.settings = () => {
     save(); if (k === 'theme') applyTheme(); toast('اتحفظ ✓');
   }; }); };
   const tg = (k, t) => `<label class="row" style="cursor:pointer"><div class="t"><b>${t}</b></div><input type="checkbox" data-set="${k}" ${s[k] ? 'checked' : ''} style="width:24px;height:24px;accent-color:#7c3aed"></label>`;
-  return bar('الإعدادات') + `<div class="sec">👤 بياناتك</div><div class="card up"><label class="f" style="margin-top:0">اسم المستر</label><input data-set="teacher" value="${esc(s.teacher)}">
+  return bar('الإعدادات') + `<button class="row up" data-act="myToggle"><div class="av" style="background:linear-gradient(135deg,#a78bfa,#6d28d9)">👤</div><div class="t"><b>بياناتك</b></div><span class="chev" id="myArw" style="transition:transform .2s;transform:rotate(${MY_OPEN ? 90 : 0}deg)">${ic('next')}</span></button>
+    <div id="myBox" style="display:${MY_OPEN ? 'block' : 'none'}"><div class="card up"><label class="f" style="margin-top:0">اسم المستر</label><input data-set="teacher" value="${esc(s.teacher)}">
     <label class="f">المادة</label><input data-set="subject" value="${esc(s.subject)}">
     <label class="f">التوقيع في آخر رسايل الأهالي</label><input data-set="sign" value="${esc(s.sign)}"></div>
-    <div class="sec">💰 الحساب والفلوس</div>
-    ${locked ? `    <button class="row up" data-act="unlock"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>الحساب والفلوس مقفولة</b><small>دوس واكتب الرقم السري عشان تشوف الفلوس وتغيّر الرقم</small></div><span class="chev">${ic('next')}</span></button>
-    ` : `    <button class="row up" data-go="money"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">${icS('wallet')}</div><div class="t"><b>الحساب</b><small>رصيد الاشتراكات والمديونيات</small></div><span class="chev">${ic('next')}</span></button>
-    <div class="card up"><b>💰 سعر الشهر</b>${Object.entries(STAGES).map(([k, v]) => `<label class="f">${v.n}</label><input type="number" inputmode="numeric" data-set="fee.${k}" value="${s.fees[k]}">`).join('')}
+    ${locked ? `<button class="row up" data-act="unlock"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>اكتب الرقم السري</b><small>عشان أرقام الفلوس تظهر</small></div><span class="chev">${ic('next')}</span></button>
+    ` : `<div class="card up"><b>💰 سعر الشهر</b>${Object.entries(STAGES).map(([k, v]) => `<label class="f">${v.n}</label><input type="number" inputmode="numeric" data-set="fee.${k}" value="${s.fees[k]}">`).join('')}
     <label class="f">💰 الشهر اللي بنلمّه دلوقتي</label><input type="month" data-set="payMonth" value="${feeCur()}"><small class="muted">أي فلوس تتسجل هتروح على الشهر ده. غيّره لما تبدأ تلم الشهر الجديد.</small>
     <label class="f">بداية حساب الاشتراكات من شهر</label><input type="month" data-set="startMonth" value="${s.startMonth}"></div>
     <button class="row up" data-act="pinReset"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>الرقم السري للحسابات</b><small>${s.pin ? 'متحطّ · دوس تغيّره' : 'لسه ما اتحطّش'}</small></div><span class="chev">${ic('next')}</span></button>
@@ -437,6 +442,7 @@ SCREENS.settings = () => {
     <div class="sec">👨‍🎓 الطلاب والتقارير</div>
     <button class="row up" data-go="students"><div class="av" style="background:linear-gradient(135deg,#60a5fa,#1d4ed8)">👨‍🎓</div><div class="t"><b>قائمة الطلاب</b><small>كل الطلاب بالبحث والفلاتر</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-go="reports"><div class="av" style="background:linear-gradient(135deg,#34d399,#047857)">📊</div><div class="t"><b>تقرير الطلاب</b><small>الحضور والمستوى والمحتاجين متابعة</small></div><span class="chev">${ic('next')}</span></button>
+    </div>
     <div class="sec">👨‍🎓 الطلاب والحصص</div>
     <button class="row up" data-act="timesSheet"><div class="av" style="background:linear-gradient(135deg,#34d399,#047857)">⏰</div><div class="t"><b>مواعيد المجموعات</b><small>الأيام والساعة لكل مجموعة</small></div><span class="chev">${ic('next')}</span></button>
     <button class="row up" data-go="codes"><div class="av" style="background:linear-gradient(135deg,#e879f9,#a21caf)">${icS('tag')}</div><div class="t"><b>دليل الرموز</b><small>معنى كل رمز ونقطه ورسالته لولي الأمر</small></div><span class="chev">${ic('next')}</span></button>
@@ -451,6 +457,13 @@ SCREENS.settings = () => {
     <div class="sec">⚠️ خطر</div>
     <button class="btn bad w" style="margin-top:8px" data-act="wipe">${ic('trash')} مسح كل البيانات</button>
     <p class="muted c" style="font-size:12.5px;margin-top:18px">طلابي · نسخة ٥ · شغال من غير نت 💜</p>`;
+};
+let MY_OPEN = false;
+ACT.myToggle = () => {
+  MY_OPEN = !MY_OPEN;
+  const b = $('#myBox'), a = $('#myArw');
+  if (b) b.style.display = MY_OPEN ? 'block' : 'none';
+  if (a) a.style.transform = 'rotate(' + (MY_OPEN ? 90 : 0) + 'deg)';
 };
 // تطبيق الطلبة (دروس + اسأل مستر شريف): تطبيق الإدارة بيقرا أسماء وأرقام الطلبة من هنا (نفس الموقع ← نفس تخزين الموبايل)
 ACT.schoolApp = () => { window.open('../school/admin/', '_blank'); };
