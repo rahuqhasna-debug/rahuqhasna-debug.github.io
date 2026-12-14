@@ -1,0 +1,298 @@
+{
+ "v": 1,
+ "items": {
+  "assessment-Social_studies_prim4_t1_Assmt-3f2a7e": {
+   "sig": "ce788ffe4e612601a53afb9f54727f82ab9b5011",
+   "h": {
+    "etag": "0x8DF1954C384F26B",
+    "lm": "Wed, 23 Sep 2026 09:26:35 GMT",
+    "len": "4473791"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-Social_studies_prim5_t1_Assmt-16d117": {
+   "sig": "19b8f08c343427190947d401fc6eb0a82ac76da0",
+   "h": {
+    "etag": "0x8DF21F43F1937EA",
+    "lm": "Sun, 04 Oct 2026 08:48:22 GMT",
+    "len": "11291552"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-Social_studies_prim6_t1_Assmt-3a0b88": {
+   "sig": "0ee74c7a61847d9fafcb91dfc5561236b41c00a3",
+   "h": {
+    "etag": "0x8DF21F6D2B73361",
+    "lm": "Sun, 04 Oct 2026 09:06:49 GMT",
+    "len": "3202082"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-Social_studies_prep1_t1_Assmt-cce923": {
+   "sig": "d2cb613c9612ff00bd9889f5473d1ea96485d89a",
+   "h": {
+    "etag": "0x8DF21F8680FA140",
+    "lm": "Sun, 04 Oct 2026 09:18:09 GMT",
+    "len": "22409517"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-Social_PRP3_t1_Assmt-09bbd7": {
+   "sig": "e81e39b2329c553bde29f41179b1f14d4f577ef8",
+   "h": {
+    "etag": "0x8DF21FAE765031E",
+    "lm": "Sun, 04 Oct 2026 09:36:01 GMT",
+    "len": "4341994"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_T__W1-be8e99": {
+   "sig": "8cab9f57953bc1fa0145764ee9a3487914765b3c",
+   "h": {
+    "etag": "0x8DF148E4FFBD4EC",
+    "lm": "Thu, 17 Sep 2026 07:35:56 GMT",
+    "len": "1454849"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W2-87ebb2": {
+   "sig": "1fec5a2f48f81fcdd81e94d3e612d0dfade74b76",
+   "h": {
+    "etag": "0x8DF17B6EF76EDB9",
+    "lm": "Mon, 21 Sep 2026 08:04:17 GMT",
+    "len": "1545248"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W3-06fefa": {
+   "sig": "10fbf8b46d244c0ebcd34d435631718de51bd54b",
+   "h": {
+    "etag": "0x8DF1E0112F82117",
+    "lm": "Tue, 29 Sep 2026 08:10:07 GMT",
+    "len": "1524895"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_T__W4-b3b1e3": {
+   "sig": "da1f8d16db19b1c2c8aeaf3f7485807190dd5d1e",
+   "h": {
+    "etag": "0x8DF237EBB09703B",
+    "lm": "Tue, 06 Oct 2026 07:52:12 GMT",
+    "len": "1448397"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W5-d31eec": {
+   "sig": "8a39d80be32d73aa3a7dcbb3e946c29d52e8a61b",
+   "h": {
+    "etag": "0x8DF244D0FF3AA0D",
+    "lm": "Wed, 07 Oct 2026 08:29:10 GMT",
+    "len": "1480061"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W6-c9fda5": {
+   "sig": "469564de9eeabc2f8bd14a57ebbfc468d6d011cb",
+   "h": {
+    "etag": "0x8DF28F3E6F0CCBD",
+    "lm": "Tue, 13 Oct 2026 06:33:32 GMT",
+    "len": "1619838"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W7-1add25": {
+   "sig": "3a55b5346621c6b4b46b2ff412972f03fab5e442",
+   "h": {
+    "etag": "0x8DF326CAC94E39F",
+    "lm": "Sun, 25 Oct 2026 07:50:44 GMT",
+    "len": "1406133"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W8-8b59ed": {
+   "sig": "e48eff498660b6a9391194a97a186272700204dc",
+   "h": {
+    "etag": "0x8DF38D8786B28C2",
+    "lm": "Mon, 02 Nov 2026 11:57:29 GMT",
+    "len": "1395543"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W9-a3ae37": {
+   "sig": "000bced84200c08d72f8dcb71300f2333315e4db",
+   "h": {
+    "etag": "0x8DF3E92D507D8EF",
+    "lm": "Mon, 09 Nov 2026 18:54:07 GMT",
+    "len": "1429643"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W10-cbc357": {
+   "sig": "1ebeb68f232862ff563eb9f9d3a10c73b8d465b2",
+   "h": {
+    "etag": "0x8DF4551881BCBC7",
+    "lm": "Wed, 18 Nov 2026 08:54:18 GMT",
+    "len": "1413030"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W11-263e63": {
+   "sig": "97d33f31ff394c439623e436f28abc0792e1548b",
+   "h": {
+    "etag": "0x8DF4ACA12BDB2CA",
+    "lm": "Wed, 25 Nov 2026 07:59:46 GMT",
+    "len": "1367374"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W12-4c77b4": {
+   "sig": "4dd14217a81f3430a939c2dfca832f51e5c987e5",
+   "h": {
+    "etag": "0x8DF4EB48013F4F3",
+    "lm": "Mon, 30 Nov 2026 07:35:25 GMT",
+    "len": "1393268"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "specs-Social_studies_prim_4_5_6-354841": {
+   "sig": "3d123eb400b44c03540dc8bafaff789d449177aa",
+   "h": {
+    "etag": "0x8DF3EA1083F4013",
+    "lm": "Mon, 09 Nov 2026 20:35:45 GMT",
+    "len": "541480"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "specs-Social_studies_prep_all-2807b8": {
+   "sig": "4e0b158a3454a8ab1c237055529010df81388a0e",
+   "h": {
+    "etag": "0x8DF3EAB193C5432",
+    "lm": "Mon, 09 Nov 2026 21:47:49 GMT",
+    "len": "951627"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "specs-History_sec_1_2-02e949": {
+   "sig": "11dfe1aa20fce8b9dd3af5bf6061ece1d58ff04f",
+   "h": {
+    "etag": "0x8DF3EF64D113A3B",
+    "lm": "Tue, 10 Nov 2026 06:46:08 GMT",
+    "len": "807586"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "specs-Social_studies_prep_3-d9879a": {
+   "sig": "be18e5caee694dcef53172f98f96a86437e22837",
+   "h": {
+    "etag": "0x8DF3F675592B207",
+    "lm": "Tue, 10 Nov 2026 20:15:15 GMT",
+    "len": "899377"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "schedule-Social_Studies_3Preparatory_TR1_Table-21f0c8": {
+   "sig": "5411804e76ae1f73a4fc1f4bad1d01005e6ceb23",
+   "h": {
+    "etag": "0x8DF4A19EC7FF7CD",
+    "lm": "Tue, 24 Nov 2026 10:58:51 GMT",
+    "len": "884006"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "schedule-Social_Studies_3Preparatory_TR1_Table1-W12-62d474": {
+   "sig": "91ee8e43531dd34b1d67872808633af81a51ccdd",
+   "h": {
+    "etag": "0x8DF53249B83E87F",
+    "lm": "Sat, 05 Dec 2026 23:08:00 GMT",
+    "len": "633622"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "schedule-Social_Studies_3Preparatory_TR1_Table1-W13-52d038": {
+   "sig": "b2accdf1227cc7e313f48eec743e6e9bdc7cbb88",
+   "h": {
+    "etag": "0x8DF5324F81B0C04",
+    "lm": "Sat, 05 Dec 2026 23:10:35 GMT",
+    "len": "627145"
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "live-0-f3d64f": {
+   "sig": "d1b9b9d67f209c15182f3aeb6c0cf3378e10471d",
+   "h": {
+    "etag": "",
+    "lm": "",
+    "len": ""
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "live-0-327202": {
+   "sig": "cf91d3bae691f6ac846274e75b53e589c484c883",
+   "h": {
+    "etag": "",
+    "lm": "",
+    "len": ""
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "live-0-976d39": {
+   "sig": "a370841eca7682156f8be818bfa26719d344c298",
+   "h": {
+    "etag": "",
+    "lm": "",
+    "len": ""
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "live-0-6c4663": {
+   "sig": "2a7fe15253a1751f115834a2df7f0a7711c3a63b",
+   "h": {
+    "etag": "",
+    "lm": "",
+    "len": ""
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "live-0-42efd0": {
+   "sig": "f17cc0f58487ede91ccbea847060fc5f7a43be07",
+   "h": {
+    "etag": "",
+    "lm": "",
+    "len": ""
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "live-0-db92b6": {
+   "sig": "f4c22004f3c5efde69a220ea5a779593cd5f07fb",
+   "h": {
+    "etag": "",
+    "lm": "",
+    "len": ""
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "live-0-77bcc7": {
+   "sig": "8a40d08c33ccb50911331e5cd82b263fd01f36d6",
+   "h": {
+    "etag": "",
+    "lm": "",
+    "len": ""
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "live-0-9be8b5": {
+   "sig": "376d59abf183b85616589061c0351a6da76a99a1",
+   "h": {
+    "etag": "",
+    "lm": "",
+    "len": ""
+   },
+   "seen": "2026-12-13T23:59:37.012Z"
+  }
+ },
+ "news": {
+  "news-dd41529cce": "2026-12-13T23:59:37.012Z"
+ },
+ "seeded": "2026-12-13T23:59:37.012Z",
+ "checked": "2026-12-13T23:59:37.012Z"
+}

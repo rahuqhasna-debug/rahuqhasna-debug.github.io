@@ -311,8 +311,8 @@ function detail(s, back) {
     call({ a: 'del', g: grade, d: s.d }, function (j) { if (j && j.ok) load(); else alert('ما اتمسحش. اتأكد من النت.'); });
   };
 }
-var TABS = [['l', '📚 الدروس', 'lessonsHome'], ['s', '👨‍🎓 الطلاب', 'load'], ['g', '📊 درجات الصف', 'gradesHome'], ['c', '🔑 الأكواد', 'codesHome'], ['x', '📝 الامتحانات والواجب', 'examsHome'], ['n', '📣 الحصة الجاية', 'newsHome'], ['p', '👨‍👩‍👦 أولياء الأمور', 'parentsHome']];
-function top(on) { return '<div class="row">' + TABS.map(function (t) { return '<button class="tabb' + (on === t[0] ? ' on' : '') + '" id="tab-' + t[0] + '">' + t[1] + (t[0] === 'c' ? badge() : '') + '</button>'; }).join('') + '</div>'; }
+var TABS = [['l', '📚 الدروس', 'lessonsHome'], ['s', '👨‍🎓 الطلاب', 'load'], ['g', '📊 درجات الصف', 'gradesHome'], ['c', '🔑 الأكواد', 'codesHome'], ['x', '📝 الامتحانات والواجب', 'examsHome'], ['n', '📣 الحصة الجاية', 'newsHome'], ['p', '👨‍👩‍👦 أولياء الأمور', 'parentsHome'], ['w', '🏛️ الوزارة', 'moeHome']];
+function top(on) { return '<div class="row">' + TABS.map(function (t) { return '<button class="tabb' + (on === t[0] ? ' on' : '') + '" id="tab-' + t[0] + '">' + t[1] + (t[0] === 'c' ? badge() : t[0] === 'w' ? moeBadge() : '') + '</button>'; }).join('') + '</div>'; }
 /* ---------- طلبات التفعيل: كل ٣٠ ثانية ---------- */
 var REQS = [], SEEN = null, DONE = [];
 function badge() { return REQS.length ? ' <span class="rqb" style="background:#dc2626;color:#fff;border-radius:10px;padding:0 7px;font-size:13px">' + REQS.length + '</span>' : ''; }
@@ -361,8 +361,84 @@ function drawReqs() {
   }; });
 }
 function wireTop() {
-  var go = { load: load, gradesHome: gradesHome, codesHome: codesHome, examsHome: examsHome, newsHome: function () { NT = 'n'; newsHome(); }, lessonsHome: lessonsHome, parentsHome: parentsHome };
+  var go = { load: load, gradesHome: gradesHome, codesHome: codesHome, examsHome: examsHome, newsHome: function () { NT = 'n'; newsHome(); }, lessonsHome: lessonsHome, parentsHome: parentsHome, moeHome: moeHome };
   TABS.forEach(function (t) { document.getElementById('tab-' + t[0]).onclick = go[t[2]]; });
+}
+/* ---------- 🏛️ الوزارة: اللي بينزل على موقع الوزارة (دراسات ٤-٧) — ../moe/feed.json بيتحدث من GitHub Actions كل ٦ ساعات ---------- */
+var MOE = null, MOEG = 'all', MOEK2 = 'all', MOENEW = {};
+var MOEKIND = { assessment: '📘 تقييمات', specs: '📐 مواصفات امتحان', schedule: '🗓️ جدول', live: '📺 بث مباشر', news: '📰 خبر' };
+var MOEF = [['all', 'الكل'], ['assessment', '📘 تقييمات'], ['specs', '📐 مواصفات امتحان'], ['news', '📰 أخبار'], ['other', '🗓️ جداول وبث']];
+var MOEGR = [['all', 'كل الصفوف'], ['g4', 'رابعة'], ['g5', 'خامسة'], ['g6', 'سادسة'], ['m1', 'أولى إعدادي'], ['m2', 'تانية إعدادي'], ['m3', 'تالتة إعدادي'], ['s1', 'أولى ثانوي']];
+function moeNew() { if (!MOE) return []; var s = +ls('school-moe-seen') || 0; return MOE.items.filter(function (x) { return !x.b && (x.t || 0) > s; }); }
+function moeBadge() { var n = moeNew().length; return n ? ' <span style="background:#dc2626;color:#fff;border-radius:10px;padding:0 7px;font-size:13px">' + n + '</span>' : ''; }
+function moeTab() { var tb = $('tab-w'); if (tb) tb.innerHTML = '🏛️ الوزارة' + moeBadge(); }
+function moeToast(t) {
+  var d = document.createElement('div'); d.textContent = t;
+  d.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e3a8a;color:#fff;padding:12px 18px;border-radius:12px;z-index:9999;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:90%;text-align:center;cursor:pointer';
+  d.onclick = function () { if (d.parentNode) d.parentNode.removeChild(d); moeHome(); };
+  document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 9000);
+}
+function moeNotify(list) {
+  var t = '🏛️ جديد من الوزارة (' + list.length + ')', b = list.slice(0, 3).map(function (x) { return x.title; }).join(' • ');
+  moeToast(t + ': ' + b);
+  try { if (!window.Notification || Notification.permission !== 'granted') return;
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(function (w) { w.showNotification(t, { body: b, tag: 'moe' }); });
+    else new Notification(t, { body: b, tag: 'moe' });
+  } catch (e) {}
+}
+function moePoll(done) {
+  var x = new XMLHttpRequest();
+  x.open('GET', '../moe/feed.json?v=' + new Date().getTime(), true); x.timeout = 30000;
+  x.onload = function () {
+    var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
+    if (j && j.items) {
+      MOE = j; moeTab();
+      var p = +ls('school-moe-pinged') || 0, mx = p, fresh = moeNew().filter(function (it) { return (it.t || 0) > p; });
+      fresh.forEach(function (it) { if (it.t > mx) mx = it.t; });
+      if (fresh.length) { ls('school-moe-pinged', String(mx)); moeNotify(fresh); }
+    }
+    if (done) done(j);
+  };
+  x.onerror = x.ontimeout = function () { if (done) done(null); };
+  x.send();
+}
+setTimeout(function () { moePoll(); }, 4000);
+setInterval(function () { moePoll(); }, 1800000);
+function moeHome() {
+  m.innerHTML = top('w') + '<div id="mo"><div class="msg">⏳ لحظة…</div></div>';
+  wireTop();
+  moePoll(function (j) {
+    if (!j) { $('mo').innerHTML = '<div class="msg">ما قدرتش أجيب قايمة الوزارة. اتأكد من النت وجرب تاني.</div>'; return; }
+    MOENEW = {}; moeNew().forEach(function (x) { MOENEW[x.id] = 1; });
+    var mx = +ls('school-moe-seen') || 0; j.items.forEach(function (x) { if (!x.b && (x.t || 0) > mx) mx = x.t; });
+    ls('school-moe-seen', String(mx)); if ((+ls('school-moe-pinged') || 0) < mx) ls('school-moe-pinged', String(mx));
+    moeTab(); moeDraw();
+  });
+}
+function moeDraw() {
+  var box = $('mo'); if (!box || !MOE) return;
+  var perm = window.Notification && Notification.permission === 'default' ? '<button id="mperm">🔔 فعّل إشعارات الوزارة</button>' : '';
+  var list = MOE.items.filter(function (x) {
+    if (MOEG !== 'all' && (x.grades || []).indexOf(MOEG) < 0 && x.kind !== 'news') return false;
+    if (MOEK2 === 'all') return true;
+    if (MOEK2 === 'other') return x.kind === 'schedule' || x.kind === 'live';
+    return x.kind === MOEK2;
+  });
+  box.innerHTML = '<div class="card"><h3>🏛️ من موقع الوزارة — الدراسات الاجتماعية (رابعة → أولى ثانوي)</h3><div class="small">البرنامج بيفتح موقع الوزارة لوحده كل يوم الساعة ١٢ الظهر، وأي حاجة جديدة بتظهر هنا ويوصلك إيميل. الأسئلة مش بتتضاف للبنك لوحدها (ملفات الوزارة من غير إجابات).</div>' + perm + '</div>' +
+    '<div class="row">' + MOEGR.map(function (g) { return '<button data-mg="' + g[0] + '"' + (g[0] === MOEG ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="row">' + MOEF.map(function (k) { return '<button data-mk="' + k[0] + '"' + (k[0] === MOEK2 ? ' class="on"' : '') + '>' + k[1] + '</button>'; }).join('') + '</div>' +
+    (list.length ? list.map(function (x) {
+      var gs = (x.grades || []).map(function (g) { return (MOEGR.filter(function (y) { return y[0] === g; })[0] || [])[1] || g; }).join('، ');
+      var nt = x.textUrl ? (x.pages && x.noText > x.pages / 2 ? '<span class="small">(الملف صور — مفيش نص يتنسخ)</span>' : '<a href="../moe/' + esc(x.textUrl) + '" target="_blank" rel="noopener"><button>📝 النص المستخرج</button></a>') : '';
+      return '<div class="card"' + (MOENEW[x.id] ? ' style="border:2px solid #dc2626"' : '') + '>' + (MOENEW[x.id] ? '<span class="pill" style="background:#dc2626;color:#fff">🆕 ' + (x.status === 'changed' ? 'اتعدّل' : 'جديد') + '</span> ' : '') +
+        '<b>' + esc(MOEKIND[x.kind] || x.kind) + '</b> — ' + esc(x.title) + (gs ? '<div class="small">' + esc(gs) + (x.term ? ' • ' + esc(x.term) : '') + '</div>' : '') +
+        (x.summary ? '<div class="small">' + esc(x.summary) + '</div>' : '') + '<div class="small">📅 ' + esc(x.date || '') + '</div>' +
+        '<div class="row"><a href="' + esc(x.fileUrl ? '../moe/' + x.fileUrl : x.url) + '" target="_blank" rel="noopener"><button>' + (x.kind === 'news' ? '📰 اقرأ الخبر' : x.kind === 'live' ? '📺 افتح الحصة' : '📄 افتح الملف') + '</button></a>' + nt + '</div>' + (x.fileUrl ? '<div class="small"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">🔗 الملف على موقع الوزارة</a></div>' : '') + '</div>';
+    }).join('') : '<div class="msg">مفيش حاجة هنا.</div>') +
+    '<div class="small" style="text-align:center">آخر تحديث للقايمة: ' + esc(String(MOE.updated || '').replace('T', ' ').slice(0, 16)) + '</div>';
+  if ($('mperm')) $('mperm').onclick = function () { Notification.requestPermission().then(moeDraw, moeDraw); };
+  each('[data-mg]', function (b) { b.onclick = function () { MOEG = b.getAttribute('data-mg'); moeDraw(); }; });
+  each('[data-mk]', function (b) { b.onclick = function () { MOEK2 = b.getAttribute('data-mk'); moeDraw(); }; });
 }
 /* ---------- الامتحانات والواجب ---------- */
 var MKC = {};

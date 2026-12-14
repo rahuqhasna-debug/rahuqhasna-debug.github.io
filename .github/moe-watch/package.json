@@ -1,0 +1,8 @@
+{
+  "name": "moe-watch",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pdfjs-dist": "4.10.38"
+  }
+}
