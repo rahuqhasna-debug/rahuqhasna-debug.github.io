@@ -116,6 +116,7 @@
     var d = day() + k, c = CAT[((d % 5) + 5) % 5], list = c[1], n = Math.floor(d / 5);
     return { cat: c[0], it: list[((n % list.length) + list.length) % list.length], ayah: c === CAT[4] };
   }
+  window.SHX_TODAY = function () { return todayItem(0); }; // للشاشة الرئيسية
   var ix = el('button', 'exbtn ix');
   ix.type = 'button';
   function drawIx() {
