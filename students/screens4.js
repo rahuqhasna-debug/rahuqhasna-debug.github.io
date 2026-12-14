@@ -380,33 +380,36 @@ ACT.lkToggle = () => {
 ACT.lkCopy = a => { const i = LK_ITEMS[+a.dataset.i]; if (i) lkCopy(i.t); };
 async function lkLoad() {
   const box = $('#lkBox'), run = ++LK_RUN; if (!box) return;
-  const byG = {};
-  S.students.forEach(s => { const g = GRADE_OF((grp(s.gid) || {}).name || ''); if (g && String(s.name || '').trim().length >= 3) (byG[g] = byG[g] || []).push(s); });
   const live = () => run === LK_RUN && $('#lkBox') === box;
-  LK_ITEMS = []; box.innerHTML = '';
-  const html = LK_GR.map(([g, n]) => `<div class="card up"><b>${n}</b><div dir="ltr" style="user-select:all;-webkit-user-select:all;word-break:break-all;margin:6px 0;font-size:13px">${LK_SITE}${g}/</div><button class="btn g" data-act="lkCopy" data-i="${LK_ITEMS.push({ t: LK_SITE + g + '/' }) - 1}">📋 انسخ اللينك</button><div data-lk="${g}" class="muted" style="margin-top:8px">${byG[g] ? '⏳ بجهّز الأكواد…' : 'مفيش طلاب في الصف ده'}</div></div>`).join('');
-  box.innerHTML = html;
-  if (!lkTk()) { box.querySelectorAll('[data-lk]').forEach(d => { if (byG[d.dataset.lk]) d.textContent = '⚠️ الأكواد محتاجة ربط بصفحة المدرس (افتح لينك صفحة المدرس مرة على الموبايل ده)'; }); return; }
-  for (const [g] of LK_GR) {
-    const list = byG[g]; if (!list) continue;
-    const d = () => box.querySelector('[data-lk="' + g + '"]');
-    const j = await lkCall({ a: 'codes', g }); if (!live()) return;
-    if (!j || !j.ok) { if (d()) d().textContent = '⚠️ مفيش اتصال دلوقتي'; continue; }
-    const have = new Map(j.rows.map(r => [norm(r.n), r]));
-    const miss = list.filter(s => !have.has(norm(s.name)));
-    for (let i = 0; i < miss.length; i += 5) {
-      const rs = await Promise.all(miss.slice(i, i + 5).map(s => lkCall({ a: 'codenew', g, n: String(s.name).trim(), p: lkPhone(s.phone) })));
-      if (!live()) return;
-      rs.forEach((r, k) => { if (r && r.ok) have.set(norm(miss[i + k].name), { n: r.n, c: r.c, p: r.p }); });
-    }
-    if (!d()) return;
-    d().innerHTML = list.map(s => {
-      const r = have.get(norm(s.name)); if (!r) return `<div class="row"><div class="t"><b>${esc(s.name)}</b><small>⚠️ الكود ما اتعملش</small></div></div>`;
-      const t = lkText(String(s.name).trim(), String(r.c), g), ph = lkPhone(s.phone) || lkPhone(r.p);
-      return `<div class="row"><div class="t"><b>${esc(s.name)}</b><small dir="ltr" style="text-align:right;font:700 16px monospace;user-select:all;-webkit-user-select:all">${esc(r.c)}</small></div><button class="btn g" data-act="lkCopy" data-i="${LK_ITEMS.push({ t }) - 1}">📋</button><a class="btn wa" href="${waLink(ph, t)}" target="_blank" rel="noopener">📲</a></div>`;
-    }).join('');
-  }
+  LK_ITEMS = [];
+  const push = o => LK_ITEMS.push(o) - 1;
+  box.innerHTML = LK_GR.map(([g, n]) => `<div class="card up"><b>${n}</b><div dir="ltr" style="user-select:all;-webkit-user-select:all;word-break:break-all;margin:6px 0;font-size:13px">${LK_SITE}${g}/</div><button class="btn g" data-act="lkCopy" data-i="${push({ t: LK_SITE + g + '/' })}">📋 انسخ اللينك</button><div data-lk="${g}" class="muted" style="margin-top:8px">⏳ بجيب طلبات الأكواد…</div></div>`).join('');
+  if (!lkTk()) { box.querySelectorAll('[data-lk]').forEach(d => { d.textContent = '⚠ محتاج ربط بصفحة المدرس (افتح لينك صفحة المدرس مرة على الموبايل ده)'; }); return; }
+  const j = await lkCall({ a: 'reqs' }); if (!live()) return;
+  if (!j || !j.ok) { box.querySelectorAll('[data-lk]').forEach(d => { d.textContent = '⚠ مفيش اتصال دلوقتي'; }); return; }
+  LK_REQS = j.rows.sort((a, b) => a.at - b.at);
+  lkDraw();
 }
+let LK_REQS = [], LK_DONE = [];
+function lkDraw() {
+  const box = $('#lkBox'); if (!box) return;
+  LK_GR.forEach(([g]) => {
+    const d = box.querySelector('[data-lk="' + g + '"]'); if (!d) return;
+    const rq = LK_REQS.filter(r => r.g === g), dn = LK_DONE.filter(r => r.g === g);
+    d.innerHTML = dn.map(r => { const t = lkText(r.n, r.c, g), i = push2({ t }); return `<div class="row"><div class="t"><b>✅ ${esc(r.n)}</b><small dir="ltr" style="text-align:right;font:700 16px monospace;user-select:all;-webkit-user-select:all">${esc(r.c)}</small></div><button class="btn g" data-act="lkCopy" data-i="${i}">📋</button><a class="btn wa" href="${waLink(lkPhone(r.p), t)}" target="_blank" rel="noopener">📲</a></div>`; }).join('') +
+      (rq.length ? rq.map(r => `<div class="row"><div class="t"><b>${esc(r.n)}</b><small dir="ltr" style="text-align:right">📞 +${esc(r.p)}</small></div><button class="btn" data-act="lkOk" data-id="${esc(r.id)}">✅ موافق</button><button class="btn g" data-act="lkNo" data-id="${esc(r.id)}">❌</button></div>`).join('') : dn.length ? '' : 'مفيش طلبات أكواد في الصف ده');
+  });
+}
+const push2 = o => LK_ITEMS.push(o) - 1;
+ACT.lkOk = async a => {
+  const r = LK_REQS.find(x => x.id === a.dataset.id); if (!r) return; a.disabled = true;
+  const j = await lkCall({ a: 'reqok', id: r.id });
+  if (!j || !j.ok) { a.disabled = false; return toast(j && j.e === 'gone' ? 'الطلب ده اتعمل قبل كده' : 'ما اتعملش، اتأكد من النت'); }
+  LK_REQS = LK_REQS.filter(x => x.id !== r.id); LK_DONE.unshift({ g: j.g, n: j.n, p: j.p, c: j.c }); lkDraw(); toast('اتعمل الكود ✓');
+};
+ACT.lkNo = a => ask('ترفض الطلب ده؟', 'الطلب هيتشال.', 'ارفض', async () => {
+  await lkCall({ a: 'reqno', id: a.dataset.id }); LK_REQS = LK_REQS.filter(x => x.id !== a.dataset.id); lkDraw();
+});
 
 /* ---------- الإعدادات ---------- */
 SCREENS.settings = () => {
