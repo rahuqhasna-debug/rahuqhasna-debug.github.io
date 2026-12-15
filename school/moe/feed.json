@@ -1,6 +1,63 @@
 {
- "updated": "2026-12-13T23:59:37.012Z",
+ "updated": "2026-12-15T10:00:15.949Z",
  "items": [
+  {
+   "id": "schedule-Social_Studies_Preparatory3_TR1_Table1_W14-35299b",
+   "kind": "schedule",
+   "grades": [
+    "m3"
+   ],
+   "title": "جدول النماذج الاسترشادية الأسبوع الرابع عشر (14)",
+   "subject": "الدراسات الاجتماعية",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الإعدادية",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Prepratory/Prepratory3/Term1/GuidingModels/Social_Studies_Preparatory3_TR1_Table1_W14.pdf",
+   "date": "2026-12-13",
+   "status": "new",
+   "t": 1797328815949,
+   "fileUrl": "files/m3/schedule-Social_Studies_Preparatory3_TR1_Table1_W14-35299b.pdf",
+   "textUrl": "text/schedule-Social_Studies_Preparatory3_TR1_Table1_W14-35299b.txt",
+   "pages": 1,
+   "noText": 0
+  },
+  {
+   "id": "schedule-Social_Studies_Preparatory3Integration_TR1_Table1_W14-3d66ee",
+   "kind": "schedule",
+   "grades": [
+    "m3"
+   ],
+   "title": "جدول النماذج الاسترشادية الأسبوع الرابع عشر (14)",
+   "subject": "الدراسات الاجتماعية (دمج)",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الإعدادية",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Prepratory/Prepratory3/Term1/GuidingModels/Social_Studies_Preparatory3Integration_TR1_Table1_W14.pdf",
+   "date": "2026-12-13",
+   "status": "new",
+   "t": 1797328815949,
+   "fileUrl": "files/m3/schedule-Social_Studies_Preparatory3Integration_TR1_Table1_W14-3d66ee.pdf",
+   "textUrl": "text/schedule-Social_Studies_Preparatory3Integration_TR1_Table1_W14-3d66ee.txt",
+   "pages": 1,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W13-e2905a",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "تقييمات الأسبوع الثالث عشر (13)",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W13.pdf",
+   "date": "2026-12-08",
+   "status": "new",
+   "t": 1797328815949,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W13-e2905a.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W13-e2905a.txt",
+   "pages": 5,
+   "noText": 0
+  },
   {
    "id": "live-0-f3d64f",
    "kind": "live",

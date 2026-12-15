@@ -288,11 +288,38 @@
     "len": ""
    },
    "seen": "2026-12-13T23:59:37.012Z"
+  },
+  "assessment-History_Sec1_TR1_W13-e2905a": {
+   "sig": "3714e99552f9cb70177ed500eed52144d69f6dd1",
+   "h": {
+    "etag": "0x8DF550CCD06864B",
+    "lm": "Tue, 08 Dec 2026 09:22:37 GMT",
+    "len": "1378517"
+   },
+   "seen": "2026-12-15T10:00:15.949Z"
+  },
+  "schedule-Social_Studies_Preparatory3_TR1_Table1_W14-35299b": {
+   "sig": "3fc0038dd953d6c1d5ca5b22820315392fc5a4b9",
+   "h": {
+    "etag": "0x8DF595FE2BCDF24",
+    "lm": "Sun, 13 Dec 2026 21:27:27 GMT",
+    "len": "1382045"
+   },
+   "seen": "2026-12-15T10:00:15.949Z"
+  },
+  "schedule-Social_Studies_Preparatory3Integration_TR1_Table1_W14-3d66ee": {
+   "sig": "0cb848beacd1cda35607bab61a42fee6437b21bf",
+   "h": {
+    "etag": "0x8DF59611C86E33A",
+    "lm": "Sun, 13 Dec 2026 21:36:13 GMT",
+    "len": "1407626"
+   },
+   "seen": "2026-12-15T10:00:15.949Z"
   }
  },
  "news": {
   "news-dd41529cce": "2026-12-13T23:59:37.012Z"
  },
  "seeded": "2026-12-13T23:59:37.012Z",
- "checked": "2026-12-13T23:59:37.012Z"
+ "checked": "2026-12-15T10:00:15.949Z"
 }
