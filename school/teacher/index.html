@@ -876,7 +876,7 @@ function newsHome() {
   $('wheel').onclick = function () {
     var ls = Object.keys(newsDraft.lessons).map(function (t) { return (t.match(/^\d+\.\d+/) || [''])[0]; }).filter(Boolean).sort();
     if (!ls.length) { alert('علّم على الدروس الأول.'); return; }
-    var u = '../screen/#g=' + g + '&l=' + ls.join(',');
+    var u = '../screen/?v=' + encodeURIComponent(window.APP_VERSION || Date.now()) + '#g=' + g + '&l=' + ls.join(',');
     if (window.top !== window) window.open(u, '_blank'); else location.href = u;
   };
   $('scr').onclick = function () { screenFile(g, Object.keys(newsDraft.lessons).sort()); };
