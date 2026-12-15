@@ -50,6 +50,7 @@ a.big{text-align:center;text-decoration:none;border-radius:14px;font-weight:700;
 .big{display:block;width:100%;margin:10px 0;padding:14px;font-size:20px;color:#fff;background:linear-gradient(135deg,#7b2ff7,#e6399b)}
 body.in header{display:none}
 body.in main{padding:6px}
+details[data-ud]>summary::-webkit-details-marker{display:none}details[data-ud][open] .uarr{display:inline-block;transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -801,6 +802,7 @@ function codesHome() {
 }
 /* ---------- الحصة الجاية ---------- */
 var newsDraft = null, NT = 'n';
+var UOPEN = {}; // الوحدات المفتوحة: تفضل مفتوحة لحد ما تدوس عليها تاني
 // «الدروس»: نفس شاشة الحصة الجاية، بس الرسالة «ذاكر النهارده»
 function lessonsHome() { NT = 'l'; newsHome(); }
 function pickGrade(again) {
@@ -832,7 +834,7 @@ function newsHome() {
     $('ll').innerHTML = bank.length ? (NT === 'l' ? '<div class="row" style="margin-bottom:6px"><button id="sumAll" style="flex:1;background:#b45309;color:#fff">📚 تلخيص المنهج بالكامل</button><button id="eLib" style="flex:1;background:#0f766e;color:#fff">🗂️ مكتبة الأسئلة المقالية</button></div>' : '') +
       ESSAY.units(titles).map(function (u, ui) {
         var allOn = u.ix.every(function (i) { return newsDraft.lessons[titles[i]]; });
-        return '<details open style="margin:6px 0;border:2px solid #e8d9ff;border-radius:14px;padding:4px 8px"><summary style="color:#5a1fb5;font-size:18px">📚 ' + esc(u.u) + ' <span class="small">(' + u.ix.length + ' دروس)</span></summary>' +
+        return '<details data-ud="' + ui + '"' + (UOPEN[g + ui] ? ' open' : '') + ' style="margin:8px 0;border:2px solid #e8d9ff;border-radius:16px;padding:6px 10px;background:#faf7ff"><summary style="color:#5a1fb5;font-size:19px;cursor:pointer;list-style:none;padding:4px 0">📚 ' + esc(u.u) + ' <span class="small">(' + u.ix.length + ' دروس)</span><span class="uarr" style="float:left;color:#7c3aed">▼</span></summary>' +
           '<label class="small" style="display:block;margin:4px 0"><input type="checkbox" data-ul="' + ui + '"' + (allOn ? ' checked' : '') + ' style="flex:none;min-width:0;width:20px;height:20px;vertical-align:middle"> علّم على الوحدة كلها</label>' +
           u.ix.map(function (i) {
             var l = bank[i];
@@ -841,6 +843,7 @@ function newsHome() {
           }).join('') + '</details>';
       }).join('') : '<div class="small">مفيش دروس للصف ده، اكتب في الخانة اللي تحت.</div>';
     var us = ESSAY.units(titles);
+    each('[data-ud]', function (d) { d.addEventListener('toggle', function () { UOPEN[g + d.getAttribute('data-ud')] = d.open; }); });
     each('[data-vw]', function (b) { b.onclick = function () { viewLesson(g, bank[b.getAttribute('data-vw')].t, b.getAttribute('data-m')); }; });
     each('[data-su]', function (b) { b.onclick = function () { viewSummary(g, sumScope(g, titles, [bank[b.getAttribute('data-su')].t])); }; });
     each('[data-sh]', function (b) { b.onclick = function () { shareLesson(g, bank[b.getAttribute('data-sh')].t); }; });
@@ -1554,5 +1557,26 @@ else { load(); pollReqs(); }
 </script>
 <script src="maker.js"></script>
 <script src="../version.js"></script>
+<script>
+/* أيقونات ملوّنة بدل المربعات على الأجهزة القديمة (ويندوز ٧). الصور من Twemoji (CC-BY 4.0) */
+(function(){
+  var M={"\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc66":"1f468-200d-1f469-200d-1f466","\ud83d\udc68\u200d\ud83c\udf93":"1f468-200d-1f393","\ud83c\udff7\ufe0f":"1f3f7","\u23f1\ufe0f":"23f1","\ud83d\udda8\ufe0f":"1f5a8","\u2764\ufe0f":"2764","\u270d\ufe0f":"270d","\ud83d\uddbc\ufe0f":"1f5bc","\u2696\ufe0f":"2696","\u2708\ufe0f":"2708","\ud83d\udc41\ufe0f":"1f441","\ud83d\udda5\ufe0f":"1f5a5","\ud83d\uddfa\ufe0f":"1f5fa","\ud83d\uddd3\ufe0f":"1f5d3","\u2709\ufe0f":"2709","\u26a0\ufe0f":"26a0","\ud83d\uddd1\ufe0f":"1f5d1","\ud83c\udfdb\ufe0f":"1f3db","\ud83d\uddc2\ufe0f":"1f5c2","\ud83d\udcf1":"1f4f1","\ud83d\udca1":"1f4a1","\ud83c\udf93":"1f393","\ud83d\udd0e":"1f50e","\ud83e\udde0":"1f9e0","\u23f3":"23f3","\ud83d\ude15":"1f615","\ud83d\udd17":"1f517","\ud83d\udd00":"1f500","\ud83d\udcd6":"1f4d6","\ud83d\udc41":"1f441","\ud83d\udcda":"1f4da","\ud83d\udcdd":"1f4dd","\u2753":"2753","\ud83d\ude48":"1f648","\ud83c\udf37":"1f337","\ud83d\udfe2":"1f7e2","\u2728":"2728","\u2b50":"2b50","\ud83d\udd12":"1f512","\u274c":"274c","\u2795":"2795","\ud83d\udcd0":"1f4d0","\ud83d\udce5":"1f4e5","\ud83d\udc4f":"1f44f","\ud83d\udcde":"1f4de","\ud83c\udd95":"1f195","\ud83d\udd13":"1f513","\ud83d\udce3":"1f4e3","\ud83d\udcc5":"1f4c5","\ud83d\udd35":"1f535","\ud83c\udf89":"1f389","\ud83d\udcce":"1f4ce","\ud83d\udc64":"1f464","\ud83c\udfaf":"1f3af","\u2705":"2705","\ud83c\udf0d":"1f30d","\ud83d\udd11":"1f511","\ud83d\udd14":"1f514","\ud83d\udd01":"1f501","\ud83c\udf10":"1f310","\ud83d\udcd7":"1f4d7","\ud83d\udcf0":"1f4f0","\ud83d\udcd8":"1f4d8","\ud83d\udcf2":"1f4f2","\ud83d\udccc":"1f4cc","\ud83e\uddfe":"1f9fe","\ud83d\udcac":"1f4ac","\ud83d\udc4d":"1f44d","\ud83d\udccb":"1f4cb","\ud83c\udf1f":"1f31f","\u26d4":"26d4","\u23f0":"23f0","\u270b":"270b","\ud83d\udd04":"1f504","\ud83c\udfa1":"1f3a1","\ud83d\udcfa":"1f4fa","\ud83e\udd16":"1f916","\ud83d\udce9":"1f4e9","\ud83d\udcca":"1f4ca","\ud83d\udc40":"1f440","\ud83c\udfae":"1f3ae","\ud83d\udce4":"1f4e4","\ud83d\udcc4":"1f4c4","\u26a1":"26a1","\ud83d\udd0d":"1f50d"};
+  var RE=new RegExp('(\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc66|\ud83d\udc68\u200d\ud83c\udf93|\ud83c\udff7\ufe0f|\u23f1\ufe0f|\ud83d\udda8\ufe0f|\u2764\ufe0f|\u270d\ufe0f|\ud83d\uddbc\ufe0f|\u2696\ufe0f|\u2708\ufe0f|\ud83d\udc41\ufe0f|\ud83d\udda5\ufe0f|\ud83d\uddfa\ufe0f|\ud83d\uddd3\ufe0f|\u2709\ufe0f|\u26a0\ufe0f|\ud83d\uddd1\ufe0f|\ud83c\udfdb\ufe0f|\ud83d\uddc2\ufe0f|\ud83d\udcf1|\ud83d\udca1|\ud83c\udf93|\ud83d\udd0e|\ud83e\udde0|\u23f3|\ud83d\ude15|\ud83d\udd17|\ud83d\udd00|\ud83d\udcd6|\ud83d\udc41|\ud83d\udcda|\ud83d\udcdd|\u2753|\ud83d\ude48|\ud83c\udf37|\ud83d\udfe2|\u2728|\u2b50|\ud83d\udd12|\u274c|\u2795|\ud83d\udcd0|\ud83d\udce5|\ud83d\udc4f|\ud83d\udcde|\ud83c\udd95|\ud83d\udd13|\ud83d\udce3|\ud83d\udcc5|\ud83d\udd35|\ud83c\udf89|\ud83d\udcce|\ud83d\udc64|\ud83c\udfaf|\u2705|\ud83c\udf0d|\ud83d\udd11|\ud83d\udd14|\ud83d\udd01|\ud83c\udf10|\ud83d\udcd7|\ud83d\udcf0|\ud83d\udcd8|\ud83d\udcf2|\ud83d\udccc|\ud83e\uddfe|\ud83d\udcac|\ud83d\udc4d|\ud83d\udccb|\ud83c\udf1f|\u26d4|\u23f0|\u270b|\ud83d\udd04|\ud83c\udfa1|\ud83d\udcfa|\ud83e\udd16|\ud83d\udce9|\ud83d\udcca|\ud83d\udc40|\ud83c\udfae|\ud83d\udce4|\ud83d\udcc4|\u26a1|\ud83d\udd0d)\\ufe0f?','g');
+  function colorOK(){try{var c=document.createElement('canvas');c.width=c.height=20;var x=c.getContext('2d');x.textBaseline='top';x.font='16px sans-serif';x.fillText('\ud83c\udfa1',0,0);var d=x.getImageData(0,0,20,20).data;for(var i=0;i<d.length;i+=4){if(d[i+3]&&(Math.abs(d[i]-d[i+1])>30||Math.abs(d[i+1]-d[i+2])>30))return true;}return false;}catch(e){return true;}}
+  if(colorOK()&&!/[?&]em=1/.test(location.search))return;
+  var st=document.createElement('style');st.textContent='img.em{height:1.2em;width:1.2em;vertical-align:-0.25em;margin:0 .08em;display:inline-block}summary img.em{height:1.4em;width:1.4em}';document.head.appendChild(st);
+  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,OPTION:1,TITLE:1,INPUT:1,SELECT:1};
+  function fix(n){
+    if(n.nodeType===3){var t=n.nodeValue;RE.lastIndex=0;if(!RE.test(t))return;var p=n.parentNode;if(!p||SKIP[p.nodeName])return;
+      var f=document.createDocumentFragment(),last=0,m;RE.lastIndex=0;
+      while((m=RE.exec(t))){if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));var k=m[1],c=M[k]||M[k.replace(/\ufe0f/g,'')];
+        if(c){var im=document.createElement('img');im.className='em';im.alt=k;im.draggable=false;im.src='em/'+c+'.svg';f.appendChild(im);}else f.appendChild(document.createTextNode(m[0]));last=RE.lastIndex;}
+      if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));p.replaceChild(f,n);return;}
+    if(n.nodeType===1&&!SKIP[n.nodeName]){for(var ch=n.firstChild,nx;ch;ch=nx){nx=ch.nextSibling;fix(ch);}}
+  }
+  function go(){fix(document.body);if(window.MutationObserver)new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i];if(a.type==='characterData')fix(a.target);else for(var j=0;j<a.addedNodes.length;j++)fix(a.addedNodes[j]);}}).observe(document.body,{childList:true,subtree:true,characterData:true});}
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+})();
+</script>
 </body>
 </html>
