@@ -1146,7 +1146,14 @@ function screenFile(g, names, opt, sum) {
   var b = $('scr'), got = [], i = 0, qb = null;
   b.disabled = true; b.textContent = '⏳ بجهّز الملف…';
   function get(u, ok) { var x = new XMLHttpRequest(); x.open('GET', u, true); x.onload = function () { ok(x.status === 200 ? x.responseText : null); }; x.onerror = function () { ok(null); }; x.send(); }
-  get('../' + g + '/qbank.json', function (t) { try { qb = t ? JSON.parse(t) : null; } catch (e) { qb = null; } next(); });
+  // خرايط سؤال الخريطة (مصر / الوطن العربي / العالم) بتتحمّل مع بنك الأسئلة
+  var mtx = {}, mls = opt.e && window.PAPER27 && PAPER27.MAPS ? (PAPER27.MAPS[g] || []).slice() : [];
+  function maps() {
+    if (!mls.length) return next();
+    var m = mls.shift();
+    get('maps/' + m + '.svg', function (t) { var bs = t ? PAPER27.mapBase(t) : ''; if (bs) mtx[m] = bs; maps(); });
+  }
+  get('../' + g + '/qbank.json', function (t) { try { qb = t ? JSON.parse(t) : null; } catch (e) { qb = null; } maps(); });
   function next() {
     if (i >= names.length) return done();
     var t = names[i++];
@@ -1200,18 +1207,18 @@ function screenFile(g, names, opt, sum) {
       { title: 'مراجعة ' + (nums.length > 1 ? 'الدروس' : 'الدرس') + ' بطريقة الامتحان', les: nums },
       { title: 'امتحان شامل (١) على المنهج كله' },
       { title: 'امتحان شامل (٢) على المنهج كله' }
-    ], hist);
-    var out = [], used = [];
+    ], hist, mtx);
+    var out = [], used = [], mp = {};
     ps.forEach(function (p) {
       if (!p) { out.push(null); return; }
       used = used.concat(p.keys);
-      p.qs.forEach(function (q) { q.parts.forEach(function (x) { x.it.forEach(function (it) { delete it.key; }); }); });
+      p.qs.forEach(function (q) { q.parts.forEach(function (x) { x.it.forEach(function (it) { delete it.key; }); if (x.map && mtx[x.map.m]) mp[x.map.m] = mtx[x.map.m]; }); });
       out.push({ title: p.title, grade: p.grade, full: p.full, les: p.les, total: p.total, qs: p.qs });
     });
     if (!used.length) return null;
     hist = hist.concat(used); if (hist.length > 1500) hist = hist.slice(hist.length - 1500);
     ls(hk, JSON.stringify(hist));
-    return { id: (+new Date()).toString(36), p: out };
+    return { id: (+new Date()).toString(36), p: out, maps: mp };
   }
   function done() {
     b.disabled = false; b.textContent = '🖥️ نزّل ملف الطالب / الشاشة';
@@ -1278,6 +1285,7 @@ function screenFile(g, names, opt, sum) {
       '.xs{margin-top:8px;font-size:22px;color:#065f46;background:#ecfdf5;border-radius:12px;padding:6px}.xs b{font-size:28px}.xs span{font-size:16px;color:#475569}' +
       '.xq{background:#fff;border-radius:18px;padding:12px 18px;margin-bottom:16px;box-shadow:0 4px 14px rgba(30,27,75,.1);border-top:6px solid #1e1b4b}.xq h3{margin:0 0 6px;font-size:28px;color:#1e1b4b}.xq h3 small{font-size:20px;color:#64748b;margin-right:8px}' +
       '.xph{font-size:22px;color:#7c2d12;background:#fff7ed;border-radius:10px;padding:6px 10px;margin:10px 0 8px;line-height:1.6}.xph small{color:#64748b}' +
+      '.xmap{margin:6px auto 12px;max-width:760px}.xmap svg{display:block;width:100%;height:auto;border:3px solid #1e1b4b;border-radius:10px;background:#9fd3f5;box-sizing:border-box}' +
       '.xi{border-bottom:1px dashed #cbd5e1;padding:8px 0 10px}.xi:last-child{border-bottom:0}.xt{font-size:26px;line-height:1.7;color:#0f172a;font-weight:bold}' +
       '.xn{display:inline-block;min-width:34px;height:34px;line-height:34px;border-radius:50%;background:#1e1b4b;color:#fff;text-align:center;margin-left:10px;font-size:18px;vertical-align:middle}' +
       '.xt i{font-style:normal;font-weight:normal;font-size:13px;border-radius:8px;padding:2px 8px;margin-right:6px;vertical-align:middle;white-space:nowrap}.xt .xst{background:#fde68a;color:#78350f}.xt .xl{background:#e0f2fe;color:#075985}' +
@@ -1522,6 +1530,11 @@ var SCREEN_RT = (function () {
           var pd = document.createElement('div');
           pd.innerHTML = '<div class="xph"><b>(' + x.p + ')</b> <span></span> <small>(' + dg(x.m * x.it.length) + ')</small></div>';
           pd.querySelector('.xph span').textContent = x.h;
+          if (x.map && EX.maps && EX.maps[x.map.m]) {
+            var mv = x.map.vb, mw = document.createElement('div'); mw.className = 'xmap';
+            mw.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + mv.join(' ') + '" width="' + mv[2] + '" height="' + mv[3] + '" preserveAspectRatio="xMidYMid meet">' + EX.maps[x.map.m] + x.map.over + '</svg>';
+            pd.appendChild(mw);
+          }
           x.it.forEach(function (it, c) { pd.appendChild(item(it, a + '-' + b + '-' + c, c)); });
           qd.appendChild(pd);
         });
