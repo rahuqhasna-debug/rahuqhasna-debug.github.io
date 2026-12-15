@@ -818,7 +818,7 @@ function newsHome() {
     '<div class="card"><h3>' + (NT === 'l' ? '١) دروس الصف: افتح أي درس وشوفه زي الطالب، وعلّم على اللي هيذاكروه' : '١) هنراجع على إيه؟') + '</h3><div id="ll"><div class="small">⏳</div></div></div>' +
     '<div class="card"><h3>٢) كلمة للطلاب (لو حبيت)</h3><textarea id="nt" rows="3" placeholder="مثال: من أول «حدود القارة» لحد «أهمية الموقع»، وهنعمل امتحان صغير"></textarea></div>' +
     '<button id="pub" class="big">' + (NT === 'l' ? '📚 ابعت «ذاكر النهارده» للطلاب' : '📣 انشر في التطبيق') + '</button>' +
-    '<button id="wheel" class="big" style="background:#7c3aed">🎡 ابدأ الحصة على الشاشة بالدروس دي</button><div class="small">افتح البرنامج ده على الشاشة، وعلّم على الدروس، ودوس الزرار ده: العجلة هتفتح بأسئلة الدروس دي بس (محتاج نت على الشاشة). ومن غير نت استخدم ملف «شاشة الحصة».</div>' +
+    '<button id="wheel" class="big" style="background:#7c3aed">🎡 ابدأ الحصة على الشاشة بالدروس دي</button><div class="small">افتح البرنامج ده على الشاشة، وعلّم على الدروس، ودوس الزرار ده: العجلة هتفتح بأسئلة الدروس دي بس. بتشتغل من غير نت، بس لازم تكون فتحتها بالنت مرة واحدة الأول على نفس الجهاز.</div>' +
     '<button id="scr" class="big" style="background:#0f766e">🖥️ نزّل ملف الطالب / الشاشة</button><div class="small">ملف واحد فيه الدروس اللي علّمت عليها (تختار: الشرح، التدريبات، الملخص، وصيغة الملخص HTML أو PDF أو الاتنين) وبنك أسئلة من كل الدروس، تنقله للشاشة بفلاشة وتفتحه بكروم، وبيشتغل من غير نت.</div>';
   pickGrade(NT === 'l' ? lessonsHome : newsHome);
   if (!newsDraft) newsDraft = { lessons: {}, note: '' };
@@ -1536,6 +1536,8 @@ function parentsHome() {
 }
 // حارس خاص بالصفحة: النت الأول، عشان التحديث يوصل على طول
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+// «شاشة الحصة»: تتحفظ على الجهاز من دلوقتي، عشان تفتح من غير نت
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../screen/sw.js', { scope: '../screen/' }).catch(function () {});
 // جوه «طلابي»: من غير العنوان الكبير
 if (window.top !== window) document.body.className = 'in';
 function locked() {
