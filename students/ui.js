@@ -147,9 +147,12 @@ const APPS = [
 let UNLOCK = 0; const unlocked = () => Date.now() - UNLOCK < 5 * 6e4;
 addEventListener('visibilitychange', () => { if (document.hidden) UNLOCK = 0; });
 const secret = n => unlocked() ? money(n) : '<span class="lk" data-act="unlock">🔒 •••• ج</span>';
+// إجمالي عدد الطلاب كمان بيستخبى بنفس الرقم السري (لو متحطّ رقم سري)
+const nHide = () => !!S.settings.pin && !unlocked();
+const secretN = n => nHide() ? '<span class="lk" data-act="unlock">🔒 ••</span>' : ar(n);
 ACT.unlock = () => {
   const has0 = !!S.settings.pin;
-  openSheet(`<h3>🔒 ${has0 ? 'اكتب الرقم السري' : 'حط رقم سري للحسابات'}</h3><p class="muted" style="margin-top:0">${has0 ? 'عشان أرقام الفلوس تظهر' : '٤ أرقام — هتكتبه كل ما تحب تشوف أرقام الفلوس'}</p>
+  openSheet(`<h3>🔒 ${has0 ? 'اكتب الرقم السري' : 'حط رقم سري للحسابات'}</h3><p class="muted" style="margin-top:0">${has0 ? 'عشان أرقام الفلوس وإجمالي عدد الطلاب يظهروا' : '٤ أرقام — هتكتبه كل ما تحب تشوف أرقام الفلوس وإجمالي عدد الطلاب'}</p>
     <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:30px;text-align:center;letter-spacing:14px"><div class="btns" style="margin-top:12px"><button class="btn" data-act="pinOk">${has0 ? 'افتح' : 'حفظ'}</button></div>`,
     () => setTimeout(() => { const i = $('#pin'); if (i) { i.focus(); i.oninput = () => { if (i.value.replace(/\D/g, '').length === 4) ACT.pinOk(); }; } }, 250));
   ACT.pinOk = () => { const i = $('#pin'); if (!i) return; const v = i.value.replace(/\D/g, ''); if (v.length !== 4) return toast('اكتب ٤ أرقام');
@@ -164,7 +167,7 @@ SCREENS.home = () => {
   const late = S.students.filter(s => owed(s).some(x => x.k < mk)).length; // متأخرين من شهور فاتت بس
   const badges = { money: late, pickSession: tg.filter(g => !sessionOn(g.id, t)).length };
   // سطر صغير تحت اسم كل أيقونة
-  const subs = { pickSession: (tg.length ? nOf(tg.length, 'حصة', 'حصص') + ' النهارده' : 'مفيش حصص النهارده') + ' · ' + nOf(S.students.length, 'طالب', 'طلاب'),
+  const subs = { pickSession: (tg.length ? nOf(tg.length, 'حصة', 'حصص') + ' النهارده' : 'مفيش حصص النهارده') + ' · ' + (nHide() ? '🔒 •• طالب' : nOf(S.students.length, 'طالب', 'طلاب')),
     money: late ? nOf(late, 'طالب متأخر', 'طلاب متأخرين') : 'الاشتراكات والتحصيل', msgs: 'تقارير وغياب وامتحانات', board: 'لوحة الشرف والشهادات', settings: 'الإكسل والحفظ والمواعيد', program: 'الأكواد والمتابعة والدرجات' };
   // الحصة اللي عليها الدور (حسب مواعيد المجموعات)
   const TT = g => timeOn(g, t), nm = nowMin(), timed = tg.filter(TT), curG = timed.find(g => nm >= tMin(TT(g)) - 15 && nm <= tMin(TT(g)) + 90), nxtG = timed.find(g => tMin(TT(g)) > nm && g !== curG);
@@ -189,7 +192,7 @@ SCREENS.home = () => {
     <button class="btn w" style="margin:10px 0 4px;font-size:17px;background:linear-gradient(135deg,#10b981,#0d9488)" data-act="scanMenu">📷 امسح الباركود · درجات شاشة الحصة</button>
     <div class="drv"><button class="dvb" id="dvb" data-act="driveSave">☁️ نسخة على الدرايف</button><small id="drvS">${driveStat()}</small></div>
     <div class="drv"><button class="dvb" data-act="${S.settings.tk ? 'syncNow' : 'syncSetup'}">🔄 ${S.settings.tk ? 'زامن دلوقتي' : 'اربط التليفون التاني'}</button><small id="syncLine">${Sync.text()}</small></div>
-    <div class="kpis"><div class="kpi" data-go="students" role="button"><b>${ar(S.students.length)}</b><small>طالب</small></div><div class="kpi" data-go="pickSession" role="button"><b>${ar(tg.length)}</b><small>حصص النهارده</small></div>
+    <div class="kpis"><div class="kpi" data-go="students" role="button"><b>${secretN(S.students.length)}</b><small>طالب</small></div><div class="kpi" data-go="pickSession" role="button"><b>${ar(tg.length)}</b><small>حصص النهارده</small></div>
     <div class="kpi" data-go="money" role="button"><b>${unlocked() ? ar(dayIncome(t)) : '<span data-act="unlock">🔒</span>'}</b><small>اتجمع النهارده</small></div><div class="kpi" data-go="debts" role="button"><b>${ar(debtors)}</b><small>عليهم فلوس</small></div></div>
     <div class="hsearch">${ic('search')}<input id="hq" placeholder="دوّر على أي طالب بالاسم أو الرقم" autocomplete="off" enterkeyhint="search"></div></div>
     <div id="hres"></div>

@@ -430,7 +430,7 @@ SCREENS.settings = () => {
     <div id="myBox" style="display:${MY_OPEN ? 'block' : 'none'}"><div class="card up"><label class="f" style="margin-top:0">اسم المستر</label><input data-set="teacher" value="${esc(s.teacher)}">
     <label class="f">المادة</label><input data-set="subject" value="${esc(s.subject)}">
     <label class="f">التوقيع في آخر رسايل الأهالي</label><input data-set="sign" value="${esc(s.sign)}"></div>
-    ${locked ? `<button class="row up" data-act="unlock"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>اكتب الرقم السري</b><small>عشان أرقام الفلوس تظهر</small></div><span class="chev">${ic('next')}</span></button>
+    ${locked ? `<button class="row up" data-act="unlock"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🔒</div><div class="t"><b>اكتب الرقم السري</b><small>عشان أرقام الفلوس وإجمالي عدد الطلاب يظهروا</small></div><span class="chev">${ic('next')}</span></button>
     ` : `<div class="card up"><b>💰 سعر الشهر</b>${Object.entries(STAGES).map(([k, v]) => `<label class="f">${v.n}</label><input type="number" inputmode="numeric" data-set="fee.${k}" value="${s.fees[k]}">`).join('')}
     <label class="f">💰 الشهر اللي بنلمّه دلوقتي</label><input type="month" data-set="payMonth" value="${feeCur()}"><small class="muted">أي فلوس تتسجل هتروح على الشهر ده. غيّره لما تبدأ تلم الشهر الجديد.</small>
     <label class="f">بداية حساب الاشتراكات من شهر</label><input type="month" data-set="startMonth" value="${s.startMonth}"></div>

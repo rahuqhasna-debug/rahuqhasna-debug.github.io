@@ -6,7 +6,7 @@ function bestDate(g) { const t = today(); if (isGroupDay(g, t) || !(g.days || []
 const smallChip = c => { const k = CODE(c); return `<span class="code on" style="min-width:34px;height:28px;font-size:13px;border-radius:9px;background:${k ? k.color : '#e5e7eb'}">${esc(c)}</span>`; };
 
 /* ---------- المجموعات ---------- */
-SCREENS.groups = () => bar('المجموعات', ar(S.groups.length) + ' مجموعة · ' + ar(S.students.length) + ' طالب') +
+SCREENS.groups = () => bar('المجموعات', ar(S.groups.length) + ' مجموعة · ' + secretN(S.students.length) + ' طالب') +
   (S.groups.length ? `<button class="btn g w" style="margin-bottom:12px" data-act="timesSheet">⏰ مواعيد المجموعات</button>` + S.groups.map((g, i) => {
     const n = groupStudents(g.id).length, fee = has(g.fee) ? +g.fee : S.settings.fees[g.stage];
     return `<button class="row" style="animation-delay:${i * 35}ms" data-go="group" data-id="${g.id}"><div class="av" style="background:${gradOf(g)}">${ar(n)}</div>
@@ -124,8 +124,8 @@ SCREENS.students = p => {
   MOUNT = () => { const i = $('#q'); i.value = p.q || ''; i.oninput = () => { p.q = i.value; $('#slist').innerHTML = studentRows(p); }; };
   // العدد على كل فلتر: لو دوست عليه هيطلعلك كام طالب (مع باقي الفلاتر اللي مختارها)
   const cnt = o => `<small>${ar(studentList(Object.assign({}, p, { q: '' }, o)).length)}</small>`;
-  return bar('الطلاب', ar(S.students.length) + ' طالب') + `<div class="search">${ic('search')}<input id="q" placeholder="دوّر باسم الطالب أو رقم التليفون" autocomplete="off"></div>
-    <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.f || '') === id ? 'on' : ''}" data-act="sfilter" data-f="${id}">${esc(n)} ${cnt({ f: id })}</button>`).join('')}</div>
+  return bar('الطلاب', secretN(S.students.length) + ' طالب') + `<div class="search">${ic('search')}<input id="q" placeholder="دوّر باسم الطالب أو رقم التليفون" autocomplete="off"></div>
+    <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.f || '') === id ? 'on' : ''}" data-act="sfilter" data-f="${id}">${esc(n)} ${id === '' && nHide() ? '' : cnt({ f: id })}</button>`).join('')}</div>
     <div class="chips">${KINDS.map(([k, t]) => `<button class="chip ${(p.k || '') === k ? 'on' : ''}" data-act="skind" data-k="${k}">${t} ${cnt({ k })}</button>`).join('')}</div>${payEye(p, studentList(Object.assign({}, p, { q: '', eye: '' })))}
     <div id="slist">${studentRows(p)}</div><button class="fab" data-act="addStudent" data-gid="${p.f || ''}">${ic('plus')}</button>`;
 };
