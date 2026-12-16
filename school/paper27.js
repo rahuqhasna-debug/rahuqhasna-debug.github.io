@@ -320,7 +320,8 @@
     units.forEach(function (u, i) { if (have[u]) { left[u] = spec.u[i] || 0; tot += left[u]; } });
     var lesN = {};
     function score(it, c) {
-      var s = (it.st ? 100 : 0) + (it.min ? 30 : 0) + Math.min(it.ns, 4) * 4 + Math.random() * 25;
+      // الأهم الأول: كتاب التقييمات، والسؤال المتكرر في كتب كتير، وكتب الوزارة
+      var s = (it.st ? 100 : 0) + (it.min ? 30 : 0) + Math.min(it.ns - 1, 5) * 14 + Math.random() * 22;
       if (avoid[it.key]) s -= 1000;
       if (c === 'mc1') s -= it.len / 15;
       if (c === 'mc2' || c === 'hi') s += it.len / 25;

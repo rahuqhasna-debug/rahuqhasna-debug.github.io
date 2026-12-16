@@ -1112,7 +1112,7 @@ function screenMode(cb, g) {
   o.innerHTML = '<div style="background:#fff;border-radius:18px;padding:18px;max-width:440px;width:100%;text-align:center;font-family:Tahoma,Arial,sans-serif">' +
     '<div style="font-weight:bold;font-size:19px;margin-bottom:8px;color:#1e1b4b">عايز إيه في ملف الطالب؟</div>' +
     ck('smP', '📖 الشرح', true, '#e0e7ff') + ck('smG', '🎮 التدريبات', true, '#fce7f3') + ck('smS', '📝 الملخص (أهم الأسئلة المقالية بإجاباتها)', false, '#fef3c7') +
-     (hasEx ? ck('smE', '📄 مراجعة بطريقة الامتحان<br><small style="font-weight:normal;font-size:14px">ورقة بمواصفات ٢٠٢٧ على الدروس دي + امتحانين على المنهج كله، وكل مرة أسئلة جديدة</small>', false, '#ccfbf1') : '') +
+     (hasEx ? ck('smE', '📄 مراجعة بطريقة الامتحان<br><small style="font-weight:normal;font-size:14px">ورقة بمواصفات ٢٠٢٧ على الدروس دي + ٤ امتحانات على المنهج كله، وكل مرة أسئلة جديدة</small>', false, '#ccfbf1') : '') +
     '<div id="smF" style="display:none;border:3px dashed #f59e0b;border-radius:14px;padding:6px 10px;margin:4px 0;text-align:right"><div class="small" style="font-weight:bold;color:#92400e">صيغة الملخص:</div>' +
     '<label style="display:block;font-size:17px;padding:4px 0"><input type="checkbox" id="smH" checked style="width:20px;height:20px;min-width:0;flex:none;vertical-align:middle"> 🌐 HTML <span class="small">(بيتجمع مع الشرح والتدريبات في نفس الملف)</span></label>' +
     '<label style="display:block;font-size:17px;padding:4px 0"><input type="checkbox" id="smD" style="width:20px;height:20px;min-width:0;flex:none;vertical-align:middle"> 📄 PDF <span class="small">(بينزل ملف لوحده)</span></label></div>' +
@@ -1197,7 +1197,7 @@ function screenFile(g, names, opt, sum) {
     });
     return out;
   }
-  // ورقة امتحان على الدروس دي + امتحانين على المنهج كله (بمواصفات ٢٠٢٧)، من غير ما يتكرر اللي نزل قبل كده
+  // ورقة امتحان على الدروس دي + ٤ امتحانات على المنهج كله (بمواصفات ٢٠٢٧)، من غير ما يتكرر اللي نزل قبل كده
   function exams() {
     if (!qb || !qb.L || !window.PAPER27 || !PAPER27.has(g)) return null;
     var hk = 'ex27u-' + g, hist = [];
@@ -1206,7 +1206,9 @@ function screenFile(g, names, opt, sum) {
     var ps = PAPER27.makeMany(qb, g, [
       { title: 'مراجعة ' + (nums.length > 1 ? 'الدروس' : 'الدرس') + ' بطريقة الامتحان', les: nums },
       { title: 'امتحان شامل (١) على المنهج كله' },
-      { title: 'امتحان شامل (٢) على المنهج كله' }
+      { title: 'امتحان شامل (٢) على المنهج كله' },
+      { title: 'امتحان شامل (٣) على المنهج كله' },
+      { title: 'امتحان شامل (٤) على المنهج كله' }
     ], hist, mtx);
     var out = [], used = [], mp = {};
     ps.forEach(function (p) {
