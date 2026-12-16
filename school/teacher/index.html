@@ -1112,7 +1112,7 @@ function screenMode(cb, g) {
   o.innerHTML = '<div style="background:#fff;border-radius:18px;padding:18px;max-width:440px;width:100%;text-align:center;font-family:Tahoma,Arial,sans-serif">' +
     '<div style="font-weight:bold;font-size:19px;margin-bottom:8px;color:#1e1b4b">عايز إيه في ملف الطالب؟</div>' +
     ck('smP', '📖 الشرح', true, '#e0e7ff') + ck('smG', '🎮 التدريبات', true, '#fce7f3') + ck('smS', '📝 الملخص (أهم الأسئلة المقالية بإجاباتها)', false, '#fef3c7') +
-     (hasEx ? ck('smE', '📄 مراجعة بطريقة الامتحان<br><small style="font-weight:normal;font-size:14px">ورقة بمواصفات ٢٠٢٧ على الدروس دي + ٤ امتحانات على المنهج كله، وكل مرة أسئلة جديدة</small>', false, '#ccfbf1') : '') +
+     (hasEx ? ck('smE', '📄 مراجعة بطريقة الامتحان<br><small style="font-weight:normal;font-size:14px">«التدريبات»: الأسئلة المتوقعة من الدروس دي بمواصفات الوزارة + امتحان ١ و٢ و٣ و٤ على المنهج كله، وكل مرة أسئلة جديدة</small>', false, '#ccfbf1') : '') +
     '<div id="smF" style="display:none;border:3px dashed #f59e0b;border-radius:14px;padding:6px 10px;margin:4px 0;text-align:right"><div class="small" style="font-weight:bold;color:#92400e">صيغة الملخص:</div>' +
     '<label style="display:block;font-size:17px;padding:4px 0"><input type="checkbox" id="smH" checked style="width:20px;height:20px;min-width:0;flex:none;vertical-align:middle"> 🌐 HTML <span class="small">(بيتجمع مع الشرح والتدريبات في نفس الملف)</span></label>' +
     '<label style="display:block;font-size:17px;padding:4px 0"><input type="checkbox" id="smD" style="width:20px;height:20px;min-width:0;flex:none;vertical-align:middle"> 📄 PDF <span class="small">(بينزل ملف لوحده)</span></label></div>' +
@@ -1204,11 +1204,11 @@ function screenFile(g, names, opt, sum) {
     try { hist = JSON.parse(ls(hk) || '[]') || []; } catch (e) { hist = []; }
     var nums = names.map(function (t) { return (String(t).match(/^\d+\.\d+/) || [''])[0]; }).filter(function (x) { return x; });
     var ps = PAPER27.makeMany(qb, g, [
-      { title: 'مراجعة ' + (nums.length > 1 ? 'الدروس' : 'الدرس') + ' بطريقة الامتحان', les: nums },
-      { title: 'امتحان شامل (١) على المنهج كله' },
-      { title: 'امتحان شامل (٢) على المنهج كله' },
-      { title: 'امتحان شامل (٣) على المنهج كله' },
-      { title: 'امتحان شامل (٤) على المنهج كله' }
+      { title: 'التدريبات', les: nums },
+      { title: 'امتحان ١' },
+      { title: 'امتحان ٢' },
+      { title: 'امتحان ٣' },
+      { title: 'امتحان ٤' }
     ], hist, mtx);
     var out = [], used = [], mp = {};
     ps.forEach(function (p) {
@@ -1281,6 +1281,8 @@ function screenFile(g, names, opt, sum) {
       '#gm h3{margin:0 0 6px;font-size:28px;color:#1e1b4b;text-align:center}#gm p{margin:0 0 14px;text-align:center;color:#555;font-size:17px}' +
       '#gm button{display:block;width:100%;max-width:560px;margin:0 auto 10px;font-size:22px;padding:14px;background:#db2777;text-align:right}' +
       '#bk{display:none}' +
+      /* التدريبات أو امتحان: القايمة اللي على اليمين بتختفي والامتحان ياخد الشاشة كلها */
+      'body.xfull #side,body.xfull #me,body.xfull #tg{display:none}body.xfull #bk{display:block;position:absolute;top:0;left:0;right:0;height:48px;z-index:6;border-radius:0;background:#312e81;font-size:18px;text-align:right;padding:0 14px}body.xfull #ex{top:48px}' +
       '#ex{display:none;position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;background:#f8fafc;padding:18px 26px 40px;box-sizing:border-box}' +
       '#qs3 h4{margin:6px 0;font-size:17px;color:#facc15}.qb.exq{background:#0e7490}.qb.exq.full{background:#be123c}' +
       '.xh{background:#fff;border:3px solid #1e1b4b;border-radius:16px;padding:12px 16px;text-align:center;margin-bottom:14px}.x1{font-size:18px;color:#475569}.x2{font-size:28px;font-weight:bold;color:#1e1b4b;margin:4px 0}.x2 small{display:block;font-size:17px;font-weight:normal;color:#475569}.x3{font-size:17px;color:#334155}' +
@@ -1472,7 +1474,7 @@ var SCREEN_RT = (function () {
     function exOpen(i, btn) {
       var p = EX.p[i], k = exKey(i), s = ld(k) || { a: {}, sh: {} };
       if (!s.a) s.a = {}; if (!s.sh) s.sh = {};
-      cur = null; f.srcdoc = ''; panes('x'); cls('inq', true); mark(btn);
+      cur = null; f.srcdoc = ''; panes('x'); cls('inq', true); cls('xfull', true); mark(btn); $('bk').textContent = '➡ رجوع للقايمة';
       exv.innerHTML = ''; exv.scrollTop = 0; try { window.scrollTo(0, 0); } catch (e) {}
       var hd = document.createElement('div'); hd.className = 'xh';
       hd.innerHTML = '<div class="x1">الدراسات الاجتماعية • ' + esc(p.grade) + ' • الفصل الدراسي الأول</div><div class="x2"><span></span><small></small></div><div class="x3">الزمن: ' + esc(p.time || 'ساعة ونصف') + ' • الدرجة: ' + ar(p.total) + (p.note ? ' (' + esc(p.note) + ')' : '') + ' • أجب عن جميع الأسئلة</div><div class="xs"></div>';
@@ -1556,8 +1558,8 @@ var SCREEN_RT = (function () {
         if (!p) return;
         var b = document.createElement('button'); b.className = 'qb exq' + (p.full ? ' full' : '');
         b.innerHTML = '<span class="tx"></span><small class="sb"></small><small class="pr"></small>';
-        b.querySelector('.tx').textContent = '📄 ' + p.title;
-        b.querySelector('.sb').textContent = (p.full ? 'المنهج كله' : 'دروس ' + p.les.join('، ')) + ' • ' + ar(p.total) + ' درجة • زي ورقة الامتحان';
+        b.querySelector('.tx').textContent = (p.full ? '📄 ' : '📝 ') + p.title;
+        b.querySelector('.sb').textContent = p.full ? 'على المنهج كله • ' + ar(p.total) + ' درجة • زي ورقة الامتحان' : 'الأسئلة المتوقعة من دروس ' + p.les.join('، ') + ' بمواصفات الوزارة';
         b.onclick = function () { exOpen(i, b); };
         xs.appendChild(b); EXBS[i] = b; exBadge(i); if (!EXB) EXB = b;
       });
@@ -1673,7 +1675,7 @@ var SCREEN_RT = (function () {
       L.forEach(function (l, i) { var b = document.createElement('button'); b.innerHTML = '<span>🎮</span> '; b.appendChild(document.createTextNode('ألعاب درس ' + nm(l[0]))); b.onclick = function () { open(i, 'g', null); }; gm.appendChild(b); });
       gm.scrollTop = 0; try { window.scrollTo(0, 0); } catch (e) {}
     }
-    $('bk').onclick = function () { cls('inq', false); panes(''); mark(null); try { window.scrollTo(0, 0); } catch (e) {} };
+    $('bk').onclick = function () { cls('xfull', false); $('bk').textContent = '➡ رجوع للدروس'; cls('inq', false); panes(''); mark(null); try { window.scrollTo(0, 0); } catch (e) {} };
     $('tg').onclick = function () { cls('wide', !/\bwide\b/.test(B.className)); };
     // على الشاشة الكبيرة يفتح أول درس على طول، وعلى الموبايل تظهر القايمة الأول
     var first = ls.querySelector('.l button');

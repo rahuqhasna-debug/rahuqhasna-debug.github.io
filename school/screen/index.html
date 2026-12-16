@@ -1340,7 +1340,7 @@ function x27go(kind) {
   x27maps(g, function () {
     var hk = 'sh_ex27u_' + g, hist = LS.g(hk, []) || [];
     var les = kind === 'l' ? SEL.ids.map(function (id) { return String(id).replace(/^\w+-/, ''); }) : null;
-    var title = kind === 'l' ? 'مراجعة ' + (les.length > 1 ? 'الدروس' : 'الدرس') + ' بطريقة الامتحان' : 'امتحان شامل (' + AR(kind) + ') على المنهج كله';
+    var title = kind === 'l' ? 'التدريبات' : 'امتحان ' + AR(kind);
     var p = PAPER27.makeMany(qb, g, [{ les: les, title: title }], hist, X27.maps)[0];
     if (!p || !p.all) return toast('مفيش أسئلة كفاية في الدروس دي', 'b', 1800);
     hist = hist.concat(p.keys); if (hist.length > 1500) hist = hist.slice(hist.length - 1500); LS.s(hk, hist);
@@ -1377,7 +1377,7 @@ QView = function (host, it, o) {
   css.textContent = '.x27b{margin:12px 0 4px;background:#fff;border:3px solid #0e7490;border-radius:20px;padding:10px 12px;text-align:center}' +
     '.x27h{font-size:22px;font-weight:900;color:#0e7490;margin-bottom:8px}.x27h small{display:block;font-size:14px;font-weight:700;color:#475569;margin-top:2px}' +
     '.x27r{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.x27r button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:16px;padding:10px 14px;cursor:pointer;color:#fff;background:#be123c;box-shadow:0 3px 0 rgba(0,0,0,.18)}' +
-    '.x27r button.l{background:#0e7490;flex-basis:100%}.x27r button.off{opacity:.45}' +
+    '.x27r button.l{background:#0e7490;flex-basis:100%}.x27r button small{display:block;font-size:14px;font-weight:700;opacity:.9}.x27r button.off{opacity:.45}' +
     '.xi.m27 .qpic{flex:0 0 800px;width:800px}.xi.m27 .xo button{font-size:36px}' +
     'body.por .xi.m27 .qpic{flex:0 0 360px;width:100%}';
   document.head.appendChild(css);
@@ -1390,8 +1390,8 @@ home = function home() {
     if (gb && SEL.g && window.PAPER27 && PAPER27.has(SEL.g) && TBANK[SEL.g]) {
       var w = document.createElement('div'); w.className = 'x27b';
       w.innerHTML = '<div class="x27h">📄 مراجعة بطريقة الامتحان<small>مواصفات ٢٠٢٧ • ' + (SEL.g === 'm3' ? '٤٠ درجة تقسم على ٢' : '٣٠ درجة') + ' • فيها خريطة • كل امتحان لوحده وأسئلته جديدة كل مرة</small></div>' +
-        '<div class="x27r"><button class="l' + (SEL.ids.length ? '' : ' off') + '" data-x27="l">📝 ورقة امتحان على الدروس اللي علّمت عليها</button>' +
-        [1, 2, 3, 4].map(function (k) { return '<button data-x27="' + k + '">امتحان شامل ' + AR(k) + '</button>'; }).join('') + '</div>';
+        '<div class="x27r"><button class="l' + (SEL.ids.length ? '' : ' off') + '" data-x27="l">📝 التدريبات<small>الأسئلة المتوقعة من الدروس اللي علّمت عليها بمواصفات الوزارة</small></button>' +
+        [1, 2, 3, 4].map(function (k) { return '<button data-x27="' + k + '">📄 امتحان ' + AR(k) + '</button>'; }).join('') + '</div>';
       var after = gb.nextSibling && gb.nextSibling.className === 'tp-btns' ? gb.nextSibling : gb;
       after.parentNode.insertBefore(w, after.nextSibling);
       $$('[data-x27]', w).forEach(function (b) { b.onclick = function () { x27go(b.getAttribute('data-x27')); }; });
