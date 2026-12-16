@@ -1343,7 +1343,7 @@ function x27go(kind) {
     var title = kind === 'l' ? 'التدريبات' : 'امتحان ' + AR(kind);
     var p = PAPER27.makeMany(qb, g, [{ les: les, title: title }], hist, X27.maps)[0];
     if (!p || !p.all) return toast('مفيش أسئلة كفاية في الدروس دي', 'b', 1800);
-    hist = hist.concat(p.keys); if (hist.length > 1500) hist = hist.slice(hist.length - 1500); LS.s(hk, hist);
+    hist = hist.concat(p.keys); if (hist.length > 3000) hist = hist.slice(hist.length - 3000); LS.s(hk, hist);
     var l = x27deck(p, kind + Date.now().toString(36));
     try { localStorage.removeItem('sh_res'); } catch (e) {}
     saveSit(); newSit(); setLesson(l);

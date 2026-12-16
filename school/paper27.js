@@ -141,7 +141,27 @@
       });
     });
     out.forEach(function (it) { if (it.k === 't' && it.cls === 'tfm') it.cls = 'mapx'; if (it.k === 'm' && it.cls === 'map') { /* map */ } });
+    if (/^m/.test(g)) out = out.concat(tfMc(out));
     return out;
+  }
+  // الإعدادي مفيهوش صح وغلط، وأسئلة الاختيار في البنك قليلة: من عبارات الصح والغلط بتاعة نفس الدرس
+  // بيتعمل «أي العبارات الآتية صحيحة؟» (عبارة صح + ٣ غلط) و«أي العبارات الآتية خطأ؟» (عبارة غلط + ٣ صح)،
+  // وبيتستخدموا بعد أسئلة الاختيار الأصلية
+  function tfMc(P) {
+    var by = {}, add = [];
+    P.forEach(function (it) { if (it.k === 't' && it.cls === 'tf' && it.t.length < 150) { var b = by[it.les] || (by[it.les] = { T: [], F: [] }); (it.a ? b.T : b.F).push(it); } });
+    function three(a, not) { var c = a.filter(function (x) { return x !== not; }), o = []; while (o.length < 3 && c.length) o.push(c.splice(Math.floor(Math.random() * c.length), 1)[0].t); return o; }
+    Object.keys(by).forEach(function (l) {
+      var b = by[l];
+      [[b.T, b.F, 'صحيحة', 'gt'], [b.F, b.T, 'خطأ', 'gf']].forEach(function (z) {
+        if (z[1].length < 3) return;
+        z[0].forEach(function (it) {
+          add.push({ key: l + '|' + z[3] + '|' + hash(norm(it.t)), les: l, u: it.u, k: 'm', cls: 'mc2', mp: false, gen: 1,
+            t: 'أي العبارات الآتية ' + z[2] + '؟', o: [it.t].concat(three(z[1])), st: it.st, min: it.min, ns: it.ns, len: 90 });
+        });
+      });
+    });
+    return add;
   }
 
   /* ---------- سؤال الخريطة: خريطة مرسومة عليها أرقام (الخرايط من teacher/maps، Natural Earth ملكية عامة) ---------- */
@@ -435,7 +455,8 @@
     function score(it, c) {
       // الأهم الأول: كتاب التقييمات، والسؤال المتكرر في كتب كتير، وكتب الوزارة
       var s = (it.st ? 100 : 0) + (it.min ? 30 : 0) + Math.min(it.ns - 1, 5) * 14 + Math.random() * 22;
-      if (avoid[it.key]) s -= 1000;
+      if (avoid[it.key]) s -= 1000 + avoid[it.key];
+      if (it.gen) s -= 150;
       if (c === 'mc1') s -= it.len / 15;
       if (c === 'mc2' || c === 'hi') s += it.len / 25;
       s -= (lesN[it.les] || 0) * 12;
@@ -516,11 +537,12 @@
   // ورقتين أو أكتر من غير تكرار بينهم، ومن غير اللي نزل في المرات اللي فاتت (لحد ما الأسئلة تخلص)
   // maps = {egypt: 1, ...} الخرايط اللي اتحمّلت (لو فاضي = من غير رسم)
   function makeMany(qb, g, list, hist, maps) {
-    var avoid = {}, out = [];
-    (hist || []).forEach(function (k) { avoid[k] = 1; });
+    // avoid[k] = رقم بيكبر كل ما السؤال نزل قريب: لو الأسئلة الجديدة خلصت، ياخد الأقدم الأول
+    var avoid = {}, out = [], n = 0;
+    (hist || []).forEach(function (k) { avoid[k] = ++n; });
     list.forEach(function (o) {
       var p = make(qb, g, { les: o.les, avoid: avoid, maps: maps });
-      if (p) { p.title = o.title || ''; p.keys.forEach(function (k) { avoid[k] = 1; }); }
+      if (p) { p.title = o.title || ''; p.keys.forEach(function (k) { avoid[k] = ++n; }); }
       out.push(p);
     });
     return out;

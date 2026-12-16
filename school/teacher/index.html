@@ -1218,7 +1218,7 @@ function screenFile(g, names, opt, sum) {
       out.push({ title: p.title, grade: p.grade, full: p.full, les: p.les, total: p.total, time: p.time, note: p.note, qs: p.qs });
     });
     if (!used.length) return null;
-    hist = hist.concat(used); if (hist.length > 1500) hist = hist.slice(hist.length - 1500);
+    hist = hist.concat(used); if (hist.length > 3000) hist = hist.slice(hist.length - 3000);
     ls(hk, JSON.stringify(hist));
     return { id: (+new Date()).toString(36), p: out, maps: mp };
   }
