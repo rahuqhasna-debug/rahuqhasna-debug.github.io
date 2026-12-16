@@ -1389,7 +1389,7 @@ home = function home() {
     var gb = document.getElementById('goB');
     if (gb && SEL.g && window.PAPER27 && PAPER27.has(SEL.g) && TBANK[SEL.g]) {
       var w = document.createElement('div'); w.className = 'x27b';
-      w.innerHTML = '<div class="x27h">📄 مراجعة بطريقة الامتحان<small>مواصفات ٢٠٢٧ • ٣٠ درجة • فيها خريطة • كل امتحان لوحده وأسئلته جديدة كل مرة</small></div>' +
+      w.innerHTML = '<div class="x27h">📄 مراجعة بطريقة الامتحان<small>مواصفات ٢٠٢٧ • ' + (SEL.g === 'm3' ? '٤٠ درجة تقسم على ٢' : '٣٠ درجة') + ' • فيها خريطة • كل امتحان لوحده وأسئلته جديدة كل مرة</small></div>' +
         '<div class="x27r"><button class="l' + (SEL.ids.length ? '' : ' off') + '" data-x27="l">📝 ورقة امتحان على الدروس اللي علّمت عليها</button>' +
         [1, 2, 3, 4].map(function (k) { return '<button data-x27="' + k + '">امتحان شامل ' + AR(k) + '</button>'; }).join('') + '</div>';
       var after = gb.nextSibling && gb.nextSibling.className === 'tp-btns' ? gb.nextSibling : gb;

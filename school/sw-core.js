@@ -6,7 +6,7 @@ var SHELL = 'shell-' + GRADE + '-v1';
 var LESSONS = 'lessons-' + GRADE;
 var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', 'qbank.json', '../app.js', '../qb.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js', '../sum.js', '../teacher/essay.js', '../paper27.js', '../extra.js', '../home.js', '../img/home/lessons.webp', '../img/home/qb.webp', '../img/home/ask.webp', '../img/home/parent.webp', '../img/home/update.webp', '../img/home/trophy.webp', '../img/home/star.webp', '../img/home/bulb.webp', '../img/home/pyramids.webp', '../img/home/hand.webp', '../img/home/chart.webp', '../img/home/camera.webp', '../lx.js', '../version.js', 'app-192.png', '../guard.js'];
 // خرايط سؤال الخريطة في امتحان ولي الأمر (زي ورقة الامتحان)
-FILES = FILES.concat(({ g4: ['egypt', 'world'], g5: ['egypt'], g6: ['arab', 'egypt'] }[GRADE] || []).map(function (m) { return '../teacher/maps/' + m + '.svg'; }));
+FILES = FILES.concat(({ g4: ['egypt', 'world'], g5: ['egypt'], g6: ['arab', 'egypt'], m1: ['africa', 'egypt'], m2: ['asiaeu'], m3: ['america', 'egypt'] }[GRADE] || []).map(function (m) { return '../teacher/maps/' + m + '.svg'; }));
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) {

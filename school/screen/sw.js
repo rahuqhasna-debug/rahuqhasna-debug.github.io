@@ -2,7 +2,7 @@
 /* «شاشة الحصة»: تشتغل من غير نت.
    أول مرة تتفتح بالنت بتتحفظ، وبعد كده لو مفيش نت تفتح من المحفوظ.
    اسم المحفوظ لازم يبدأ بـ shell- عشان التطبيق الأخضر ما يمسحوش. زوّد رقم v مع كل تعديل في الملف ده. */
-var C = 'shell-screen-v3';
+var C = 'shell-screen-v4';
 var SCOPE = self.registration.scope;                 // .../school/screen/
 var FONTS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Lalezar&family=Aref+Ruqaa:wght@700&display=swap';
 
@@ -35,7 +35,7 @@ self.addEventListener('install', function (e) {
     return Promise.all([
       fetch(SCOPE, { cache: 'no-store' }).then(function (r) { return save(c, SCOPE, r); }).catch(function () {}),
       getFonts(c)
-    ].concat(['../paper27.js', '../teacher/maps/egypt.svg', '../teacher/maps/arab.svg', '../teacher/maps/world.svg'].map(function (f) {
+    ].concat(['../paper27.js', '../teacher/maps/egypt.svg', '../teacher/maps/arab.svg', '../teacher/maps/world.svg', '../teacher/maps/africa.svg', '../teacher/maps/asiaeu.svg', '../teacher/maps/america.svg'].map(function (f) {
       // مراجعة بطريقة الامتحان: ورقة الامتحان والخرايط تشتغل من غير نت
       var u = new URL(f, SCOPE).href;
       return fetch(u, { cache: 'no-store' }).then(function (r) { return save(c, u, r); }).catch(function () {});

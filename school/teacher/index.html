@@ -1215,7 +1215,7 @@ function screenFile(g, names, opt, sum) {
       if (!p) { out.push(null); return; }
       used = used.concat(p.keys);
       p.qs.forEach(function (q) { q.parts.forEach(function (x) { x.it.forEach(function (it) { delete it.key; }); if (x.map && mtx[x.map.m]) mp[x.map.m] = mtx[x.map.m]; }); });
-      out.push({ title: p.title, grade: p.grade, full: p.full, les: p.les, total: p.total, qs: p.qs });
+      out.push({ title: p.title, grade: p.grade, full: p.full, les: p.les, total: p.total, time: p.time, note: p.note, qs: p.qs });
     });
     if (!used.length) return null;
     hist = hist.concat(used); if (hist.length > 1500) hist = hist.slice(hist.length - 1500);
@@ -1475,9 +1475,9 @@ var SCREEN_RT = (function () {
       cur = null; f.srcdoc = ''; panes('x'); cls('inq', true); mark(btn);
       exv.innerHTML = ''; exv.scrollTop = 0; try { window.scrollTo(0, 0); } catch (e) {}
       var hd = document.createElement('div'); hd.className = 'xh';
-      hd.innerHTML = '<div class="x1">الدراسات الاجتماعية • ' + esc(p.grade) + ' • الفصل الدراسي الأول</div><div class="x2"><span></span><small></small></div><div class="x3">الزمن: ساعة ونصف • الدرجة: ' + ar(p.total) + ' • أجب عن جميع الأسئلة</div><div class="xs"></div>';
+      hd.innerHTML = '<div class="x1">الدراسات الاجتماعية • ' + esc(p.grade) + ' • الفصل الدراسي الأول</div><div class="x2"><span></span><small></small></div><div class="x3">الزمن: ' + esc(p.time || 'ساعة ونصف') + ' • الدرجة: ' + ar(p.total) + (p.note ? ' (' + esc(p.note) + ')' : '') + ' • أجب عن جميع الأسئلة</div><div class="xs"></div>';
       hd.querySelector('.x2 span').textContent = p.title;
-      hd.querySelector('.x2 small').textContent = p.full ? 'الوحدات الثلاث • على مواصفات ورقة الامتحان ٢٠٢٧' : 'دروس ' + p.les.join('، ') + ' • على مواصفات ورقة الامتحان ٢٠٢٧';
+      hd.querySelector('.x2 small').textContent = p.full ? 'المنهج كله • على مواصفات ورقة الامتحان ٢٠٢٧' : 'دروس ' + p.les.join('، ') + ' • على مواصفات ورقة الامتحان ٢٠٢٧';
       exv.appendChild(hd);
       var scb = hd.querySelector('.xs'), fin = document.createElement('div');
       function upd() {
