@@ -1112,7 +1112,7 @@ function screenMode(cb, g) {
   o.innerHTML = '<div style="background:#fff;border-radius:18px;padding:18px;max-width:440px;width:100%;text-align:center;font-family:Tahoma,Arial,sans-serif">' +
     '<div style="font-weight:bold;font-size:19px;margin-bottom:8px;color:#1e1b4b">عايز إيه في ملف الطالب؟</div>' +
     ck('smP', '📖 الشرح', true, '#e0e7ff') + ck('smG', '🎮 التدريبات', true, '#fce7f3') + ck('smS', '📝 الملخص (أهم الأسئلة المقالية بإجاباتها)', false, '#fef3c7') +
-     (hasEx ? ck('smE', '📄 مراجعة بطريقة الامتحان<br><small style="font-weight:normal;font-size:14px">«التدريبات»: الأسئلة المتوقعة من الدروس دي بمواصفات الوزارة + امتحان ١ و٢ و٣ و٤ على المنهج كله، وكل مرة أسئلة جديدة</small>', false, '#ccfbf1') : '') +
+     (hasEx ? ck('smE', '📄 مراجعة بطريقة الامتحان<br><small style="font-weight:normal;font-size:14px">«التدريبات»: الأسئلة المتوقعة من الدروس دي بمواصفات الوزارة + امتحان على الدروس دي + امتحان ١ و٢ و٣ و٤ على المنهج كله، وكل امتحان فيه خريطة، وكل مرة أسئلة جديدة</small>', false, '#ccfbf1') : '') +
     '<div id="smF" style="display:none;border:3px dashed #f59e0b;border-radius:14px;padding:6px 10px;margin:4px 0;text-align:right"><div class="small" style="font-weight:bold;color:#92400e">صيغة الملخص:</div>' +
     '<label style="display:block;font-size:17px;padding:4px 0"><input type="checkbox" id="smH" checked style="width:20px;height:20px;min-width:0;flex:none;vertical-align:middle"> 🌐 HTML <span class="small">(بيتجمع مع الشرح والتدريبات في نفس الملف)</span></label>' +
     '<label style="display:block;font-size:17px;padding:4px 0"><input type="checkbox" id="smD" style="width:20px;height:20px;min-width:0;flex:none;vertical-align:middle"> 📄 PDF <span class="small">(بينزل ملف لوحده)</span></label></div>' +
@@ -1204,7 +1204,8 @@ function screenFile(g, names, opt, sum) {
     try { hist = JSON.parse(ls(hk) || '[]') || []; } catch (e) { hist = []; }
     var nums = names.map(function (t) { return (String(t).match(/^\d+\.\d+/) || [''])[0]; }).filter(function (x) { return x; });
     var ps = PAPER27.makeMany(qb, g, [
-      { title: 'التدريبات', les: nums },
+      { title: 'التدريبات', les: nums, drill: 1 },
+      { title: 'امتحان على ' + (nums.length > 1 ? 'الدروس دي' : 'الدرس ده'), les: nums },
       { title: 'امتحان ١' },
       { title: 'امتحان ٢' },
       { title: 'امتحان ٣' },
@@ -1215,7 +1216,7 @@ function screenFile(g, names, opt, sum) {
       if (!p) { out.push(null); return; }
       used = used.concat(p.keys);
       p.qs.forEach(function (q) { q.parts.forEach(function (x) { x.it.forEach(function (it) { delete it.key; }); if (x.map && mtx[x.map.m]) mp[x.map.m] = mtx[x.map.m]; }); });
-      out.push({ title: p.title, grade: p.grade, full: p.full, les: p.les, total: p.total, time: p.time, note: p.note, qs: p.qs });
+      out.push({ title: p.title, grade: p.grade, full: p.full, drill: p.drill || 0, les: p.les, total: p.total, time: p.time, note: p.note, qs: p.qs });
     });
     if (!used.length) return null;
     hist = hist.concat(used); if (hist.length > 3000) hist = hist.slice(hist.length - 3000);
@@ -1284,7 +1285,7 @@ function screenFile(g, names, opt, sum) {
       /* التدريبات أو امتحان: القايمة اللي على اليمين بتختفي والامتحان ياخد الشاشة كلها */
       'body.xfull #side,body.xfull #me,body.xfull #tg{display:none}body.xfull #bk{display:block;position:absolute;top:0;left:0;right:0;height:48px;z-index:6;border-radius:0;background:#312e81;font-size:18px;text-align:right;padding:0 14px}body.xfull #ex{top:48px}' +
       '#ex{display:none;position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;background:#f8fafc;padding:18px 26px 40px;box-sizing:border-box}' +
-      '#qs3 h4{margin:6px 0;font-size:17px;color:#facc15}.qb.exq{background:#0e7490}.qb.exq.full{background:#be123c}' +
+      '#qs3 h4{margin:6px 0;font-size:17px;color:#facc15}.qb.exq{background:#0e7490}.qb.exq.full{background:#be123c}.qb.exq.dr{background:#7c3aed}' +
       '.xh{background:#fff;border:3px solid #1e1b4b;border-radius:16px;padding:12px 16px;text-align:center;margin-bottom:14px}.x1{font-size:18px;color:#475569}.x2{font-size:28px;font-weight:bold;color:#1e1b4b;margin:4px 0}.x2 small{display:block;font-size:17px;font-weight:normal;color:#475569}.x3{font-size:17px;color:#334155}' +
       '.xs{margin-top:8px;font-size:22px;color:#065f46;background:#ecfdf5;border-radius:12px;padding:6px}.xs b{font-size:28px}.xs span{font-size:16px;color:#475569}' +
       '.xq{background:#fff;border-radius:18px;padding:12px 18px;margin-bottom:16px;box-shadow:0 4px 14px rgba(30,27,75,.1);border-top:6px solid #1e1b4b}.xq h3{margin:0 0 6px;font-size:28px;color:#1e1b4b}.xq h3 small{font-size:20px;color:#64748b;margin-right:8px}' +
@@ -1477,7 +1478,7 @@ var SCREEN_RT = (function () {
       cur = null; f.srcdoc = ''; panes('x'); cls('inq', true); cls('xfull', true); mark(btn); $('bk').textContent = '➡ رجوع للقايمة';
       exv.innerHTML = ''; exv.scrollTop = 0; try { window.scrollTo(0, 0); } catch (e) {}
       var hd = document.createElement('div'); hd.className = 'xh';
-      hd.innerHTML = '<div class="x1">الدراسات الاجتماعية • ' + esc(p.grade) + ' • الفصل الدراسي الأول</div><div class="x2"><span></span><small></small></div><div class="x3">الزمن: ' + esc(p.time || 'ساعة ونصف') + ' • الدرجة: ' + ar(p.total) + (p.note ? ' (' + esc(p.note) + ')' : '') + ' • أجب عن جميع الأسئلة</div><div class="xs"></div>';
+      hd.innerHTML = '<div class="x1">الدراسات الاجتماعية • ' + esc(p.grade) + ' • الفصل الدراسي الأول</div><div class="x2"><span></span><small></small></div><div class="x3">' + (p.drill ? 'تدريبات بمواصفات ورقة الامتحان • ' + ar(exItems(p).length) + ' سؤال • الدرجة: ' + ar(p.total) : 'الزمن: ' + esc(p.time || 'ساعة ونصف') + ' • الدرجة: ' + ar(p.total) + (p.note ? ' (' + esc(p.note) + ')' : '') + ' • أجب عن جميع الأسئلة') + '</div><div class="xs"></div>';
       hd.querySelector('.x2 span').textContent = p.title;
       hd.querySelector('.x2 small').textContent = p.full ? 'المنهج كله • على مواصفات ورقة الامتحان ٢٠٢٧' : 'دروس ' + p.les.join('، ') + ' • على مواصفات ورقة الامتحان ٢٠٢٧';
       exv.appendChild(hd);
@@ -1556,10 +1557,10 @@ var SCREEN_RT = (function () {
       var xs = document.createElement('div'); xs.id = 'qs3'; xs.style.padding = '0 8px 8px'; xs.innerHTML = '<h4>📄 مراجعة بطريقة الامتحان</h4>';
       EX.p.forEach(function (p, i) {
         if (!p) return;
-        var b = document.createElement('button'); b.className = 'qb exq' + (p.full ? ' full' : '');
+        var b = document.createElement('button'); b.className = 'qb exq' + (p.full ? ' full' : '') + (p.drill ? ' dr' : '');
         b.innerHTML = '<span class="tx"></span><small class="sb"></small><small class="pr"></small>';
-        b.querySelector('.tx').textContent = (p.full ? '📄 ' : '📝 ') + p.title;
-        b.querySelector('.sb').textContent = p.full ? 'على المنهج كله • ' + ar(p.total) + ' درجة • زي ورقة الامتحان' : 'الأسئلة المتوقعة من دروس ' + p.les.join('، ') + ' بمواصفات الوزارة';
+        b.querySelector('.tx').textContent = (p.drill ? '📝 ' : '📄 ') + p.title;
+        b.querySelector('.sb').textContent = p.drill ? 'الأسئلة المتوقعة من دروس ' + p.les.join('، ') + ' بمواصفات الوزارة' : (p.full ? 'على المنهج كله' : 'دروس ' + p.les.join('، ')) + ' • ' + ar(p.total) + ' درجة • فيه خريطة';
         b.onclick = function () { exOpen(i, b); };
         xs.appendChild(b); EXBS[i] = b; exBadge(i); if (!EXB) EXB = b;
       });

@@ -1323,7 +1323,7 @@ function x27deck(p, tag) {
       sec.push({ sn: q.t + ' (' + x.p + ')', t: x.h, ins: '📄 ' + q.t + ' (' + x27mk(q.m) + ') • (' + x.p + ') ' + x.h, labs: its.map(function (it) { return it.lb; }), it: its });
     });
   });
-  var nm = '📄 ' + p.title;
+  var nm = (p.drill ? '📝 ' : '📄 ') + p.title;
   return { id: 'sel', x27: 1, cls: (TBANK[p.g] || {}).n || '', unit: '', nm: nm, full: nm, sec: sec, rk: 'x', n: n, ns: 0 };
 }
 function x27go(kind) {
@@ -1332,16 +1332,16 @@ function x27go(kind) {
   if (!SEL.g) return toast('اختار الصف الأول', 'b', 1500);
   if (Tm && !(SEL.gids || []).length) return toast('اختار المجموعة', 'b', 1500);
   if (Tm && !act().length) return toast('علّم على الطلاب الحاضرين الأول ✅', 'b', 2000);
-  if (kind === 'l' && !SEL.ids.length) return toast('علّم على درس الأول', 'b', 1500);
+  if ((kind === 'l' || kind === 't') && !SEL.ids.length) return toast('علّم على درس الأول', 'b', 1500);
   if (!window.PAPER27 || !PAPER27.has(SEL.g)) return toast('افتح الشاشة بالنت مرة، وبعدين جرّب تاني', 'b', 2200);
   var g = SEL.g, qb = x27qb(g);
   if (!qb) return toast('مفيش أسئلة للصف ده', 'b', 1600);
   toast('⏳ بجهّز الامتحان…', 'g', 900);
   x27maps(g, function () {
     var hk = 'sh_ex27u_' + g, hist = LS.g(hk, []) || [];
-    var les = kind === 'l' ? SEL.ids.map(function (id) { return String(id).replace(/^\w+-/, ''); }) : null;
-    var title = kind === 'l' ? 'التدريبات' : 'امتحان ' + AR(kind);
-    var p = PAPER27.makeMany(qb, g, [{ les: les, title: title }], hist, X27.maps)[0];
+    var les = kind === 'l' || kind === 't' ? SEL.ids.map(function (id) { return String(id).replace(/^\w+-/, ''); }) : null;
+    var title = kind === 't' ? 'التدريبات' : kind === 'l' ? 'امتحان على ' + (les.length > 1 ? 'الدروس دي' : 'الدرس ده') : 'امتحان ' + AR(kind);
+    var p = PAPER27.makeMany(qb, g, [{ les: les, title: title, drill: kind === 't' }], hist, X27.maps)[0];
     if (!p || !p.all) return toast('مفيش أسئلة كفاية في الدروس دي', 'b', 1800);
     hist = hist.concat(p.keys); if (hist.length > 3000) hist = hist.slice(hist.length - 3000); LS.s(hk, hist);
     var l = x27deck(p, kind + Date.now().toString(36));
@@ -1377,28 +1377,41 @@ QView = function (host, it, o) {
   css.textContent = '.x27b{margin:12px 0 4px;background:#fff;border:3px solid #0e7490;border-radius:20px;padding:10px 12px;text-align:center}' +
     '.x27h{font-size:22px;font-weight:900;color:#0e7490;margin-bottom:8px}.x27h small{display:block;font-size:14px;font-weight:700;color:#475569;margin-top:2px}' +
     '.x27r{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.x27r button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:16px;padding:10px 14px;cursor:pointer;color:#fff;background:#be123c;box-shadow:0 3px 0 rgba(0,0,0,.18)}' +
-    '.x27r button.l{background:#0e7490;flex-basis:100%}.x27r button small{display:block;font-size:14px;font-weight:700;opacity:.9}.x27r button.off{opacity:.45}' +
+    '.x27c .x27o{display:block;width:100%;font:inherit;font-weight:900;font-size:22px;border:0;border-radius:18px;padding:12px 14px;margin:8px 0;cursor:pointer;color:#fff;text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.18)}.x27c .x27o small{display:block;font-size:15px;font-weight:700;opacity:.92;margin-top:2px}.x27o.n{background:#4338ca}.x27o.x{background:#0e7490}.x27o.t{background:#7c3aed}.x27o.l{background:#0e7490}.x27o.f{background:#be123c}.x27g{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:space-between;justify-content:space-between}.x27g .x27o{width:49%}.x27s{text-align:center;font-weight:800;color:#475569;margin:4px 0}.x27r button.l{background:#0e7490;flex-basis:100%}.x27r button small{display:block;font-size:14px;font-weight:700;opacity:.9}.x27r button.off{opacity:.45}' +
     '.xi.m27 .qpic{flex:0 0 800px;width:800px}.xi.m27 .xo button{font-size:36px}' +
     'body.por .xi.m27 .qpic{flex:0 0 360px;width:100%}';
   document.head.appendChild(css);
 })();
-var _home27 = home;
-home = function home() {
-  var r = _home27.apply(this, arguments);
-  try {
-    var gb = document.getElementById('goB');
-    if (gb && SEL.g && window.PAPER27 && PAPER27.has(SEL.g) && TBANK[SEL.g]) {
-      var w = document.createElement('div'); w.className = 'x27b';
-      w.innerHTML = '<div class="x27h">📄 مراجعة بطريقة الامتحان<small>مواصفات ٢٠٢٧ • ' + (SEL.g === 'm3' ? '٤٠ درجة تقسم على ٢' : '٣٠ درجة') + ' • فيها خريطة • كل امتحان لوحده وأسئلته جديدة كل مرة</small></div>' +
-        '<div class="x27r"><button class="l' + (SEL.ids.length ? '' : ' off') + '" data-x27="l">📝 التدريبات<small>الأسئلة المتوقعة من الدروس اللي علّمت عليها بمواصفات الوزارة</small></button>' +
-        [1, 2, 3, 4].map(function (k) { return '<button data-x27="' + k + '">📄 امتحان ' + AR(k) + '</button>'; }).join('') + '</div>';
-      var after = gb.nextSibling && gb.nextSibling.className === 'tp-btns' ? gb.nextSibling : gb;
-      after.parentNode.insertBefore(w, after.nextSibling);
-      $$('[data-x27]', w).forEach(function (b) { b.onclick = function () { x27go(b.getAttribute('data-x27')); }; });
-    }
-  } catch (e) {}
-  return r;
+// «ابدأ الحصة على الشاشة»: قبل ما يختار عدد الأسئلة، يتخيّر الأول:
+// يختار عدد الأسئلة بنفسه (زي الأول) أو «مراجعة بطريقة الامتحان»
+// (التدريبات بمواصفات الورقة + امتحان على الدروس دي + امتحان ١..٤ على المنهج كله، وكل امتحان فيه خريطة)
+var _cfg27 = cfgOpen;
+cfgOpen = function (cb) {
+  if (!window.PAPER27 || !PAPER27.has(SEL.g) || !TBANK[SEL.g]) return _cfg27(cb);
+  var m = $('#menu'), B = TBANK[SEL.g];
+  var ls = '<div class="cf-ls">' + B.L.filter(function (l) { return SEL.ids.indexOf(l.id) >= 0; }).map(function (l) { return '<span>' + esc(l.t) + '</span>'; }).join('') + '</div>';
+  var mk = SEL.g === 'm3' ? '٤٠ درجة تقسم على ٢' : '٣٠ درجة';
+  function first() {
+    m.innerHTML = '<div class="bx x27c"><h3>إزاي تحب تراجع الدروس دي؟</h3>' + ls +
+      '<button class="x27o n" data-c="n">🔢 أختار عدد الأسئلة بنفسي<small>صح وغلط، واختر، وبمَ تفسر… وأنت اللي بتحدد العدد</small></button>' +
+      '<button class="x27o x" data-c="x">📄 مراجعة بطريقة الامتحان<small>التدريبات بمواصفات ورقة الامتحان، وامتحان على الدروس دي، و٤ امتحانات على المنهج كله، وكل امتحان فيه خريطة</small></button>' +
+      '<div class="rb"><button class="bt sm cl" id="x27x">رجوع</button></div></div>';
+    $$('[data-c]', m).forEach(function (b) { b.onclick = function () { if (b.getAttribute('data-c') === 'n') _cfg27(cb); else second(); }; });
+    $('#x27x').onclick = function () { m.classList.remove('on'); };
+  }
+  function second() {
+    m.innerHTML = '<div class="bx x27c"><h3>📄 مراجعة بطريقة الامتحان</h3>' + ls +
+      '<div class="x27s">مواصفات ٢٠٢٧ • كل امتحان ' + mk + ' وفيه خريطة • وكل مرة أسئلة جديدة</div>' +
+      '<button class="x27o t" data-k="t">📝 التدريبات<small>الأسئلة المتوقعة من الدروس دي بمواصفات الوزارة، ومعاها سؤال خريطة</small></button>' +
+      '<button class="x27o l" data-k="l">📄 امتحان على الدروس دي<small>ورقة امتحان كاملة زي الورقة بالظبط، وفيها خريطة</small></button>' +
+      '<div class="x27g">' + [1, 2, 3, 4].map(function (k) { return '<button class="x27o f" data-k="' + k + '">📄 امتحان ' + AR(k) + '<small>على المنهج كله</small></button>'; }).join('') + '</div>' +
+      '<div class="rb"><button class="bt sm cl" id="x27b">رجوع</button></div></div>';
+    $$('[data-k]', m).forEach(function (b) { b.onclick = function () { m.classList.remove('on'); x27go(b.getAttribute('data-k')); }; });
+    $('#x27b').onclick = first;
+  }
+  m.classList.add('on'); first();
 };
+
 
 home();})();</script>
 <script>(function(){'use strict';

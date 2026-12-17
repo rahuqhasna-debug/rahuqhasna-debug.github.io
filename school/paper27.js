@@ -30,8 +30,9 @@
   var A1 = 'اختر الإجابة الصحيحة مما بين أ، ب، ج، د:', AJ = 'أجب عما يأتي (مقال قصير):';
   var LAY = {
     P30: [
-      { n: 1, p: 'أ', c: 'map', k: 3, m: 1, h: 'اختر الإجابة الصحيحة في ضوء قراءة الخريطة:' },
-      { n: 1, p: 'ب', cs: ['why', 'what'], m: 2, h: AJ },
+      { n: 1, p: 'أ', c: 'map', k: 4, m: 1, h: 'اختر الإجابة الصحيحة في ضوء قراءة الخريطة:' },
+      { n: 1, p: 'ب', cs: ['why'], m: 2, h: AJ },
+      { n: 1, p: 'ج', cs: ['what'], m: 1, h: 'أجب عما يأتي:' },
       { n: 2, p: 'أ', c: 'mc1', k: 3, m: 1, h: A1 },
       { n: 2, p: 'ب', cs: ['dll', 'res'], m: 2, h: AJ },
       { n: 2, p: 'ج', cs: ['def'], m: 1, h: 'أجب عما يأتي:' },
@@ -41,9 +42,8 @@
       { n: 4, p: 'ب', cs: ['cmp', 'lesson'], m: 1, h: 'أجب عما يأتي:' }
     ],
     P40: [
-      { n: 1, p: 'أ', c: 'map', k: 3, m: 1, h: 'اختر الإجابة الصحيحة في ضوء قراءة الخريطة:' },
+      { n: 1, p: 'أ', c: 'map', k: 4, m: 1, h: 'اختر الإجابة الصحيحة في ضوء قراءة الخريطة:' },
       { n: 1, p: 'ب', cs: ['why', 'what', 'res'], m: 2, h: AJ },
-      { n: 1, p: 'ج', cs: ['def'], m: 1, h: 'أجب عما يأتي:' },
       { n: 2, p: 'أ', c: 'mc1', k: 3, m: 1, h: A1 },
       { n: 2, p: 'ب', cs: ['dll', 'role', 'res'], m: 2, h: AJ },
       { n: 2, p: 'ج', cs: ['lesson'], m: 1, h: 'أجب عما يأتي:' },
@@ -534,16 +534,76 @@
       time: prep ? 'ساعتان' : 'ساعة ونصف', note: total === 40 ? 'تقسم على ٢' : '' };
   }
 
+  // «التدريبات»: الأسئلة المتوقعة من الدروس دي بمواصفات ورقة الامتحان (نفس أنواع أسئلة الورقة بس)،
+  // أهمها الأول (كتاب التقييمات والمتكرر في الكتب)، ومعاها سؤال خريطة على الدروس دي
+  function drill(qb, g, opt) {
+    opt = opt || {};
+    var les = opt.les || [], avoid = opt.avoid || {}, prep = /^m/.test(g), spec = SPEC[g] || {};
+    var P = pool(qb, g).filter(function (it) { return !les.length || les.indexOf(it.les) >= 0; });
+    if (!P.length) return null;
+    var ok = {}; (LAY[spec.L] || PARTS).forEach(function (x) { (x.cs || [x.c]).forEach(function (c) { if (c !== 'map') ok[c] = 1; }); });
+    if (prep) ok.mc1 = ok.mc2 = 1;
+    function sc(it) { return (it.st ? 100 : 0) + (it.min ? 30 : 0) + Math.min(it.ns - 1, 5) * 14 + Math.random() * 22 - (avoid[it.key] ? 1000 + avoid[it.key] : 0) - (it.gen ? 150 : 0); }
+    function best(f, n) {
+      var a = P.filter(function (it) { return !it.mp && ok[it.cls] && f(it); }).map(function (it) { return [sc(it), it]; });
+      a.sort(function (x, y) { return y[0] - x[0]; });
+      return a.slice(0, n).map(function (x) { return x[1]; });
+    }
+    var n = Math.max(1, les.length), cap = Math.min(4 + n * 4, 16);
+    var MC = best(function (it) { return it.k === 'm'; }, cap);
+    var TF = prep ? [] : best(function (it) { return it.k === 't'; }, Math.min(3 + n * 3, 12));
+    var ES = best(function (it) { return it.k === 'e'; }, cap);
+    var MP = opt.noMap ? null : mapPick(qb, g, les.length ? les : null, avoid, opt.maps, 5);
+    var keys = [], ev = 0, all = 0;
+    function out(arr, m) {
+      return arr.map(function (it) {
+        keys.push(it.key); all++; if (it.st) ev++;
+        var mm = m || (prep ? (/^(def|cmp|lesson)$/.test(it.cls) ? 1 : 2) : (/^(why|hi)$/.test(it.cls) ? 2 : 1));
+        var o = { k: it.k, t: it.t, st: it.st ? 1 : 0, les: it.les, key: it.key, m: mm };
+        if (it.k === 'm') { var a = it.o[0], sh = shuf(it.o); o.o = sh; o.ci = sh.indexOf(a); }
+        else if (it.k === 't') { o.a = it.a; o.c = it.c; }
+        else o.p = it.p;
+        return o;
+      });
+    }
+    var parts = [];
+    if (MP) parts.push({ n: 1, p: 'أ', m: 1, it: out(MP.items, 1), map: { m: MP.m, vb: MP.vb, pts: MP.pts, over: overlay(MP) },
+      h: prep ? 'اختر الإجابة الصحيحة مما بين أ، ب، ج، د في ضوء قراءة الخريطة:' : 'من خلال دراستك للخريطة التي أمامك، اختر ما يدل عليه كل رقم:' });
+    if (MC.length) parts.push({ n: 2, p: 'أ', m: 1, it: out(MC, 1), h: prep ? A1 : 'اختر الإجابة الصحيحة مما بين القوسين:' });
+    if (TF.length) parts.push({ n: 3, p: 'أ', m: 1, it: out(TF, 1), h: 'ضع علامة (✓) أمام العبارة الصحيحة، وعلامة (✗) أمام العبارة الخطأ مع تصويب الخطأ:' });
+    if (ES.length) parts.push({ n: 4, p: 'أ', m: 2, it: out(ES), h: prep ? AJ : 'أجب عما يأتي:' });
+    if (MP) keys = keys.concat(MP.keys);
+    var qs = [], total = 0;
+    parts.forEach(function (x) {
+      x.n = qs.length + 1; var mk = 0; x.it.forEach(function (o) { mk += o.m; });
+      qs.push({ n: x.n, t: '', m: mk, parts: [x] }); total += mk;
+    });
+    // عناوين الأقسام بالترتيب اللي طلع
+    var nm = ['أولًا', 'ثانيًا', 'ثالثًا', 'رابعًا'];
+    qs.forEach(function (q, i) { var x = q.parts[0]; q.t = nm[i] + ': ' + (x.map ? 'سؤال الخريطة' : x.it[0].k === 'm' ? 'الاختيار من متعدد' : x.it[0].k === 't' ? 'الصح والغلط' : prep ? 'المقال القصير' : 'الأسئلة المقالية'); });
+    return { g: g, drill: 1, full: false, les: les.slice(), qs: qs, total: total, keys: keys, ev: ev, all: all, map: MP ? MP.items.length : 0,
+      grade: SPEC[g] ? 'الصف ' + SPEC[g].n + ' ' + (spec.st || 'الابتدائي') : '', time: '', note: '' };
+  }
+
   // ورقتين أو أكتر من غير تكرار بينهم، ومن غير اللي نزل في المرات اللي فاتت (لحد ما الأسئلة تخلص)
   // maps = {egypt: 1, ...} الخرايط اللي اتحمّلت (لو فاضي = من غير رسم)
   function makeMany(qb, g, list, hist, maps) {
     // avoid[k] = رقم بيكبر كل ما السؤال نزل قريب: لو الأسئلة الجديدة خلصت، ياخد الأقدم الأول
     var avoid = {}, out = [], n = 0;
     (hist || []).forEach(function (k) { avoid[k] = ++n; });
-    list.forEach(function (o) {
+    // الامتحانات الأول، وبعدين «التدريبات» من غير أسئلة الامتحانات دي، وأسئلة التدريبات ما بتتحسبش
+    // على الامتحانات الجاية (عشان امتحانات كل حصة تفضل جديدة لأطول وقت)
+    list.forEach(function (o, i) {
+      if (o.drill) return;
       var p = make(qb, g, { les: o.les, avoid: avoid, maps: maps });
       if (p) { p.title = o.title || ''; p.keys.forEach(function (k) { avoid[k] = ++n; }); }
-      out.push(p);
+      out[i] = p;
+    });
+    list.forEach(function (o, i) {
+      if (!o.drill) return;
+      var p = drill(qb, g, { les: o.les, avoid: avoid, maps: maps });
+      if (p) { p.title = o.title || ''; p.keys = []; }
+      out[i] = p;
     });
     return out;
   }
@@ -553,6 +613,7 @@
     has: function (g) { return !!SPEC[g]; },
     make: make,
     makeMany: makeMany,
+    drill: drill,
     pool: pool,
     mapBase: mapBase,
     mapSvg: mapSvg,
