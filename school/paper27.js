@@ -617,6 +617,9 @@
     pool: pool,
     mapBase: mapBase,
     mapSvg: mapSvg,
+    mapPick: mapPick,
+    overlay: overlay,
+    MB: MB,
     MAPS: { g4: ['egypt', 'world'], g5: ['egypt'], g6: ['arab', 'egypt'], m1: ['africa', 'egypt'], m2: ['asiaeu'], m3: ['america', 'egypt'] },
     QN: QN,
     head: 'الزمن: ساعة ونصف • الدرجة: ٣٠ • أجب عن الأسئلة الأربعة'

@@ -42,6 +42,7 @@
     '.hmr{display:-webkit-flex;display:flex}#hm>.hmr1{-webkit-flex:17 1 0;flex:17 1 0}#hm>.hmr2{-webkit-flex:17 1 0;flex:17 1 0}' +
     '#hm .hmc{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;margin:0 .22em;background:linear-gradient(180deg,#fff 70%,#eee6ff);border:.16em solid #fff;border-radius:1.2em;box-shadow:0 .32em 0 rgba(94,40,150,.22),0 .5em .8em rgba(94,40,150,.18);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;overflow:hidden;position:relative;text-align:center}' +
     '#hm .hmr2 .hmc:first-child{-webkit-flex:41 1 0;flex:41 1 0}#hm .hmr2 .hmc+.hmc{-webkit-flex:56 1 0;flex:56 1 0}' +
+    '#hm .hmr2.hm3 .hmc{-webkit-flex:30 1 0;flex:30 1 0}#hm .hmr2.hm3 .hmc:last-child{-webkit-flex:38 1 0;flex:38 1 0}#hm .hmr2.hm3 .hmc b{font-size:.82em}#hm .hmr2.hm3 .hmc span{font-size:.56em}' +
     '.hmc i{display:block;-webkit-flex:1 1 0;flex:1 1 0;min-height:0;width:100%;border-radius:1em 1em .9em .9em;background:center/cover no-repeat;box-shadow:inset 0 .2em 0 rgba(255,255,255,.55),inset 0 -.25em .4em rgba(0,0,0,.12)}' +
     '.hmc b{display:block;width:100%;font-weight:900;font-size:.98em;color:#241060;padding:.12em .1em 0;line-height:1.2}.hmc span{display:block;width:100%;font-size:.66em;font-weight:800;color:#3f3a66;padding:0 .2em .35em}' +
     '.hmr2 .hmc b{font-size:.9em;white-space:nowrap}.hmr2 .hmc span{font-size:.6em;white-space:nowrap;overflow:hidden}' +
@@ -130,14 +131,29 @@
   if (G !== 's1') card(r1, 'qb', 'linear-gradient(#a855f7,#d8b4fe)', 'بنك الأسئلة', 'اختبر معلوماتك', function () { if ($('tabB')) leave('tabB'); else toast('لحظة، بنك الأسئلة بيتحمّل…'); });
   var les = card(r1, 'lessons', 'linear-gradient(#29b6f6,#9be0ff)', 'الدروس', 'شاهد دروسك', function () { put(LS + 'home-seen', sig()); leave('tabL'); });
   var rib = add(les, 'u', 'hide', 'جديد');
-  card(r2, 'update', 'linear-gradient(#ff9d14,#ffc247)', 'تحديث الدروس', 'احصل على أحدث محتوى تعليمي', function () {
-    if (navigator.onLine === false) toast('مفيش نت دلوقتي. الدروس اللي نزلت قبل كده شغالة عادي.');
-    else toast('جاري التحديث…');
-    $('upd').click();
+  // الصف التاني: «من الوزارة» مكان «تحديث الدروس» (الدروس بتتحدّث لوحدها أول ما يكون فيه نت)،
+  // و«راجع الخرائط» من رابعة ابتدائي لتالتة إعدادي، وبعدهم ولي الأمر
+  function icon(c, svg, bg) {
+    c.querySelector('i').style.cssText = 'background:url("data:image/svg+xml,' + encodeURIComponent(svg) + '") center/auto 90% no-repeat,' + bg;
+  }
+  var three = G !== 's1';
+  if (three) r2.className += ' hm3';
+  var moe = card(r2, 'update', '', 'من الوزارة', 'أسئلة الوزارة بإجاباتها', function () {
+    if (window.MOEST) window.MOEST.open(); else toast('لحظة، ملفات الوزارة بتتحمّل…');
   });
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#ffc04d"/><stop offset=".6" stop-color="#ff8a00"/><stop offset="1" stop-color="#e25f00"/></radialGradient></defs><circle cx="50" cy="52" r="47" fill="#b34800"/><circle cx="50" cy="49" r="47" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"><path d="M27 43A24 24 0 0 1 68 32"/><path d="M73 55A24 24 0 0 1 32 66"/></g><path fill="#fff" d="M77 23L75 45L55 36zM23 75L25 53L45 62z"/></svg>';
-  var ui = hm.querySelectorAll('.hmr2 .hmc i')[0];
-  ui.style.cssText = 'background:url("data:image/svg+xml,' + encodeURIComponent(svg) + '") center/auto 90% no-repeat,linear-gradient(#ffe2b3,#fff3dd)';
+  icon(moe, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="52" r="47" fill="#1e3a8a"/><circle cx="50" cy="49" r="47" fill="#2563eb"/><path d="M20 30c11-5 22-4 30 3v42c-8-6-19-7-30-3z" fill="#fff"/><path d="M80 30c-11-5-22-4-30 3v42c8-6 19-7 30-3z" fill="#dbeafe"/><path d="M50 33v42" stroke="#1e3a8a" stroke-width="3"/><path d="M27 42h15M27 50h15M27 58h12M58 42h15M58 50h15" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="70" r="13" fill="#facc15" stroke="#fff" stroke-width="3"/><path d="M66 70l4 4 8-9" stroke="#1e3a8a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'linear-gradient(#dbeafe,#f0f7ff)');
+  add(moe, 'u', 'hide', 'جديد').id = 'moeRib';
+  if (three) {
+    var mpc = card(r2, 'update', '', 'راجع الخرائط', 'حل على خرائط مرسومة', function () {
+      if (window.MAPREV) return window.MAPREV.open();
+      toast('لحظة، بجهّز الخرايط…');
+      var s = el('script'); s.src = '../maprev.js';
+      s.onload = function () { if (window.MAPREV) window.MAPREV.open(); };
+      s.onerror = function () { toast('افتح النت مرة عشان الخرايط تنزل، وبعدين جرّب تاني.'); };
+      document.body.appendChild(s);
+    });
+    icon(mpc, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="52" r="47" fill="#0f766e"/><circle cx="50" cy="49" r="47" fill="#14b8a6"/><path d="M16 32l21-7 25 7 21-7v46l-21 7-25-7-21 7z" fill="#fff"/><path d="M37 25v46M62 32v46" stroke="#99f6e4" stroke-width="3"/><path d="M22 55c8-6 14 4 22-2s15-10 33-2" stroke="#38bdf8" stroke-width="4" fill="none"/><path d="M62 14c-8 0-14 6-14 14 0 9 14 22 14 22s14-13 14-22c0-8-6-14-14-14z" fill="#ef4444" stroke="#fff" stroke-width="3"/><circle cx="62" cy="28" r="5" fill="#fff"/></svg>', 'linear-gradient(#ccfbf1,#f0fdfa)');
+  }
   var par = card(r2, 'parent', 'linear-gradient(#57e04a,#8cf07a)', 'ولي الأمر امتحن ابنك', 'واختر الدروس وشوف نتيجته بنفسك', function () {
     if (!myName()) { askName(); return; }
     $('parentBtn').click();
@@ -277,6 +293,7 @@
   function sig() { var l = json(LS + 'list') || []; return l.map(function (x) { return x.name; }).join('|'); }
   function refresh() {
     drawName(); drawPic(); drawStars(); drawVer();
+    if (window.MOEST) window.MOEST.rib();
     var t = document.querySelector('#todo i');
     badge.textContent = t ? t.textContent : ''; badge.className = t ? '' : 'hide';
     var seen = get(LS + 'home-seen'), now = sig();
@@ -290,7 +307,7 @@
   var stt = add(shh, 'div', 'shht'); add(stt, 'b', null, 'الدراسات أسهل'); add(stt, 'span', null, '🎓 ' + (($('gname') && $('gname').textContent) || ''));
   add(shh, 'img').src = 'app-192.png';
   var sbl = add(shh, 'button', 'shhb'); sbl.type = 'button'; add(sbl, 'i', null, '🔔'); var sbg = add(sbl, 'u', 'hide');
-  var OVS = ['viewer', 'exam', 'hmp', 'qbov', 'moeOv', 'sumv', 'vxov'];
+  var OVS = ['viewer', 'exam', 'hmp', 'qbov', 'moeOv', 'mrOv', 'sumv', 'vxov'];
   function up(id) { var e = $(id); return !!e && !/(^|\s)hide(\s|$)/.test(e.className); }
   sbl.onclick = function () { var over = OVS.some(function (i) { return i !== 'hmp' && up(i); }); bell.onclick(); if (over && ov) ov.style.zIndex = 48; };
   var scss = el('style'), B = 'body.shhon ';
@@ -306,7 +323,7 @@
       'body>header,body>nav,#wm{display:none!important}' +
       '#secL>#install,#secL>#todo,#secL>#news,#secL>#exams,#secL>#feed,#secL>#parentBtn,#secL>#upd,#secL>.exbtn{display:none!important}' +
       'body{background:linear-gradient(180deg,#f3e2ff,#fbeafd 40%,#eef0ff 75%,#f6e9ff);background-attachment:fixed}' +
-      '.vbar,#sumv .sbar,#moeOv .bar{background:linear-gradient(100deg,#4a0fa8,#8b1fe0 60%,#c01fb0)!important}main .card{border:2px solid #e6d4ff;border-radius:18px}';
+      '.vbar,#sumv .sbar,#moeOv .bar,#mrOv .bar{background:linear-gradient(100deg,#4a0fa8,#8b1fe0 60%,#c01fb0)!important}main .card{border:2px solid #e6d4ff;border-radius:18px}';
   }
   function sync() {
     var on = !up('lock') && !$('gate') && (!/(^|\s)onhome(\s|$)/.test(document.body.className) || OVS.some(up));

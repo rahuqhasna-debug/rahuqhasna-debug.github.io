@@ -565,7 +565,7 @@
     go = btn('qbbig t', '▶️ ابدأ المراجعة', function () {
       var p = [];
       GOV.forEach(function (g, gi) { g.ms.forEach(function (m, mi) { if (sel[govKey(gi, mi)]) m.q.forEach(function (o) { p.push([gi, mi, o.id]); }); }); });
-      if (p.length) govRun({ p: p, i: 0, r: {} });
+      if (p.length) { govExt = 0; govRun({ p: p, i: 0, r: {} }); }
     });
     go.disabled = !any();
     v.body.appendChild(go);
@@ -614,7 +614,7 @@
       v.body.appendChild(c);
     });
     v.body.appendChild(el('div', 'qbsrc', 'الأسئلة اللي غلطت فيها هترجع لك في «مراجعة النهارده».'));
-    v.body.appendChild(btn('qbbig', '🏠 رجوع لبنك الأسئلة', function () { closeOv(); home(); }));
+    v.body.appendChild(btn('qbbig', govExt ? '➡ رجوع' : '🏠 رجوع لبنك الأسئلة', function () { govExt = 0; closeOv(); home(); }));
   }
 
   /* ---------- الامتحان التجريبي ---------- */
@@ -754,6 +754,22 @@
     v.body.appendChild(btn('qbbig', '🏠 رجوع لبنك الأسئلة', function () { closeOv(); home(); }));
     if (ov) ov.scrollTop = 0;
   }
+  // «🏛️ المحافظات» في آخر قايمة الدروس (moe-st.js): كل محافظة امتحانها كامل لوحده
+  var govExt = 0;
+  window.QBGOV = {
+    list: function (cb) {
+      function go() { govLoad(function () { cb(GOV.map(function (g) { var n = 0; g.ms.forEach(function (m) { n += m.q.length; }); return { g: g.g, n: n, ms: g.ms.map(function (m) { return { m: m.m, n: m.q.length }; }) }; })); }); }
+      if (D) return go();
+      if (!loading) start();
+      var t = 0, iv = setInterval(function () { if (D) { clearInterval(iv); go(); } else if (++t > 150) { clearInterval(iv); cb(null); } }, 200);
+    },
+    run: function (gi, mi) {
+      if (!GOV || !GOV[gi]) return;
+      var p = [];
+      GOV[gi].ms.forEach(function (m, j) { if (mi == null || mi === j) m.q.forEach(function (o) { p.push([gi, j, o.id]); }); });
+      if (p.length) { govExt = 1; govRun({ p: p, i: 0, r: {} }); }
+    }
+  };
   function keepMk() { if (curMk && timer) save('mock', curMk); }
   window.addEventListener('pagehide', keepMk);
   document.addEventListener('visibilitychange', keepMk);
