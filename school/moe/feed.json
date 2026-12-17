@@ -1,6 +1,253 @@
 {
- "updated": "2026-12-15T10:00:15.949Z",
+ "updated": "2026-12-16T15:29:55.594Z",
  "items": [
+  {
+   "id": "assessment-History_Sec1_TR1_W13-e2905a",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(13) تقييمات الأسبوع الثالث عشر",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W13.pdf",
+   "date": "2026-12-08",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W13-e2905a.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W13-e2905a.txt",
+   "pages": 5,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W12-4c77b4",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(12) تقييمات الأسبوع الثاني عشر",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W12.pdf",
+   "date": "2026-11-30",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W12-4c77b4.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W12-4c77b4.txt",
+   "pages": 4,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W11-263e63",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(11) تقييمات الأسبوع الحادي عشر",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W11.pdf",
+   "date": "2026-11-25",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W11-263e63.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W11-263e63.txt",
+   "pages": 4,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W10-cbc357",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(10) تقييمات الأسبوع العاشر",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W10.pdf",
+   "date": "2026-11-18",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W10-cbc357.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W10-cbc357.txt",
+   "pages": 4,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W9-a3ae37",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(9) تقييمات الأسبوع التاسع",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W9.pdf",
+   "date": "2026-11-09",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W9-a3ae37.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W9-a3ae37.txt",
+   "pages": 5,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W8-8b59ed",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(8) تقييمات الأسبوع الثامن",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W8.pdf",
+   "date": "2026-11-02",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W8-8b59ed.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W8-8b59ed.txt",
+   "pages": 5,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W7-1add25",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(7) تقييمات الأسبوع السابع",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W7.pdf",
+   "date": "2026-10-25",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W7-1add25.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W7-1add25.txt",
+   "pages": 5,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W6-c9fda5",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(6) تقييمات الأسبوع السادس",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W6.pdf",
+   "date": "2026-10-13",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W6-c9fda5.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W6-c9fda5.txt",
+   "pages": 6,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W5-d31eec",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(5) تقييمات الأسبوع الخامس",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W5.pdf",
+   "date": "2026-10-07",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W5-d31eec.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W5-d31eec.txt",
+   "pages": 6,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_T__W4-b3b1e3",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(4) تقييمات الأسبوع الرابع",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_T__W4.pdf",
+   "date": "2026-10-06",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_T__W4-b3b1e3.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_T__W4-b3b1e3.txt",
+   "pages": 5,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W3-06fefa",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(3) تقييمات الأسبوع الثالث",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W3.pdf",
+   "date": "2026-09-29",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W3-06fefa.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W3-06fefa.txt",
+   "pages": 5,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_W2-87ebb2",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(2) تقييمات الأسبوع الثاني",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W2.pdf",
+   "date": "2026-09-21",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W2-87ebb2.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W2-87ebb2.txt",
+   "pages": 6,
+   "noText": 0
+  },
+  {
+   "id": "assessment-History_Sec1_TR1_T__W1-be8e99",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(1) تقييمات الأسبوع الأول",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_T__W1.pdf",
+   "date": "2026-09-17",
+   "status": "changed",
+   "t": 1797434995594,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_T__W1-be8e99.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_T__W1-be8e99.txt",
+   "pages": 6,
+   "noText": 0
+  },
   {
    "id": "schedule-Social_Studies_Preparatory3_TR1_Table1_W14-35299b",
    "kind": "schedule",
@@ -37,25 +284,6 @@
    "fileUrl": "files/m3/schedule-Social_Studies_Preparatory3Integration_TR1_Table1_W14-3d66ee.pdf",
    "textUrl": "text/schedule-Social_Studies_Preparatory3Integration_TR1_Table1_W14-3d66ee.txt",
    "pages": 1,
-   "noText": 0
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_W13-e2905a",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع الثالث عشر (13)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W13.pdf",
-   "date": "2026-12-08",
-   "status": "new",
-   "t": 1797328815949,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W13-e2905a.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W13-e2905a.txt",
-   "pages": 5,
    "noText": 0
   },
   {
@@ -239,46 +467,6 @@
    "noText": 0
   },
   {
-   "id": "assessment-History_Sec1_TR1_W12-4c77b4",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع الثاني عشر (12)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W12.pdf",
-   "date": "2026-11-30",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W12-4c77b4.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W12-4c77b4.txt",
-   "pages": 4,
-   "noText": 0
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_W11-263e63",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع الحادي عشر (11)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W11.pdf",
-   "date": "2026-11-25",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W11-263e63.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W11-263e63.txt",
-   "pages": 4,
-   "noText": 0
-  },
-  {
    "id": "schedule-Social_Studies_3Preparatory_TR1_Table-21f0c8",
    "kind": "schedule",
    "grades": [
@@ -296,26 +484,6 @@
    "fileUrl": "files/m3/schedule-Social_Studies_3Preparatory_TR1_Table-21f0c8.pdf",
    "textUrl": "text/schedule-Social_Studies_3Preparatory_TR1_Table-21f0c8.txt",
    "pages": 1,
-   "noText": 0
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_W10-cbc357",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع العاشر (10)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W10.pdf",
-   "date": "2026-11-18",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W10-cbc357.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W10-cbc357.txt",
-   "pages": 4,
    "noText": 0
   },
   {
@@ -356,26 +524,6 @@
    "fileUrl": "files/m3/specs-Social_studies_prep_3-d9879a.pdf",
    "textUrl": "text/specs-Social_studies_prep_3-d9879a.txt",
    "pages": 8,
-   "noText": 0
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_W9-a3ae37",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع التاسع (9)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W9.pdf",
-   "date": "2026-11-09",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W9-a3ae37.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W9-a3ae37.txt",
-   "pages": 5,
    "noText": 0
   },
   {
@@ -420,106 +568,6 @@
    "fileUrl": "files/common/specs-Social_studies_prep_all-2807b8.pdf",
    "textUrl": "text/specs-Social_studies_prep_all-2807b8.txt",
    "pages": 10,
-   "noText": 0
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_W8-8b59ed",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع الثامن (8)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W8.pdf",
-   "date": "2026-11-02",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W8-8b59ed.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W8-8b59ed.txt",
-   "pages": 5,
-   "noText": 0
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_W7-1add25",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع السابع (7)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W7.pdf",
-   "date": "2026-10-25",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W7-1add25.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W7-1add25.txt",
-   "pages": 5,
-   "noText": 0
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_W6-c9fda5",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع السادس (6)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W6.pdf",
-   "date": "2026-10-13",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W6-c9fda5.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W6-c9fda5.txt",
-   "pages": 6,
-   "noText": 0
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_W5-d31eec",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع الخامس (5)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W5.pdf",
-   "date": "2026-10-07",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W5-d31eec.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W5-d31eec.txt",
-   "pages": 6,
-   "noText": 0
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_T__W4-b3b1e3",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع الرابع (4)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_T__W4.pdf",
-   "date": "2026-10-06",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_T__W4-b3b1e3.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_T__W4-b3b1e3.txt",
-   "pages": 5,
    "noText": 0
   },
   {
@@ -603,26 +651,6 @@
    "noText": 2
   },
   {
-   "id": "assessment-History_Sec1_TR1_W3-06fefa",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع الثالث (3)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W3.pdf",
-   "date": "2026-09-29",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W3-06fefa.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W3-06fefa.txt",
-   "pages": 5,
-   "noText": 0
-  },
-  {
    "id": "assessment-Social_studies_prim4_t1_Assmt-3f2a7e",
    "kind": "assessment",
    "grades": [
@@ -641,46 +669,6 @@
    "textUrl": "text/assessment-Social_studies_prim4_t1_Assmt-3f2a7e.txt",
    "pages": 64,
    "noText": 2
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_W2-87ebb2",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع الثاني (2)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W2.pdf",
-   "date": "2026-09-21",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W2-87ebb2.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_W2-87ebb2.txt",
-   "pages": 6,
-   "noText": 0
-  },
-  {
-   "id": "assessment-History_Sec1_TR1_T__W1-be8e99",
-   "kind": "assessment",
-   "grades": [
-    "s1"
-   ],
-   "title": "تقييمات الأسبوع الأول (1)",
-   "subject": "التاريخ",
-   "term": "الفصل الدراسى الأول",
-   "stage": "الثانوي العام",
-   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_T__W1.pdf",
-   "date": "2026-09-17",
-   "status": "baseline",
-   "t": 1797206377012,
-   "b": 1,
-   "fileUrl": "files/s1/assessment-History_Sec1_TR1_T__W1-be8e99.pdf",
-   "textUrl": "text/assessment-History_Sec1_TR1_T__W1-be8e99.txt",
-   "pages": 6,
-   "noText": 0
   }
  ]
 }
