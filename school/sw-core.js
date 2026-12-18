@@ -57,7 +57,10 @@ self.addEventListener('fetch', function (e) {
   }
 
   // ملفات التطبيق: من النت لو موجود (عشان التحديثات)، وإلا من المحفوظ
-  e.respondWith(fetch(req).then(function (r) {
+  // no-cache: يسأل السيرفر كل مرة لو الملف اتغيّر، عشان التحديث يوصل على طول مش بعد ١٠ دقايق
+  var nreq = req;
+  if (req.mode !== 'navigate') { try { nreq = new Request(req, { cache: 'no-cache' }); } catch (x) { nreq = req; } }
+  e.respondWith(fetch(nreq).then(function (r) {
     if (r.ok) { var copy = r.clone(); caches.open(SHELL).then(function (c) { c.put(url.origin + url.pathname, copy); }); }
     return r;
   }).catch(function () {

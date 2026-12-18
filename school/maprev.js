@@ -174,7 +174,7 @@
     return null;
   }
   function imSvg(M) {
-    var fs = Math.round(M.w / 34), h = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + M.w + ' ' + M.h + '" style="display:block;width:100%;height:auto;direction:ltr">' +
+    var fs = Math.round(M.w / 22), h = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + M.w + ' ' + M.h + '" style="display:block;width:100%;height:auto;direction:ltr">' +
       '<image x="0" y="0" width="' + M.w + '" height="' + M.h + '" href="' + M.img + '" xlink:href="' + M.img + '"/>';
     function tx(x, y, t, f, c) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + f + '" font-weight="900" font-family="Cairo,Tahoma,Arial,sans-serif" fill="' + c + '" stroke="#fff" stroke-width="' + (f / 4).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke">' + esc(t) + '</text>'; }
     (M.rivers || []).forEach(function (r) { h += '<path d="' + esc(r.d) + '" fill="none" stroke="#1565e0" stroke-width="' + (fs / 4).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>'; });
@@ -192,11 +192,11 @@
     return L.filter(function (p) { var k = p.n; if (seen[k]) return false; seen[k] = 1; return true; });
   }
   function drawnSvg(mp) {
-    var vb = mp.vb, u = vb[2] / 1000, f = 26 * u, over = '';
+    var vb = mp.vb, u = vb[2] / 1000, f = 44 * u, over = '';
     mp.pts.forEach(function (pt, i) {
-      var nm = mp.items[i].o[0], y = pt[1] - 16 * u < vb[1] + f ? pt[1] + f * 1.4 : pt[1] - 16 * u;
-      over += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="' + (9 * u).toFixed(1) + '" fill="#e11d48" stroke="#fff" stroke-width="' + (3 * u).toFixed(1) + '"/>' +
-        '<text x="' + pt[0] + '" y="' + y.toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="900" font-family="Cairo,Tahoma,Arial,sans-serif" fill="#4b1590" stroke="#fff" stroke-width="' + (6 * u).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke">' + esc(nm) + '</text>';
+      var nm = mp.items[i].o[0], y = pt[1] - 22 * u < vb[1] + f ? pt[1] + f * 1.3 : pt[1] - 22 * u;
+      over += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="' + (14 * u).toFixed(1) + '" fill="#e11d48" stroke="#fff" stroke-width="' + (4 * u).toFixed(1) + '"/>' +
+        '<text x="' + pt[0] + '" y="' + y.toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="900" font-family="Cairo,Tahoma,Arial,sans-serif" fill="#4b1590" stroke="#fff" stroke-width="' + (9 * u).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke">' + esc(nm) + '</text>';
     });
     return window.PAPER27.mapSvg(BASE[mp.m], { m: mp.m, vb: vb, pts: mp.pts, over: over }, 760);
   }

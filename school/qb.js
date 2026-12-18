@@ -42,6 +42,7 @@
     '.qbscore{font-size:24px;font-weight:900;text-align:center;background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}' +
     '.qbta{display:block;width:100%;font:inherit;font-size:16px;border:2px solid #d9c2fb;border-radius:12px;padding:8px;margin-top:8px}' +
     '.qbrev.qbgov{background:#eef4ff;border-color:#2563eb}.qbprog{height:10px;background:#dbeafe;border-radius:8px;overflow:hidden;margin-top:8px}.qbprog i{display:block;height:100%;background:#2563eb}' +
+    '.qbgv{margin:0 0 12px}.qbgv .qbbig{margin:0 0 6px;text-align:right}.qbgm{font:inherit;font-size:14px;font-weight:800;border:2px solid #c4b5fd;background:#fff;color:#5b21b6;border-radius:12px;padding:6px 10px;margin:0 0 6px 6px;cursor:pointer}' +
     '.qbrev{background:#e3fbef;border:3px solid #12a866;border-radius:18px;padding:12px 14px;margin:0 0 12px}.qbrev b{display:block;font-size:19px;color:#0d7a35}' +
     '.qbresume{background:#fff3c4;border:3px solid #ff7a1a;border-radius:18px;padding:12px 14px;margin:0 0 12px}.qbresume b{display:block;font-size:18px}' +
     '.qbhalf{display:inline-block;width:48%;margin:8px 0 0 2%;font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:11px 6px;color:#fff;background:#7b2ff7;cursor:pointer}.qbhalf.b{background:#64748b}';
@@ -765,6 +766,25 @@
     govExt = 2;
     var v = overlay('🏛️ مراجعة المحافظات والنماذج', function () { govExt = 0; closeOv(); });
     var gv = el('div', 'qbrev qbgov'); v.body.appendChild(gv); govCard(gv);
+    // كل محافظة لوحدها بأسئلتها: دوسة واحدة تبدأ امتحانها كامل
+    govLoad(function () {
+      if (!GOV.length) return;
+      v.body.appendChild(el('div', 'qblbl', 'أو اختار محافظة وحل امتحانها كامل:'));
+      GOV.forEach(function (g, gi) {
+        var n = 0; g.ms.forEach(function (m) { n += m.q.length; });
+        var c = el('div', 'qbgv');
+        c.appendChild(btn('qbbig', '📍 ' + g.g + ' (' + ar(n) + ' سؤال)', function () { govGo(gi); }));
+        if (g.ms.length > 1) g.ms.forEach(function (m, mi) {
+          c.appendChild(btn('qbgm', m.m + ' (' + ar(m.q.length) + ')', function () { govGo(gi, mi); }));
+        });
+        v.body.appendChild(c);
+      });
+    });
+  }
+  function govGo(gi, mi) {
+    var p = [];
+    GOV[gi].ms.forEach(function (m, j) { if (mi == null || mi === j) m.q.forEach(function (o) { p.push([gi, j, o.id]); }); });
+    if (p.length) { govExt = 2; govRun({ p: p, i: 0, r: {} }); }
   }
   window.QBGOV = {
     open: function () {

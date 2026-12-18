@@ -52,7 +52,7 @@
     /* الخريطة ثابتة فوق أسئلتها */
     '#moeOv .mpg{margin:10px 0 14px;border-top:3px dashed #5eead4;border-bottom:3px dashed #5eead4;padding-bottom:4px}' +
     '#moeOv .mpin{position:-webkit-sticky;position:sticky;z-index:1;background:#f0fdfa;border-bottom:2px solid #99f6e4;box-shadow:0 4px 8px rgba(15,118,110,.18);padding:6px 10px 8px;text-align:center}' +
-    '#moeOv .mpin b{display:block;font-size:14px;color:#0f766e;margin-bottom:4px}#moeOv .mpin img{display:block;margin:0 auto;max-width:100%;max-height:34vh;border-radius:8px;background:#fff;cursor:zoom-in}' +
+    '#moeOv .mpin b{display:block;font-size:14px;color:#0f766e;margin-bottom:4px}#moeOv .mpin img{display:block;margin:0 auto;max-width:100%;max-height:38vh;border-radius:8px;background:#fff;cursor:zoom-in}' +
     '#moeOv .mpin button{font:inherit;font-size:13px;font-weight:800;border:0;border-radius:9px;background:#0f766e;color:#fff;padding:3px 10px;margin-top:5px;cursor:pointer}' +
     '#moeZ{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;background:rgba(15,23,42,.92);overflow:auto;-webkit-overflow-scrolling:touch;text-align:center}' +
     '#moeZ img{display:block;width:100%;height:auto;margin:50px auto 20px;background:#fff}#moeZ.big img{width:220%;max-width:none}' +

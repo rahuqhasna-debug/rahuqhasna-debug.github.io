@@ -140,8 +140,7 @@
   var three = G !== 's1';
   if (three) r2.className += ' hm3';
   // «مراجعة المحافظات والنماذج» أيقونة في الواجهة (اتشالت من جوه بنك الأسئلة)
-  // الصفوف اللي فيها امتحانات محافظات بس (رابعة وخامسة وسادسة)
-  if (/^g[456]$/.test(G)) {
+  if (three) {
     r1.className += ' hm4';
     var gvc = card(r1, 'update', '', 'المحافظات', 'امتحانات ونماذج', function () {
       if (window.QBGOV && window.QBGOV.open) window.QBGOV.open(); else toast('لحظة، الامتحانات بتتحمّل…');

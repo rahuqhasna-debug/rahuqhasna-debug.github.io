@@ -404,7 +404,9 @@
       '<path d="M' + cx.toFixed(1) + ' ' + (cy - L * 0.75).toFixed(1) + 'L' + (cx + L * 0.3).toFixed(1) + ' ' + (cy + L * 0.45).toFixed(1) + 'L' + cx.toFixed(1) + ' ' + (cy + L * 0.2).toFixed(1) + 'L' + (cx - L * 0.3).toFixed(1) + ' ' + (cy + L * 0.45).toFixed(1) + 'Z" fill="#1e1b4b"/>' +
       '<text x="' + cx.toFixed(1) + '" y="' + (cy - L * 0.95).toFixed(1) + '" text-anchor="middle" font-size="' + (26 * u).toFixed(1) + '" font-weight="bold" font-family="Tahoma,Arial,sans-serif" fill="#1e1b4b">ش</text></g>';
     // الأرقام: نقطة على المكان بالظبط، والرقم في دايرة ملونة جنبها بخط واصل
-    var r = 26 * u, f = 32 * u, d = r * 2.4, put = [], P = map.pts, DIR = [[0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7], [0, -1], [0, 1], [1, 0], [-1, 0]], mk = '';
+    // الأرقام كبيرة وواضحة: على الموبايل أكبر، وفي الورقة المطبوعة أكبر شوية من الأول
+    var Z = window.GRADE ? 1.75 : 1.3;
+    var r = 26 * u * Z, f = 34 * u * Z, d = r * 2.1, put = [], P = map.pts, DIR = [[0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7], [0, -1], [0, 1], [1, 0], [-1, 0]], mk = '';
     P.forEach(function (p, i) {
       var best = null;
       for (var k = 0; k < DIR.length && !best; k++) {
@@ -417,10 +419,11 @@
       if (!best) best = [Math.max(vb[0] + r + 4, Math.min(vb[0] + w - r - 4, p[0] + d * 0.7)), Math.max(vb[1] + r + 4, Math.min(vb[1] + h - r - 4, p[1] - d * 0.7))];
       put.push(best);
       var col = NUMC[i % NUMC.length];
-      mk += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + best[0].toFixed(1) + '" y2="' + best[1].toFixed(1) + '" stroke="#111" stroke-width="' + (3 * u).toFixed(1) + '"/>' +
-        '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (8 * u).toFixed(1) + '" fill="' + col + '" stroke="#fff" stroke-width="' + (3 * u).toFixed(1) + '"/>' +
-        '<circle cx="' + best[0].toFixed(1) + '" cy="' + best[1].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col + '" stroke="#fff" stroke-width="' + (4 * u).toFixed(1) + '"/>' +
-        '<text x="' + best[0].toFixed(1) + '" y="' + (best[1] + f * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="bold" font-family="Tahoma,Arial,sans-serif" fill="#fff">' + ar(i + 1) + '</text>';
+      mk += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + best[0].toFixed(1) + '" y2="' + best[1].toFixed(1) + '" stroke="#111" stroke-width="' + (3.5 * u * Z).toFixed(1) + '"/>' +
+        '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (9 * u * Z).toFixed(1) + '" fill="' + col + '" stroke="#fff" stroke-width="' + (3 * u * Z).toFixed(1) + '"/>' +
+        '<circle cx="' + best[0].toFixed(1) + '" cy="' + best[1].toFixed(1) + '" r="' + (r + 3 * u * Z).toFixed(1) + '" fill="#111"/>' +
+        '<circle cx="' + best[0].toFixed(1) + '" cy="' + best[1].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col + '" stroke="#fff" stroke-width="' + (4 * u * Z).toFixed(1) + '"/>' +
+        '<text x="' + best[0].toFixed(1) + '" y="' + (best[1] + f * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="bold" font-family="Tahoma,Arial,sans-serif" fill="#fff" stroke="#111" stroke-width="' + (2 * u * Z).toFixed(1) + '" paint-order="stroke">' + ar(i + 1) + '</text>';
     });
     return s + mk;
   }
