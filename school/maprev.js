@@ -46,6 +46,7 @@
     '#mrOv .tab{display:inline-block;font:inherit;font-size:15px;font-weight:900;border:2px solid #99f6e4;background:#fff;color:#0f766e;border-radius:20px;padding:6px 14px;margin:0 0 0 6px;cursor:pointer}' +
     '#mrOv .tab.half{border-color:#fbbf24}#mrOv .tab.ok{border-color:#22c55e;color:#15803d}#mrOv .tab.on{background:#0f766e;border-color:#0f766e;color:#fff}#mrOv .tab.sh{border-color:#c4b5fd;color:#6d28d9}#mrOv .tab.sh.on{background:#6d28d9;border-color:#6d28d9;color:#fff}' +
     '#mrOv .hd2{margin:8px 12px 2px;font-weight:900;color:#0f766e}' +
+    '#mrOv .imfr{display:block;width:calc(100% - 24px);height:72vh;margin:8px 12px;border:3px solid #99f6e4;border-radius:14px;background:#fff}' +
     '#mrOv .leg{margin:4px 12px;font-size:13px;font-weight:800;color:#334155}#mrOv .leg span{display:inline-block;margin:0 0 4px 10px}#mrOv .leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;margin-left:4px;border:1px solid #cbd5e1}' +
     '#mrOv .pl{background:#fff;border-radius:12px;padding:8px 12px;margin:6px 12px;border-right:5px solid #c4b5fd;line-height:1.6}#mrOv .pl b{display:block;color:#4b1590}#mrOv .pl em{display:block;font-style:normal;color:#b45309;font-weight:800}#mrOv .pl span{color:#334155;font-weight:700}' +
     '#mrOv .emp{text-align:center;color:#64748b;font-weight:800;padding:30px 16px}';
@@ -159,7 +160,7 @@
         var t = x.responseText, i = t.indexOf('window.LESSON='), j = t.indexOf(';\n(function(){', i);
         if (i >= 0 && j > i) { var L = JSON.parse(t.slice(i + 14, j)); if (L && L.imap && L.imap.img) M = L.imap; }
       } catch (e) { M = null; }
-      if (M) { S.shr = { im: M }; cb(S.shr); } else drawn();
+      if (M) { S.shr = { im: M, f: f }; cb(S.shr); } else drawn();
     };
     x.onerror = x.ontimeout = drawn;
     x.send();
@@ -277,6 +278,33 @@
       if (!again) setTimeout(function () { d.scrollIntoView && d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
     }
   }
+  // خريطة الشرح التفاعلية نفسها اللي في شرح الدرس: «التالي» تعرّف الأماكن واحد واحد، وبعدها «فين المكان؟»
+  function live(b, si, X) {
+    var fr = el('iframe', 'imfr'); fr.title = 'خريطة الشرح';
+    var tries = 0;
+    // كود الدرس جوه دالة مقفولة، فبنفتح خريطته بنفس الطريقة اللي الدرس بيفتحها بيها: دوسة على عنصر data-imap
+    function open1(d) {
+      var t = d.createElement('span'); t.setAttribute('data-imap', 'true'); t.style.display = 'none';
+      d.body.appendChild(t); try { t.click(); } catch (e) {} if (t.parentNode) t.parentNode.removeChild(t);
+      return !!d.querySelector('.im');
+    }
+    function go() {
+      var d = null;
+      try { d = fr.contentDocument; } catch (e) { return; }
+      if (!d || !d.body || !(fr.contentWindow && fr.contentWindow.LESSON) || !(d.querySelector('.im') || open1(d))) { if (++tries < 40) setTimeout(go, 250); return; }
+      // لو الطالب قفل الخريطة (✖) تفتح تاني، عشان الشرح نفسه ما يظهرش هنا
+      var watch = setInterval(function () {
+        if (!fr.parentNode) return clearInterval(watch);
+        try { var dd = fr.contentDocument; if (dd && dd.body && !dd.querySelector('.im')) open1(dd); } catch (e) { clearInterval(watch); }
+      }, 700);
+    }
+    fr.onload = function () { tries = 0; go(); };
+    fr.src = 'lessons/' + encodeURIComponent(X.f);
+    b.appendChild(el('div', 'hd2', '📖 خريطة الشرح: دوس «التالي» واتعرّف على الأماكن، وبعدها العب «فين المكان؟»'));
+    b.appendChild(fr);
+    b.appendChild(btn('big', '✍️ يلا نحل: خريطة ١', function () { view(si, 0); }));
+    return true;
+  }
   function shrView(b, si, start) {
     var S = SETS[si], X = S.shr;
     if (start) {
@@ -286,6 +314,7 @@
       ch.appendChild(btn('big', '✍️ ابدأ حل على طول', function () { view(si, 0); }));
       b.appendChild(ch);
     }
+    if (X.im && X.f && live(b, si, X)) return;
     b.appendChild(el('div', 'hd2', '📖 خريطة الشرح: بص على الأماكن كويس، وبعدين ابدأ حل'));
     var box = el('div', 'mp');
     box.innerHTML = X.im ? imSvg(X.im) : drawnSvg(X.mp);

@@ -42,6 +42,7 @@
     '.qbscore{font-size:24px;font-weight:900;text-align:center;background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}' +
     '.qbta{display:block;width:100%;font:inherit;font-size:16px;border:2px solid #d9c2fb;border-radius:12px;padding:8px;margin-top:8px}' +
     '.qbrev.qbgov{background:#eef4ff;border-color:#2563eb}.qbprog{height:10px;background:#dbeafe;border-radius:8px;overflow:hidden;margin-top:8px}.qbprog i{display:block;height:100%;background:#2563eb}' +
+    '.qbmp{display:block;max-width:100%;max-height:38vh;margin:0 auto 8px;border:3px solid #c4b5fd;border-radius:14px;background:#fff}.qbmp.big{max-height:none}.qbred{background:#ffe0e5;color:#b3122f;border:2px solid #ff8fa3;border-radius:12px;padding:6px 10px;font-weight:800;margin:0 0 8px}' +
     '.qbgv{margin:0 0 12px}.qbgv .qbbig{margin:0 0 6px;text-align:right}.qbgm{font:inherit;font-size:14px;font-weight:800;border:2px solid #c4b5fd;background:#fff;color:#5b21b6;border-radius:12px;padding:6px 10px;margin:0 0 6px 6px;cursor:pointer}' +
     '.qbrev{background:#e3fbef;border:3px solid #12a866;border-radius:18px;padding:12px 14px;margin:0 0 12px}.qbrev b{display:block;font-size:19px;color:#0d7a35}' +
     '.qbresume{background:#fff3c4;border:3px solid #ff7a1a;border-radius:18px;padding:12px 14px;margin:0 0 12px}.qbresume b{display:block;font-size:18px}' +
@@ -483,7 +484,7 @@
   }
 
   /* ---------- مراجعة المحافظات والنماذج: كل محافظة ونموذج لوحدهم، بالترتيب، ونتيجة لكل واحد ---------- */
-  var GOV = null, govLoading = false, GOVX = 'محافظات متنوعة', GOVF = 'نماذج الامتحانات النهائية';
+  var GOV = null, govLoading = false, GOVX = 'محافظات متنوعة', GOVF = 'نماذج الامتحانات النهائية', GOVT = 'نماذج كتاب التقييمات', ANS = [];
   function govAdd(map, order, g, m, o) {
     g = String(g).replace(/^محافظة\s+/, '').trim(); m = String(m || 'امتحان المحافظة').trim();
     if (!map[g]) { map[g] = { g: g, ms: [], at: {} }; order.push(g); }
@@ -492,6 +493,23 @@
     var M = G_.ms[G_.at[m]];
     if (M.seen[o.id]) return;
     M.seen[o.id] = 1; M.q.push(o);
+  }
+  // أسئلة كتاب التقييمات (ملف الوزارة) بإجاباتها من الكتب، كل درس نموذج لوحده
+  function ansObj(x) {
+    var q = String(x.q || ''), a = String(x.a || ''), o;
+    if (!q || !a || x.k === 'act') return null;
+    if (x.k === 'm' && x.o && x.o.indexOf(a) >= 0) o = { k: 'm', o: x.o.slice(), c: a, x: '' };
+    else if (x.k === 't' && /^(صح|صواب|خطأ|خطا)/.test(a)) {
+      var v = /^(صح|صواب)/.test(a) ? 1 : 0, m = a.match(/التصويب\s*:?\s*(.+)$/);
+      o = { k: 't', v: v, x: v ? '' : (m ? m[1] : a.replace(/^(خطأ|خطا)\s*[—–-]?\s*/, '')) };
+    } else o = { k: 'e', code: '', a: a.split(/\n+/).filter(Boolean) };
+    o.q = q; o.b = []; o.id = 'v' + hash(norm(q + '|' + x.p)); o.mp = x.mp || ''; o.red = !!x.r; o.gq = 1;
+    return o;
+  }
+  function lessonName(l) {
+    var L = (D && D.L) || [];
+    for (var i = 0; i < L.length; i++) if (String(L[i].t).indexOf(l + ' ') === 0) return 'درس ' + L[i].t;
+    return 'درس ' + l;
   }
   function govBuild(qa) {
     var map = {}, order = [], gi = [];
@@ -510,7 +528,11 @@
     if (gi.length) Q.forEach(function (o) {
       for (var i = 0; i < gi.length; i++) if (o.b.indexOf(gi[i]) >= 0) { govAdd(map, order, GOVX, D.L[o.l] ? D.L[o.l].u : '', o); return; }
     });
-    var rank = function (g) { return g === GOVF ? 2 : g === GOVX ? 3 : 1; };
+    var ls = [];
+    ANS.forEach(function (x) { var o = ansObj(x); if (!o) return; var l = String(x.l || ''); if (ls.indexOf(l) < 0) ls.push(l); BY[o.id] = BY[o.id] || o; });
+    ls.sort(function (a, b) { if (!a || !b) return a ? -1 : b ? 1 : 0; var x = a.split('.'), y = b.split('.'); return (+x[0] - +y[0]) || (+x[1] - +y[1]) || 0; });
+    ls.forEach(function (l) { ANS.forEach(function (x) { if (String(x.l || '') !== l) return; var o = ansObj(x); if (o) govAdd(map, order, GOVT, l ? lessonName(l) : 'أسئلة تانية', BY[o.id]); }); });
+    var rank = function (g) { return g === GOVF ? 2 : g === GOVT ? 2.5 : g === GOVX ? 3 : 1; };
     order.sort(function (a, b) { return rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0); });
     GOV = order.map(function (g) { var x = map[g]; x.ms.forEach(function (M) { delete M.seen; }); delete x.at; return x; });
   }
@@ -520,9 +542,16 @@
     govLoading = true;
     var x = new XMLHttpRequest();
     x.open('GET', 'qa.json', true);
-    x.onload = function () { govLoading = false; var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} govBuild(x.status >= 200 && x.status < 300 && j && j.length ? j : []); cb(); };
-    x.onerror = function () { govLoading = false; govBuild([]); cb(); };
+    var qa = null, left = 2;
+    function done() { if (--left) return; govLoading = false; govBuild(qa || []); cb(); }
+    x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} qa = x.status >= 200 && x.status < 300 && j && j.length ? j : []; done(); };
+    x.onerror = done;
     x.send();
+    var y = new XMLHttpRequest();
+    y.open('GET', '../moe/ans-' + G + '.json', true);
+    y.onload = function () { var j = null; try { j = JSON.parse(y.responseText); } catch (e) {} if (y.status >= 200 && y.status < 300 && j && j.items) ANS = j.items; done(); };
+    y.onerror = done;
+    y.send();
   }
   function govKey(gi, mi) { return GOV[gi].g + '|' + GOV[gi].ms[mi].m; }
   function govCount() { var n = 0; GOV.forEach(function (g) { g.ms.forEach(function (m) { n += m.q.length; }); }); return n; }
@@ -581,13 +610,19 @@
       var tot = run.p.length, pct = Math.round(run.i * 100 / tot);
       v.body.innerHTML = '';
       var h = el('div', 'qbrev');
-      h.appendChild(el('b', null, '📍 ' + g.g + ' • ' + m.m));
+      h.appendChild(el('b', null, (g.g === GOVT ? '📘 ' : '📍 ') + g.g + ' • ' + m.m));
       h.appendChild(el('div', 'qbsrc', 'سؤال ' + ar(run.i + 1) + ' من ' + ar(tot) + ' • الإنجاز ' + ar(pct) + '٪ • فاضل ' + ar(tot - run.i) + ' سؤال'));
       var bar = el('div', 'qbprog'), fill = el('i'); fill.style.width = pct + '%'; bar.appendChild(fill); h.appendChild(bar);
       v.body.appendChild(h);
       var nx = btn('qbbig t', '⬅ السؤال اللي بعده', function () { run.i++; step(); if (ov) ov.scrollTop = 0; });
       nx.style.display = 'none';
       var got = false;
+      if (o.mp) {
+        var im = el('img', 'qbmp'); im.alt = ''; im.src = '../moe/maps/' + G + '/' + o.mp + '.webp';
+        im.onclick = function () { im.className = /big/.test(im.className) ? 'qbmp' : 'qbmp big'; };
+        v.body.appendChild(im);
+      }
+      if (o.red) v.body.appendChild(el('div', 'qbred', '🔴 الإجابة دي مش أكيدة 100٪، ابقى راجع السؤال ده مع مستر شريف'));
       v.body.appendChild(card(o, { noSim: 1, onDone: function (ok) {
         got = true;
         var r = run.r[key] || (run.r[key] = [0, 0]); r[1]++; if (ok) r[0]++;
@@ -773,7 +808,7 @@
       GOV.forEach(function (g, gi) {
         var n = 0; g.ms.forEach(function (m) { n += m.q.length; });
         var c = el('div', 'qbgv');
-        c.appendChild(btn('qbbig', '📍 ' + g.g + ' (' + ar(n) + ' سؤال)', function () { govGo(gi); }));
+        c.appendChild(btn('qbbig', (g.g === GOVT ? '📘 ' : '📍 ') + g.g + ' (' + ar(n) + ' سؤال)', function () { govGo(gi); }));
         if (g.ms.length > 1) g.ms.forEach(function (m, mi) {
           c.appendChild(btn('qbgm', m.m + ' (' + ar(m.q.length) + ')', function () { govGo(gi, mi); }));
         });

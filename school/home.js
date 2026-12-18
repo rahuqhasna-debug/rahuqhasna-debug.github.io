@@ -43,8 +43,7 @@
     '#hm .hmc{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;margin:0 .22em;background:linear-gradient(180deg,#fff 70%,#eee6ff);border:.16em solid #fff;border-radius:1.2em;box-shadow:0 .32em 0 rgba(94,40,150,.22),0 .5em .8em rgba(94,40,150,.18);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;overflow:hidden;position:relative;text-align:center}' +
     '#hm .hmr2 .hmc:first-child{-webkit-flex:41 1 0;flex:41 1 0}#hm .hmr2 .hmc+.hmc{-webkit-flex:56 1 0;flex:56 1 0}' +
     /* «المحافظات والنماذج»: شريط رفيع تحت الكروت، من غير ما يغيّر شكل الكروت */
-    '#hm>.hmgov{-webkit-flex:none;flex:none;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;background:linear-gradient(180deg,#fff 60%,#fff4d6);border:.16em solid #ffc93c;border-radius:1.2em;padding:.3em .6em;font-weight:900;font-size:.95em;color:#241060;box-shadow:0 .3em 0 rgba(94,40,150,.18)}' +
-    '#hm .hmgov i{display:block;width:1.9em;height:1.9em;margin-left:.45em;background:center/contain no-repeat}' +
+    '#hm .hmr3 .hmsp3{-webkit-flex:34 1 0;flex:34 1 0;visibility:hidden}#hm>.hmr3{-webkit-flex:17 1 0;flex:17 1 0}' +
     '#hm .hmr2.hm3 .hmc{-webkit-flex:30 1 0;flex:30 1 0}#hm .hmr2.hm3 .hmc:last-child{-webkit-flex:38 1 0;flex:38 1 0}#hm .hmr2.hm3 .hmc b{font-size:.82em}#hm .hmr2.hm3 .hmc span{font-size:.56em}' +
     '.hmc i{display:block;-webkit-flex:1 1 0;flex:1 1 0;min-height:0;width:100%;border-radius:1em 1em .9em .9em;background:center/cover no-repeat;box-shadow:inset 0 .2em 0 rgba(255,255,255,.55),inset 0 -.25em .4em rgba(0,0,0,.12)}' +
     '.hmc b{display:block;width:100%;font-weight:900;font-size:.98em;color:#241060;padding:.12em .1em 0;line-height:1.2}.hmc span{display:block;width:100%;font-size:.66em;font-weight:800;color:#3f3a66;padding:0 .2em .35em}' +
@@ -163,11 +162,31 @@
   });
   add(par, 'em', 'hmchk', '✓');
   // «المحافظات والنماذج» (اتشالت من جوه بنك الأسئلة): كل محافظة لوحدها بأسئلتها
+  // الصف التالت: كارت «المحافظات والنماذج» بنفس مقاس كروت الصف التاني (الكروت التانية ما بتصغرش، الواجهة بتنزل لتحت)
+  var r3 = null;
   if (three) {
-    var gov = add(hm, 'button', 'hmgov'); gov.type = 'button';
-    add(gov, 'i').style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="52" r="47" fill="#b45309"/><circle cx="50" cy="49" r="47" fill="#f59e0b"/><path d="M50 16L18 34h64z" fill="#fff"/><rect x="20" y="36" width="60" height="6" rx="2" fill="#fff"/><path d="M27 45h8v24h-8zM46 45h8v24h-8zM65 45h8v24h-8z" fill="#fde68a"/><rect x="16" y="71" width="68" height="8" rx="2" fill="#fff"/></svg>') + '")';
-    gov.appendChild(document.createTextNode('المحافظات والنماذج'));
-    gov.onclick = function () { if (window.QBGOV && window.QBGOV.open) window.QBGOV.open(); else toast('لحظة، الامتحانات بتتحمّل…'); };
+    r3 = add(hm, 'div', 'hmr hmr2 hm3 hmr3');
+    add(r3, 'div', 'hmsp3');
+    var gov = card(r3, 'update', '', 'المحافظات والنماذج', 'كل محافظة بأسئلتها', function () {
+      if (window.QBGOV && window.QBGOV.open) window.QBGOV.open(); else toast('لحظة، الامتحانات بتتحمّل…');
+    });
+    icon(gov, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="52" r="47" fill="#b45309"/><circle cx="50" cy="49" r="47" fill="#f59e0b"/><path d="M50 16L18 34h64z" fill="#fff"/><rect x="20" y="36" width="60" height="6" rx="2" fill="#fff"/><path d="M27 45h8v24h-8zM46 45h8v24h-8zM65 45h8v24h-8z" fill="#fde68a"/><rect x="16" y="71" width="68" height="8" rx="2" fill="#fff"/></svg>', 'linear-gradient(#fef3c7,#fffbeb)');
+    add(r3, 'div', 'hmsp3');
+  }
+  // كل جزء في الواجهة بيفضل بنفس طوله اللي كان عليه من غير الصف التالت، والصف التالت بطول الصف التاني
+  function lay() {
+    if (!r3 || /hide/.test(hm.className)) return;
+    var kids = [].slice.call(hm.children), hs = [], i;
+    r3.style.display = 'none';
+    for (i = 0; i < kids.length; i++) kids[i].style.webkitFlex = kids[i].style.flex = '';
+    hm.style.overflowY = '';
+    for (i = 0; i < kids.length; i++) hs.push(kids[i].offsetHeight);
+    var h2 = r2.offsetHeight;
+    r3.style.display = '';
+    if (!h2) return;
+    for (i = 0; i < kids.length; i++) if (kids[i] !== r3 && hs[i] && !/hmver/.test(kids[i].className)) kids[i].style.webkitFlex = kids[i].style.flex = '0 0 ' + hs[i] + 'px';
+    r3.style.webkitFlex = r3.style.flex = '0 0 ' + h2 + 'px';
+    hm.style.overflowY = 'auto'; hm.style.webkitOverflowScrolling = 'touch';
   }
 
   /* ---------- نجوم الحصة ---------- */
@@ -355,6 +374,7 @@
     var w = Math.min(window.innerWidth, 640), h = window.innerHeight;
     hm.style.fontSize = Math.max(10, Math.min(w / 390, h / 760) * 16) + 'px';
     hm.style.paddingLeft = hm.style.paddingRight = Math.max(0, (window.innerWidth - 640) / 2) + 'px';
+    lay();
     // قطر صورة الطالب على قد الكارت
     var d = Math.floor(Math.min(me.clientHeight * 0.9, w * 0.265));
     if (d > 0) ph.style.width = ph.style.height = d + 'px', pic.style.lineHeight = (d * 0.85) + 'px';

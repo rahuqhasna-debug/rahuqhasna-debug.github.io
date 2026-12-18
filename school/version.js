@@ -1,6 +1,6 @@
 /* رقم الإصدار — مكان واحد لكل التطبيقات (تطبيق الطالب، برنامج الطلاب، طلابي).
    غيّره مع كل رفع: السنة.الشهر.اليوم — ولو رفعت أكتر من مرة في نفس اليوم زوّد .2 / .3  */
-window.APP_VERSION = '2026.12.18.3';
+window.APP_VERSION = '2026.12.18.4';
 
 (function () {
   var TXT = '© 2026 مستر شريف حشيش — جميع الحقوق محفوظة • الإصدار ' + window.APP_VERSION;
@@ -24,4 +24,37 @@ window.APP_VERSION = '2026.12.18.3';
     if (window.MutationObserver) new MutationObserver(function () { put(h); }).observe(h, { childList: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+/* تطبيق الطالب: لو فيه إصدار جديد اترفع، التطبيق يتحدّث لوحده أول ما الطالب يرجع للواجهة (من غير ما يقفل ويفتح) */
+(function () {
+  if (!window.GRADE || !window.XMLHttpRequest) return;
+  var last = 0, busy = false;
+  function idle() {
+    if (!/(^|\s)onhome(\s|$)/.test(document.body.className)) return false;
+    var ids = ['viewer', 'exam', 'hmp', 'qbov', 'moeOv', 'mrOv', 'sumv', 'vxov', 'lock', 'gate'];
+    for (var i = 0; i < ids.length; i++) { var e = document.getElementById(ids[i]); if (e && !/(^|\s)hide(\s|$)/.test(e.className) && e.style.display !== 'none') return false; }
+    return true;
+  }
+  function check() {
+    var now = Date.now();
+    if (busy || now - last < 60000 || document.hidden || !navigator.onLine) return;
+    last = now; busy = true;
+    var x = new XMLHttpRequest();
+    x.open('GET', '../version.js?v=' + now, true);
+    x.onload = function () {
+      busy = false;
+      var m = /APP_VERSION = '([^']+)'/.exec(x.responseText || '');
+      if (!m || m[1] === window.APP_VERSION) return;
+      var k = 'school-reloaded-' + m[1];
+      try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+      (function wait() { if (idle()) location.reload(); else setTimeout(wait, 5000); })();
+    };
+    x.onerror = function () { busy = false; };
+    x.send();
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.addEventListener('focus', check);
+  setInterval(check, 10 * 60000);
+  setTimeout(check, 15000);
 })();
