@@ -6,7 +6,7 @@ function bestDate(g) { const t = today(); if (isGroupDay(g, t) || !(g.days || []
 const smallChip = c => { const k = CODE(c); return `<span class="code on" style="min-width:34px;height:28px;font-size:13px;border-radius:9px;background:${k ? k.color : '#e5e7eb'}">${esc(c)}</span>`; };
 
 /* ---------- المجموعات ---------- */
-SCREENS.groups = () => bar('المجموعات', ar(S.groups.length) + ' مجموعة · ' + secretN(S.students.length) + ' طالب') +
+SCREENS.groups = () => bar('المجموعات', ar(S.groups.length) + ' مجموعة · ' + ar(S.students.length) + ' طالب') +
   (S.groups.length ? `<button class="btn g w" style="margin-bottom:12px" data-act="timesSheet">⏰ مواعيد المجموعات</button>` + S.groups.map((g, i) => {
     const n = groupStudents(g.id).length, fee = has(g.fee) ? +g.fee : S.settings.fees[g.stage];
     return `<button class="row" style="animation-delay:${i * 35}ms" data-go="group" data-id="${g.id}"><div class="av" style="background:${gradOf(g)}">${ar(n)}</div>
@@ -124,8 +124,8 @@ SCREENS.students = p => {
   MOUNT = () => { const i = $('#q'); i.value = p.q || ''; i.oninput = () => { p.q = i.value; $('#slist').innerHTML = studentRows(p); }; };
   // العدد على كل فلتر: لو دوست عليه هيطلعلك كام طالب (مع باقي الفلاتر اللي مختارها)
   const cnt = o => `<small>${ar(studentList(Object.assign({}, p, { q: '' }, o)).length)}</small>`;
-  return bar('الطلاب', secretN(S.students.length) + ' طالب') + `<div class="search">${ic('search')}<input id="q" placeholder="دوّر باسم الطالب أو رقم التليفون" autocomplete="off"></div>
-    <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.f || '') === id ? 'on' : ''}" data-act="sfilter" data-f="${id}">${esc(n)} ${id === '' && nHide() ? '' : cnt({ f: id })}</button>`).join('')}</div>
+  return bar('الطلاب', ar(S.students.length) + ' طالب') + `<div class="search">${ic('search')}<input id="q" placeholder="دوّر باسم الطالب أو رقم التليفون" autocomplete="off"></div>
+    <div class="chips">${[['', 'الكل'], ...S.groups.map(g => [g.id, g.name])].map(([id, n]) => `<button class="chip ${(p.f || '') === id ? 'on' : ''}" data-act="sfilter" data-f="${id}">${esc(n)} ${cnt({ f: id })}</button>`).join('')}</div>
     <div class="chips">${KINDS.map(([k, t]) => `<button class="chip ${(p.k || '') === k ? 'on' : ''}" data-act="skind" data-k="${k}">${t} ${cnt({ k })}</button>`).join('')}</div>${payEye(p, studentList(Object.assign({}, p, { q: '', eye: '' })))}
     <div id="slist">${studentRows(p)}</div><button class="fab" data-act="addStudent" data-gid="${p.f || ''}">${ic('plus')}</button>`;
 };
@@ -251,7 +251,7 @@ SCREENS.record = p => {
   const ex = rows.filter(({ x, k }) => k.att === 'x' && x.max && has(x.scores[st.id])).map(({ x }) => +x.scores[st.id] / x.max), qs = rows.map(({ x }) => qzOf(x, st.id)).filter(q => q && q.max).map(q => q.v / q.max);
   const ab = rows.filter(F.a), dm = d => ar(pdate(d).getDate()) + '/' + ar(pdate(d).getMonth() + 1);
   const line = ({ x, k }) => { const q = qzOf(x, st.id), sc = k.att === 'x' && x.max && has(x.scores[st.id]);
-    return `<div class="row rec"><span class="code on" style="background:${k.color}">${esc(k.c)}</span><div class="t"><b>${fmtDay(x.date)}${x.date === today() ? ' · النهارده' : ''}</b><small>${esc(k.name)}${x.lesson ? ' · 📖 ' + esc(x.lesson) : ''}${x.late && x.late[st.id] ? ' · <span class="lt">⏰ اتأخر</span>' : ''}</small></div>${sc ? `<span class="chip">📝 ${ar(x.scores[st.id])}/${ar(x.max)}</span>` : ''}${q ? `<span class="chip">🎯 ${ar(q.v)}/${ar(q.max)}</span>` : ''}</div>`; };
+    return `<div class="row rec"><span class="code on" style="background:${k.color}">${esc(k.c)}</span><div class="t"><b>${fmtDay(x.date)}${x.date === today() ? ' · النهارده' : ''}</b><small>${esc(k.name)}${x.lesson ? ' · 📖 ' + esc(x.lesson) : ''}${x.late && x.late[st.id] ? ' · <span class="lt">⏰ اتأخر</span>' : ''}</small></div>${sc ? `<span class="chip">📝 ${ar(x.scores[st.id])}/${ar(x.max)}</span>` : ''}${q ? `<span class="chip">🎯 ${ar(q.v)}/${ar(q.max)}${q.max ? ' (' + ar(Math.round(q.v / q.max * 100)) + '٪)' : ''}</span>` : ''}${st.phone ? `<button class="chip" data-act="sendLes" data-id="${st.id}" data-date="${x.date}" aria-label="ابعت تقرير الحصة">📲</button>` : ''}</div>`; };
   // في «من الأول»: الحصص متقسمة بالشهر
   let body = '', last = '';
   shown.forEach(r => { const k = monthKey(r.x.date); if (all && k !== last) { const m = stats(st.id, k); body += `<div class="sx">${monthName(k)} <small>حضر ${ar(m.pres)} من ${ar(m.n)}${m.abs ? ' · غاب ' + ar(m.abs) : ''}</small></div>`; last = k; } body += line(r); });
@@ -267,6 +267,8 @@ SCREENS.record = p => {
     <div class="chips">${[['', 'الكل'], ['p', '✅ حضر'], ['a', '❌ غاب'], ['e', '🙏 بعذر']].filter(([v]) => v !== 'e' || t.exc).map(([v, n]) => `<button class="chip ${f === v ? 'on' : ''}" data-act="recV" data-v="${v}">${n} <small>${ar(rows.filter(F[v]).length)}</small></button>`).join('')}</div>
     ${body || empty('📭', rows.length ? 'مفيش حصص بالشكل ده' : all ? 'لسه مفيش حصص متسجلة' : 'مفيش حصص متسجلة في ' + monthName(mk))}`;
 };
+// تقرير حصة واحدة لولي الأمر: نفس نص ونافذة رسايل أولياء الأمور (sessionsText + msgSheet) ونفس علامة «اتبعت»
+ACT.sendLes = a => { const st = stu(a.dataset.id); if (!st) return; msgSheet(st, sessionsText(st.id, [a.dataset.date]), 'r' + a.dataset.date); };
 ACT.recR = a => { const p = cur().p; p.r = a.dataset.v; p.v = ''; refresh(); };
 ACT.recV = a => { cur().p.v = a.dataset.v; refresh(); };
 ACT.sendRec = a => { const st = stu(a.dataset.id); if (!st) return; if (a.dataset.r === 'all') msgSheet(st, recordText(st.id), 'g' + today()); else msgSheet(st, reportText(st.id, a.dataset.mk), 'r' + a.dataset.mk); };
