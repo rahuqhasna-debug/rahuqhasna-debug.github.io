@@ -16,6 +16,7 @@ addEventListener('error', e => { if (Date.now() - errShown > 4000) { errShown = 
   const hm = location.hash.match(/^#drive=([0-9a-f]{16,})$/i);
   if (hm) { S.settings.driveKey = hm[1]; try { localStorage.setItem('tlaby-drive', hm[1]); } catch (e) {} save(true); history.replaceState(null, '', location.pathname); setTimeout(() => toast('☁️ البرنامج اتربط بالدرايف'), 900); }
   render();
+  try { autoQrFix(); } catch (e) {}
   setTimeout(() => $('#splash').classList.add('hide'), 700);
   // النسخة التلقائية على الدرايف: لما البرنامج يتفتح، ولما يرجعله، ولما النت يرجع
   setTimeout(() => autoDrive(), 5000);
