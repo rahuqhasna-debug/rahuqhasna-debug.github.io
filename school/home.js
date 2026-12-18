@@ -42,7 +42,9 @@
     '.hmr{display:-webkit-flex;display:flex}#hm>.hmr1{-webkit-flex:17 1 0;flex:17 1 0}#hm>.hmr2{-webkit-flex:17 1 0;flex:17 1 0}' +
     '#hm .hmc{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;margin:0 .22em;background:linear-gradient(180deg,#fff 70%,#eee6ff);border:.16em solid #fff;border-radius:1.2em;box-shadow:0 .32em 0 rgba(94,40,150,.22),0 .5em .8em rgba(94,40,150,.18);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;overflow:hidden;position:relative;text-align:center}' +
     '#hm .hmr2 .hmc:first-child{-webkit-flex:41 1 0;flex:41 1 0}#hm .hmr2 .hmc+.hmc{-webkit-flex:56 1 0;flex:56 1 0}' +
-    '#hm .hmr1.hm4 .hmc{margin:0 .16em}#hm .hmr1.hm4 .hmc b{font-size:.8em}#hm .hmr1.hm4 .hmc span{font-size:.56em}' +
+    /* «المحافظات والنماذج»: شريط رفيع تحت الكروت، من غير ما يغيّر شكل الكروت */
+    '#hm>.hmgov{-webkit-flex:none;flex:none;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;background:linear-gradient(180deg,#fff 60%,#fff4d6);border:.16em solid #ffc93c;border-radius:1.2em;padding:.3em .6em;font-weight:900;font-size:.95em;color:#241060;box-shadow:0 .3em 0 rgba(94,40,150,.18)}' +
+    '#hm .hmgov i{display:block;width:1.9em;height:1.9em;margin-left:.45em;background:center/contain no-repeat}' +
     '#hm .hmr2.hm3 .hmc{-webkit-flex:30 1 0;flex:30 1 0}#hm .hmr2.hm3 .hmc:last-child{-webkit-flex:38 1 0;flex:38 1 0}#hm .hmr2.hm3 .hmc b{font-size:.82em}#hm .hmr2.hm3 .hmc span{font-size:.56em}' +
     '.hmc i{display:block;-webkit-flex:1 1 0;flex:1 1 0;min-height:0;width:100%;border-radius:1em 1em .9em .9em;background:center/cover no-repeat;box-shadow:inset 0 .2em 0 rgba(255,255,255,.55),inset 0 -.25em .4em rgba(0,0,0,.12)}' +
     '.hmc b{display:block;width:100%;font-weight:900;font-size:.98em;color:#241060;padding:.12em .1em 0;line-height:1.2}.hmc span{display:block;width:100%;font-size:.66em;font-weight:800;color:#3f3a66;padding:0 .2em .35em}' +
@@ -139,14 +141,6 @@
   }
   var three = G !== 's1';
   if (three) r2.className += ' hm3';
-  // «مراجعة المحافظات والنماذج» أيقونة في الواجهة (اتشالت من جوه بنك الأسئلة)
-  if (three) {
-    r1.className += ' hm4';
-    var gvc = card(r1, 'update', '', 'المحافظات', 'امتحانات ونماذج', function () {
-      if (window.QBGOV && window.QBGOV.open) window.QBGOV.open(); else toast('لحظة، الامتحانات بتتحمّل…');
-    });
-    icon(gvc, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="52" r="47" fill="#b45309"/><circle cx="50" cy="49" r="47" fill="#f59e0b"/><path d="M50 16L18 34h64z" fill="#fff"/><rect x="20" y="36" width="60" height="6" rx="2" fill="#fff"/><path d="M27 45h8v24h-8zM46 45h8v24h-8zM65 45h8v24h-8z" fill="#fde68a"/><rect x="16" y="71" width="68" height="8" rx="2" fill="#fff"/><circle cx="50" cy="27" r="4" fill="#f59e0b"/></svg>', 'linear-gradient(#fef3c7,#fffbeb)');
-  }
   var moe = card(r2, 'update', '', 'من الوزارة', 'أسئلة الوزارة بإجاباتها', function () {
     if (window.MOEST) window.MOEST.open(); else toast('لحظة، ملفات الوزارة بتتحمّل…');
   });
@@ -168,6 +162,13 @@
     $('parentBtn').click();
   });
   add(par, 'em', 'hmchk', '✓');
+  // «المحافظات والنماذج» (اتشالت من جوه بنك الأسئلة): كل محافظة لوحدها بأسئلتها
+  if (three) {
+    var gov = add(hm, 'button', 'hmgov'); gov.type = 'button';
+    add(gov, 'i').style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="52" r="47" fill="#b45309"/><circle cx="50" cy="49" r="47" fill="#f59e0b"/><path d="M50 16L18 34h64z" fill="#fff"/><rect x="20" y="36" width="60" height="6" rx="2" fill="#fff"/><path d="M27 45h8v24h-8zM46 45h8v24h-8zM65 45h8v24h-8z" fill="#fde68a"/><rect x="16" y="71" width="68" height="8" rx="2" fill="#fff"/></svg>') + '")';
+    gov.appendChild(document.createTextNode('المحافظات والنماذج'));
+    gov.onclick = function () { if (window.QBGOV && window.QBGOV.open) window.QBGOV.open(); else toast('لحظة، الامتحانات بتتحمّل…'); };
+  }
 
   /* ---------- نجوم الحصة ---------- */
   var st = add(hm, 'div', 'hmst'), sh = add(st, 'div', 'hmsh');
