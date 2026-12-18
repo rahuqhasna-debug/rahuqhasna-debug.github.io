@@ -375,7 +375,7 @@
     rv.appendChild(el('div', 'qbsrc', dd.length ? 'فيه ' + ar(dd.length) + ' سؤال غلطت فيهم قبل كده ومحتاجين مراجعة النهارده.' : 'مفيش مراجعة النهارده 👌 الأسئلة اللي هتغلط فيها هترجع لك هنا عشان تثبّتها.'));
     if (dd.length) rv.appendChild(btn('qbbig r', '🔁 راجع دلوقتي (' + ar(dd.length) + ')', review));
     sec.appendChild(rv);
-    var gv = el('div', 'qbrev qbgov'); sec.appendChild(gv); govCard(gv);
+    // «مراجعة المحافظات والنماذج» بقت أيقونة في الواجهة الرئيسية (QBGOV.open)
 
     var f = el('div', 'card');
     f.appendChild(el('div', 'qblbl', '📚 هتذاكر إيه؟ (تقدر تختار أكتر من درس أو وحدة)'));
@@ -532,12 +532,12 @@
       var run = load('govrun', null);
       if (!GOV.length) { slot.appendChild(el('div', 'qbsrc', 'لسه مفيش امتحانات محافظات متسجّلة لصفك. أول ما تنزل هتلاقيها هنا.')); return; }
       slot.appendChild(el('div', 'qbsrc', ar(GOV.length) + ' مجموعة • ' + ar(govCount()) + ' سؤال. اختار محافظة أو أكتر ونماذجها، وهتتراجع بالترتيب.'));
-      if (run && run.p && run.i < run.p.length) slot.appendChild(btn('qbbig r', '▶️ كمّل المراجعة اللي بدأتها', function () { govRun(run); }));
+      if (run && run.p && run.i < run.p.length) slot.appendChild(btn('qbbig r', '▶️ كمّل المراجعة اللي بدأتها', function () { govExt = 2; govRun(run); }));
       slot.appendChild(btn('qbbig', '🏛️ اختار المحافظات', govSetup));
     });
   }
   function govSetup() {
-    var v = overlay('🏛️ مراجعة المحافظات', function () { closeOv(); home(); });
+    var v = overlay('🏛️ مراجعة المحافظات', gback);
     var sel = load('govsel', {}), box = el('div', 'card'), go;
     v.body.appendChild(el('div', 'qblbl', 'اختار المحافظات والنماذج (تقدر تختار أكتر من واحد):'));
     v.body.appendChild(box);
@@ -565,14 +565,14 @@
     go = btn('qbbig t', '▶️ ابدأ المراجعة', function () {
       var p = [];
       GOV.forEach(function (g, gi) { g.ms.forEach(function (m, mi) { if (sel[govKey(gi, mi)]) m.q.forEach(function (o) { p.push([gi, mi, o.id]); }); }); });
-      if (p.length) { govExt = 0; govRun({ p: p, i: 0, r: {} }); }
+      if (p.length) { govExt = govExt === 2 ? 2 : 0; govRun({ p: p, i: 0, r: {} }); }
     });
     go.disabled = !any();
     v.body.appendChild(go);
   }
   function govRun(run) {
     run.p = run.p.filter(function (x) { return GOV[x[0]] && GOV[x[0]].ms[x[1]] && BY[x[2]]; });
-    var v = overlay('🏛️ مراجعة المحافظات', function () { save('govrun', run); closeOv(); home(); });
+    var v = overlay('🏛️ مراجعة المحافظات', function () { save('govrun', run); gback(); });
     function step() {
       save('govrun', run);
       if (run.i >= run.p.length) return govResult(run);
@@ -599,7 +599,7 @@
   }
   function govResult(run) {
     save('govrun', null);
-    var v = overlay('📊 نتيجة مراجعة المحافظات', function () { closeOv(); home(); });
+    var v = overlay('📊 نتيجة مراجعة المحافظات', gback);
     var tg = 0, tt = 0, per = {};
     run.p.forEach(function (x) { var k = govKey(x[0], x[1]); if (per[k]) return; per[k] = 1; var r = run.r[k] || [0, 0]; tg += r[0]; tt += r[1]; });
     v.body.appendChild(el('div', 'qbscore', 'النتيجة الإجمالية: ' + ar(tg) + ' من ' + ar(tt)));
@@ -614,7 +614,7 @@
       v.body.appendChild(c);
     });
     v.body.appendChild(el('div', 'qbsrc', 'الأسئلة اللي غلطت فيها هترجع لك في «مراجعة النهارده».'));
-    v.body.appendChild(btn('qbbig', govExt ? '➡ رجوع' : '🏠 رجوع لبنك الأسئلة', function () { govExt = 0; closeOv(); home(); }));
+    v.body.appendChild(btn('qbbig', govExt === 2 ? '🏛️ رجوع للمحافظات' : govExt ? '➡ رجوع' : '🏠 رجوع لبنك الأسئلة', gback));
   }
 
   /* ---------- الامتحان التجريبي ---------- */
@@ -755,8 +755,33 @@
     if (ov) ov.scrollTop = 0;
   }
   // «🏛️ المحافظات» في آخر قايمة الدروس (moe-st.js): كل محافظة امتحانها كامل لوحده
+  // govExt: ٠ من بنك الأسئلة، ١ من الدروس، ٢ من أيقونة الواجهة
   var govExt = 0;
+  function gback() {
+    if (govExt === 2) return govMenu();
+    govExt = 0; closeOv(); home();
+  }
+  function govMenu() {
+    govExt = 2;
+    var v = overlay('🏛️ مراجعة المحافظات والنماذج', function () { govExt = 0; closeOv(); });
+    var gv = el('div', 'qbrev qbgov'); v.body.appendChild(gv); govCard(gv);
+  }
   window.QBGOV = {
+    open: function () {
+      if (D) return govMenu();
+      var v = overlay('🏛️ مراجعة المحافظات والنماذج', closeOv);
+      v.body.appendChild(el('div', 'empty', '⏳ بجهّز امتحانات المحافظات…'));
+      var me = ov;
+      if (!loading) start();
+      var t = 0, iv = setInterval(function () {
+        if (ov !== me) { clearInterval(iv); return; }
+        if (D) { clearInterval(iv); govMenu(); }
+        else if (!loading || ++t > 150) {
+          clearInterval(iv); v.body.innerHTML = '';
+          v.body.appendChild(el('div', 'empty', 'الامتحانات لسه ما نزلتش على موبايلك. افتح النت مرة وجرّب تاني.'));
+        }
+      }, 200);
+    },
     list: function (cb) {
       function go() { govLoad(function () { cb(GOV.map(function (g) { var n = 0; g.ms.forEach(function (m) { n += m.q.length; }); return { g: g.g, n: n, ms: g.ms.map(function (m) { return { m: m.m, n: m.q.length }; }) }; })); }); }
       if (D) return go();

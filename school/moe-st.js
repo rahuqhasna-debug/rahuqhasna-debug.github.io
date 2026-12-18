@@ -49,6 +49,15 @@
     '#moeOv .q.r{border-color:#ef4444;background:#fff5f5}#moeOv .q.r .an{background:#fff;border-color:#fecaca;color:#7f1d1d}' +
     '#moeOv .q .wr{display:block;margin-top:6px;color:#b91c1c;font-weight:900}' +
     '#moeOv .q.act{border-style:dashed;border-color:#a78bfa}#moeOv .q .ac{display:block;margin-top:6px;color:#6d28d9;font-weight:800}' +
+    /* الخريطة ثابتة فوق أسئلتها */
+    '#moeOv .mpg{margin:10px 0 14px;border-top:3px dashed #5eead4;border-bottom:3px dashed #5eead4;padding-bottom:4px}' +
+    '#moeOv .mpin{position:-webkit-sticky;position:sticky;z-index:1;background:#f0fdfa;border-bottom:2px solid #99f6e4;box-shadow:0 4px 8px rgba(15,118,110,.18);padding:6px 10px 8px;text-align:center}' +
+    '#moeOv .mpin b{display:block;font-size:14px;color:#0f766e;margin-bottom:4px}#moeOv .mpin img{display:block;margin:0 auto;max-width:100%;max-height:34vh;border-radius:8px;background:#fff;cursor:zoom-in}' +
+    '#moeOv .mpin button{font:inherit;font-size:13px;font-weight:800;border:0;border-radius:9px;background:#0f766e;color:#fff;padding:3px 10px;margin-top:5px;cursor:pointer}' +
+    '#moeZ{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;background:rgba(15,23,42,.92);overflow:auto;-webkit-overflow-scrolling:touch;text-align:center}' +
+    '#moeZ img{display:block;width:100%;height:auto;margin:50px auto 20px;background:#fff}#moeZ.big img{width:220%;max-width:none}' +
+    '#moeZ button{position:fixed;top:8px;right:8px;z-index:1;font:inherit;font-weight:900;border:0;border-radius:10px;padding:7px 14px;background:#fff;color:#0f172a}' +
+    '#moeZ p{position:fixed;bottom:6px;left:0;right:0;color:#fff;font-weight:800;margin:0;font-size:14px}' +
     '#moeOv .emp{text-align:center;color:#64748b;font-weight:800;padding:30px 16px}' +
     /* الدروس: الوحدات بس */
     '#lessons .unit.uh{cursor:pointer;position:relative;padding-left:40px;-webkit-user-select:none;user-select:none}' +
@@ -131,7 +140,7 @@
         var L = ofFile(x.id);
         b.innerHTML = '';
         if (!L.length) { b.appendChild(el('div', 'emp', 'الأسئلة لسه ما نزلتش على موبايلك. افتح النت مرة وارجع هنا.')); return; }
-        var red = L.filter(function (q) { return q.r; }).length, F = { red: false, all: false }, n = 0, list = null, more = null, last = null;
+        var red = L.filter(function (q) { return q.r; }).length, F = { red: false, all: false }, n = 0, list = null, more = null, last = null, grp = null;
         var info = el('div', 'info');
         info.innerHTML = ar(L.length) + ' سؤال بالترتيب زي الكتاب. جاوب لوحدك الأول، وبعدين دوس «اظهر الإجابة».' + (red ? ' <i>' + ar(red) + ' سؤال باللون الأحمر: ابقى راجعهم مع مستر شريف.</i>' : '');
         b.appendChild(info);
@@ -146,7 +155,7 @@
         function draw() {
           drawChips();
           list = F.red ? L.filter(function (q) { return q.r; }) : L;
-          box.innerHTML = ''; n = 0; last = null;
+          box.innerHTML = ''; n = 0; last = null; grp = null;
           page();
         }
         function page() {
@@ -156,8 +165,12 @@
               last = q.l;
               var nm = lesName(q.l), t = TT[q.l];
               if (nm || t) box.appendChild(el('div', 'lh', (nm || '') + (t ? ': ' + t : '')));
+              grp = null;
             }
-            box.appendChild(qCard(q, F.all));
+            // أسئلة على خريطة أو صورة: الخريطة تفضل ثابتة فوق وهو بيحل أسئلتها، وتمشي لما أسئلتها تخلص
+            if (!q.mp) grp = null;
+            else if (!grp || grp.mp !== q.mp) grp = mapGroup(box, q);
+            (grp ? grp.el : box).appendChild(qCard(q, F.all));
           });
           n += 40;
           if (n < list.length) { more = btn('mbtn l', '⬇ اعرض أسئلة تانية (فاضل ' + ar(list.length - n) + ')', page); more.style.margin = '10px 12px'; box.appendChild(more); }
@@ -165,6 +178,35 @@
         draw();
       });
     });
+  }
+  function mapUrl(mp) { return '../moe/maps/' + G + '/' + mp + '.webp'; }
+  function mapGroup(box, q) {
+    var g = el('div', 'mpg'), pin = el('div', 'mpin'), isMap = /خريط|خرائط/.test(q.q), src = mapUrl(q.mp);
+    var bar = ov && ov.querySelector('.bar');
+    pin.style.top = ((bar && bar.offsetHeight) || 52) + 'px';
+    pin.appendChild(el('b', null, isMap ? '🗺️ الخريطة اللي هتجاوب عليها (ثابتة لحد ما أسئلتها تخلص)' : '🖼️ الصورة اللي هتجاوب عليها'));
+    var im = el('img'); im.alt = isMap ? 'الخريطة' : 'الصورة'; im.src = src;
+    im.onerror = function () { pin.replaceChild(el('div', 'emp', 'الصورة لسه ما نزلتش. افتح النت مرة وهتظهر.'), im); };
+    im.onclick = function () { zoom(src); };
+    pin.appendChild(im);
+    pin.appendChild(btn(null, '🔍 كبّر', function () { zoom(src); }));
+    g.appendChild(pin); box.appendChild(g);
+    return { el: g, mp: q.mp };
+  }
+  function zoom(src) {
+    var z = el('div'); z.id = 'moeZ';
+    var im = el('img'); im.src = src; im.onclick = function () { z.className = z.className ? '' : 'big'; };
+    z.appendChild(btn(null, '✖ اقفل', function () { if (z.parentNode) z.parentNode.removeChild(z); }));
+    z.appendChild(im); z.appendChild(el('p', null, 'دوس على الصورة عشان تكبّرها أكتر'));
+    document.body.appendChild(z);
+  }
+  // الخرايط تنزل على الموبايل بدري عشان تشتغل من غير نت
+  function preMaps() {
+    if (!A || navigator.onLine === false) return;
+    var seen = {}, all = [];
+    A.items.forEach(function (x) { if (x.mp && !seen[x.mp]) { seen[x.mp] = 1; all.push(x.mp); } });
+    var i = 0;
+    (function nx() { if (i >= all.length) return; var im = new Image(); im.onload = im.onerror = function () { setTimeout(nx, 150); }; im.src = mapUrl(all[i++]); })();
   }
   function qCard(q, show) {
     var c = el('div', 'q' + (q.r ? ' r' : '') + (q.k === 'act' ? ' act' : '') + (show ? ' show' : ''));
@@ -195,7 +237,7 @@
   load();
   setInterval(load, 3600000);
   // الإجابات تتحمّل بدري عشان تتحفظ على الموبايل وتشتغل من غير نت
-  setTimeout(function () { loadAns(function () {}); }, 8000);
+  setTimeout(function () { loadAns(function () { setTimeout(preMaps, 15000); }); }, 8000);
 
   /* ---------- تاب الدروس: الوحدات بس + «🏛️ المحافظات» في الآخر ---------- */
   var OPEN = {};

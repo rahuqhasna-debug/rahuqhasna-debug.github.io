@@ -42,6 +42,12 @@
     '#mrOv .msg{font-weight:900;margin-top:2px}#mrOv .msg.ok{color:#15803d}#mrOv .msg.no{color:#c2410c}' +
     '#mrOv .big{display:block;width:calc(100% - 24px);margin:10px 12px;font:inherit;font-size:17px;font-weight:900;border:0;border-radius:14px;padding:12px;background:#0f766e;color:#fff;cursor:pointer}#mrOv .big.l{background:#fff;color:#0f766e;border:2px solid #0f766e}' +
     '#mrOv .done{text-align:center;background:#fff;border-radius:16px;margin:12px;padding:16px;border:3px solid #fde68a}#mrOv .done b{display:block;font-size:22px;color:#0f766e}#mrOv .done span{display:block;font-size:17px;font-weight:800;color:#334155;margin-top:6px}' +
+    '#mrOv .tabs{position:-webkit-sticky;position:sticky;top:46px;z-index:1;background:#f4eefc;padding:6px 8px;white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}' +
+    '#mrOv .tab{display:inline-block;font:inherit;font-size:15px;font-weight:900;border:2px solid #99f6e4;background:#fff;color:#0f766e;border-radius:20px;padding:6px 14px;margin:0 0 0 6px;cursor:pointer}' +
+    '#mrOv .tab.half{border-color:#fbbf24}#mrOv .tab.ok{border-color:#22c55e;color:#15803d}#mrOv .tab.on{background:#0f766e;border-color:#0f766e;color:#fff}#mrOv .tab.sh{border-color:#c4b5fd;color:#6d28d9}#mrOv .tab.sh.on{background:#6d28d9;border-color:#6d28d9;color:#fff}' +
+    '#mrOv .hd2{margin:8px 12px 2px;font-weight:900;color:#0f766e}' +
+    '#mrOv .leg{margin:4px 12px;font-size:13px;font-weight:800;color:#334155}#mrOv .leg span{display:inline-block;margin:0 0 4px 10px}#mrOv .leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;margin-left:4px;border:1px solid #cbd5e1}' +
+    '#mrOv .pl{background:#fff;border-radius:12px;padding:8px 12px;margin:6px 12px;border-right:5px solid #c4b5fd;line-height:1.6}#mrOv .pl b{display:block;color:#4b1590}#mrOv .pl em{display:block;font-style:normal;color:#b45309;font-weight:800}#mrOv .pl span{color:#334155;font-weight:700}' +
     '#mrOv .emp{text-align:center;color:#64748b;font-weight:800;padding:30px 16px}';
   document.head.appendChild(css);
 
@@ -120,7 +126,7 @@
     var best = load(), lastU = -1;
     SETS.forEach(function (S, i) {
       if (S.u !== lastU && S.u) { lastU = S.u; b.appendChild(el('div', 'uh', 'الوحدة ' + (UN[S.u] || ar(S.u)))); }
-      var c = btn('ls' + (S.code === 'all' ? ' all' : ''), null, function () { run(i, 0, { got: 0, all: 0 }); });
+      var c = btn('ls' + (S.code === 'all' ? ' all' : ''), null, function () { lesson(i); });
       c.appendChild(el('b', null, '🗺️ ' + name(S)));
       c.appendChild(el('span', null, S.t));
       var sm = el('small', null, ar(S.maps.length) + ' ' + (S.maps.length > 2 ? 'خرايط' : 'خريطة') + ' • ' + ar(S.maps.length * 5) + ' سؤال');
@@ -132,34 +138,110 @@
     b.appendChild(btn('big l', '🔄 هات خرايط جديدة', function () { build(); home(); }));
   }
 
-  /* ---------- حل خريطة ---------- */
-  function run(si, mi, sc) {
-    var S = SETS[si], mp = S.maps[mi], P = window.PAPER27;
-    var b = sheet('🗺️ ' + name(S), home);
-    var hd = el('div', 'hd', 'خريطة ' + ar(mi + 1) + ' من ' + ar(S.maps.length) + (P.MB && P.MB[mp.m] ? ': ' + P.MB[mp.m].t : ''));
-    hd.appendChild(el('small', null, S.t));
-    b.appendChild(hd);
-    var pr = el('div', 'prog'), fill = el('i'); fill.style.width = Math.round(mi * 100 / S.maps.length) + '%'; pr.appendChild(fill); b.appendChild(pr);
+  /* ---------- خريطة الشرح: خريطة الدرس نفسه (LESSON.imap) ولو مش موجودة خريطة مرسومة عليها أسماء أماكن الدرس ---------- */
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function plain(t) { return String(t || '').replace(/<[^>]*>/g, ''); }
+  function lesFile(code) {
+    var l = []; try { l = JSON.parse(localStorage.getItem('school-' + G + '-list')) || []; } catch (e) {}
+    for (var i = 0; i < l.length; i++) if (String(l[i].name).indexOf(code + ' ') === 0) return l[i].name;
+    return '';
+  }
+  function shrLoad(S, cb) {
+    if (S.shr !== undefined) return cb(S.shr);
+    var drawn = function () { S.shr = drawnShr(S.code); cb(S.shr); };
+    var f = S.code === 'all' ? '' : lesFile(S.code);
+    if (!f) return drawn();
+    var x = new XMLHttpRequest();
+    x.open('GET', 'lessons/' + encodeURIComponent(f), true); x.timeout = 30000;
+    x.onload = function () {
+      var M = null;
+      try {
+        var t = x.responseText, i = t.indexOf('window.LESSON='), j = t.indexOf(';\n(function(){', i);
+        if (i >= 0 && j > i) { var L = JSON.parse(t.slice(i + 14, j)); if (L && L.imap && L.imap.img) M = L.imap; }
+      } catch (e) { M = null; }
+      if (M) { S.shr = { im: M }; cb(S.shr); } else drawn();
+    };
+    x.onerror = x.ontimeout = drawn;
+    x.send();
+  }
+  function drawnShr(code) {
+    if (code === 'all') return null;
+    for (var n = 9; n >= 4; n--) {
+      var mp = null;
+      try { mp = window.PAPER27.mapPick(QB, G, [code], {}, BASE, n); } catch (e) { mp = null; }
+      if (mp && mp.items.filter(function (it) { return it.les === code; }).length >= 3) return { mp: mp };
+    }
+    return null;
+  }
+  function imSvg(M) {
+    var fs = Math.round(M.w / 34), h = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + M.w + ' ' + M.h + '" style="display:block;width:100%;height:auto;direction:ltr">' +
+      '<image x="0" y="0" width="' + M.w + '" height="' + M.h + '" href="' + M.img + '" xlink:href="' + M.img + '"/>';
+    function tx(x, y, t, f, c) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + f + '" font-weight="900" font-family="Cairo,Tahoma,Arial,sans-serif" fill="' + c + '" stroke="#fff" stroke-width="' + (f / 4).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke">' + esc(t) + '</text>'; }
+    (M.rivers || []).forEach(function (r) { h += '<path d="' + esc(r.d) + '" fill="none" stroke="#1565e0" stroke-width="' + (fs / 4).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>'; });
+    (M.seas || []).forEach(function (q) { h += tx(q.x, q.y, q.n, Math.round(fs * 0.8), '#0b4a9e'); });
+    places(M).forEach(function (p, i) {
+      if (p.all) return;
+      h += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (fs * 0.32).toFixed(1) + '" fill="#e11d48" stroke="#fff" stroke-width="' + (fs / 8).toFixed(1) + '"/>' +
+        tx(p.x, Math.max(fs, p.y - fs * 0.55), ar(i + 1) + ' ' + (p.n || '').replace(/^[^\u0600-\u06FF(]+/, ''), fs, '#4b1590');
+    });
+    return h + '</svg>';
+  }
+  function places(M) {
+    var L = M.places && M.places.length ? M.places : M.tour && M.tour.length ? M.tour : (M.preview || []);
+    var seen = {};
+    return L.filter(function (p) { var k = p.n; if (seen[k]) return false; seen[k] = 1; return true; });
+  }
+  function drawnSvg(mp) {
+    var vb = mp.vb, u = vb[2] / 1000, f = 26 * u, over = '';
+    mp.pts.forEach(function (pt, i) {
+      var nm = mp.items[i].o[0], y = pt[1] - 16 * u < vb[1] + f ? pt[1] + f * 1.4 : pt[1] - 16 * u;
+      over += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="' + (9 * u).toFixed(1) + '" fill="#e11d48" stroke="#fff" stroke-width="' + (3 * u).toFixed(1) + '"/>' +
+        '<text x="' + pt[0] + '" y="' + y.toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="900" font-family="Cairo,Tahoma,Arial,sans-serif" fill="#4b1590" stroke="#fff" stroke-width="' + (6 * u).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke">' + esc(nm) + '</text>';
+    });
+    return window.PAPER27.mapSvg(BASE[mp.m], { m: mp.m, vb: vb, pts: mp.pts, over: over }, 760);
+  }
+
+  /* ---------- الدرس: أزرار فوق (خريطة الشرح، خريطة ١، ٢…) والطالب يتنقل براحته ---------- */
+  function fresh(S) { S.st = S.maps.map(function () { return null; }); }
+  function lesson(si) {
+    var S = SETS[si];
+    if (!S.st) fresh(S);
+    shrLoad(S, function () { view(si, S.shr ? -1 : 0, true); });
+  }
+  function solved(S, mi) { var st = S.st[mi]; return !!st && st.ok.every(function (x) { return x; }); }
+  function view(si, mi, start) {
+    var S = SETS[si], P = window.PAPER27, b = sheet('🗺️ ' + name(S), home);
+    b.appendChild(el('div', 'hd', S.t));
+    var tabs = el('div', 'tabs');
+    if (S.shr) tabs.appendChild(btn('tab sh' + (mi < 0 ? ' on' : ''), '📖 خريطة الشرح', function () { view(si, -1); }));
+    S.maps.forEach(function (m, k) {
+      var st = S.st[k], ok = solved(S, k);
+      tabs.appendChild(btn('tab' + (k === mi ? ' on' : '') + (ok ? ' ok' : st ? ' half' : ''), (ok ? '✓ ' : '') + 'خريطة ' + ar(k + 1), function () { view(si, k); }));
+    });
+    b.appendChild(tabs);
+    if (mi < 0) return shrView(b, si, start);
+    var mp = S.maps[mi], st = S.st[mi];
+    if (!st) st = S.st[mi] = { ord: mp.items.map(function (it) { return shuf(it.o); }), wr: mp.items.map(function () { return []; }), ok: mp.items.map(function () { return false; }) };
+    b.appendChild(el('div', 'hd2', 'خريطة ' + ar(mi + 1) + ' من ' + ar(S.maps.length) + (P.MB && P.MB[mp.m] ? ': ' + P.MB[mp.m].t : '')));
     var box = el('div', 'mp'); box.innerHTML = P.mapSvg(BASE[mp.m], mp, 760); b.appendChild(box);
     b.appendChild(el('div', 'info', 'حدد اسم كل رقم من الأرقام اللي على الخريطة:'));
-    var left = mp.items.length, COL = ['#dc2626', '#1d4ed8', '#15803d', '#7e22ce'];
+    var COL = ['#dc2626', '#1d4ed8', '#15803d', '#7e22ce'], tail = el('div');
     mp.items.forEach(function (it, n) {
-      var q = el('div', 'q'), tries = 0, done = false, right = it.o[0];
+      var q = el('div', 'q' + (st.ok[n] ? ' ok' : '')), right = it.o[0];
       var qt = el('div', 'qt'), num = el('i', null, ar(n + 1)); num.style.background = COL[n % COL.length];
       qt.appendChild(num); qt.appendChild(document.createTextNode('الرقم (' + ar(n + 1) + ') على الخريطة يدل على:'));
       q.appendChild(qt);
       var msg = el('div', 'msg');
-      shuf(it.o).forEach(function (o) {
-        var ob = btn('op', o, function () {
-          if (done || /(^|\s)no(\s|$)/.test(ob.className)) return;
+      st.ord[n].forEach(function (o) {
+        var cl = st.ok[n] && o === right ? 'op ok' : st.wr[n].indexOf(o) >= 0 ? 'op no' : 'op';
+        var ob = btn(cl, o, function () {
+          if (st.ok[n] || st.wr[n].indexOf(o) >= 0) return;
           if (o === right) {
-            done = true; ob.className = 'op ok'; q.className = 'q ok';
-            if (!tries) sc.got++;
-            sc.all++;
-            msg.className = 'msg ok'; msg.textContent = tries ? 'أيوه كده! عرفتها 👍' : pick(OK);
-            if (!--left) fin();
+            st.ok[n] = true; ob.className = 'op ok'; q.className = 'q ok';
+            msg.className = 'msg ok'; msg.textContent = st.wr[n].length ? 'أيوه كده! عرفتها 👍' : pick(OK);
+            if (solved(S, mi)) fin();
           } else {
-            tries++; ob.className = 'op no';
+            st.wr[n].push(o); ob.className = 'op no';
             msg.className = 'msg no'; msg.textContent = pick(NO);
           }
         });
@@ -168,21 +250,60 @@
       q.appendChild(msg);
       b.appendChild(q);
     });
-    function fin() {
-      var last = mi + 1 >= S.maps.length;
-      var d = el('div', 'done');
-      d.appendChild(el('b', null, last ? '🎉 خلصت ' + name(S) : '✅ خلصت الخريطة'));
-      d.appendChild(el('span', null, 'جاوبت صح من أول مرة: ' + ar(sc.got) + ' من ' + ar(sc.all)));
-      b.appendChild(d);
-      if (!last) { b.appendChild(btn('big', '⬅ الخريطة اللي بعدها', function () { run(si, mi + 1, sc); })); setTimeout(function () { d.scrollIntoView && d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); return; }
-      var r = sc.all ? sc.got / sc.all : 0;
-      d.appendChild(el('span', null, r >= 0.9 ? 'إنت بطل الخرايط 🏆 كمّل كده!' : r >= 0.7 ? 'شغل حلو جدًا 🌟 شوية تدريب وتبقى ١٠٠٪' : r >= 0.5 ? 'كويس 👍 عيد الخرايط دي تاني وهتلاقي نفسك أحسن' : 'ولا يهمك 💪 عيد الخرايط دي مرة كمان وهتحفظ الأماكن'));
-      var best = load(); best[S.code] = [sc.got, sc.all]; save(best);
-      b.appendChild(btn('big', '🔁 حل خرايط جديدة للدرس ده', function () { var nm = setFor(S.code === 'all' ? null : S.code, S.code === 'all' ? 5 : 4); if (nm.length) S.maps = nm; run(si, 0, { got: 0, all: 0 }); }));
-      if (si + 1 < SETS.length) b.appendChild(btn('big l', '⬅ ' + name(SETS[si + 1]), function () { run(si + 1, 0, { got: 0, all: 0 }); }));
-      b.appendChild(btn('big l', '📋 كل الدروس', home));
-      setTimeout(function () { d.scrollIntoView && d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
+    b.appendChild(tail);
+    if (solved(S, mi)) fin(true);
+    function score(k) { var s = S.st[k], g = 0; s.ok.forEach(function (x, n) { if (x && !s.wr[n].length) g++; }); return g; }
+    function fin(again) {
+      tail.innerHTML = '';
+      // تحديث الأزرار اللي فوق
+      var tb = tabs.childNodes[mi + (S.shr ? 1 : 0)]; if (tb) { tb.className = 'tab on ok'; tb.textContent = '✓ خريطة ' + ar(mi + 1); }
+      var d = el('div', 'done'), next = -1, k;
+      for (k = 1; k <= S.maps.length; k++) { var c = (mi + k) % S.maps.length; if (!solved(S, c)) { next = c; break; } }
+      d.appendChild(el('b', null, next < 0 ? '🎉 خلصت ' + name(S) : '✅ خلصت الخريطة ' + ar(mi + 1)));
+      d.appendChild(el('span', null, 'جاوبت صح من أول مرة: ' + ar(score(mi)) + ' من ٥'));
+      tail.appendChild(d);
+      if (next >= 0) {
+        tail.appendChild(btn('big', '⬅ خريطة ' + ar(next + 1), function () { view(si, next); }));
+      } else {
+        var g = 0, t = 0; S.maps.forEach(function (m, k2) { g += score(k2); t += m.items.length; });
+        var r = t ? g / t : 0;
+        d.appendChild(el('span', null, 'الدرس كله: ' + ar(g) + ' من ' + ar(t) + ' من أول مرة'));
+        d.appendChild(el('span', null, r >= 0.9 ? 'إنت بطل الخرايط 🏆 كمّل كده!' : r >= 0.7 ? 'شغل حلو جدًا 🌟 شوية تدريب وتبقى ١٠٠٪' : r >= 0.5 ? 'كويس 👍 عيد الخرايط دي تاني وهتلاقي نفسك أحسن' : 'ولا يهمك 💪 عيد الخرايط دي مرة كمان وهتحفظ الأماكن'));
+        if (!again) { var best = load(); best[S.code] = [g, t]; save(best); }
+        tail.appendChild(btn('big', '🔁 حل خرايط جديدة للدرس ده', function () { var nm = setFor(S.code === 'all' ? null : S.code, S.code === 'all' ? 5 : 4); if (nm.length) S.maps = nm; fresh(S); view(si, 0); }));
+        if (si + 1 < SETS.length) tail.appendChild(btn('big l', '⬅ ' + name(SETS[si + 1]), function () { lesson(si + 1); }));
+        tail.appendChild(btn('big l', '📋 كل الدروس', home));
+      }
+      if (!again) setTimeout(function () { d.scrollIntoView && d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
     }
+  }
+  function shrView(b, si, start) {
+    var S = SETS[si], X = S.shr;
+    if (start) {
+      var ch = el('div', 'done');
+      ch.appendChild(el('b', null, 'تحب تبدأ بإيه؟'));
+      ch.appendChild(el('span', null, 'تقدر تشوف خريطة الشرح الأول وتعرف الأماكن، أو تبدأ تحل على طول.'));
+      ch.appendChild(btn('big', '✍️ ابدأ حل على طول', function () { view(si, 0); }));
+      b.appendChild(ch);
+    }
+    b.appendChild(el('div', 'hd2', '📖 خريطة الشرح: بص على الأماكن كويس، وبعدين ابدأ حل'));
+    var box = el('div', 'mp');
+    box.innerHTML = X.im ? imSvg(X.im) : drawnSvg(X.mp);
+    b.appendChild(box);
+    if (X.im && X.im.legend && X.im.legend.length) {
+      var lg = el('div', 'leg');
+      X.im.legend.forEach(function (a) { var s2 = el('span'), i2 = el('i'); i2.style.background = a[0]; s2.appendChild(i2); s2.appendChild(document.createTextNode(a[1])); lg.appendChild(s2); });
+      b.appendChild(lg);
+    }
+    var list = X.im ? places(X.im) : X.mp.items.map(function (it) { return { n: it.o[0] }; });
+    list.forEach(function (p, i) {
+      var c = el('div', 'pl');
+      c.appendChild(el('b', null, (p.all ? '' : ar(i + 1) + ' ') + (p.e ? p.e + ' ' : '') + plain(p.n)));
+      if (p.big) c.appendChild(el('em', null, plain(p.big)));
+      if (p.t) c.appendChild(el('span', null, plain(p.t)));
+      b.appendChild(c);
+    });
+    b.appendChild(btn('big', '✍️ يلا نحل: خريطة ١', function () { view(si, 0); }));
   }
 
   function open() {
