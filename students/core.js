@@ -277,13 +277,13 @@ function sesLine(x, sid) {
   const k = CODE(x.marks[sid]), P = [];
   if (x.marks[sid]) { let m = k ? k.msg : 'غير محدد'; if (k && k.att === 'x' && x.max && has(x.scores[sid])) m += ' — الدرجة: ' + x.scores[sid] + ' من ' + x.max; P.push(m); }
   const q = qzOf(x, sid);
-  if (q) { const g = ((((x.qz.txt || {})[sid]) || '').match(/التقدير: (.+)/) || [])[1]; P.push('🎯 ' + q.t + ': ' + q.v + ' من ' + q.max + (g ? ' — التقدير: ' + g : '')); }
+  if (q) { const g = ((((x.qz.txt || {})[sid]) || '').match(/التقدير: (.+)/) || [])[1]; P.push('🎯 ' + q.t + ': ' + q.v + ' من ' + q.max + (q.max ? ' (' + Math.round(q.v / q.max * 100) + '٪)' : '') + (g ? ' — التقدير: ' + g : '')); }
   return '• ' + fmtSheet(x.date) + (x.lesson ? ' — ' + x.lesson : '') + ': ' + P.join(' — ') + (x.late && x.late[sid] ? ' (حضر متأخر ⏰)' : '');
 }
 // رسالة بالحصص اللي المستر علّم عليها بس
 function sessionsText(sid, dates) {
   const st = stu(sid), ss = S.sessions.filter(x => dates.includes(x.date) && attended(x, sid)).sort(byDate);
-  return ['السلام عليكم ورحمة الله وبركاته', 'متابعة الطالب/ة: ' + st.name + ' — ' + S.settings.subject, LINE, ...ss.map(x => sesLine(x, sid)), LINE, S.settings.sign].join('\n');
+  return ['السلام عليكم ورحمة الله وبركاته', 'متابعة الطالب/ة: ' + st.name + ' — ' + S.settings.subject, LINE, ...ss.map(x => sesLine(x, sid)), ...(ss.length ? (() => { const t = stats(sid, ss[0].date.slice(0, 7)), a = ss.filter(x => x.marks[sid] && CODE(x.marks[sid]) && CODE(x.marks[sid]).att === 'a').length, tot = ss.length; return [LINE, 'الخلاصة: حضر ' + (tot - a) + ' من ' + tot + (t.lvl != null ? ' · المستوى العام: ' + lvlName(t.lvl) : '')]; })() : []), LINE, S.settings.sign].join('\n');
 }
 function reportText(sid, mk) {
   const st = stu(sid), L = ['السلام عليكم ورحمة الله وبركاته', 'تقرير متابعة الطالب/ة: ' + st.name, LINE, 'تفاصيل الحصص:'];
