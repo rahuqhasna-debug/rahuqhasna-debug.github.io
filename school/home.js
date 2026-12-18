@@ -43,7 +43,7 @@
     '#hm .hmc{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;margin:0 .22em;background:linear-gradient(180deg,#fff 70%,#eee6ff);border:.16em solid #fff;border-radius:1.2em;box-shadow:0 .32em 0 rgba(94,40,150,.22),0 .5em .8em rgba(94,40,150,.18);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;overflow:hidden;position:relative;text-align:center}' +
     '#hm .hmr2 .hmc:first-child{-webkit-flex:41 1 0;flex:41 1 0}#hm .hmr2 .hmc+.hmc{-webkit-flex:56 1 0;flex:56 1 0}' +
     /* «المحافظات والنماذج»: شريط رفيع تحت الكروت، من غير ما يغيّر شكل الكروت */
-    '#hm .hmr3 .hmsp3{-webkit-flex:34 1 0;flex:34 1 0;visibility:hidden}#hm>.hmr3{-webkit-flex:17 1 0;flex:17 1 0}' +
+    '#hm .hmr3 .hmsp3{-webkit-flex:34 1 0;flex:34 1 0;visibility:hidden}#hm .hmr3 .hmsp3.hmat{visibility:visible;display:-webkit-flex;display:flex}#hm .hmat .hmatf{-webkit-flex:3 1 0;flex:3 1 0}#hm>.hmr3{-webkit-flex:17 1 0;flex:17 1 0}' +
     '#hm .hmr2.hm3 .hmc{-webkit-flex:30 1 0;flex:30 1 0}#hm .hmr2.hm3 .hmc:last-child{-webkit-flex:38 1 0;flex:38 1 0}#hm .hmr2.hm3 .hmc b{font-size:.82em}#hm .hmr2.hm3 .hmc span{font-size:.56em}' +
     '.hmc i{display:block;-webkit-flex:1 1 0;flex:1 1 0;min-height:0;width:100%;border-radius:1em 1em .9em .9em;background:center/cover no-repeat;box-shadow:inset 0 .2em 0 rgba(255,255,255,.55),inset 0 -.25em .4em rgba(0,0,0,.12)}' +
     '.hmc b{display:block;width:100%;font-weight:900;font-size:.98em;color:#241060;padding:.12em .1em 0;line-height:1.2}.hmc span{display:block;width:100%;font-size:.66em;font-weight:800;color:#3f3a66;padding:0 .2em .35em}' +
@@ -166,7 +166,21 @@
   var r3 = null;
   if (three) {
     r3 = add(hm, 'div', 'hmr hmr2 hm3 hmr3');
-    add(r3, 'div', 'hmsp3');
+    // «أطلس الخرائط» لإعدادي: في المكان الفاضي يمين «المحافظات والنماذج» (من غير ما أي كارت يتحرك أو يصغر)
+    var sp1 = add(r3, 'div', 'hmsp3'), atl = /^m[123]$/.test(G);
+    if (atl) {
+      sp1.className += ' hmat';
+      var atc = card(sp1, 'update', '', 'أطلس الخرائط', 'خرائط تفاعلية واختبارات', function () {
+        if (window.ATLAS) return window.ATLAS.open();
+        toast('لحظة، بجهّز الأطلس…');
+        var s = el('script'); s.src = '../atlas/atlas.js';
+        s.onload = function () { if (window.ATLAS) window.ATLAS.open(); };
+        s.onerror = function () { toast('افتح النت مرة عشان الأطلس ينزل، وبعدين جرّب تاني.'); };
+        document.body.appendChild(s);
+      });
+      icon(atc, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="52" r="47" fill="#312e81"/><circle cx="50" cy="49" r="47" fill="#4f46e5"/><circle cx="50" cy="49" r="30" fill="#7dd3fc" stroke="#fff" stroke-width="4"/><path d="M36 29c6 3 4 9 10 10s3 9 9 9 2 9-4 13-3 10-9 8M60 23c-2 6 4 8 8 8s6 7 3 11" stroke="#16a34a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 49h60M50 19c-12 14-12 46 0 60M50 19c12 14 12 46 0 60" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><path d="M78 72l6 12-12-5z" fill="#facc15" stroke="#fff" stroke-width="2"/></svg>', 'linear-gradient(#e0e7ff,#f5f3ff)');
+      add(sp1, 'div', 'hmatf');
+    }
     var gov = card(r3, 'update', '', 'المحافظات والنماذج', 'كل محافظة بأسئلتها', function () {
       if (window.QBGOV && window.QBGOV.open) window.QBGOV.open(); else toast('لحظة، الامتحانات بتتحمّل…');
     });

@@ -8,6 +8,8 @@ var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', '
 // «من الوزارة»: ملفات الصف وأسئلتها بإجاباتها (عشان تشتغل من غير نت)
 if (['g4', 'g5', 'g6', 'm1', 'm3', 's1'].indexOf(GRADE) >= 0) FILES.push('../moe/student-' + GRADE + '.json', '../moe/ans-' + GRADE + '.json');
 // خرايط سؤال الخريطة في امتحان ولي الأمر (زي ورقة الامتحان)
+// «أطلس الخرائط» لإعدادي: خرايط منهج الصف تتحفظ من الأول، والباقي بيتحفظ أول ما يتفتح
+if (/^m[123]$/.test(GRADE)) FILES = FILES.concat(['../atlas/atlas.js'], ({ m1: ['africa'], m2: ['asia', 'europe'], m3: ['americas', 'oceania'] }[GRADE]).reduce(function (a, m) { return a.concat(['../atlas/maps/' + m + '-pol.json', '../atlas/maps/' + m + '-phy.json']); }, []));
 FILES = FILES.concat(({ g4: ['egypt', 'world'], g5: ['egypt'], g6: ['arab', 'egypt'], m1: ['africa', 'egypt'], m2: ['asiaeu'], m3: ['america', 'egypt'] }[GRADE] || []).map(function (m) { return '../teacher/maps/' + m + '.svg'; }));
 
 self.addEventListener('install', function (e) {

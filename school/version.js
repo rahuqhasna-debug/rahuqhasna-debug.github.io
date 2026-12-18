@@ -1,6 +1,6 @@
 /* رقم الإصدار — مكان واحد لكل التطبيقات (تطبيق الطالب، برنامج الطلاب، طلابي).
    غيّره مع كل رفع: السنة.الشهر.اليوم — ولو رفعت أكتر من مرة في نفس اليوم زوّد .2 / .3  */
-window.APP_VERSION = '2026.12.18.4';
+window.APP_VERSION = '2026.12.18.5';
 
 (function () {
   var TXT = '© 2026 مستر شريف حشيش — جميع الحقوق محفوظة • الإصدار ' + window.APP_VERSION;
@@ -32,7 +32,7 @@ window.APP_VERSION = '2026.12.18.4';
   var last = 0, busy = false;
   function idle() {
     if (!/(^|\s)onhome(\s|$)/.test(document.body.className)) return false;
-    var ids = ['viewer', 'exam', 'hmp', 'qbov', 'moeOv', 'mrOv', 'sumv', 'vxov', 'lock', 'gate'];
+    var ids = ['viewer', 'exam', 'hmp', 'qbov', 'moeOv', 'mrOv', 'atOv', 'sumv', 'vxov', 'lock', 'gate'];
     for (var i = 0; i < ids.length; i++) { var e = document.getElementById(ids[i]); if (e && !/(^|\s)hide(\s|$)/.test(e.className) && e.style.display !== 'none') return false; }
     return true;
   }
