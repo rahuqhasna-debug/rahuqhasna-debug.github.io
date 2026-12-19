@@ -160,7 +160,22 @@
         var t = x.responseText, i = t.indexOf('window.LESSON='), j = t.indexOf(';\n(function(){', i);
         if (i >= 0 && j > i) { var L = JSON.parse(t.slice(i + 14, j)); if (L && L.imap && L.imap.img) M = L.imap; }
       } catch (e) { M = null; }
-      if (M) { S.shr = { im: M, f: f }; cb(S.shr); } else drawn();
+      if (M) { S.shr = { im: M, f: f }; cb(S.shr); } else mapOnly();
+    };
+    // دروس بمحرك مختلف (تالتة إعدادي): خريطة الشرح التفاعلية في ملف خريطة لكل درس جوه maps/
+    var mapOnly = function () {
+      var y = new XMLHttpRequest();
+      y.open('GET', 'maps/' + encodeURIComponent(S.code) + '.html', true); y.timeout = 30000;
+      y.onload = function () {
+        var M2 = null;
+        try {
+          var t2 = y.responseText, a = t2.indexOf('window.LESSON='), b = t2.indexOf(';\n(function(){', a);
+          if (y.status === 200 && a >= 0 && b > a) { var L2 = JSON.parse(t2.slice(a + 14, b)); if (L2 && L2.imap && L2.imap.img) M2 = L2.imap; }
+        } catch (e) { M2 = null; }
+        if (M2) { S.shr = { im: M2, f: f, src: 'maps/' + encodeURIComponent(S.code) + '.html' }; cb(S.shr); } else drawn();
+      };
+      y.onerror = y.ontimeout = drawn;
+      y.send();
     };
     x.onerror = x.ontimeout = drawn;
     x.send();
@@ -299,7 +314,7 @@
       }, 700);
     }
     fr.onload = function () { tries = 0; go(); };
-    fr.src = 'lessons/' + encodeURIComponent(X.f);
+    fr.src = X.src || ('lessons/' + encodeURIComponent(X.f));
     b.appendChild(el('div', 'hd2', '📖 خريطة الشرح: دوس «التالي» واتعرّف على الأماكن، وبعدها العب «فين المكان؟»'));
     b.appendChild(fr);
     b.appendChild(btn('big', '✍️ يلا نحل: خريطة ١', function () { view(si, 0); }));
