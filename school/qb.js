@@ -323,24 +323,18 @@
     } else {
       var ta = el('textarea', 'qbin'); ta.rows = 2; ta.placeholder = 'اكتب إجابتك هنا…';
       ta.style.cssText = 'width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #cbd5e1;border-radius:10px;margin:6px 0';
-      var sh, ck2 = btn('qbo', '✅ اتأكد من إجابتي', function () {
-        var t = ta.value.trim();
-        if (!t) { ta.focus(); return; }
+      var ck2 = btn('qbo', '👀 قارن بالإجابة النموذجية', function () {
+        if (!ta.value.trim()) { ta.focus(); return; }
         if (done) return;
-        var ok = typedOk(t, o.a || []);
-        ta.disabled = true; body.removeChild(ck2); body.removeChild(sh);
-        finish(ok, 1);
-        body.appendChild(el('div', 'qbmsg ' + (ok ? 'ok' : 'no'), ok ? '👏 برافو، إجابتك صح' : '✋ إجابتك مش مظبوطة، دي الإجابة الصح:'));
-        if (!ok) body.appendChild(answerBox(o));
-      });
-      sh = btn('qblink', '🤷 مش عارف، وريني الإجابة', function () {
-        if (done) return;
-        ta.disabled = true; body.removeChild(ck2); body.removeChild(sh);
-        finish(false, 1);
-        body.appendChild(el('div', 'qbmsg no', 'دي الإجابة الصح، وهترجع لك في المراجعة:'));
+        ta.readOnly = true; body.removeChild(ck2);
+        body.appendChild(el('div', 'qbsrc', 'دي الإجابة النموذجية. قارنها بإجابتك واحكم على نفسك:'));
         body.appendChild(answerBox(o));
+        var row = el('div');
+        row.appendChild(btn('qbhalf', '✔ جاوبت صح', function () { row.parentNode.removeChild(row); finish(true, 1); body.appendChild(el('div', 'qbmsg ok', '👏 برافو')); }));
+        row.appendChild(btn('qbhalf b', '✘ جاوبت غلط', function () { row.parentNode.removeChild(row); finish(false, 1); body.appendChild(el('div', 'qbmsg no', 'هترجع لك في المراجعة')); }));
+        body.appendChild(row);
       });
-      body.appendChild(ta); body.appendChild(ck2); body.appendChild(sh);
+      body.appendChild(ta); body.appendChild(ck2);
     }
     var s = srcLine(o);
     if (s) box.appendChild(el('div', 'qbsrc', s));
