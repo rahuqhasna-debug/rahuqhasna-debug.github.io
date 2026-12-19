@@ -7,7 +7,7 @@ var LESSONS = 'lessons-' + GRADE;
 var FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'qa.json', 'qbank.json', '../app.js', '../qb.js', '../app.css', '../logo.webp', '../theme.css', '../theme.js', '../sum.js', '../teacher/essay.js', '../paper27.js', '../extra.js', '../home.js', '../img/home/lessons.webp', '../img/home/qb.webp', '../img/home/ask.webp', '../img/home/parent.webp', '../img/home/update.webp', '../img/home/trophy.webp', '../img/home/star.webp', '../img/home/bulb.webp', '../img/home/pyramids.webp', '../img/home/hand.webp', '../img/home/chart.webp', '../img/home/camera.webp', '../lx.js', '../version.js', 'app-192.png', '../guard.js', '../moe-st.js', '../maprev.js'];
 // «من الوزارة»: ملفات الصف وأسئلتها بإجاباتها (عشان تشتغل من غير نت)
 if (['g4', 'g5', 'g6', 'm1', 'm3', 's1'].indexOf(GRADE) >= 0) FILES.push('../moe/student-' + GRADE + '.json', '../moe/ans-' + GRADE + '.json');
-if (GRADE === 'g4') FILES.push('gov.json');
+if (GRADE === 'g4' || GRADE === 'g5') FILES.push('gov.json');
 // خرايط سؤال الخريطة في امتحان ولي الأمر (زي ورقة الامتحان)
 // «أطلس الخرائط» لإعدادي: خرايط منهج الصف تتحفظ من الأول، والباقي بيتحفظ أول ما يتفتح
 if (/^m[123]$/.test(GRADE)) FILES = FILES.concat(['../atlas/atlas.js'], ({ m1: ['africa'], m2: ['asia', 'europe'], m3: ['americas', 'oceania'] }[GRADE]).reduce(function (a, m) { return a.concat(['../atlas/maps/' + m + '-pol.json', '../atlas/maps/' + m + '-phy.json']); }, []));
