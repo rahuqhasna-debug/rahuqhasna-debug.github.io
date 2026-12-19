@@ -269,6 +269,23 @@
     return a;
   }
   // كارت للمذاكرة: بيصحّح على طول
+  // تصحيح إجابة الطالب المكتوبة: مقارنة كلمات الإجابة النموذجية بكلام الطالب
+  function tokz(x) {
+    return String(x || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }).replace(/[^\u0621-\u064Aa-z0-9\s]/gi, ' ').split(/\s+/)
+      .map(function (w) { return w.replace(/^(وال|بال|لل|ال)(?=.{3,})/, ''); }).filter(function (w) { return w.length > 1; });
+  }
+  function typedOk(t, ans) {
+    var st = tokz(t), ex = {};
+    st.forEach(function (w) { ex[w] = 1; });
+    function has(w) { if (ex[w]) return true; return st.some(function (u) { return u.length > 3 && w.length > 3 && (u.indexOf(w) === 0 || w.indexOf(u) === 0); }); }
+    var best = 0;
+    var cands = [ans.join(' ')].concat(ans.length > 1 ? ans : []);
+    var all = tokz(cands[0]).filter(function (w, i, a) { return a.indexOf(w) === i; });
+    if (!all.length) return false;
+    var hit = all.filter(has).length, r = hit / all.length;
+    return all.length <= 3 ? r >= 0.99 || (all.length === 3 && r >= 0.66) : r >= 0.6;
+  }
   function card(o, opts) {
     opts = opts || {};
     var box = el('div', 'qbq' + (o.imp ? ' star' : ''));
@@ -304,18 +321,26 @@
         body.appendChild(b);
       });
     } else {
-      var sh = btn('qbo', '👀 اظهر الإجابة', function () {
-        body.removeChild(sh);
-        var ab = answerBox(o);
-        body.appendChild(ab);
-        var hb = btn('qblink', '🙈 خبّي الإجابة', function () { var h = ab.style.display === 'none'; ab.style.display = h ? '' : 'none'; hb.textContent = h ? '🙈 خبّي الإجابة' : '👀 اظهر الإجابة'; });
-        body.appendChild(hb);
-        var row = el('div');
-        row.appendChild(btn('qbhalf', '✔ كنت عارفها', function () { row.parentNode.removeChild(row); finish(true, 1); body.appendChild(el('div', 'qbmsg ok', '👏 برافو')); }));
-        row.appendChild(btn('qbhalf b', '✘ ماكنتش عارفها', function () { row.parentNode.removeChild(row); finish(false, 1); body.appendChild(el('div', 'qbmsg no', 'هترجع لك في مراجعة بكرة')); }));
-        body.appendChild(row);
+      var ta = el('textarea', 'qbin'); ta.rows = 2; ta.placeholder = 'اكتب إجابتك هنا…';
+      ta.style.cssText = 'width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #cbd5e1;border-radius:10px;margin:6px 0';
+      var sh, ck2 = btn('qbo', '✅ اتأكد من إجابتي', function () {
+        var t = ta.value.trim();
+        if (!t) { ta.focus(); return; }
+        if (done) return;
+        var ok = typedOk(t, o.a || []);
+        ta.disabled = true; body.removeChild(ck2); body.removeChild(sh);
+        finish(ok, 1);
+        body.appendChild(el('div', 'qbmsg ' + (ok ? 'ok' : 'no'), ok ? '👏 برافو، إجابتك صح' : '✋ إجابتك مش مظبوطة، دي الإجابة الصح:'));
+        if (!ok) body.appendChild(answerBox(o));
       });
-      body.appendChild(sh);
+      sh = btn('qblink', '🤷 مش عارف، وريني الإجابة', function () {
+        if (done) return;
+        ta.disabled = true; body.removeChild(ck2); body.removeChild(sh);
+        finish(false, 1);
+        body.appendChild(el('div', 'qbmsg no', 'دي الإجابة الصح، وهترجع لك في المراجعة:'));
+        body.appendChild(answerBox(o));
+      });
+      body.appendChild(ta); body.appendChild(ck2); body.appendChild(sh);
     }
     var s = srcLine(o);
     if (s) box.appendChild(el('div', 'qbsrc', s));
