@@ -484,7 +484,7 @@
   }
 
   /* ---------- مراجعة المحافظات والنماذج: كل محافظة ونموذج لوحدهم، بالترتيب، ونتيجة لكل واحد ---------- */
-  var GOV = null, govLoading = false, GOVX = 'محافظات متنوعة', GOVF = 'نماذج الامتحانات النهائية', GOVT = 'نماذج كتاب التقييمات', ANS = [];
+  var GOV = null, govLoading = false, GOVX = 'محافظات متنوعة', GOVF = 'نماذج الامتحانات النهائية', GOVT = 'نماذج كتاب التقييمات', ANS = [], BOOKGOV = [];
   function govAdd(map, order, g, m, o) {
     g = String(g).replace(/^محافظة\s+/, '').trim(); m = String(m || 'امتحان المحافظة').trim();
     if (!map[g]) { map[g] = { g: g, ms: [], at: {} }; order.push(g); }
@@ -528,6 +528,17 @@
     if (gi.length) Q.forEach(function (o) {
       for (var i = 0; i < gi.length; i++) if (o.b.indexOf(gi[i]) >= 0) { govAdd(map, order, GOVX, D.L[o.l] ? D.L[o.l].u : '', o); return; }
     });
+    // امتحانات المحافظات من كتاب سلاح التلميذ بإجاباتها النموذجية
+    BOOKGOV.forEach(function (bg) {
+      (bg.qs || []).forEach(function (x, i) {
+        var o = { b: [], q: x.q, id: 'k' + hash(norm(bg.g + '|' + x.q)), gq: 1, mp: x.mp || '' };
+        if (x.k === 'm') { o.k = 'm'; o.o = x.o.slice(); o.c = x.c; o.x = x.x || ''; }
+        else if (x.k === 't') { o.k = 't'; o.v = x.v ? 1 : 0; o.x = x.x || ''; }
+        else { o.k = 'e'; o.code = ''; o.a = x.a || []; }
+        BY[o.id] = BY[o.id] || o;
+        govAdd(map, order, bg.g, 'امتحان المحافظة (سلاح التلميذ) – ' + bg.adm, BY[o.id]);
+      });
+    });
     var ls = [];
     ANS.forEach(function (x) { var o = ansObj(x); if (!o) return; var l = String(x.l || ''); if (ls.indexOf(l) < 0) ls.push(l); BY[o.id] = BY[o.id] || o; });
     ls.sort(function (a, b) { if (!a || !b) return a ? -1 : b ? 1 : 0; var x = a.split('.'), y = b.split('.'); return (+x[0] - +y[0]) || (+x[1] - +y[1]) || 0; });
@@ -542,7 +553,7 @@
     govLoading = true;
     var x = new XMLHttpRequest();
     x.open('GET', 'qa.json', true);
-    var qa = null, left = 2;
+    var qa = null, left = 3;
     function done() { if (--left) return; govLoading = false; govBuild(qa || []); cb(); }
     x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} qa = x.status >= 200 && x.status < 300 && j && j.length ? j : []; done(); };
     x.onerror = done;
@@ -552,6 +563,11 @@
     y.onload = function () { var j = null; try { j = JSON.parse(y.responseText); } catch (e) {} if (y.status >= 200 && y.status < 300 && j && j.items) ANS = j.items; done(); };
     y.onerror = done;
     y.send();
+    var z = new XMLHttpRequest();
+    z.open('GET', 'gov.json', true);
+    z.onload = function () { var j = null; try { j = JSON.parse(z.responseText); } catch (e) {} if (z.status >= 200 && z.status < 300 && j && j.length) BOOKGOV = j; done(); };
+    z.onerror = done;
+    z.send();
   }
   function govKey(gi, mi) { return GOV[gi].g + '|' + GOV[gi].ms[mi].m; }
   function govCount() { var n = 0; GOV.forEach(function (g) { g.ms.forEach(function (m) { n += m.q.length; }); }); return n; }
