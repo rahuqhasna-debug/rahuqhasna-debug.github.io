@@ -24,10 +24,22 @@ function parseDay(txt) {
 const hashTxt = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36) + t.length.toString(36); };
 
 // ---------- تجهيز اللي هيتنقل ----------
+// نفس الدرس اتقسم على يومين: حصة نفس المجموعة بنفس الدرس من يوم أو اتنين قبل التاريخ ده
+function prevSame(gid, date, les) {
+  return S.sessions.find(x => { const df = (Date.parse(date) - Date.parse(x.date)) / 864e5;
+    return x.gid === gid && df > 0 && df <= 2 && les.some(l => (x.lesson || '').includes(l) || Object.values((x.qz && x.qz.tt) || {}).some(t => t.includes(l))); });
+}
+
+// الشاشة ممكن تبعت درجات امبارح تاني مع درجات النهارده: نفس الدرجة من نفس يوم الشاشة اتنقلت قبل كده = ما تتكتبش تاني
+function sentBefore(o, d) {
+  const id = o.st.id, tt = o.les.length ? 'أسئلة الحصة: ' + o.les.join(' + ') : undefined;
+  return S.sessions.some(x => x.date < d.date && x.qz && x.qz.s && x.qz.s[id] === o.r && (x.qz.m || {})[id] === o.a && (x.qz.tt || {})[id] === tt &&
+    Object.values(S.qrLog || {}).some(l => l.sd === d.sd && l.date === x.date));
+}
+
 function planDay(d) {
   const per = new Map(), miss = [], gset = new Set();
   d.sits.forEach(s => {
-    s.gids.forEach(g => gset.add(g));
     s.rows.forEach(r => {
       let st = r.id ? stu(r.id) : null;
       if (!st && r.name) { const n = norm(r.name), c = S.students.filter(x => norm(x.name) === n); if (c.length === 1) st = c[0]; }
@@ -36,24 +48,33 @@ function planDay(d) {
       o.r += r.r; o.a += r.a; if (s.les && !o.les.includes(s.les)) o.les.push(s.les); per.set(st.id, o);
     });
   });
+  // المجموعة اللي كل درجاتها اتنقلت قبل كده ما يتحسبش لها غياب من جديد
+  const old = new Set([...per.values()].filter(o => sentBefore(o, d)).map(o => o.st.id));
+  d.sits.forEach(s => { if (!s.rows.length || s.rows.some(r => { const o = r.id ? per.get(r.id) : null; return !o || !old.has(o.st.id); })) s.gids.forEach(g => gset.add(g)); });
   // الغياب: طلاب المجموعات اللي اتسألت النهارده، وما اتسألوش في ولا مجموعة
   const abs = [];
   gset.forEach(gid => groupStudents(gid).forEach(st => {
     if (per.has(st.id)) return;
     const x = sessionOn(st.gid, d.date);
     if (x && (x.marks[st.id] || qzOf(x, st.id))) return; // متسجل له حاجة قبل كده: ما نلمسهوش
+    const p = prevSame(gid, d.date, d.sits.filter(s => s.gids.includes(gid) && s.les).map(s => s.les));
+    if (p && (p.marks[st.id] || qzOf(p, st.id))) return; // حضر أو غاب في نفس الدرس قبلها: ما يتكررش
     abs.push(st);
   }));
-  return { per: [...per.values()].sort((a, b) => byName(a.st, b.st)), miss, abs, gids: [...gset] };
+  return { per: [...per.values()].filter(o => !old.has(o.st.id)).sort((a, b) => byName(a.st, b.st)), miss, abs, gids: [...gset] };
 }
 
 function applyDay(d, plan, key) {
   const absCode = (S.codes.find(k => k.att === 'a') || {}).c || 'غ';
   const presCode = (S.codes.find(k => k.c === 'ح') || S.codes.find(k => k.att === 'p' && !k.lvl) || {}).c;
   const now = new Date(), nowD = iso(now), nowT = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  const bak = [], keep = x => { if (x && !bak.some(b => b.id === x.id)) bak.push(JSON.parse(JSON.stringify(x))); };
   plan.per.forEach(o => {
     const x = ensureSession(o.st.gid, d.date);
+    const p = prevSame(o.st.gid, d.date, o.les); if (p && p.marks[o.st.id] === absCode && !qzOf(p, o.st.id) && p.qrAt && (!p.qrA || p.qrA[o.st.id])) { keep(p); delete p.marks[o.st.id]; if (p.qrA) delete p.qrA[o.st.id]; } // كان غايب وجه في تكملة الدرس
     x.qrAt = x.qrAt || now.getTime(); x.qrDay = x.qrDay || nowD; x.qrTm = x.qrTm || nowT; // وقت الموبايل بس
+    if (x.marks[o.st.id] === absCode && x.qrA && x.qrA[o.st.id]) { keep(x); delete x.marks[o.st.id]; delete x.qrA[o.st.id]; }
+    if (x.qz && x.qz.s && x.qz.s[o.st.id] !== undefined && x.qz.s[o.st.id] !== o.r) keep(x);
     if (presCode && !x.marks[o.st.id]) { x.marks[o.st.id] = presCode; x.qrP = x.qrP || {}; x.qrP[o.st.id] = 1; } // اتسأل = حاضر (لو مالوش رمز)
     x.qz = x.qz || { t: 'أسئلة الحصة', max: 0, s: {}, m: {}, tt: {} };
     x.qz.s = x.qz.s || {}; x.qz.m = x.qz.m || {}; x.qz.tt = x.qz.tt || {};
@@ -61,7 +82,8 @@ function applyDay(d, plan, key) {
     x.qz.max = Math.max(+x.qz.max || 0, o.a);
     if (!x.lesson && o.les.length) x.lesson = o.les.join(' + ');
   });
-  plan.abs.forEach(st => { const x = ensureSession(st.gid, d.date); x.qrAt = x.qrAt || now.getTime(); x.qrDay = x.qrDay || nowD; x.qrTm = x.qrTm || nowT; if (!x.marks[st.id]) x.marks[st.id] = absCode; });
+  plan.abs.forEach(st => { const x = ensureSession(st.gid, d.date); x.qrAt = x.qrAt || now.getTime(); x.qrDay = x.qrDay || nowD; x.qrTm = x.qrTm || nowT; if (!x.marks[st.id]) { x.marks[st.id] = absCode; x.qrA = x.qrA || {}; x.qrA[st.id] = 1; } });
+  if (bak.length) S.qrFixBak = (S.qrFixBak || []).concat([{ at: now.getTime(), ss: bak }]);
   S.qrIn = S.qrIn || {}; S.qrIn[key] = now.getTime();
   S.qrLog = S.qrLog || {}; if (!S.qrLog[key]) S.qrLog[key] = { at: now.getTime(), date: d.date, sd: d.sd || '', n: plan.per.length, gids: plan.gids };
   save(); refreshCodes && refreshCodes();
@@ -274,3 +296,23 @@ ACT.rosterOut = async () => {
   try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'كشف طلابي للشاشة' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   download(f, f.name); toast('✅ الملف نزل. انقله للشاشة ودوس «📥 حدّث كشف الطلاب»');
 };
+
+// ---------- أيقونة تحديث (2026-12-18): بتمسح كاش البرنامج بس (مش البيانات) وتحمّل آخر نسخة ----------
+(function () {
+  const mk = () => {
+    if (document.getElementById('updBtn')) return;
+    const b = document.createElement('button');
+    b.id = 'updBtn'; b.type = 'button'; b.textContent = '🔄'; b.title = 'تحديث البرنامج لآخر نسخة'; b.setAttribute('aria-label', 'تحديث البرنامج لآخر نسخة');
+    b.style.cssText = 'position:fixed;left:10px;bottom:84px;z-index:9000;width:44px;height:44px;border-radius:50%;border:0;background:#6d28d9;color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:.9';
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = '⏳';
+      try { toast('جاري تحديث البرنامج…'); } catch (e) {}
+      try { if (S && typeof save === 'function') await flush(); } catch (e) {}
+      try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); /* طلابي بس، مش برنامج الكتب */ } catch (e) {}
+      try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('shell-students-')).map(k => caches.delete(k))); } catch (e) {}
+      location.replace(location.pathname + '?u=' + Date.now());
+    };
+    document.body.appendChild(b);
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', mk); else mk();
+})();
