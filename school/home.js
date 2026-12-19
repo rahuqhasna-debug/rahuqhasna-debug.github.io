@@ -185,7 +185,68 @@
       if (window.QBGOV && window.QBGOV.open) window.QBGOV.open(); else toast('لحظة، الامتحانات بتتحمّل…');
     });
     icon(gov, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="52" r="47" fill="#b45309"/><circle cx="50" cy="49" r="47" fill="#f59e0b"/><path d="M50 16L18 34h64z" fill="#fff"/><rect x="20" y="36" width="60" height="6" rx="2" fill="#fff"/><path d="M27 45h8v24h-8zM46 45h8v24h-8zM65 45h8v24h-8z" fill="#fde68a"/><rect x="16" y="71" width="68" height="8" rx="2" fill="#fff"/></svg>', 'linear-gradient(#fef3c7,#fffbeb)');
-    add(r3, 'div', 'hmsp3');
+    shareCard(add(r3, 'div', 'hmsp3 hmat'), true);
+  } else {
+    r3 = add(hm, 'div', 'hmr hmr2 hm3 hmr3');
+    add(r3, 'div', 'hmsp3'); shareCard(r3); add(r3, 'div', 'hmsp3');
+  }
+  /* ---------- شارك تجربتك: البوست من اختيارات الطالب بس، ومفيش أي نشر تلقائي ---------- */
+  function shareCard(row, fill) {
+    if (fill) add(row, 'div', 'hmatf');
+    var c = card(row, 'update', '', 'شارك تجربتك', 'اكتب رأيك على فيسبوك', sharePanel);
+    icon(c, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="52" r="47" fill="#0b4fb3"/><circle cx="50" cy="49" r="47" fill="#1877f2"/><path fill="#fff" d="M55 96V62h12l2-14H55v-9c0-4 2-8 8-8h7V19s-6-1-12-1c-12 0-19 7-19 20v10H26v14h13v34z"/></svg>', 'linear-gradient(#dbeafe,#eff6ff)');
+  }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function makePost(feats, thanks) {
+    var names = mix(feats).map(function (f) { return pick(f); });
+    var list = names.length > 1 ? names.slice(0, -1).join('، ') + ' و' + names[names.length - 1] : names[0];
+    var open = pick(['تجربتي مع تطبيق «الدراسات أسهل» 👇', 'حبيت أشارككم تجربتي في الدراسات.', 'كلمتين عن تطبيق بذاكر منه الدراسات:', 'لأي حد بيذاكر دراسات 👋', 'رأيي في تطبيق «الدراسات أسهل»:', '']);
+    var used = pick(['جرّبت في التطبيق ' + list + '.', 'استخدمت ' + list + ' في «الدراسات أسهل».', 'من الحاجات اللي استخدمتها في التطبيق: ' + list + '.', 'وأنا بذاكر دراسات استخدمت ' + list + '.', 'دخلت على «الدراسات أسهل» وجرّبت ' + list + '.']);
+    var end = pick(['', 'اللي عايز يجرّب، التطبيق اسمه «الدراسات أسهل».', 'دي كانت تجربتي 🙂', 'جرّبوه وقولولي رأيكم.', 'حبيت أقول رأيي بصراحة.']);
+    var thx = thanks ? pick(['شكرًا يا مستر شريف 🌹', 'كل الشكر لمستر شريف حشيش.', 'وشكرًا لمستر شريف على تعبه معانا 🙏', 'تحية لمستر شريف حشيش 👏', 'متشكرين يا مستر 💜']) : '';
+    var parts = pick([[open, used, thx, end], [open, used, end, thx], [thx, used, end], [used, thx]]).filter(Boolean);
+    if (thanks && parts.indexOf(thx) < 0) parts.push(thx);
+    return parts.join(pick(['\n', ' ', '\n\n']));
+  }
+  function sharePanel() {
+    var body = panel('📣 شارك تجربتك'), box = add(body, 'div', 'card'), checks = [];
+    add(box, 'b', null, 'علّم على الحاجات اللي استخدمتها فعلًا:');
+    var opts = [['ملخصات الدروس', 'الملخصات بتاعة الدروس'], ['الألعاب التعليمية', 'الألعاب التعليمية']];
+    if (G !== 's1') opts.push(['الخرائط التفاعلية', 'الخرايط التفاعلية'], ['بنك الأسئلة', 'بنك الأسئلة']);
+    function choice(label) {
+      var l = add(box, 'label'), c = add(l, 'input'); l.style.cssText = 'display:block;padding:8px 0;font-weight:800';
+      c.type = 'checkbox'; c.style.cssText = 'width:20px;height:20px;margin:0 0 0 8px;vertical-align:middle';
+      l.appendChild(document.createTextNode(label)); return c;
+    }
+    opts.forEach(function (o) { checks.push([choice(o[0]), o]); });
+    var thanks = choice('أشكر مستر شريف (اختياري)');
+    function btn(text, bg) {
+      var b = add(body, 'button', null, text); b.type = 'button';
+      b.style.cssText = 'display:block;width:100%;margin:10px 0 0;padding:13px;border:0;border-radius:14px;font:inherit;font-weight:900;color:#fff;cursor:pointer;background:' + bg;
+      return b;
+    }
+    var gen = btn('✨ اكتب لي البوست', 'linear-gradient(100deg,#5b12c9,#c01fb0)');
+    var out = add(body, 'textarea'); out.rows = 7; out.dir = 'rtl'; out.placeholder = 'البوست هيظهر هنا، وتقدر تعدّله براحتك.';
+    out.style.cssText = 'display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:12px;border:2px solid #e6d4ff;border-radius:14px;font:inherit';
+    var fb = btn('Share on Facebook — مشاركة على فيسبوك', '#1877f2');
+    add(body, 'div', 'empty', 'هننسخ البوست وتفتح صفحة فيسبوك: الصقه (ضغطة مطوّلة ← لصق) وبعدين انشره بنفسك. مفيش حاجة بتتنشر لوحدها.');
+    gen.onclick = function () {
+      var feats = checks.filter(function (x) { return x[0].checked; }).map(function (x) { return x[1]; });
+      if (!feats.length) { toast('علّم على حاجة واحدة على الأقل استخدمتها.'); return; }
+      var t = makePost(feats, thanks.checked), n = 0;
+      while (t === get(LS + 'post') && n++ < 5) t = makePost(feats, thanks.checked);
+      put(LS + 'post', t); out.value = t; gen.textContent = '🔄 صيغة تانية';
+    };
+    fb.onclick = function () {
+      if (!out.value.trim()) { toast('اكتب البوست الأول.'); return; }
+      var ok = false;
+      out.select(); out.setSelectionRange(0, out.value.length);
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      if (!ok && navigator.clipboard) navigator.clipboard.writeText(out.value)['catch'](function () {});
+      toast(ok ? 'البوست اتنسخ ✅ الصقه في فيسبوك.' : 'لو النص ما اتنسخش، انسخه من المربع.');
+      window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(location.origin + location.pathname), '_blank');
+    };
   }
   // كل جزء في الواجهة بيفضل بنفس طوله اللي كان عليه من غير الصف التالت، والصف التالت بطول الصف التاني
   function lay() {
