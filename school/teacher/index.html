@@ -793,6 +793,27 @@ function codesHome() {
       return '<div class="card"><h3>' + esc(r.n) + '</h3><div>' + st + '</div><div dir="ltr" style="font:700 22px monospace;user-select:all;-webkit-user-select:all">' + esc(r.c) + '</div><div class="row">' +
         '<button data-cc="' + i + '">📋 انسخ الكود</button><button data-cm="' + i + '">📝 انسخ الرسالة</button><a href="' + esc(waCode(r.n, r.c, r.p)) + '" target="_blank" rel="noopener"><button>📲 ابعته واتساب</button></a><a href="' + esc(smsCode(r.n, r.c)) + '" target="_blank" rel="noopener"><button>✉️ ابعته رسالة</button></a><button data-new="' + i + '">🔄 كود جديد</button>' + (r.d ? '<button data-rel="' + i + '">🔓 تحرير الجهاز</button>' : '') + '<button data-off="' + i + '">' + (r.off ? '🔓 افتحه' : '⛔ اقفله') + '</button><button data-rm="' + i + '">🗑️ امسح</button></div></div>';
     }).join('') : '<div class="msg">لسه مفيش أكواد للصف ده.</div>';
+    if (list.length) {
+      $('out').innerHTML = '<div class="card" id="scd"></div>' + $('out').innerHTML;
+      var SK = 'school-sc-' + g, SENT = {};
+      try { SENT = JSON.parse(ls(SK) || '{}') || {}; } catch (e) { SENT = {}; }
+      var drawSC = function () {
+        var todo = list.filter(function (r) { return !r.off && SENT[r.n] !== r.c; });
+        var done = list.filter(function (r) { return !r.off && SENT[r.n] === r.c; }).length;
+        var nxt = todo[0], tot = done + todo.length;
+        $('scd').innerHTML = '<h3>📲 إرسال الأكواد واتساب لـ ' + esc(gname(g)) + '</h3><div>اتبعت ' + done + ' من ' + tot + (nxt ? ' — الجاي: <b>' + esc(nxt.n) + '</b>' + ((nxt.p || phoneOf(nxt.n)) ? '' : ' (⚠️ مفيش رقم هيتخطّاه)') : ' ✅ الكل اتبعت له') + '</div><div class="row"><button id="scb" class="big"' + (nxt ? '' : ' disabled') + '>📲 Send Code</button><button id="scr">🔁 ابدأ من الأول</button></div>';
+        $('scb').onclick = function () {
+          var r = todo[0]; if (!r) return;
+          var ph = r.p || phoneOf(r.n);
+          if (!ph) { SENT[r.n] = r.c; ls(SK, JSON.stringify(SENT)); alert('«' + r.n + '» مالوش رقم واتساب مسجّل — اتخطّيناه.'); drawSC(); return; }
+          SENT[r.n] = r.c; ls(SK, JSON.stringify(SENT));
+          window.open(waCode(r.n, r.c, r.p), '_blank');
+          drawSC();
+        };
+        $('scr').onclick = function () { if (confirm('تبدأ من الأول؟ الطلاب كلهم هيتبعت لهم تاني.')) { SENT = {}; ls(SK, '{}'); drawSC(); } };
+      };
+      drawSC();
+    }
     each('[data-cc]', function (b) { b.onclick = function () { copyText(list[b.getAttribute('data-cc')].c, b); }; });
     each('[data-cm]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-cm')]; copyText(codeText(r.n, r.c), b); }; });
     each('[data-new]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-new')]; if (confirm('كود جديد لـ ' + r.n + '؟ القديم هيقف.')) make(r.n); }; });
