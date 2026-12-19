@@ -555,7 +555,7 @@
         else if (x.k === 't') { o.k = 't'; o.v = x.v ? 1 : 0; o.x = x.x || ''; }
         else { o.k = 'e'; o.code = ''; o.a = x.a || []; }
         BY[o.id] = BY[o.id] || o;
-        govAdd(map, order, bg.g, 'امتحان المحافظة (سلاح التلميذ) – ' + bg.adm, BY[o.id]);
+        govAdd(map, order, bg.g, (bg.src || 'امتحان المحافظة (سلاح التلميذ)') + ' – ' + bg.adm, BY[o.id]);
       });
     });
     var ls = [];
