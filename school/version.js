@@ -1,6 +1,6 @@
 /* رقم الإصدار — مكان واحد لكل التطبيقات (تطبيق الطالب، برنامج الطلاب، طلابي).
    غيّره مع كل رفع: السنة.الشهر.اليوم — ولو رفعت أكتر من مرة في نفس اليوم زوّد .2 / .3  */
-window.APP_VERSION = '2026.12.20.1';
+window.APP_VERSION = '2026.12.20.2';
 
 (function () {
   var TXT = '© 2026 مستر شريف حشيش — جميع الحقوق محفوظة • الإصدار ' + window.APP_VERSION;
@@ -44,7 +44,7 @@ window.APP_VERSION = '2026.12.20.1';
     x.open('GET', '../version.js?v=' + now, true);
     x.onload = function () {
       busy = false;
-      var m = /APP_VERSION = '2026.12.20.1']+)'/.exec(x.responseText || '');
+      var m = /APP_VERSION = '([^']+)'/.exec(x.responseText || '');
       if (!m || m[1] === window.APP_VERSION) return;
       var k = 'school-reloaded-' + m[1];
       try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
