@@ -13,7 +13,7 @@
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
 
   var nav = document.querySelector('nav'), main = document.querySelector('main');
-  if (!nav || !main || $('tabB') || G === 's1') return;
+  if (!nav || !main || $('tabB')) return;
 
   var css = el('style');
   css.textContent =
@@ -47,6 +47,7 @@
     '.qbrev{background:#e3fbef;border:3px solid #12a866;border-radius:18px;padding:12px 14px;margin:0 0 12px}.qbrev b{display:block;font-size:19px;color:#0d7a35}' +
     '.qbresume{background:#fff3c4;border:3px solid #ff7a1a;border-radius:18px;padding:12px 14px;margin:0 0 12px}.qbresume b{display:block;font-size:18px}' +
     '.qbhalf{display:inline-block;width:48%;margin:8px 0 0 2%;font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:11px 6px;color:#fff;background:#7b2ff7;cursor:pointer}.qbhalf.b{background:#64748b}';
+  if (G === 's1') css.textContent += '#tabB{display:none!important}'; // أولى ثانوي: المحافظات بس من أيقونة الواجهة، من غير تبويب بنك الأسئلة
   document.head.appendChild(css);
 
   var tb = el('button', null, '📝 بنك الأسئلة');

@@ -138,7 +138,7 @@
   function icon(c, svg, bg) {
     c.querySelector('i').style.cssText = 'background:url("data:image/svg+xml,' + encodeURIComponent(svg) + '") center/auto 90% no-repeat,' + bg;
   }
-  var three = G !== 's1';
+  var three = true;
   if (three) r2.className += ' hm3';
   var moe = card(r2, 'update', '', 'من الوزارة', 'أسئلة الوزارة بإجاباتها', function () {
     if (window.MOEST) window.MOEST.open(); else toast('لحظة، ملفات الوزارة بتتحمّل…');
