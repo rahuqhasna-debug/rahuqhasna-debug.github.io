@@ -75,6 +75,11 @@ function pre(g) { return TID && typeof g === 'string' && g.indexOf('~') < 0 ? TI
 function unpre(g) { return typeof g === 'string' ? g.replace(/^t[a-z0-9]+~/, '') : g; }
 function say(t) { m.innerHTML = '<div class="msg">' + t + '</div>'; }
 // مستر شريف: يعمل كود لمدرس بعدد طلاب، ويقفل/يفتح/يزوّد
+function waNum(s) {
+  var d = String(s || '').replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/\D/g, '').replace(/^00/, '');
+  if (/^01[0125]\d{8}$/.test(d)) d = '2' + d;
+  return /^201[0125]\d{8}$/.test(d) ? d : '';
+}
 function teachersHome() {
   m.innerHTML = top('t') + '<div id="tt"><div class="msg">⏳</div></div>';
   wireTop();
@@ -82,23 +87,24 @@ function teachersHome() {
   function draw(rows) {
     var base = location.origin + location.pathname;
     out.innerHTML =
-      '<div class="card"><h3>كود مدرس جديد</h3><input id="tc" type="number" min="1" placeholder="عدد الطلاب (مثلا 100)"><input id="tp" placeholder="واتساب المدرس (اختياري)"><button id="tn" class="big">➕ اعمل الكود</button></div>' +
+      '<div class="card"><h3>كود مدرس جديد</h3><input id="tm" placeholder="اسم المدرس (مثلا مستر أحمد / مس منى)"><input id="tc" type="number" min="1" placeholder="عدد الطلاب (مثلا 100)"><input id="tp" type="tel" placeholder="رقم واتساب المدرس"><button id="tn" class="big">➕ اعمل الكود</button></div>' +
       rows.map(function (r) {
         var link = base + '#c=' + encodeURIComponent(r.c);
         return '<div class="card"><h3>' + esc(r.n || 'لسه ما سجّلش') + (r.off ? ' 🔴 مقفول' : ' 🟢') + '</h3><div>الطلاب: ' + r.used + ' من ' + r.cap + '</div><div class="small" dir="ltr">' + esc(r.c) + '</div>' +
-          '<button data-a="cp" data-i="' + r.t + '">📋 انسخ الكود</button> <button data-a="cap" data-i="' + r.t + '">🔢 غيّر العدد</button> <button data-a="off" data-i="' + r.t + '">' + (r.off ? '🔓 افتح' : '🔒 اقفل') + '</button> <button data-a="del" data-i="' + r.t + '">🗑️ احذف</button></div>';
+          '<button data-a="wa" data-i="' + r.t + '" class="big">📤 ابعت على واتساب</button> <button data-a="cap" data-i="' + r.t + '">🔢 غيّر العدد</button> <button data-a="off" data-i="' + r.t + '">' + (r.off ? '🔓 افتح' : '🔒 اقفل') + '</button> <button data-a="del" data-i="' + r.t + '">🗑️ احذف</button></div>';
       }).join('');
     $('tn').onclick = function () {
       var cap = +$('tc').value;
-      if (cap < 1) { alert('اكتب عدد الطلاب.'); return; }
-      call({ a: 'tnew', cap: cap, p: $('tp').value }, function (j) { if (j && j.ok) teachersHome(); else alert('مفيش اتصال.'); });
+      var ph = waNum($('tp').value), nm = $('tm').value.trim();
+      if (cap < 1 || !ph || nm.length < 3) { alert('اكتب الاسم والعدد ورقم واتساب صح.'); return; }
+      call({ a: 'tnew', cap: cap, n: nm, p: ph }, function (j) { if (j && j.ok) teachersHome(); else alert('مفيش اتصال.'); });
     };
     [].forEach.call(out.querySelectorAll('button[data-a]'), function (b) {
       b.onclick = function () {
         var r = rows.filter(function (x) { return x.t === b.dataset.i; })[0], a = b.dataset.a;
-        if (a === 'cp') {
-          var txt = 'أهلا يا مستر. كودك: ' + r.c + '\nافتح: ' + base + '\nواختار «عندي كود مدرس» وسجّل اسمك وصورتك. عدد الطلاب المسموح: ' + r.cap;
-          if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { alert('اتنسخ. ابعته للمدرس.'); }); else prompt('انسخ:', txt);
+        if (a === 'wa') {
+          var txt = 'السلام عليكم ورحمة الله،\nأهلا بحضرتك ' + (r.n || '') + ' 🌹\nيسعدنا انضمامك لتطبيق «طلابي». بيانات التفعيل:\n\n🔑 الكود: ' + r.c + '\n👥 عدد الطلاب المسموح: ' + r.cap + '\n\nافتح الرابط ده واختار «أنا مدرس عندي كود» وسجّل اسمك وصورتك:\n' + base + '#c=' + encodeURIComponent(r.c) + '\n\nأي استفسار أنا في خدمتك.\nمستر شريف حشيش';
+          window.open('https://wa.me/' + waNum(r.p) + '?text=' + encodeURIComponent(txt), '_blank');
         } else if (a === 'cap') { var v = +prompt('العدد الجديد؟', r.cap); if (v > 0) call({ a: 'tcap', t: r.t, cap: v }, teachersHome); }
         else if (a === 'off') call({ a: 'toff', t: r.t, off: r.off ? 0 : 1 }, teachersHome);
         else if (a === 'del' && confirm('تحذف المدرس ده؟ طلابه هيتقفل عليهم.')) call({ a: 'tdel', t: r.t }, teachersHome);
