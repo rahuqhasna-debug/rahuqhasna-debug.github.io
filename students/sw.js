@@ -1,7 +1,7 @@
 /* © 2026 مستر شريف حشيش — جميع الحقوق محفوظة. ممنوع النسخ أو التعديل أو إعادة الاستخدام أو النشر بدون إذن كتابي من مستر شريف حشيش. */
 // طلابي — يخلّي البرنامج يفتح من غير نت
 // اسم الكاش لازم يبدأ بـ shell- عشان برنامج الكتب (نفس الموقع) ما يمسحوش
-const CACHE = 'shell-students-v43';
+const CACHE = 'shell-students-v44';
 const FONTS = 'fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap';
 const FILES = ['./', './index.html', './app.css', './xlsx.js', './core.js', './ui.js', './screens1.js', './screens2.js',
