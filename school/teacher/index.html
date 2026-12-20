@@ -104,7 +104,9 @@ function teachersHome() {
         var r = rows.filter(function (x) { return x.t === b.dataset.i; })[0], a = b.dataset.a;
         if (a === 'wa') {
           var txt = 'السلام عليكم ورحمة الله،\nأهلا بحضرتك ' + (r.n || '') + ' 🌹\nيسعدنا انضمامك لتطبيق «طلابي». بيانات التفعيل:\n\n🔑 الكود: ' + r.c + '\n👥 عدد الطلاب المسموح: ' + r.cap + '\n\nافتح الرابط ده واختار «أنا مدرس عندي كود» وسجّل اسمك وصورتك:\n' + base + '#c=' + encodeURIComponent(r.c) + '\n\nأي استفسار أنا في خدمتك.\nمستر شريف حشيش';
-          window.open('https://wa.me/' + waNum(r.p) + '?text=' + encodeURIComponent(txt), '_blank');
+          var wp = waNum(r.p), wt = encodeURIComponent(txt), q = wp + '&text=' + wt;
+          if (/Android|iPhone|iPad/i.test(navigator.userAgent)) location.href = 'https://api.whatsapp.com/send?phone=' + q;
+          else { var tm = setTimeout(function () { window.open('https://web.whatsapp.com/send?phone=' + q, '_blank'); }, 1800); window.addEventListener('blur', function () { clearTimeout(tm); }, { once: true }); location.href = 'whatsapp://send?phone=' + q; }
         } else if (a === 'cap') { var v = +prompt('العدد الجديد؟', r.cap); if (v > 0) call({ a: 'tcap', t: r.t, cap: v }, teachersHome); }
         else if (a === 'off') call({ a: 'toff', t: r.t, off: r.off ? 0 : 1 }, teachersHome);
         else if (a === 'del' && confirm('تحذف المدرس ده؟ طلابه هيتقفل عليهم.')) call({ a: 'tdel', t: r.t }, teachersHome);
