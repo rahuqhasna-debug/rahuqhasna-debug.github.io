@@ -105,7 +105,7 @@ function teachersHome() {
         if (a === 'wa') {
           var txt = 'السلام عليكم ورحمة الله،\nأهلا بحضرتك ' + (r.n || '') + ' 🌹\nيسعدنا انضمامك لتطبيق «طلابي». بيانات التفعيل:\n\n🔑 الكود: ' + r.c + '\n👥 عدد الطلاب المسموح: ' + r.cap + '\n\nافتح الرابط ده واختار «أنا مدرس عندي كود» وسجّل اسمك وصورتك:\n' + base + '#c=' + encodeURIComponent(r.c) + '\n\nأي استفسار أنا في خدمتك.\nمستر شريف حشيش';
           var wp = waNum(r.p), wt = encodeURIComponent(txt), q = wp + '&text=' + wt;
-          if (/Android|iPhone|iPad/i.test(navigator.userAgent)) location.href = 'https://api.whatsapp.com/send?phone=' + q;
+          if (/Android|iPhone|iPad/i.test(navigator.userAgent)) window.open('https://api.whatsapp.com/send?phone=' + q, '_blank');
           else window.open('https://web.whatsapp.com/send?phone=' + q, '_blank');
         } else if (a === 'cap') { var v = +prompt('العدد الجديد؟', r.cap); if (v > 0) call({ a: 'tcap', t: r.t, cap: v }, teachersHome); }
         else if (a === 'off') call({ a: 'toff', t: r.t, off: r.off ? 0 : 1 }, teachersHome);
