@@ -398,7 +398,7 @@ function detail(s, back) {
     call({ a: 'del', g: grade, d: s.d }, function (j) { if (j && j.ok) load(); else alert('ما اتمسحش. اتأكد من النت.'); });
   };
 }
-var TABS = [['l', '📚 الدروس', 'lessonsHome'], ['s', '👨‍🎓 الطلاب', 'load'], ['g', '📊 درجات الصف', 'gradesHome'], ['c', '🔑 الأكواد', 'codesHome'], ['x', '📝 الامتحانات والواجب', 'examsHome'], ['n', '📣 الحصة الجاية', 'newsHome'], ['p', '👨‍👩‍👦 أولياء الأمور', 'parentsHome'], ['e', '🏛️ امتحانات المحافظات', 'govHome'], ['w', '🏛️ الوزارة', 'moeHome']];
+var TABS = [['l', '📚 الدروس', 'lessonsHome'], ['s', '👨‍🎓 الطلاب', 'load'], ['g', '📊 درجات الصف', 'gradesHome'], ['c', '🔑 الأكواد', 'codesHome'], ['i', '📲 التثبيت', 'instHome'], ['x', '📝 الامتحانات والواجب', 'examsHome'], ['n', '📣 الحصة الجاية', 'newsHome'], ['p', '👨‍👩‍👦 أولياء الأمور', 'parentsHome'], ['e', '🏛️ امتحانات المحافظات', 'govHome'], ['w', '🏛️ الوزارة', 'moeHome']];
 TABS.push(TID ? ['k', '🔗 لينك الطلبة', 'linksHome'] : ['t', '👥 المدرسين', 'teachersHome']);
 function top(on) { return '<div class="row">' + TABS.map(function (t) { return '<button class="tabb' + (on === t[0] ? ' on' : '') + '" id="tab-' + t[0] + '">' + t[1] + (t[0] === 'c' ? badge() : t[0] === 'w' ? moeBadge() : '') + '</button>'; }).join('') + '</div>'; }
 /* ---------- طلبات التفعيل: كل ٣٠ ثانية ---------- */
@@ -458,7 +458,7 @@ function govHome() {
   window.TExamUI.mount($('gx'), { grade: grade, mode: 'teacher', base: '../' + grade + '/' });
 }
 function wireTop() {
-  var go = { load: load, gradesHome: gradesHome, codesHome: codesHome, examsHome: examsHome, newsHome: function () { NT = 'n'; newsHome(); }, lessonsHome: lessonsHome, parentsHome: parentsHome, moeHome: moeHome, govHome: govHome, teachersHome: teachersHome, linksHome: linksHome };
+  var go = { load: load, gradesHome: gradesHome, codesHome: codesHome, instHome: instHome, examsHome: examsHome, newsHome: function () { NT = 'n'; newsHome(); }, lessonsHome: lessonsHome, parentsHome: parentsHome, moeHome: moeHome, govHome: govHome, teachersHome: teachersHome, linksHome: linksHome };
   TABS.forEach(function (t) { document.getElementById('tab-' + t[0]).onclick = go[t[2]]; });
 }
 /* ---------- 🏛️ الوزارة: اللي بينزل على موقع الوزارة (دراسات ٤-٧) — ../moe/feed.json بيتحدث من GitHub Actions كل ٦ ساعات ---------- */
@@ -924,6 +924,30 @@ function codesHome() {
     each('[data-rel]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-rel')]; if (confirm('تحرر جهاز ' + r.n + '؟ الكود هيشتغل على أول موبايل جديد يدخّله (ونفس الأيام الباقية).')) call({ a: 'release', g: g, n: r.n }, codesHome); }; });
     each('[data-off]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-off')]; call({ a: 'codeoff', g: g, n: r.n, off: r.off ? 0 : 1 }, codesHome); }; });
     each('[data-rm]', function (b) { b.onclick = function () { var r = list[b.getAttribute('data-rm')]; if (confirm('تمسح ' + r.n + '؟ التطبيق هيقف عنده.')) call({ a: 'codedel', g: g, n: r.n }, codesHome); }; });
+  });
+}
+/* ---------- 📲 مين ثبّت التطبيق (كل صف لوحده) ---------- */
+function instHome() {
+  m.innerHTML = top('i') + gradeBar() + '<div id="out"><div class="msg">⏳ لحظة…</div></div>';
+  pickGrade(instHome);
+  var g = grade;
+  call({ a: 'codes', g: g }, function (j) {
+    if (g !== grade || !$('out')) return;
+    if (!j || !j.ok) { $('out').innerHTML = '<div class="msg">مفيش اتصال دلوقتي.</div>'; return; }
+    var by = {};
+    j.rows.forEach(function (r) { by[nz(r.n)] = r; });
+    var db = {}; try { db = JSON.parse(localStorage.getItem('tlaby-db-v1') || '{}'); } catch (e) {}
+    var gn = {}; (db.groups || []).forEach(function (x) { gn[x.id] = x.name; });
+    var parts = {}, seen = {};
+    tlaby().forEach(function (st) { var k = gn[st.gid] || 'بدون مجموعة'; (parts[k] = parts[k] || []).push(st.name); seen[nz(st.name)] = 1; });
+    j.rows.forEach(function (r) { if (!seen[nz(r.n)]) (parts['طلاب مش في مجموعة'] = parts['طلاب مش في مجموعة'] || []).push(r.n); });
+    function st(n) { var r = by[nz(n)]; return !r ? 2 : r.off ? 3 : r.i === 1 ? 0 : r.i === 0 ? 1 : 2; }
+    var T = ['✅ ثبّتوا', '🌐 متصفح بس', '⏳ لسه / من غير كود', '⛔ مقفول'];
+    $('out').innerHTML = '<div class="small">الحالة بتتسجل لما الطالب يفتح التطبيق بعد التحديث.</div>' + Object.keys(parts).sort().map(function (k) {
+      var l = parts[k].sort(), c = [[], [], [], []];
+      l.forEach(function (n) { c[st(n)].push(n); });
+      return '<div class="card"><h3>' + esc(k) + ' (' + l.length + ')</h3>' + c.map(function (x, i) { return x.length ? '<div><b>' + T[i] + ' (' + x.length + ')</b></div>' + x.map(function (n, q) { return '<div>' + (q + 1) + '. ' + esc(n) + '</div>'; }).join('') : ''; }).join('') + '</div>';
+    }).join('') || '<div class="msg">لسه مفيش طلاب في الصف ده.</div>';
   });
 }
 /* ---------- الحصة الجاية ---------- */
