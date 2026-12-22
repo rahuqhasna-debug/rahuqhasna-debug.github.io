@@ -57,6 +57,7 @@ function planDay(d) {
     if (per.has(st.id)) return;
     const x = sessionOn(st.gid, d.date);
     if (x && (x.marks[st.id] || qzOf(x, st.id))) return; // متسجل له حاجة قبل كده: ما نلمسهوش
+    if (cycWait(gid, d.date) || cycPresent(st, d.date, d.sits.filter(s => s.gids.includes(gid) && s.les).map(s => s.les))) return; // غياب بالدورة: حضر أي مجموعة تانية = مش غايب، والخامسة بتستنى لآخر السبت
     const p = prevSame(gid, d.date, d.sits.filter(s => s.gids.includes(gid) && s.les).map(s => s.les));
     if (p && (p.marks[st.id] || qzOf(p, st.id))) return; // حضر أو غاب في نفس الدرس قبلها: ما يتكررش
     abs.push(st);
@@ -72,6 +73,7 @@ function applyDay(d, plan, key) {
   plan.per.forEach(o => {
     const x = ensureSession(o.st.gid, d.date);
     const p = prevSame(o.st.gid, d.date, o.les); if (p && p.marks[o.st.id] === absCode && !qzOf(p, o.st.id) && p.qrAt && (!p.qrA || p.qrA[o.st.id])) { keep(p); delete p.marks[o.st.id]; if (p.qrA) delete p.qrA[o.st.id]; } // كان غايب وجه في تكملة الدرس
+    cycSessions(o.st.gid, d.date, o.les).forEach(y => { if (y !== x && isA(y.marks[o.st.id])) { keep(y); delete y.marks[o.st.id]; if (y.qrA) delete y.qrA[o.st.id]; } }); // حضر في مجموعة/يوم تاني من نفس الدورة = يشيل الغياب
     x.qrAt = x.qrAt || now.getTime(); x.qrDay = x.qrDay || nowD; x.qrTm = x.qrTm || nowT; // وقت الموبايل بس
     if (x.marks[o.st.id] === absCode && x.qrA && x.qrA[o.st.id]) { keep(x); delete x.marks[o.st.id]; delete x.qrA[o.st.id]; }
     if (x.qz && x.qz.s && x.qz.s[o.st.id] !== undefined && x.qz.s[o.st.id] !== o.r) keep(x);
@@ -234,6 +236,7 @@ function qrBackfillPresent() {
 }
 function autoQrFix() {
   try { autoQrFix2(); } catch (e) {}
+  try { const n = attCycleFix(); if (n) { save(); try { refresh(); } catch (e) {} toast('✅ اتصلّح غياب ' + ar(n) + ' طالب حضروا في مجموعة تانية'); } } catch (e) {}
   let bf = 0; try { bf = qrBackfillPresent(); } catch (e) {}
   if (bf) { save(); try { refresh(); } catch (e) {} toast('✅ اتسجّل حضور ' + ar(bf) + ' طالب اتسألوا بالباركود'); }
 }
@@ -316,3 +319,38 @@ ACT.rosterOut = async () => {
   };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', mk); else mk();
 })();
+
+// ---------- الغياب بالدورة (2026-12-22) ----------
+// الدورة = نفس الصف (مجموعتين أ/ب أو بنين/بنات أو مجموعة واحدة بتتقسم أيام) في نفس الأسبوع (الأحد-السبت) ونفس الدرس.
+// الطالب غايب بس لو ما حضرش أي حصة في الدورة دي، حتى لو حضر مجموعة/يوم تاني. الخامسة: الغياب بيستنى لحد ما السبت يخلص.
+const famOf = gid => (((S.groups.find(g => g.id === gid) || {}).name) || gid).replace(/\s+(أ|ب|بنين|بنات)$/, '');
+const weekEndOf = date => { const d = pdate(date); d.setDate(d.getDate() + 6 - d.getDay()); return iso(d); };
+const codeAtt = c => ((S.codes.find(k => k.c === c) || {}).att) || '';
+const isA = c => !!c && codeAtt(c) === 'a';
+const lesOk = (a, b) => !a || !b || a.includes(b) || b.includes(a);
+function cycSessions(gid, date, les) {
+  const f = famOf(gid), w = weekEndOf(date), L = [].concat(les || []);
+  return S.sessions.filter(y => weekEndOf(y.date) === w && famOf(y.gid) === f && (!L.length || !y.lesson || L.some(l => lesOk(y.lesson, l))));
+}
+const presentIn = (y, id) => codeAtt(y.marks[id]) === 'p' || has(y.qz && y.qz.s && y.qz.s[id]);
+const cycPresent = (st, date, les) => cycSessions(st.gid, date, les).some(y => presentIn(y, st.id));
+const cycWait = (gid, date) => famOf(gid) === 'خامسة' && today() <= weekEndOf(date);
+function attCycleFix() {
+  const FROM = '2026-12-13', fix = [], by = {}; let n = 0;
+  S.sessions.filter(x => x.date >= FROM).forEach(x => Object.keys(x.marks).forEach(id => {
+    if (!isA(x.marks[id])) return;
+    const st = stu(id); if (!st) return;
+    if (cycSessions(x.gid, x.date, x.lesson ? [x.lesson] : []).some(y => y !== x && presentIn(y, id))) { fix.push({ sid: x.id, id, m: x.marks[id] }); }
+  }));
+  fix.forEach(f => { const x = S.sessions.find(y => y.id === f.sid); delete x.marks[f.id]; if (x.qrA) delete x.qrA[f.id]; n++; });
+  // الخامسة: أسبوع خلص ومحدش اتسجل له حاجة = غياب (على آخر حصة في الأسبوع)
+  const g5 = S.sessions.filter(x => x.date >= FROM && famOf(x.gid) === 'خامسة' && x.qrAt && weekEndOf(x.date) < today());
+  g5.forEach(x => { by[weekEndOf(x.date)] = by[weekEndOf(x.date)] || []; by[weekEndOf(x.date)].push(x); });
+  const absCode = (S.codes.find(k => k.att === 'a') || {}).c;
+  Object.values(by).forEach(xs => {
+    const last = xs.sort((a, b) => a.date.localeCompare(b.date)).pop();
+    S.students.filter(st => famOf(st.gid) === 'خامسة').forEach(st => { if (absCode && !xs.concat(last).some(y => y.marks[st.id] || qzOf(y, st.id))) { last.marks[st.id] = absCode; last.qrA = last.qrA || {}; last.qrA[st.id] = 1; fix.push({ sid: last.id, id: st.id, m: '' }); n++; } });
+  });
+  if (fix.length) S.attFixBak = (S.attFixBak || []).concat([{ at: Date.now(), fix }]);
+  return n;
+}
