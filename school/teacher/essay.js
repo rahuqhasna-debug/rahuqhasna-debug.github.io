@@ -483,6 +483,9 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
     '.nx .box li b,.nx .ab .tx b{color:#b3261e;font-weight:900;font-size:1.08em}' +
     '.nx mark.es-m{background:#ffd54a;color:#13234f;font-weight:900;border-radius:4px;padding:0 3px}' +
     '@media print{.nx .qa,.nx .lh,.nx .box{break-inside:avoid;page-break-inside:avoid}.nx .un,.nx .lh,.nx .tab{break-after:avoid;page-break-after:avoid}}';
+  E.NCSS +=
+    '.nx .un{background:#e8b84a;color:#13234f;border:4px solid #13234f;border-radius:18px;font-size:27px;font-weight:900;padding:6px 16px;margin:12px 0 8px}.nx .un small{color:#13234f;font-size:16px}' +
+    '.nx .lh{background:#0f4c5c;color:#fff;border:3px solid #e8b84a;border-right:14px solid #e8b84a;font-size:22px;font-weight:900;padding:4px 14px;margin:10px 0 6px}.nx .lh s{background:#e8b84a;color:#13234f;font-size:19px;padding:0 12px}.nx .lh small{color:#f2c14e;font-size:14px}';
   var WAVE_T = '<svg xmlns="http://www.w3.org/2000/svg" class="wave" viewBox="0 0 800 120" preserveAspectRatio="none"><path d="M0 0H800V78C640 118 520 70 400 92C270 116 140 70 0 98Z" fill="#13234f"/><path d="M0 104C140 76 270 122 400 98C520 76 640 124 800 84" fill="none" stroke="#e8b84a" stroke-width="5"/></svg>';
   var WAVE_B = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 84" preserveAspectRatio="none"><path d="M0 30C150 6 270 40 400 22C540 4 650 36 800 16V84H0Z" fill="#0f4c5c"/><path d="M0 22C150 -2 270 32 400 14C540 -4 650 28 800 8" fill="none" stroke="#e8b84a" stroke-width="4"/><path d="M0 34C150 12 270 44 400 28C540 12 650 40 800 22" fill="none" stroke="#fdf3dc" stroke-width="1.5" opacity=".7"/></svg>';
   E.nHead = function () {
@@ -613,10 +616,10 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
     var LD = E.LOGOD || '', imgs = [];
     function one(k) {
       if (k >= pages.length) { cb(pdfBlob(imgs)); return; }
-      var wm = LD && !window.SH_NOWM ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 240) + 'px;width:' + W + 'px;height:480px;text-align:center;direction:ltr;opacity:.08"><img src="' + LD + '" style="width:480px;height:480px;display:inline-block"/></div>' : '';
+      var wm = LD && !window.SH_NOWM ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 240) + 'px;width:' + W + 'px;height:480px;text-align:center;direction:ltr;opacity:.14"><img src="' + LD + '" style="width:480px;height:480px;display:inline-block"/></div>' : '';
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * S) + '" height="' + Math.round(H * S) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' +
-        '<div xmlns="http://www.w3.org/1999/xhtml" class="nx" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;overflow:hidden">' + css + wm + '<div style="position:absolute;left:0;top:0;width:' + W + 'px;height:' + (k ? HM : HH) + 'px">' + (k ? E.mHead(title) : E.nHead()) + '</div>' +
-        '<div class="ct" style="position:absolute;left:0;top:' + ((k ? HM : HH) + 6) + 'px;width:' + W + 'px;height:' + (H - (k ? HM : HH) - FH - 12) + 'px;overflow:hidden;box-sizing:border-box">' + pages[k].join('') + '</div><div style="position:absolute;left:0;bottom:0;width:' + W + 'px;height:' + FH + 'px;background:#fff">' + E.nFoot('صفحة ' + (k + 1) + ' من ' + pages.length) + '</div></div></foreignObject></svg>';
+        '<div xmlns="http://www.w3.org/1999/xhtml" class="nx" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;overflow:hidden">' + css + '<div style="position:absolute;left:0;top:0;width:' + W + 'px;height:' + (k ? HM : HH) + 'px">' + (k ? E.mHead(title) : E.nHead()) + '</div>' +
+        '<div class="ct" style="position:absolute;left:0;top:' + ((k ? HM : HH) + 6) + 'px;width:' + W + 'px;height:' + (H - (k ? HM : HH) - FH - 12) + 'px;overflow:hidden;box-sizing:border-box">' + pages[k].join('') + '</div><div style="position:absolute;left:0;bottom:0;width:' + W + 'px;height:' + FH + 'px;background:#fff">' + E.nFoot('صفحة ' + (k + 1) + ' من ' + pages.length) + '</div>' + wm + '</div></foreignObject></svg>';
       var im = new Image();
       im.onload = function () {
         try {
