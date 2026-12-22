@@ -545,7 +545,25 @@
       c.appendChild(btn('qbbig t', '▶️ ابدأ النموذج ' + ar(num), function () {
         var hist = load('phist2', []), avoid = {}, n = 0, p = null;
         hist.forEach(function (k) { avoid[k] = ++n; });
-        try { p = PAPER27.make(D, G, { les: scopeCodes(), avoid: avoid, maps: PBASE, noMap: !Object.keys(PBASE).length }); } catch (e) { p = null; }
+        var noMap = !Object.keys(PBASE).length, codes = scopeCodes();
+        try { p = PAPER27.make(D, G, { les: codes, avoid: avoid, maps: PBASE, noMap: noMap }); } catch (e) { p = null; }
+        if (p && p.total && !p.map && !noMap && codes.length) {
+          // مفيش خريطة في الدروس دي: سؤال الخريطة بس ييجي من الوحدة، وبعدها من المنهج. باقي الأسئلة من الدرس المختار
+          var us = {}; codes.forEach(function (x) { us[x.split('.')[0]] = 1; });
+          var unitL = []; D.L.forEach(function (l) { var x = (String(l.t).match(/^\d+\.\d+/) || [''])[0]; if (x && us[x.split('.')[0]]) unitL.push(x); });
+          [unitL, []].forEach(function (sc) {
+            if (p.map) return;
+            var w = null; try { w = PAPER27.make(D, G, { les: sc, avoid: avoid, maps: PBASE }); } catch (e) { w = null; }
+            if (!w || !w.map) return;
+            w.qs.forEach(function (wq, qi) {
+              wq.parts.forEach(function (wp, pi) {
+                var tp = p.qs[qi] && p.qs[qi].parts[pi];
+                if (!wp.map || !tp || tp.p !== wp.p || tp.it.length !== wp.it.length) return;
+                tp.it = wp.it; tp.h = wp.h; tp.map = wp.map; p.map = w.map; p.keys = (p.keys || []).concat(wp.it.map(function (x) { return x.key; }));
+              });
+            });
+          });
+        }
         if (!p || !p.total) { mockSetupOld(); return; }
         save('phist2', hist.concat(p.keys || []).slice(-800));
         nums[nm] = num; save('pnum', nums);
