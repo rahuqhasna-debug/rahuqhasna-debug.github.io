@@ -1124,7 +1124,8 @@ function sumList(g, sc, cb) {
   ESSAY.load(g, function (d) {
     if (!d) { cb(null); return; }
     if (sc.full) { sc.title = 'تلخيص المنهج بالكامل'; sc.sub = gname(g) + (sc.all ? ' • كل الأسئلة المقالية' : ' • أهم الأسئلة المقالية (كتاب التقييمات الأول)'); }
-    cb(sc.full ? ESSAY.pick(sc.all ? d.lib : ESSAY.essential(d.lib), null) : ESSAY.pick(d.lib, sc.nums));
+    var list = sc.full ? ESSAY.pick(sc.all ? d.lib : ESSAY.essential(d.lib), null) : ESSAY.pick(d.lib, sc.nums);
+    ESSAY.infoFor(g, list, '../' + g + '/lessons/', function (m) { sc.info = m; cb(list); });
   });
 }
 // عرض التلخيص جوه البرنامج، وزرار التنزيل (HTML أو PDF أو الاتنين)
@@ -1145,7 +1146,7 @@ function viewSummary(g, sc) {
     if (!list) { t.textContent = 'ما قدرتش أجيب الأسئلة. اتأكد من النت.'; return; }
     t.textContent = sc.title + ' (' + list.length + ' سؤال)';
     var d = f.contentWindow.document;
-    d.open(); d.write(list.length ? ESSAY.doc(sc.title, sc.sub, list) : '<p dir="rtl" style="font:bold 20px Tahoma;text-align:center;padding:30px">مفيش أسئلة مقالية للدرس ده في بنك الأسئلة.</p>'); d.close();
+    d.open(); d.write(list.length ? ESSAY.doc(sc.title, sc.sub, list, sc.info) : '<p dir="rtl" style="font:bold 20px Tahoma;text-align:center;padding:30px">مفيش أسئلة مقالية للدرس ده في بنك الأسئلة.</p>'); d.close();
     document.getElementById('svD').onclick = function () {
       if (!list.length) return;
       var b = this;
@@ -1175,7 +1176,7 @@ function sumFormat(cb, opts) {
 }
 function sumDownload(sc, list, fmt, b) {
   var files = [], name = fname(sc.title);
-  if (fmt.html) files.push({ name: name + '.html', blob: new Blob(['﻿' + ESSAY.doc(sc.title, sc.sub, list)], { type: 'text/html;charset=utf-8' }) });
+  if (fmt.html) files.push({ name: name + '.html', blob: new Blob(['﻿' + ESSAY.doc(sc.title, sc.sub, list, sc.info)], { type: 'text/html;charset=utf-8' }) });
   if (!fmt.pdf) { saveFiles(files); return; }
   var old = b ? b.textContent : '';
   if (b) { b.disabled = true; b.textContent = '⏳ بعمل الـ PDF…'; }
@@ -1184,7 +1185,7 @@ function sumDownload(sc, list, fmt, b) {
     if (!blob) { alert('ما عرفتش أعمل الـ PDF على الجهاز ده. نزّل HTML وافتحه واضغط «اطبع» واختار «حفظ كـ PDF».'); if (files.length) saveFiles(files); return; }
     files.push({ name: name + '.pdf', blob: blob });
     saveFiles(files);
-  });
+  }, sc.info);
 }
 // تنزيل ملف أو أكتر (على الموبايل: يسأل يبعتهم ولا ينزلوا)
 function saveFiles(fs) {
@@ -1430,7 +1431,7 @@ function screenFile(g, names, opt, sum) {
       b.disabled = false; b.textContent = '🖥️ نزّل ملف الطالب / الشاشة';
       if (pb) files.push({ name: fname(sum.sc.title) + '.pdf', blob: pb }); else alert('ما عرفتش أعمل الـ PDF على الجهاز ده، نزل ملف الـ HTML بس.');
       saveFiles(files);
-    });
+    }, sum.sc.info);
   }
 }
 // بعد ما الملف ينزل على الكمبيوتر: يفتح الواتساب، أو يبعته على طول زي الأول
