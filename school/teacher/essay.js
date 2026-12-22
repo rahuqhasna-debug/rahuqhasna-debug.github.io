@@ -460,6 +460,22 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
     '@media (max-width:440px){.nx .mt{display:none!important}}' +
     '@media (max-width:600px){.nx .ct{padding:4px 10px 10px}.nx .hd{height:132px}.nx .pill{width:210px;margin-left:-105px}.nx .pill b{font-size:23px}.nx .pill i{font-size:14px}.nx .art{font-size:30px;left:8px}.nx .mt{font-size:17px;right:6px}.nx .mt svg{width:80px}' +
     '.nx .title{font-size:19px}.nx .un{font-size:17px}.nx .tab{font-size:16px}.nx .bar .lb{width:62px;font-size:13px}.nx .bar .lb s{display:none}.nx .bar .tx{font-size:15.5px;padding:6px 10px}.nx .box li{font-size:15.5px}.nx .ft .row{font-size:12px}.nx .ft .row span{padding:0 7px}.nx .ft .gd{font-size:13px}}' + ACSS;
+
+  E.NCSS +=
+    '.nx .tabl{display:none}' +
+    '.nx .tab{font-size:17px;padding:2px 14px 2px 18px;margin:2px 12px 0 0;top:3px;border-radius:12px 12px 0 0}.nx .tab .ic{width:24px;height:24px;line-height:24px;font-size:14px}' +
+    '.nx .box{padding:4px 14px;margin-bottom:8px;border-radius:14px}.nx .box li{padding:3px 22px 3px 0;border-bottom:0;font-size:16px;line-height:1.7}.nx .box li:before{top:12px}' +
+    '.nx .un{margin:8px 0 6px;font-size:20px;padding:4px 14px}' +
+    '.nx .lh{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;background:#fdf3dc;border:3px solid #e8b84a;border-right:12px solid #13234f;border-radius:14px;padding:2px 12px;margin:8px 0 6px;font-size:19px;font-weight:900;color:#13234f;line-height:1.6}' +
+    '.nx .lh s{text-decoration:none;background:#13234f;color:#f2c14e;border-radius:10px;padding:0 10px;margin-left:10px;font-size:16px}.nx .lh small{margin-right:auto;font-size:13px;color:#475569;font-weight:800}' +
+    '.nx .sub{margin:0 0 6px}.nx .title{margin:0 auto 4px;padding:5px 18px}' +
+    '.nx .qa{margin:0 0 7px;border:2.5px solid #13234f;border-radius:14px;overflow:hidden}.nx .qa.imp{border-color:#c99a2e}' +
+    '.nx .qa .sp{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;background:#13234f;color:#fff;padding:1px 8px;font-size:14px;font-weight:900;line-height:1.7}' +
+    '.nx .sp .no{display:inline-block;background:#f2c14e;color:#13234f;border-radius:11px;min-width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-left:8px;padding:0 4px;box-sizing:border-box}' +
+    '.nx .sp .kd{white-space:nowrap}.nx .sp .im{display:inline-block;background:#f2c14e;color:#13234f;border-radius:12px;padding:0 10px;margin-right:10px;font-size:13px;white-space:nowrap}' +
+    '.nx .sp .sc{margin-right:auto;font-size:11px;color:#f2c14e;font-weight:700;padding-right:8px}' +
+    '.nx .qa .bar{border:0;border-radius:0;margin:0}.nx .qa .ab{border-top:2px solid #cdbb8a}.nx .qa .bar .lb{width:66px;font-size:14px}.nx .qa .bar .tx{padding:4px 12px;line-height:1.7}' +
+    '.nx .ct{padding:2px 18px 6px}.nx .mh{height:30px;background:#13234f;border-bottom:4px solid #e8b84a;color:#fff;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;padding:0 18px;font-size:14px;font-weight:800;box-sizing:border-box;white-space:nowrap;overflow:hidden}.nx .mh i{font-style:normal;color:#f2c14e}';
   var WAVE_T = '<svg xmlns="http://www.w3.org/2000/svg" class="wave" viewBox="0 0 800 120" preserveAspectRatio="none"><path d="M0 0H800V78C640 118 520 70 400 92C270 116 140 70 0 98Z" fill="#13234f"/><path d="M0 104C140 76 270 122 400 98C520 76 640 124 800 84" fill="none" stroke="#e8b84a" stroke-width="5"/></svg>';
   var WAVE_B = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 84" preserveAspectRatio="none"><path d="M0 30C150 6 270 40 400 22C540 4 650 36 800 16V84H0Z" fill="#0f4c5c"/><path d="M0 22C150 -2 270 32 400 14C540 -4 650 28 800 8" fill="none" stroke="#e8b84a" stroke-width="4"/><path d="M0 34C150 12 270 44 400 28C540 12 650 40 800 22" fill="none" stroke="#fdf3dc" stroke-width="1.5" opacity=".7"/></svg>';
   E.nHead = function () {
@@ -470,33 +486,60 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
     return '<div class="ft">' + WAVE_B + '<div class="row"><span>👤 مستر شريف حشيش</span><i class="sep"></i><span class="gd">الدراسات أسهل</span><i class="sep"></i><span><span class="wa">🟢 ' + E.PHONE + '</span></span></div>' + (pg ? '<div class="pgn">' + pg + '</div>' : '') + '<div style="text-align:center;font-size:9px;opacity:.75;margin-top:2px">' + E.COPY + '</div></div>';
   };
   function nTab(ic, label, n) { return '<div class="tab"><span class="ic">' + ic + '</span>' + esc(label) + (n != null ? '<small>(' + n + ')</small>' : '') + '</div><div class="tabl"></div>'; }
-  // قطع منفصلة (عشان صفحات الـ PDF): info = نقط «أهم المعلومات» (HTML من ملف الدرس)
+  // قطع منفصلة (عشان صفحات الـ PDF): الوحدة ← الدرس ← ملخص الدرس ← أسئلة الدرس (من غير خلط بين الدروس)
+  // info = مصفوفة نقط (درس واحد) أو {رقم الدرس: نقط} (E.infoFor)
   E.nblocks = function (title, sub, list, info) {
     var out = [{ t: 'h', h: '<div class="title">ملخص ' + esc(String(title).replace(/^تلخيص\s*/, '')) + '</div>' + (sub ? '<div class="sub">' + esc(sub) + ' • ' + list.length + ' سؤال بإجابته</div>' : '') }];
-    if (info && info.length) {
-      out.push({ t: 'ty', h: nTab('💡', 'أهم المعلومات') });
-      for (var i = 0; i < info.length; i += 6) out.push({ t: 'i', h: '<div class="box"><ul>' + info.slice(i, i + 6).map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></div>' });
-    }
-    var multiU = false, u0 = null, ls = {};
-    list.forEach(function (x) { if (u0 === null) u0 = x.u; else if (x.u !== u0) multiU = true; ls[x.ln] = 1; });
-    var showL = Object.keys(ls).length > 1;
-    function grp(groups) {
-      groups.forEach(function (g) {
-        out.push({ t: 'ty', h: nTab(g.icon, g.label, g.items.length) });
+    var ls = [], at = {}, us = {}, nu = 0;
+    list.forEach(function (x) {
+      if (!(x.ln in at)) { at[x.ln] = ls.length; ls.push({ ln: x.ln, lt: x.lt, u: x.u, list: [] }); }
+      ls[at[x.ln]].list.push(x);
+      if (!us[x.u]) { us[x.u] = 0; nu++; } us[x.u]++;
+    });
+    var single = ls.length === 1, isArr = Object.prototype.toString.call(info) === '[object Array]';
+    if (!list.length) { out.push({ t: 'q', h: '<div class="box" style="text-align:center">مفيش أسئلة مقالية هنا في بنك الأسئلة.</div>' }); return out; }
+    var lastU = null;
+    ls.forEach(function (L) {
+      if (nu > 1 && L.u !== lastU) { lastU = L.u; out.push({ t: 'u', h: '<div class="un">📚 ' + esc(L.u) + ' <small>(' + us[L.u] + ' سؤال)</small></div>' }); }
+      if (!single) out.push({ t: 'l', h: '<div class="lh"><s>' + esc(L.ln) + '</s>' + esc(String(L.lt).replace(/^\d+\.\d+\s*/, '')) + '<small>' + L.list.length + ' سؤال</small></div>' });
+      var inf = isArr ? (single ? info : []) : ((info && info[L.ln]) || []);
+      if (inf.length) {
+        out.push({ t: 'ty', h: nTab('💡', 'ملخص الدرس') });
+        for (var i = 0; i < inf.length; i += 5) out.push({ t: 'i', h: '<div class="box"><ul>' + inf.slice(i, i + 5).map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></div>' });
+      }
+      var n = 0;
+      E.group(L.list).forEach(function (g) {
         g.items.forEach(function (x) {
           var src = [];
-          if (x.taq) src.push('📘 كتاب التقييمات'); if (x.book) src.push('📗 الكتاب المدرسي'); if (x.rep >= 2) src.push('🔁 متكرر ' + x.rep + ' مرات'); if (showL) src.push('درس ' + esc(x.ln));
-          out.push({ t: 'q', h: '<div class="qa' + (x.imp ? ' imp' : '') + (x.taq ? ' taq' : '') + '">' + (x.imp ? '<span class="rib">سؤال مهم ⭐</span>' : '') +
+          if (x.taq) src.push('📘 كتاب التقييمات'); if (x.book) src.push('📗 الكتاب المدرسي'); if (x.rep >= 2) src.push('🔁 متكرر ' + x.rep + ' مرات');
+          out.push({ t: 'q', h: '<div class="qa' + (x.imp ? ' imp' : '') + (x.taq ? ' taq' : '') + '"><div class="sp"><span class="no">' + (++n) + '</span><span class="kd">' + g.icon + ' ' + esc(g.label) + '</span>' +
+            (x.imp ? '<span class="im">سؤال مهم ⭐</span>' : '') + (src.length ? '<span class="sc">' + src.join(' • ') + '</span>' : '') + '</div>' +
             '<div class="bar qb"><span class="lb"><s>؟</s>السؤال</span><div class="tx">' + qHtml(x.q) + '</div></div>' +
-            '<div class="bar ab"><div class="tx">' + E.ans(x.a, x.q) + '</div><span class="lb"><s>✓</s>الإجابة</span></div>' +
-            (src.length ? '<div class="src">' + src.join(' • ') + '</div>' : '') + '</div>' });
+            '<div class="bar ab"><div class="tx">' + E.ans(x.a, x.q) + '</div><span class="lb"><s>✓</s>الإجابة</span></div></div>' });
         });
       });
-    }
-    if (!list.length) out.push({ t: 'q', h: '<div class="box" style="text-align:center">مفيش أسئلة مقالية هنا في بنك الأسئلة.</div>' });
-    else if (multiU) E.byUnit(list).forEach(function (u) { out.push({ t: 'u', h: '<div class="un">📚 ' + esc(u.u) + ' <small>(' + u.count + ' سؤال)</small></div>' }); grp(u.groups); });
-    else { out.push({ t: 'ty', h: nTab('❓', 'أهم الأسئلة', list.length) }); grp(E.group(list)); }
+    });
     return out;
+  };
+  E.mHead = function (title) { return '<div class="mh"><span>' + esc(String(title).replace(/^تلخيص\s*/, '')) + '</span><i>مستر شريف حشيش • الدراسات أسهل</i></div>'; };
+  // ملخص كل درس (أهم المعلومات) من ملف الدرس، لكل الدروس الموجودة في القايمة. base = مسار مجلد الدروس
+  E.INFO = {};
+  E.infoFor = function (g, list, base, cb) {
+    var ls = [], seen = {}, map = {};
+    list.forEach(function (x) { if (!seen[x.ln]) { seen[x.ln] = 1; ls.push(x); } });
+    var left = ls.length;
+    if (!left) return cb(map);
+    ls.forEach(function (x) {
+      var k = g + '/' + x.lt;
+      function fin(a) { map[x.ln] = a; if (!--left) cb(map); }
+      if (E.INFO[k]) return fin(E.INFO[k]);
+      try {
+        var r = new XMLHttpRequest(); r.open('GET', base + encodeURIComponent(x.lt + '.html'), true);
+        r.onload = function () { var a = []; try { if (r.status === 200) a = E.lessonInfo(r.responseText); } catch (e) {} if (a.length) E.INFO[k] = a; fin(a); };
+        r.onerror = function () { fin([]); };
+        r.send();
+      } catch (e) { fin([]); }
+    });
   };
   E.doc = function (title, sub, list, info) {
     var js = 'var B=document.body;function cl(c,on){B.className=(" "+B.className+" ").replace(" "+c+" "," ").replace(/^\\s+|\\s+$/g,"")+(on?" "+c:"");}function has(c){return(" "+B.className+" ").indexOf(" "+c+" ")>=0;}' +
@@ -510,16 +553,16 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
       '.eye{-webkit-box-flex:0;-webkit-flex:none;flex:none;-webkit-align-self:center;align-self:center;font:800 13px Cairo,Tahoma,sans-serif;border:2px solid #13234f;background:#fff;color:#13234f;border-radius:12px;padding:1px 8px;margin:0 8px;cursor:pointer}' +
       '.qa.hd .ab{display:none}body.ha .qa .ab{display:none}body.ha .qa.sh .ab{display:-webkit-box;display:-webkit-flex;display:flex}body.oi .qa{display:none}body.oi .qa.imp{display:block}' +
       '.wm{position:fixed;top:50%;left:50%;width:440px;max-width:80vw;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);opacity:.08;z-index:5;pointer-events:none}' +
-      '@page{size:A4;margin:8mm 8mm 9mm;@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font:10px Cairo,Tahoma,sans-serif;color:#13234f}}' +
+      '@page{size:A4;margin:6mm 6mm 7mm;@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font:10px Cairo,Tahoma,sans-serif;color:#13234f}}' +
       '@media print{html,body{background:#fff}.tb,.eye{display:none!important}.sheet{margin:0;max-width:none;box-shadow:none;overflow:visible}.pt thead{display:table-header-group}.pt tfoot{display:table-footer-group}' +
-      '.nx .hd{height:118px}.nx .hd svg.wave{height:96px}.nx .pill{top:10px}.nx .ft{height:70px}.nx .ft svg{height:70px}' +
+      '.nx .hd{height:118px}.nx .hd svg.wave{height:96px}.nx .pill{top:10px}.nx .ft{height:62px;margin-top:6px}.nx .ft svg{height:48px}.nx .ft .row{bottom:14px}.nx .ft .row,.nx .ft .gd{font-size:14px}' +
       '.wm{width:120mm;height:120mm;margin:-60mm 0 0 -60mm;-webkit-transform:none;transform:none;object-fit:contain}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       'body.ha .qa .ab,.qa.hd .ab{display:-webkit-box;display:-webkit-flex;display:flex}}';
     return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + '</title>' +
       '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Aref+Ruqaa:wght@700&display=swap"><style>' + css + E.NCSS + '</style></head><body>' +
       '<div class="tb"><button onclick="t(\'oi\',this)">⭐ المهم بس</button><button onclick="t(\'ha\',this)">🙈 خبّي الإجابات</button><button onclick="window.print()">🖨️ اطبع / PDF</button></div>' +
       '<div class="sheet nx">' + (E.LOGO && !window.SH_NOWM ? '<img class="wm" src="' + esc(E.LOGO) + '" alt="">' : '') +
-      '<table class="pt"><thead><tr><td>' + E.nHead() + '</td></tr></thead><tfoot><tr><td>' + E.nFoot() + '</td></tr></tfoot><tbody><tr><td><div class="ct">' +
+      '<table class="pt"><tfoot><tr><td>' + E.nFoot() + '</td></tr></tfoot><tbody><tr><td>' + E.nHead() + '<div class="ct">' +
       E.nblocks(title, sub, list, info).map(function (b) { return b.h; }).join('') + '</div></td></tr></tbody></table></div><script>' + js + '<\/script></body></html>';
   };
   // PDF بنفس التصميم: صفحات A4 (كل صفحة صورة)، الترويسة والتذييل ورقم الصفحة واللوجو في كل صفحة
@@ -527,9 +570,9 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
     if (E.LOGOD === undefined && E.LOGO) return E.logoData(function () { E.pdf(title, sub, list, cb, info); });
     if (E.FONTD === undefined) return E.fontData(function () { E.pdf(title, sub, list, cb, info); });
     // نفس الخط اللي هيترسم بيه الـ PDF لازم يكون جاهز قبل القياس (علشان مفيش كلام يدخل تحت التذييل)
-    var W = 794, H = 1123, HH = 118, FH = 74, S = 1.4, CW = W, CH = H - HH - FH - 16, MAXH = CH - 18;
+    var W = 794, H = 1123, HH = 118, HM = 30, FH = 64, S = 1.4, CW = W, MAX1 = H - HH - FH - 14, MAX2 = H - HM - FH - 14, MAXH = MAX2;
     var blocks = E.nblocks(title, sub, list, info);
-    var PC = '.nx .hd{height:' + HH + 'px}.nx .hd svg.wave{height:96px}.nx .pill{top:10px}.nx .ft{height:' + FH + 'px;margin:0}.nx .ft svg{height:' + FH + 'px}.nx .ft .row{bottom:16px}.nx .ct{padding:0 26px}.nx .w{overflow:hidden}' + (E.FONTD ? '' : '.nx,.nx *{font-family:Tahoma,Arial,sans-serif!important}');
+    var PC = '.nx .hd{height:' + HH + 'px}.nx .hd svg.wave{height:96px}.nx .pill{top:10px}.nx .ft{height:' + FH + 'px;margin:0}.nx .ft svg{height:' + (FH - 14) + 'px}.nx .ft .row{bottom:16px}.nx .ft .row,.nx .ft .gd{font-size:14px}.nx .ct{padding:0 18px}.nx .w{overflow:hidden}' + (E.FONTD ? '' : '.nx,.nx *{font-family:Tahoma,Arial,sans-serif!important}');
     // القياس جوه iframe نضيف بنفس الخط والتنسيق اللي هيترسم بيهم الصفحة بالظبط
     var fr = document.createElement('iframe');
     fr.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + CW + 'px;height:400px;border:0';
@@ -543,11 +586,13 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
       if (measured) return; measured = true;
       var hs = [], nodes = host.childNodes, xs = new XMLSerializer(), pages = [], cur = [], h = 0;
       for (var i = 0; i < nodes.length; i++) hs.push(nodes[i].getBoundingClientRect().height);
+      function isH(t) { return t === 'ty' || t === 'u' || t === 'l'; }
       for (i = 0; i < blocks.length; i++) {
-        var bh = Math.ceil(hs[i]) + 1, nd = bh + ((blocks[i].t === 'ty' || blocks[i].t === 'u') && i + 1 < blocks.length ? Math.ceil(hs[i + 1]) : 0);
-        if (cur.length && h + nd > MAXH) { pages.push(cur); cur = []; h = 0; }
+        var bh = Math.ceil(hs[i]) + 1, nd = bh, j = i, cap = pages.length ? MAX2 : MAX1;
+        while (isH(blocks[j].t) && j + 1 < blocks.length) { j++; nd += Math.ceil(hs[j]) + 1; }
+        if (cur.length && h + nd > cap) { pages.push(cur); cur = []; h = 0; cap = MAX2; }
         var s = xs.serializeToString(nodes[i]);
-        if (bh > MAXH) s = '<div xmlns="http://www.w3.org/1999/xhtml" style="zoom:' + (MAXH / bh).toFixed(3) + '">' + s + '</div>', bh = MAXH;
+        if (bh > cap) s = '<div xmlns="http://www.w3.org/1999/xhtml" style="zoom:' + (cap / bh).toFixed(3) + '">' + s + '</div>', bh = cap;
         cur.push(s); h += bh;
       }
       if (cur.length) pages.push(cur);
@@ -563,8 +608,8 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
       if (k >= pages.length) { cb(pdfBlob(imgs)); return; }
       var wm = LD && !window.SH_NOWM ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 240) + 'px;width:' + W + 'px;height:480px;text-align:center;direction:ltr;opacity:.08"><img src="' + LD + '" style="width:480px;height:480px;display:inline-block"/></div>' : '';
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * S) + '" height="' + Math.round(H * S) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' +
-        '<div xmlns="http://www.w3.org/1999/xhtml" class="nx" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;overflow:hidden">' + css + wm + '<div style="position:absolute;left:0;top:0;width:' + W + 'px;height:' + HH + 'px">' + E.nHead() + '</div>' +
-        '<div class="ct" style="position:absolute;left:0;top:' + (HH + 8) + 'px;width:' + W + 'px;height:' + (H - HH - FH - 16) + 'px;overflow:hidden;box-sizing:border-box">' + pages[k].join('') + '</div><div style="position:absolute;left:0;bottom:0;width:' + W + 'px;height:' + FH + 'px;background:#fff">' + E.nFoot('صفحة ' + (k + 1) + ' من ' + pages.length) + '</div></div></foreignObject></svg>';
+        '<div xmlns="http://www.w3.org/1999/xhtml" class="nx" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;overflow:hidden">' + css + wm + '<div style="position:absolute;left:0;top:0;width:' + W + 'px;height:' + (k ? HM : HH) + 'px">' + (k ? E.mHead(title) : E.nHead()) + '</div>' +
+        '<div class="ct" style="position:absolute;left:0;top:' + ((k ? HM : HH) + 6) + 'px;width:' + W + 'px;height:' + (H - (k ? HM : HH) - FH - 12) + 'px;overflow:hidden;box-sizing:border-box">' + pages[k].join('') + '</div><div style="position:absolute;left:0;bottom:0;width:' + W + 'px;height:' + FH + 'px;background:#fff">' + E.nFoot('صفحة ' + (k + 1) + ' من ' + pages.length) + '</div></div></foreignObject></svg>';
       var im = new Image();
       im.onload = function () {
         try {
