@@ -36,6 +36,7 @@
     '.qbsim{border-top:2px dashed #e5d5fb;margin-top:8px;padding-top:8px}.qbsim .qbq{box-shadow:none;border:2px solid #eee;border-right-width:6px}' +
     '#qbov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40;background:#f4eefc;overflow:auto;-webkit-overflow-scrolling:touch}' +
     '.qbbar{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:#2a1650;color:#fff;padding:10px 12px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}' +
+    '.qbmap{position:-webkit-sticky;position:sticky;top:46px;z-index:1;background:#fff;text-align:center;margin:8px 0;padding:4px 0;border-radius:10px;box-shadow:0 4px 10px rgba(30,27,75,.18)}.qbmap svg{max-width:100%;max-height:40vh;height:auto}@media (min-width:900px){.qbmap svg{max-height:55vh}}' +
     '.qbbar b{-webkit-box-flex:1;-webkit-flex:1;flex:1;font-size:17px;padding:0 8px}.qbbar button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:7px 12px;background:#fff;color:#2a1650}' +
     '.qbtime{font-size:20px;font-weight:900;background:#ffd23f;color:#2a1650;border-radius:10px;padding:3px 10px;margin-left:8px;direction:ltr}.qbtime.low{background:#ff3b5c;color:#fff}' +
     '.qbbody{max-width:700px;margin:0 auto;padding:12px 12px 60px}.qbnum{display:inline-block;background:#7b2ff7;color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center;font-weight:800;margin-left:8px}' +
@@ -576,8 +577,9 @@
   }
   function pmMap(box, pt) {
     if (!pt.map || !PBASE[pt.map.m]) return;
-    var mb = el('div'); mb.style.cssText = 'text-align:center;margin:8px 0';
+    var mb = el('div', 'qbmap'); // sticky تحت الشريط: الخريطة ثابتة والأسئلة بس بتتحرك
     mb.innerHTML = PAPER27.mapSvg(PBASE[pt.map.m], pt.map, 760);
+    mb.style.top = (ov && ov.firstChild ? ov.firstChild.offsetHeight : 46) + 'px';
     box.appendChild(mb);
     var sv = mb.querySelector('svg'); if (sv) { sv.style.maxWidth = '100%'; }
   }
