@@ -77,7 +77,7 @@ const Sync = {
   async getBase() { if (this.base === undefined) { try { this.base = (await IDB.get(SYNC_BASE)) || null; } catch (e) { this.base = null; } } return this.base; },
   async setBase(d, ver) { this.base = d; try { await IDB.set(SYNC_BASE, d); } catch (e) {} localStorage.setItem(SYNC_VER, String(ver)); },
   async post(body) {
-    const r = await fetch(SYNC_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    const r = await fetch(SYNC_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ term: 2 }, body)) }); // الترم التاني: تخزين منفصل على نفس السيرفر
     return r.json();
   },
   later(ms) { clearTimeout(this.timer); if (this.key()) this.timer = setTimeout(() => this.run(), ms == null ? 20000 : ms); },
