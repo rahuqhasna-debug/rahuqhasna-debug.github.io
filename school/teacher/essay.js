@@ -486,6 +486,8 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
   E.NCSS +=
     '.nx .un{background:#e8b84a;color:#13234f;border:4px solid #13234f;border-radius:18px;font-size:27px;font-weight:900;padding:6px 16px;margin:12px 0 8px}.nx .un small{color:#13234f;font-size:16px}' +
     '.nx .lh{background:#0f4c5c;color:#fff;border:3px solid #e8b84a;border-right:14px solid #e8b84a;font-size:22px;font-weight:900;padding:4px 14px;margin:10px 0 6px}.nx .lh s{background:#e8b84a;color:#13234f;font-size:19px;padding:0 12px}.nx .lh small{color:#f2c14e;font-size:14px}';
+  E.NCSS +=
+    '.nx .qa .bar .lb{width:92px;font-size:15px;padding:0 6px;box-sizing:border-box;white-space:nowrap}.nx .qa .bar .lb s{margin-left:6px;margin-right:2px;flex:none}';
   var WAVE_T = '<svg xmlns="http://www.w3.org/2000/svg" class="wave" viewBox="0 0 800 120" preserveAspectRatio="none"><path d="M0 0H800V78C640 118 520 70 400 92C270 116 140 70 0 98Z" fill="#13234f"/><path d="M0 104C140 76 270 122 400 98C520 76 640 124 800 84" fill="none" stroke="#e8b84a" stroke-width="5"/></svg>';
   var WAVE_B = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 84" preserveAspectRatio="none"><path d="M0 30C150 6 270 40 400 22C540 4 650 36 800 16V84H0Z" fill="#0f4c5c"/><path d="M0 22C150 -2 270 32 400 14C540 -4 650 28 800 8" fill="none" stroke="#e8b84a" stroke-width="4"/><path d="M0 34C150 12 270 44 400 28C540 12 650 40 800 22" fill="none" stroke="#fdf3dc" stroke-width="1.5" opacity=".7"/></svg>';
   E.nHead = function () {
@@ -498,6 +500,7 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
   function nTab(ic, label, n) { return '<div class="tab"><span class="ic">' + ic + '</span>' + esc(label) + (n != null ? '<small>(' + n + ')</small>' : '') + '</div><div class="tabl"></div>'; }
   // قطع منفصلة (عشان صفحات الـ PDF): الوحدة ← الدرس ← ملخص الدرس ← أسئلة الدرس (من غير خلط بين الدروس)
   // info = مصفوفة نقط (درس واحد) أو {رقم الدرس: نقط} (E.infoFor)
+  var ORDM = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
   E.nblocks = function (title, sub, list, info) {
     var out = [{ t: 'h', h: '<div class="title">ملخص ' + esc(String(title).replace(/^تلخيص\s*/, '')) + '</div>' + (sub ? '<div class="sub">' + esc(sub) + ' • ' + list.length + ' سؤال بإجابته</div>' : '') }];
     var ls = [], at = {}, us = {}, nu = 0;
@@ -511,7 +514,7 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
     var lastU = null;
     ls.forEach(function (L) {
       if (nu > 1 && L.u !== lastU) { lastU = L.u; out.push({ t: 'u', h: '<div class="un">📚 ' + esc(L.u) + ' <small>(' + us[L.u] + ' سؤال)</small></div>' }); }
-      if (!single) out.push({ t: 'l', h: '<div class="lh"><s>' + esc(L.ln) + '</s>' + esc(String(L.lt).replace(/^\d+\.\d+\s*/, '')) + '<small>' + L.list.length + ' سؤال</small></div>' });
+      if (!single) out.push({ t: 'l', h: '<div class="lh"><s>' + esc(L.ln) + '</s>' + esc(String(L.lt).replace(/^\d+\.\d+\s*/, '')) + '<small style="white-space:nowrap;font-size:15px">الدرس ' + (ORDM[parseInt(String(L.ln).split('.')[1], 10)] || String(L.ln).split('.')[1]) + ' من ' + esc(String(L.u).split(/[:：]/)[0]) + ' • ' + L.list.length + ' سؤال</small></div>' });
       var inf = isArr ? (single ? info : []) : ((info && info[L.ln]) || []);
       if (inf.length) {
         out.push({ t: 'ty', h: nTab('💡', 'ملخص الدرس') });
