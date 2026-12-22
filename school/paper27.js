@@ -406,24 +406,40 @@
     // الأرقام: نقطة على المكان بالظبط، والرقم في دايرة ملونة جنبها بخط واصل
     // الأرقام كبيرة وواضحة: على الموبايل أكبر، وفي الورقة المطبوعة أكبر شوية من الأول
     var Z = window.GRADE ? 1.75 : 1.3;
-    var r = 26 * u * Z, f = 34 * u * Z, d = r * 2.1, put = [], P = map.pts, DIR = [[0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7], [0, -1], [0, 1], [1, 0], [-1, 0]], mk = '';
+    var r = 26 * u * Z, f = 34 * u * Z, d = r * 2.1, put = [], P = map.pts, pr = 12 * u * Z, gp = 5 * u, mk = '';
+    // اتجاهات التجربة: الأولى زي الأول (فوق وتحت والجنب)، وبعدها اتجاهات بينهم، ومسافات أبعد لو المكان زحمة
+    var DIR = [[0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7], [0, -1], [0, 1], [1, 0], [-1, 0], [0.92, -0.38], [-0.92, -0.38], [0.92, 0.38], [-0.92, 0.38], [0.38, -0.92], [-0.38, -0.92], [0.38, 0.92], [-0.38, 0.92]], DS = [1, 1.35, 1.75, 2.2, 2.7, 3.3];
+    for (var ag = 0; ag < 360; ag += 15) { var ax = Math.cos(ag * Math.PI / 180), ay = Math.sin(ag * Math.PI / 180); if (DIR.every(function (q) { return Math.abs(q[0] - ax) + Math.abs(q[1] - ay) > 0.2; })) DIR.push([ax, ay]); }
+    function dist(a, b) { var x = a[0] - b[0], y = a[1] - b[1]; return Math.sqrt(x * x + y * y); }
+    function sdist(c, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / l)) : 0; return dist(c, [a[0] + t * dx, a[1] + t * dy]); }
+    function ccw(a, b, c) { return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); }
+    function cross(a, b, c, e) { return ccw(a, b, c) * ccw(a, b, e) < 0 && ccw(c, e, a) * ccw(c, e, b) < 0; }
+    // فراغ الدايرة المقترحة: لازم تبقى بعيدة عن باقي الدواير والنقط والخطوط (الناتج >= 0 يعني من غير تداخل)
+    function room(p, i, c) {
+      var cl = 1e9, rr = r + 3 * u * Z;
+      put.forEach(function (q, n) { cl = Math.min(cl, dist(c, q) - 2 * rr - gp, sdist(q, p, c) - rr - gp, sdist(c, P[n], q) - rr - gp); if (cross(p, c, P[n], q)) cl = Math.min(cl, -1); });
+      P.forEach(function (q, n) { if (n !== i) cl = Math.min(cl, dist(c, q) - rr - pr - gp, sdist(q, p, c) - pr - gp); });
+      return cl;
+    }
     P.forEach(function (p, i) {
-      var best = null;
-      for (var k = 0; k < DIR.length && !best; k++) {
-        var c = [p[0] + DIR[k][0] * d, p[1] + DIR[k][1] * d];
-        if (!inside(vb, c[0], c[1], r + 4 * u)) continue;
-        var ok = put.every(function (q) { return Math.abs(q[0] - c[0]) + Math.abs(q[1] - c[1]) > r * 2.8; }) &&
-          P.every(function (q, n) { return n === i || Math.abs(q[0] - c[0]) + Math.abs(q[1] - c[1]) > r * 1.6; });
-        if (ok) best = c;
+      var best = null, bs = -1e9, stop = false;
+      for (var z = 0; z < DS.length && !stop; z++) {
+        for (var k = 0; k < DIR.length; k++) {
+          var c = [p[0] + DIR[k][0] * d * DS[z], p[1] + DIR[k][1] * d * DS[z]];
+          if (!inside(vb, c[0], c[1], r + 3 * u * Z + 3 * u)) continue;
+          var cl = room(p, i, c);
+          if (cl > bs + 1e-6) { bs = cl; best = c; }
+          if (cl >= 0) { stop = true; best = c; break; }
+        }
       }
-      if (!best) best = [Math.max(vb[0] + r + 4, Math.min(vb[0] + w - r - 4, p[0] + d * 0.7)), Math.max(vb[1] + r + 4, Math.min(vb[1] + h - r - 4, p[1] - d * 0.7))];
+      var mg = r + 3 * u * Z + 3 * u; if (!best) best = [Math.max(vb[0] + mg, Math.min(vb[0] + w - mg, p[0] + d * 0.7)), Math.max(vb[1] + mg, Math.min(vb[1] + h - mg, p[1] - d * 0.7))];
       put.push(best);
       var col = NUMC[i % NUMC.length];
-      mk += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + best[0].toFixed(1) + '" y2="' + best[1].toFixed(1) + '" stroke="#111" stroke-width="' + (3.5 * u * Z).toFixed(1) + '"/>' +
+      mk += '<g data-n="' + i + '"><line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + best[0].toFixed(1) + '" y2="' + best[1].toFixed(1) + '" stroke="#111" stroke-width="' + (3.5 * u * Z).toFixed(1) + '"/>' +
         '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (9 * u * Z).toFixed(1) + '" fill="' + col + '" stroke="#fff" stroke-width="' + (3 * u * Z).toFixed(1) + '"/>' +
         '<circle cx="' + best[0].toFixed(1) + '" cy="' + best[1].toFixed(1) + '" r="' + (r + 3 * u * Z).toFixed(1) + '" fill="#111"/>' +
         '<circle cx="' + best[0].toFixed(1) + '" cy="' + best[1].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col + '" stroke="#fff" stroke-width="' + (4 * u * Z).toFixed(1) + '"/>' +
-        '<text x="' + best[0].toFixed(1) + '" y="' + (best[1] + f * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="bold" font-family="Tahoma,Arial,sans-serif" fill="#fff" stroke="#111" stroke-width="' + (2 * u * Z).toFixed(1) + '" paint-order="stroke">' + ar(i + 1) + '</text>';
+        '<text x="' + best[0].toFixed(1) + '" y="' + (best[1] + f * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + f.toFixed(1) + '" font-weight="bold" font-family="Tahoma,Arial,sans-serif" fill="#fff" stroke="#111" stroke-width="' + (2 * u * Z).toFixed(1) + '" paint-order="stroke">' + ar(i + 1) + '</text></g>';
     });
     return s + mk;
   }
@@ -623,6 +639,7 @@
     mapPick: mapPick,
     overlay: overlay,
     MB: MB,
+    PL: PL,
     MAPS: { g4: ['egypt', 'world'], g5: ['egypt'], g6: ['arab', 'egypt'], m1: ['africa', 'egypt'], m2: ['asiaeu'], m3: ['america', 'egypt'] },
     QN: QN,
     head: 'الزمن: ساعة ونصف • الدرجة: ٣٠ • أجب عن الأسئلة الأربعة'
