@@ -1,6 +1,25 @@
 {
- "updated": "2026-12-18T10:00:11.782Z",
+ "updated": "2026-12-22T10:41:57.368Z",
  "items": [
+  {
+   "id": "assessment-History_Sec1_TR1_W14-a1a323",
+   "kind": "assessment",
+   "grades": [
+    "s1"
+   ],
+   "title": "(14) تقييمات الأسبوع الرابع عشر",
+   "subject": "التاريخ",
+   "term": "الفصل الدراسى الأول",
+   "stage": "الثانوي العام",
+   "url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/History_Sec1_TR1_W14.pdf",
+   "date": "2026-12-15",
+   "status": "new",
+   "t": 1797936117368,
+   "fileUrl": "files/s1/assessment-History_Sec1_TR1_W14-a1a323.pdf",
+   "textUrl": "text/assessment-History_Sec1_TR1_W14-a1a323.txt",
+   "pages": 5,
+   "noText": 0
+  },
   {
    "id": "assessment-History_Sec1_TR1_W9-a3ae37",
    "kind": "assessment",
