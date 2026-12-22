@@ -476,6 +476,13 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
     '.nx .sp .sc{margin-right:auto;font-size:11px;color:#f2c14e;font-weight:700;padding-right:8px}' +
     '.nx .qa .bar{border:0;border-radius:0;margin:0}.nx .qa .ab{border-top:2px solid #cdbb8a}.nx .qa .bar .lb{width:66px;font-size:14px}.nx .qa .bar .tx{padding:4px 12px;line-height:1.7}' +
     '.nx .ct{padding:2px 18px 6px}.nx .mh{height:30px;background:#13234f;border-bottom:4px solid #e8b84a;color:#fff;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;padding:0 18px;font-size:14px;font-weight:800;box-sizing:border-box;white-space:nowrap;overflow:hidden}.nx .mh i{font-style:normal;color:#f2c14e}';
+  E.NCSS +=
+    '.nx .qa .qb{background:#dce8fb}.nx .qa.imp .qb{background:#c9dcff;border-color:#13234f}.nx .qa .ab{background:#fff3d6}.nx .qa.imp .ab{background:#ffe9b0}' +
+    '.nx .qa.imp{border-color:#e08a00;border-width:3px}.nx .qa.imp .qb .tx{font-size:18px;font-weight:900}.nx .qa.imp .ab .tx{font-weight:800}' +
+    '.nx .sp .im{background:#ff9f1c;font-weight:900;font-size:14px}' +
+    '.nx .box li b,.nx .ab .tx b{color:#b3261e;font-weight:900;font-size:1.08em}' +
+    '.nx mark.es-m{background:#ffd54a;color:#13234f;font-weight:900;border-radius:4px;padding:0 3px}' +
+    '@media print{.nx .qa,.nx .lh,.nx .box{break-inside:avoid;page-break-inside:avoid}.nx .un,.nx .lh,.nx .tab{break-after:avoid;page-break-after:avoid}}';
   var WAVE_T = '<svg xmlns="http://www.w3.org/2000/svg" class="wave" viewBox="0 0 800 120" preserveAspectRatio="none"><path d="M0 0H800V78C640 118 520 70 400 92C270 116 140 70 0 98Z" fill="#13234f"/><path d="M0 104C140 76 270 122 400 98C520 76 640 124 800 84" fill="none" stroke="#e8b84a" stroke-width="5"/></svg>';
   var WAVE_B = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 84" preserveAspectRatio="none"><path d="M0 30C150 6 270 40 400 22C540 4 650 36 800 16V84H0Z" fill="#0f4c5c"/><path d="M0 22C150 -2 270 32 400 14C540 -4 650 28 800 8" fill="none" stroke="#e8b84a" stroke-width="4"/><path d="M0 34C150 12 270 44 400 28C540 12 650 40 800 22" fill="none" stroke="#fdf3dc" stroke-width="1.5" opacity=".7"/></svg>';
   E.nHead = function () {
