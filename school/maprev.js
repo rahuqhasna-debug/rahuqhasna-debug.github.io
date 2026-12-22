@@ -76,13 +76,15 @@
   function fitAll() {
     var a = document.querySelectorAll ? document.querySelectorAll('#mrOv .mp svg[data-ar]') : [], i;
     for (i = 0; i < a.length; i++) {
-      var bx = a[i].parentNode, W = Math.max(200, bx.clientWidth - 14), ar0 = +a[i].getAttribute('data-ar'), H = Math.max(260, (window.innerHeight || 700) * 0.7);
+      var bx = a[i].parentNode, W = Math.max(200, bx.clientWidth - 14), ar0 = +a[i].getAttribute('data-ar'), stk = /(^| )stk( |$)/.test(bx.className), wide = (window.innerWidth || 0) >= 900,
+        H = Math.max(stk && !wide ? 150 : 260, (window.innerHeight || 700) * (stk ? (wide ? 0.78 : 0.34) : 0.7));
       a[i].style.width = Math.min(W, 760, H * ar0) + 'px';
     }
   }
   window.addEventListener && window.addEventListener('resize', fitAll);
-  function mapBox(parent, svgHtml, vb) {
-    var box = el('div', 'mp'); box.innerHTML = svgHtml; parent.appendChild(box);
+  function mapBox(parent, svgHtml, vb, sticky) {
+    var box = el('div', 'mp' + (sticky ? ' stk' : '')); box.innerHTML = svgHtml; parent.appendChild(box);
+    if (sticky) { var br = ov && ov.querySelector('.bar'), tb = ov && ov.querySelector('.tabs'); box.style.top = ((br ? br.offsetHeight : 46) + (tb ? tb.offsetHeight : 0)) + 'px'; }
     var sv = box.querySelector('svg'); if (sv) { sv.setAttribute('data-ar', (vb[2] / vb[3]).toFixed(4)); sv.style.maxWidth = '100%'; }
     fitAll(); return box;
   }
@@ -130,7 +132,10 @@
     '#mrOv .gr{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px 8px}#mrOv .gr div{-webkit-box-flex:1;-webkit-flex:1 1 40%;flex:1 1 40%;background:#fff;border:2px solid #99f6e4;border-radius:14px;margin:4px;padding:8px 6px;text-align:center}' +
     '#mrOv .gr b{display:block;font-size:24px;color:#0f766e}#mrOv .gr span{display:block;font-size:13px;font-weight:800;color:#475569}#mrOv .gr .bad b{color:#c2410c}#mrOv .gr .good b{color:#15803d}' +
     '#mrOv .rt{width:calc(100% - 24px);margin:8px 12px;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}#mrOv .rt th{background:#0f766e;color:#fff;padding:6px 4px}#mrOv .rt td{padding:6px 4px;text-align:center;border-top:1px solid #e2e8f0;font-weight:700;color:#334155}#mrOv .rt td:first-child{text-align:right}' +
-    '#mrOv .nx{margin:4px 12px;font-weight:800;color:#334155;line-height:1.8}';
+    '#mrOv .nx{margin:4px 12px;font-weight:800;color:#334155;line-height:1.8}' +
+    /* الخريطة ثابتة (sticky) والأسئلة بس هي اللي بتتحرك: موبايل = الخريطة فوق، كمبيوتر = عمودين */
+    '#mrOv .mp.stk{position:-webkit-sticky;position:sticky;z-index:1;margin:6px 12px;box-shadow:0 4px 10px rgba(30,27,75,.18)}' +
+    '@media (min-width:900px){#mrOv .mb.wd{max-width:1180px}#mrOv .lay{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start}#mrOv .lay .mp.stk{-webkit-flex:0 0 48%;flex:0 0 48%;box-sizing:border-box;margin:8px 12px}#mrOv .lay .qcol{-webkit-flex:1;flex:1;min-width:0}}';
   document.head.appendChild(css);
 
   function sheet(title, back) {
@@ -421,9 +426,9 @@
     if (!st || !st.md) st = S.st[mi] = mkSt(mp);
     LAST = { c: S.code, mi: mi }; psave();
     b.appendChild(el('div', 'hd2', 'خريطة ' + ar(mi + 1) + ' من ' + ar(S.maps.length) + (P.MB && P.MB[mp.m] ? ': ' + P.MB[mp.m].t : '')));
-    var box = mapBox(b, P.mapSvg(BASE[mp.m], mp, 760), mp.vb);
+    b.className += ' wd'; var lay = el('div', 'lay'); b.appendChild(lay); var box = mapBox(lay, P.mapSvg(BASE[mp.m], mp, 760), mp.vb, true), qcol = el('div', 'qcol'); lay.appendChild(qcol);
     var anyLoc = st.md.indexOf('l') >= 0, anyNm = st.md.indexOf('n') >= 0;
-    b.appendChild(el('div', 'info', (anyNm ? 'كمّل الجملة بالاسم الصح للرقم اللي على الخريطة' : '') + (anyNm && anyLoc ? '، و' : '') + (anyLoc ? (anyNm ? 'حدد' : 'حدد') + ' الموقع الصح على الخريطة (اضغط الرقم على الخريطة أو من تحت)' : '') + ':'));
+    qcol.appendChild(el('div', 'info', (anyNm ? 'كمّل الجملة بالاسم الصح للرقم اللي على الخريطة' : '') + (anyNm && anyLoc ? '، و' : '') + (anyLoc ? (anyNm ? 'حدد' : 'حدد') + ' الموقع الصح على الخريطة (اضغط الرقم على الخريطة أو من تحت)' : '') + ':'));
     var COL = ['#dc2626', '#1d4ed8', '#15803d', '#7e22ce'], tail = el('div'), cards = [];
     // أول سؤال «حدد الموقع» لسه ما اتجاوبش: هو اللي بتجاوبه بالضغط على الخريطة
     function active() { for (var n = 0; n < st.md.length; n++) if (st.md[n] === 'l' && !st.ok[n]) return n; return -1; }
@@ -469,7 +474,7 @@
         c.btns[o] = ob; q.appendChild(ob);
       });
       q.appendChild(c.msg);
-      cards.push(c); b.appendChild(q);
+      cards.push(c); qcol.appendChild(q);
     });
     // الضغط على رقم في الخريطة نفسها = إجابة سؤال «حدد الموقع» الحالي
     box.onclick = function (e) {
@@ -477,7 +482,7 @@
       while (t && t !== box) { if (t.getAttribute && t.getAttribute('data-n') != null) { if (a >= 0) answer(a, 'n' + (+t.getAttribute('data-n'))); return; } t = t.parentNode; }
     };
     mark();
-    b.appendChild(tail);
+    qcol.appendChild(tail);
     if (solved(S, mi)) fin(true);
     // رجوع لنفس السؤال اللي وقف عنده الطالب
     if (qi > 0 && cards[qi]) setTimeout(function () { try { cards[qi].q.scrollIntoView({ block: 'center' }); } catch (e) {} }, 120);
