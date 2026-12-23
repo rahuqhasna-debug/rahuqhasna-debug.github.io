@@ -1543,7 +1543,7 @@ var SCREEN_RT = (function () {
     addSet('st', 'stq', '📝 تدريبات كتاب التقييمات', st);
     $('side').appendChild(qs);
     var fbb = document.createElement('button'); fbb.id = 'fb'; fbb.textContent = '💬 رأيك في مستر شريف';
-    fbb.onclick = function () { var w = null; try { w = window.open(FB, '_blank'); } catch (e) {} if (!w) location.href = FB; };
+    fbb.onclick = function () { try { navigator.clipboard.writeText(FB); } catch (e) {} modal('<h3>💬 رأيك في مستر شريف</h3><p>لو الرابط ما فتحش من هنا، انسخه وافتحه في المتصفح:</p><p dir="ltr" style="user-select:all;-webkit-user-select:all;word-break:break-all">' + esc(FB) + '</p>', [['افتح الرابط', function () { var w = null; try { w = window.open(FB, '_blank'); } catch (e) {} if (!w) location.href = FB; }, 'go'], ['إغلاق', null, 'x']]); };
     // الملخص (أهم الأسئلة المقالية بإجاباتها)
     if (SUM) {
       var sh = document.createElement('div'); sh.id = 'qs2'; sh.style.padding = '0 8px 8px'; sh.innerHTML = '<h4 style="margin:6px 0;font-size:17px;color:#facc15">📝 الملخص</h4>';
