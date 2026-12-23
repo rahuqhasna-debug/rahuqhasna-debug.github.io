@@ -1326,13 +1326,18 @@ function x27deck(p, tag) {
   var nm = (p.drill ? '📝 ' : '📄 ') + p.title;
   return { id: 'sel', x27: 1, cls: (TBANK[p.g] || {}).n || '', unit: '', nm: nm, full: nm, sec: sec, rk: 'x', n: n, ns: 0 };
 }
-function x27go(kind) {
+function x27tt(k, n) { return k === 't' ? 'التدريبات' : k === 'l' ? 'امتحان على ' + (n > 1 ? 'الدروس دي' : 'الدرس ده') : 'امتحان ' + AR(k); }
+// q = الاختبارات اللي بعد ده بالترتيب، cont = كمّل على اللي قبله (الدرجات تتجمّع من غير ما تتصفّر)
+function x27go(kind, q, cont) {
   var Tm = MODEV === 'teacher';
+  X27.q = (q || []).slice();
+  if (!cont) {
   try { if (Tm) saveForm(); } catch (e) {}
   if (!SEL.g) return toast('اختار الصف الأول', 'b', 1500);
   if (Tm && !(SEL.gids || []).length) return toast('اختار المجموعة', 'b', 1500);
   if (Tm && !act().length) return toast('علّم على الطلاب الحاضرين الأول ✅', 'b', 2000);
-  if ((kind === 'l' || kind === 't') && !SEL.ids.length) return toast('علّم على درس الأول', 'b', 1500);
+  if (([kind].concat(X27.q).some(function (k) { return k === 'l' || k === 't'; })) && !SEL.ids.length) return toast('علّم على درس الأول', 'b', 1500);
+  }
   if (!window.PAPER27 || !PAPER27.has(SEL.g)) return toast('افتح الشاشة بالنت مرة، وبعدين جرّب تاني', 'b', 2200);
   var g = SEL.g, qb = x27qb(g);
   if (!qb) return toast('مفيش أسئلة للصف ده', 'b', 1600);
@@ -1340,19 +1345,41 @@ function x27go(kind) {
   x27maps(g, function () {
     var hk = 'sh_ex27u_' + g, hist = LS.g(hk, []) || [];
     var les = kind === 'l' || kind === 't' ? SEL.ids.map(function (id) { return String(id).replace(/^\w+-/, ''); }) : null;
-    var title = kind === 't' ? 'التدريبات' : kind === 'l' ? 'امتحان على ' + (les.length > 1 ? 'الدروس دي' : 'الدرس ده') : 'امتحان ' + AR(kind);
+    var title = x27tt(kind, SEL.ids.length);
     var p = PAPER27.makeMany(qb, g, [{ les: les, title: title, drill: kind === 't' }], hist, X27.maps)[0];
     if (!p || !p.all) return toast('مفيش أسئلة كفاية في الدروس دي', 'b', 1800);
     hist = hist.concat(p.keys); if (hist.length > 3000) hist = hist.slice(hist.length - 3000); LS.s(hk, hist);
     var l = x27deck(p, kind + Date.now().toString(36));
     try { localStorage.removeItem('sh_res'); } catch (e) {}
-    saveSit(); newSit(); setLesson(l);
+    if (!cont) { saveSit(); newSit(); }
+    setLesson(l);
     try { ac(); } catch (e) {}
     try { S.pick(); } catch (e) {}
-    SC = {}; AK = {}; ST = { r: 0, a: 0 }; DONE.clear(); LAST = 0; PREV = null; FORCE = 0; TY = {}; LS.s('sh_ty', TY);
+    if (!cont) { SC = {}; AK = {}; ST = { r: 0, a: 0 }; }
+    DONE.clear(); LAST = 0; PREV = null; FORCE = 0; TY = {}; LS.s('sh_ty', TY);
     syncWheel(); go(0);
   });
 }
+// لما اختبار يخلص وفيه اختبار بعده: رسالة بس (من غير درجات) وبيدخل على اللي بعده لوحده، والدرجات بتتجمّع
+function x27between(done, nx) {
+  var o = document.createElement('div'); o.className = 'x27tr';
+  o.innerHTML = '<div class="x27tb"><div class="x27ck">✅</div><h2>' + esc(done) + ' خلص</h2><p>داخلين على <b>' + esc(x27tt(nx, SEL.ids.length)) + '</b></p><button class="bt" id="x27n">يلا نكمل ▶️</button><small>هيبدأ لوحده خلال <span id="x27c">6</span> ثواني</small></div>';
+  document.getElementById('stage').appendChild(o);
+  var n = 6, fin = false, t;
+  function next() { if (fin) return; fin = true; clearInterval(t); o.parentNode.removeChild(o); x27go(nx, X27.q, true); }
+  t = setInterval(function () { n--; var c = document.getElementById('x27c'); if (c) c.textContent = n; if (n <= 0) next(); }, 1000);
+  document.getElementById('x27n').onclick = next;
+}
+var _fin27 = finish;
+finish = function finish() {
+  if (LES && LES.x27 && X27.q && X27.q.length) {
+    var nx = X27.q.shift(), done = LES.nm;
+    try { saveSit(); } catch (e) {}
+    try { stopAll(); } catch (e) {}
+    return x27between(done, nx);
+  }
+  return _fin27();
+};
 // الامتحان بترتيب الورقة: من غير ما الأسئلة تتلخبط، ومن غير «كمّل» بتاع التدريبات
 var _go27 = go;
 go = function go(i) {
@@ -1374,7 +1401,7 @@ QView = function (host, it, o) {
 };
 (function () {
   var css = document.createElement('style');
-  css.textContent = '.x27b{margin:12px 0 4px;background:#fff;border:3px solid #0e7490;border-radius:20px;padding:10px 12px;text-align:center}' +
+  css.textContent = '.x27tr{position:absolute;inset:0;z-index:300;background:rgba(29,18,66,.92);display:flex;align-items:center;justify-content:center}.x27tb{background:#fff;border-radius:36px;padding:34px 48px;text-align:center;max-width:90%;font-size:34px;font-weight:900;color:#1d1242}.x27tb h2{margin:6px 0;font-size:52px}.x27tb p{margin:6px 0 18px}.x27tb small{display:block;margin-top:12px;font-size:22px;opacity:.7}.x27ck{font-size:90px}.x27o.sel{outline:6px solid #ffc800}.x27b{margin:12px 0 4px;background:#fff;border:3px solid #0e7490;border-radius:20px;padding:10px 12px;text-align:center}' +
     '.x27h{font-size:22px;font-weight:900;color:#0e7490;margin-bottom:8px}.x27h small{display:block;font-size:14px;font-weight:700;color:#475569;margin-top:2px}' +
     '.x27r{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.x27r button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:16px;padding:10px 14px;cursor:pointer;color:#fff;background:#be123c;box-shadow:0 3px 0 rgba(0,0,0,.18)}' +
     '.x27c .x27o{display:block;width:100%;font:inherit;font-weight:900;font-size:22px;border:0;border-radius:18px;padding:12px 14px;margin:8px 0;cursor:pointer;color:#fff;text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.18)}.x27c .x27o small{display:block;font-size:15px;font-weight:700;opacity:.92;margin-top:2px}.x27o.n{background:#4338ca}.x27o.x{background:#0e7490}.x27o.t{background:#7c3aed}.x27o.l{background:#0e7490}.x27o.f{background:#be123c}.x27g{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:space-between;justify-content:space-between}.x27g .x27o{width:49%}.x27s{text-align:center;font-weight:800;color:#475569;margin:4px 0}.x27r button.l{background:#0e7490;flex-basis:100%}.x27r button small{display:block;font-size:14px;font-weight:700;opacity:.9}.x27r button.off{opacity:.45}' +
@@ -1401,12 +1428,22 @@ cfgOpen = function (cb) {
   }
   function second() {
     m.innerHTML = '<div class="bx x27c"><h3>📄 مراجعة بطريقة الامتحان</h3>' + ls +
-      '<div class="x27s">مواصفات ٢٠٢٧ • كل امتحان ' + mk + ' وفيه خريطة • وكل مرة أسئلة جديدة</div>' +
+      '<div class="x27s">اختار اختبار أو أكتر (بالترتيب اللي تدوس بيه) • مواصفات ٢٠٢٧ • كل امتحان ' + mk + ' وفيه خريطة • وكل مرة أسئلة جديدة</div>' +
       '<button class="x27o t" data-k="t">📝 التدريبات<small>الأسئلة المتوقعة من الدروس دي بمواصفات الوزارة، ومعاها سؤال خريطة</small></button>' +
       '<button class="x27o l" data-k="l">📄 امتحان على الدروس دي<small>ورقة امتحان كاملة زي الورقة بالظبط، وفيها خريطة</small></button>' +
       '<div class="x27g">' + [1, 2, 3, 4].map(function (k) { return '<button class="x27o f" data-k="' + k + '">📄 امتحان ' + AR(k) + '<small>على المنهج كله</small></button>'; }).join('') + '</div>' +
       '<div class="rb"><button class="bt sm cl" id="x27b">رجوع</button></div></div>';
-    $$('[data-k]', m).forEach(function (b) { b.onclick = function () { m.classList.remove('on'); x27go(b.getAttribute('data-k')); }; });
+    var pick = [];
+    var sb = document.createElement('button'); sb.className = 'x27o n'; sb.style.display = 'none';
+    var rb = m.querySelector('.rb'); rb.parentNode.insertBefore(sb, rb);
+    $$('[data-k]', m).forEach(function (b) { b.onclick = function () {
+      var k = b.getAttribute('data-k'), i = pick.indexOf(k);
+      if (i >= 0) pick.splice(i, 1); else pick.push(k);
+      b.classList.toggle('sel', pick.indexOf(k) >= 0);
+      sb.style.display = pick.length ? '' : 'none';
+      sb.innerHTML = '▶️ ابدأ' + (pick.length > 1 ? ' (' + AR(pick.length) + ' اختبارات ورا بعض، والدرجات بتتجمّع)' : '');
+    }; });
+    sb.onclick = function () { if (!pick.length) return; m.classList.remove('on'); x27go(pick[0], pick.slice(1)); };
     $('#x27b').onclick = first;
   }
   m.classList.add('on'); first();
