@@ -311,7 +311,7 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
     '@media print{.es-tg{display:none}.pt{display:table;width:100%;border-collapse:collapse}.pt>thead{display:table-header-group}.pt>tfoot{display:table-footer-group}.pt>tbody{display:table-row-group}.pt tr{display:table-row}.pt td{display:table-cell;padding:0}' +
     '.phd,.pft{display:block;font:12px Tahoma,Arial,sans-serif;color:#222}.phd{border-bottom:1.5px solid #333;padding:0 0 4px;margin:0 0 8px;overflow:hidden}.phd img{height:30px;float:right;margin-left:8px}.phd b{font-size:14px}.phd .r{float:left;text-align:left;line-height:30px}.phd .m{line-height:30px}' +
     '.pft{border-top:1px solid #555;padding:4px 0 0;margin-top:8px;text-align:center;font-size:11px}' +
-    '.wm{display:block;position:fixed;top:50%;left:50%;width:120mm;height:120mm;margin:-60mm 0 0 -60mm;opacity:.07;z-index:9;pointer-events:none;object-fit:contain}' +
+    '.wm{display:block;position:fixed;top:50%;left:50%;width:120mm;height:120mm;margin:-60mm 0 0 -60mm;opacity:.15;z-index:99;pointer-events:none;object-fit:contain}' +
     '.es-hd{background:#fff!important;color:#111!important;border:2px solid #333;padding:8px 10px}.es-hd .es-tch{background:none!important;border:1px solid #555}' +
     '.es-ty{background:#fff!important;color:#111!important;border:1.5px solid #555;border-right:8px solid #555;padding:4px 10px;page-break-after:avoid}.es-un{background:#fff!important;border:2px solid #333;color:#111}' +
     '.es-q{border-color:#999;page-break-inside:avoid}.es-q.es-imp{border:2px solid #444;border-right-width:7px}.es-a{background:#fff!important;border:1px dashed #999}.es-ib{border-color:#444;color:#111;background:#fff}mark.es-m{background:none;font-weight:bold;text-decoration:underline}}';
@@ -384,7 +384,7 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
       var hd = '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:' + PAD + 'px;right:' + PAD + 'px;top:' + (PAD - 14) + 'px;height:' + (HD - 6) + 'px;border-bottom:1.5px solid #334155;font:13px Tahoma,Arial,sans-serif;color:#1e293b;direction:rtl;line-height:' + (HD - 8) + 'px;overflow:hidden">' +
         (LD ? '<img src="' + LD + '" style="height:' + (HD - 10) + 'px;float:right;margin:1px 0 0 8px"/>' : '') +
         '<span style="float:left;direction:ltr">📞 ' + E.PHONE + '</span><b>مستر شريف حشيش</b> • الدراسات أسهل • ' + esc(title) + '</div>';
-      var wm = LD && !window.SH_NOWM ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 230) + 'px;width:' + W + 'px;height:460px;text-align:center;direction:ltr;opacity:.06"><img src="' + LD + '" style="width:460px;height:460px;display:inline-block"/></div>' : '';
+      var wm = LD && !window.SH_NOWM ? '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:' + (H / 2 - 230) + 'px;width:' + W + 'px;height:460px;text-align:center;direction:ltr;opacity:.15;z-index:99;pointer-events:none"><img src="' + LD + '" style="width:460px;height:460px;display:inline-block"/></div>' : '';
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * S) + '" height="' + Math.round(H * S) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' +
         '<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:' + W + 'px;height:' + H + 'px;background:#fff;box-sizing:border-box;padding:' + (PAD + HD) + 'px ' + PAD + 'px ' + PAD + 'px">' + css + hd +
         '<div class="es">' + pages[k].join('') + '</div>' + foot + wm + '</div></foreignObject></svg>';
@@ -565,7 +565,7 @@ E.PHONE = '01013093208'; // نفس رقم واتساب مستر شريف الل�
       '.sheet{max-width:820px;margin:12px auto;background:#fff;box-shadow:0 4px 18px rgba(19,35,79,.18);position:relative;overflow:hidden}.pt{width:100%;border-collapse:collapse}.pt td{padding:0}' +
       '.eye{-webkit-box-flex:0;-webkit-flex:none;flex:none;-webkit-align-self:center;align-self:center;font:800 13px Cairo,Tahoma,sans-serif;border:2px solid #13234f;background:#fff;color:#13234f;border-radius:12px;padding:1px 8px;margin:0 8px;cursor:pointer}' +
       '.qa.hd .ab{display:none}body.ha .qa .ab{display:none}body.ha .qa.sh .ab{display:-webkit-box;display:-webkit-flex;display:flex}body.oi .qa{display:none}body.oi .qa.imp{display:block}' +
-      '.wm{position:fixed;top:50%;left:50%;width:440px;max-width:80vw;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);opacity:.08;z-index:5;pointer-events:none}' +
+      '.wm{position:fixed;top:50%;left:50%;width:440px;max-width:80vw;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);opacity:.15;z-index:99;pointer-events:none}' +
       '@page{size:A4;margin:6mm 6mm 7mm;@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font:10px Cairo,Tahoma,sans-serif;color:#13234f}}' +
       '@media print{html,body{background:#fff}.tb,.eye{display:none!important}.sheet{margin:0;max-width:none;box-shadow:none;overflow:visible}.pt thead{display:table-header-group}.pt tfoot{display:table-footer-group}' +
       '.nx .hd{height:118px}.nx .hd svg.wave{height:96px}.nx .pill{top:10px}.nx .ft{height:62px;margin-top:6px}.nx .ft svg{height:48px}.nx .ft .row{bottom:14px}.nx .ft .row,.nx .ft .gd{font-size:14px}' +
