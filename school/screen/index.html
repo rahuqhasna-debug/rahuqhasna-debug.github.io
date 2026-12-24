@@ -1378,6 +1378,24 @@ finish = function finish() {
     try { stopAll(); } catch (e) {}
     return x27between(done, nx);
   }
+  // آخر اختبار: من غير درجات، الدرجات بتظهر بس لما المدرس يدوس «إنهاء الحصة»
+  if (LES && LES.x27 && !X27.now) {
+    try { saveSit(); stopAll(); } catch (e) {}
+    var o = document.createElement('div'); o.className = 'x27tr';
+    o.innerHTML = '<div class="x27tb"><div class="x27ck">✅</div><h2>' + esc(LES.nm) + ' خلص</h2><p>الدرجات هتظهر لما تنهي الحصة</p><button class="bt" id="x27m">➕ اختبار تاني</button> <button class="bt b2" id="x27e">🏁 إنهاء الحصة وعرض النتيجة</button></div>';
+    document.getElementById('stage').appendChild(o);
+    document.getElementById('x27e').onclick = function () { o.parentNode.removeChild(o); X27.now = 1; finish(); };
+    document.getElementById('x27m').onclick = function () {
+      o.parentNode.removeChild(o); X27.keep = 1;
+      cfgOpen(function (cfg) {
+        var l = buildSel(cfg); if (!l) return toast('مفيش أسئلة بالاختيارات دي', 'b', 1600);
+        setLesson(l); try { ac(); } catch (e) {} try { S.pick(); } catch (e) {}
+        DONE.clear(); LAST = 0; PREV = null; TY = {}; LS.s('sh_ty', TY); syncWheel(); go(0);
+      });
+    };
+    return;
+  }
+  X27.now = 0;
   return _fin27();
 };
 // الامتحان بترتيب الورقة: من غير ما الأسئلة تتلخبط، ومن غير «كمّل» بتاع التدريبات
@@ -1415,6 +1433,7 @@ QView = function (host, it, o) {
 var _cfg27 = cfgOpen;
 cfgOpen = function (cb) {
   if (!window.PAPER27 || !PAPER27.has(SEL.g) || !TBANK[SEL.g]) return _cfg27(cb);
+  var keep = X27.keep; X27.keep = 0;
   var m = $('#menu'), B = TBANK[SEL.g];
   var ls = '<div class="cf-ls">' + B.L.filter(function (l) { return SEL.ids.indexOf(l.id) >= 0; }).map(function (l) { return '<span>' + esc(l.t) + '</span>'; }).join('') + '</div>';
   var mk = SEL.g === 'm3' ? '٤٠ درجة تقسم على ٢' : '٣٠ درجة';
@@ -1443,7 +1462,7 @@ cfgOpen = function (cb) {
       sb.style.display = pick.length ? '' : 'none';
       sb.innerHTML = '▶️ ابدأ' + (pick.length > 1 ? ' (' + AR(pick.length) + ' اختبارات ورا بعض، والدرجات بتتجمّع)' : '');
     }; });
-    sb.onclick = function () { if (!pick.length) return; m.classList.remove('on'); x27go(pick[0], pick.slice(1)); };
+    sb.onclick = function () { if (!pick.length) return; m.classList.remove('on'); x27go(pick[0], pick.slice(1), keep); };
     $('#x27b').onclick = first;
   }
   m.classList.add('on'); first();
