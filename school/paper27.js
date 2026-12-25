@@ -268,7 +268,7 @@
     g4: [['egypt', 'full', 3], ['egypt', 'north', 1], ['egypt', 'south', 1], ['world', 'full', 2]],
     g5: [['egypt', 'full', 3], ['egypt', 'north', 2], ['egypt', 'south', 2]],
     g6: [['arab', 'full', 3], ['arab', 'east', 2], ['arab', 'west', 2], ['egypt', 'full', 1]],
-    m1: [['africa', 'full', 3], ['africa', 'north', 2], ['africa', 'south', 2], ['egypt', 'full', 1]],
+    m1: [['africa', 'full', 3], ['africa', 'north', 2], ['africa', 'south', 2]],
     m2: [['asiaeu', 'full', 3], ['asiaeu', 'east', 2], ['asiaeu', 'west', 2]],
     m3: [['america', 'full', 3], ['america', 'north', 2], ['america', 'south', 2], ['egypt', 'full', 2]]
   };
@@ -640,7 +640,7 @@
     overlay: overlay,
     MB: MB,
     PL: PL,
-    MAPS: { g4: ['egypt', 'world'], g5: ['egypt'], g6: ['arab', 'egypt'], m1: ['africa', 'egypt'], m2: ['asiaeu'], m3: ['america', 'egypt'] },
+    MAPS: { g4: ['egypt', 'world'], g5: ['egypt'], g6: ['arab', 'egypt'], m1: ['africa'], m2: ['asiaeu'], m3: ['america', 'egypt'] },
     QN: QN,
     head: 'الزمن: ساعة ونصف • الدرجة: ٣٠ • أجب عن الأسئلة الأربعة'
   };
