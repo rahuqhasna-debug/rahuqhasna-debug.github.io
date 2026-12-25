@@ -1358,7 +1358,8 @@ function x27go(kind, q, cont) {
     try { ac(); } catch (e) {}
     try { S.pick(); } catch (e) {}
     if (!cont) { SC = {}; AK = {}; ST = { r: 0, a: 0 }; }
-    DONE.clear(); LAST = 0; PREV = null; FORCE = 0; TY = {}; LS.s('sh_ty', TY);
+    if (!cont) { DONE.clear(); LAST = 0; }
+    PREV = null; FORCE = 0; TY = {}; LS.s('sh_ty', TY);
     syncWheel(); go(0);
   });
 }
