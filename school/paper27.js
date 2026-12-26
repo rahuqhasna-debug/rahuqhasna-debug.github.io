@@ -518,8 +518,11 @@
       return s;
     }
     // lvl 0: جديد تمامًا • 1: ممكن اللي نزل في مرات قبل كده • 2: ممكن يتكرر في الحصة، للمهم بس وبحد أقصى ١٠٪
+    var nLes = {}; P.forEach(function (it) { nLes[it.les] = 1; });
+    var capL = Math.max(5, Math.ceil(nTot / Math.max(1, Object.keys(nLes).length)));
     function blocked(it) {
       if (used[it.key] || usedT[it.th]) return true;
+      if (lvl < 3 && (lesN[it.les] || 0) >= capL) return true; // حد أقصى ٥ أسئلة للدرس في الورقة (لو في دروس كفاية)
       if (sess[it.key] || sess['T|' + it.th]) return !(lvl >= 2 && it.imp && rep < cap);
       return lvl === 0 && !!avoid0[it.key];
     }
@@ -527,7 +530,7 @@
       return P.filter(function (it) { return !blocked(it) && (it.cls === cls || (cls === 'map' && it.mp && it.k === 'm') || (cls === 'mapx' && it.mp)) && (!u || it.u === u); });
     }
     function pickOne(part, cl) {
-      for (lvl = 0; lvl < 3; lvl++) { var b0 = pickAt(part, cl); if (b0) { lvl = 0; return b0; } }
+      for (lvl = 0; lvl < 4; lvl++) { var b0 = pickAt(part, cl); if (b0) { lvl = 0; return b0; } }
       lvl = 0; return null;
     }
     function pickAt(part, cl) {
