@@ -72,6 +72,24 @@
   function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
   function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
+  // امتحانات المحافظات (gov.json): بنعد السؤال ظهر في كام محافظة (السؤال اللي في أكتر من محافظة يعتبر مهم)
+  var GOV = {};
+  function govKey(q) { return norm(String(q).replace(/^\s*السؤال\s+\S+\s*\([^)]*\)\s*/, '')); }
+  function setGov(g, list) {
+    var m = {};
+    (list || []).forEach(function (e) { (e.qs || []).forEach(function (x) { var k = govKey(x.q); if (k.length >= 10) (m[k] = m[k] || {})[e.g] = 1; }); });
+    GOV[g] = { m: m, ks: Object.keys(m), memo: {} };
+  }
+  function govN(g, t) {
+    var o = GOV[g]; if (!o) return 0;
+    var k = norm(t); if (k.length < 10) return 0;
+    if (o.memo[k] != null) return o.memo[k];
+    var s = {}, a;
+    if (o.m[k]) { for (a in o.m[k]) s[a] = 1; }
+    else o.ks.forEach(function (x) { if (x.length >= 25 && (x.indexOf(k) >= 0 || k.indexOf(x) >= 0)) for (a in o.m[x]) s[a] = 1; });
+    return (o.memo[k] = Object.keys(s).length);
+  }
+
   // أسئلة الأرقام والتواريخ والإحصائيات: المواصفات بتقول مش أهداف اختبارية
   function numQ(k, t, a) {
     t = dg(t); a = dg(a);
@@ -133,7 +151,7 @@
         var st = ev >= 0 && src.indexOf(ev) >= 0;
         var d = seen[key];
         if (d) { if (st) d.st = true; d.ns++; return; }
-        var it = { key: key, les: les, u: u, k: k, cls: cls, mp: mp && k !== 'e', t: t, st: st, min: MIN.test(srcT), ns: src.length, len: t.length };
+        var it = { key: key, les: les, u: u, k: k, cls: cls, mp: mp && k !== 'e', t: t, st: st, min: MIN.test(srcT), ns: src.length, len: t.length, th: hash(norm(t)), gv: govN(g, t) };
         if (k === 'm') it.o = q[3].slice();
         else if (k === 't') { it.a = q[3] ? 1 : 0; it.c = q[4] || ''; }
         else it.p = [].concat(q[4] || []);
@@ -142,6 +160,8 @@
     });
     out.forEach(function (it) { if (it.k === 't' && it.cls === 'tfm') it.cls = 'mapx'; if (it.k === 'm' && it.cls === 'map') { /* map */ } });
     if (/^m/.test(g)) out = out.concat(tfMc(out));
+    // مهم = اتكرر في أكتر من كتاب أو ظهر في امتحانات أكتر من محافظة (والتقييمات بتتفضّل لوحدها)
+    out.forEach(function (it) { it.imp = it.ns > 1 || it.gv > 1 ? 1 : 0; });
     return out;
   }
   // الإعدادي مفيهوش صح وغلط، وأسئلة الاختيار في البنك قليلة: من عبارات الصح والغلط بتاعة نفس الدرس
@@ -157,7 +177,7 @@
         if (z[1].length < 3) return;
         z[0].forEach(function (it) {
           add.push({ key: l + '|' + z[3] + '|' + hash(norm(it.t)), les: l, u: it.u, k: 'm', cls: 'mc2', mp: false, gen: 1,
-            t: 'أي العبارات الآتية ' + z[2] + '؟', o: [it.t].concat(three(z[1])), st: it.st, min: it.min, ns: it.ns, len: 90 });
+            t: 'أي العبارات الآتية ' + z[2] + '؟', o: [it.t].concat(three(z[1])), st: it.st, min: it.min, ns: it.ns, len: 90, th: it.th, gv: it.gv });
         });
       });
     });
@@ -321,10 +341,10 @@
   }
 
   // يختار خريطة و٤ أماكن عليها، ويعمل سؤال لكل رقم
-  function mapPick(qb, g, les, avoid, maps, N) {
+  function mapPick(qb, g, les, avoid, maps, N, maxStale) {
     if (!VAR[g]) return null;
     N = N || 4;
-    var H = hits(qb, g), full = !(les && les.length), units = {};
+    var H = hits(qb, g), full = !(les && les.length), units = {}, Nmin = full ? N : Math.min(N, 3);
     function rel(h) { var n = 0; Object.keys(h).forEach(function (l) { if (full || les.indexOf(l) >= 0) n += h[l]; }); return n; }
     // كل شكل خريطة: الأماكن اللي عليه وليها علاقة بالدروس
     var opts = VAR[g].filter(function (v) { return !maps || maps[v[0]]; }).map(function (v) {
@@ -334,11 +354,12 @@
         if (!inside(vb, xy[0], xy[1], pad)) return;
         var r = rel(H[m][i]), all = 0; Object.keys(H[m][i]).forEach(function (l) { all += H[m][i][l]; });
         if (!all) return; // مش في المنهج خالص
+        if (!full && !r) return; // ورقة على دروس مختارة: الأماكن من الدروس دي بس
         c.push({ p: p, i: i, x: xy[0], y: xy[1], r: r, h: H[m][i], key: 'map|' + m + '|' + p[0] });
       });
       var good = c.filter(function (z) { return z.r > 0; }).length;
       return { m: m, v: v[1], w: v[2], vb: vb, c: c, good: good };
-    }).filter(function (o) { return o.c.length >= N; });
+    }).filter(function (o) { return o.c.length >= Nmin; });
     if (!opts.length) return null;
     // الشكل اللي فيه ٤ أماكن من الدروس دي، ومن غير ما يتكرر آخر شكل
     var ok = opts.filter(function (o) { return o.good >= N; });
@@ -356,21 +377,25 @@
     function score(z) {
       var s = (z.r > 0 ? 100 : 0) + Math.min(z.r, 8) * 3 + Math.random() * 30;
       if (avoid[z.key]) s -= 80;
+      if (avoid['S|' + z.key]) s -= 400; // اتسأل في نفس الحصة
       sel.forEach(function (q) { if (q.p[5] === z.p[5]) s -= 22; });
       if (full) { var u = unitsOf(z), nw = 0; Object.keys(u).forEach(function (k) { if (!seenU[k]) nw++; }); s += nw * 15; }
       return s;
     }
+    var stale = 0;
     while (sel.length < N) {
       var best = null, bs = -1e9;
       O.c.forEach(function (z) {
         if (sel.indexOf(z) >= 0) return;
+        if (maxStale != null && avoid['S|' + z.key] && stale >= maxStale) return; // اتسأل في نفس الحصة: بحد أقصى
         if (!sel.every(function (q) { return Math.abs(q.x - z.x) + Math.abs(q.y - z.y) > minD; })) return;
         var s = score(z); if (s > bs) { bs = s; best = z; }
       });
       if (!best) break;
+      if (avoid['S|' + best.key]) stale++;
       sel.push(best); var u2 = unitsOf(best); Object.keys(u2).forEach(function (k) { seenU[k] = 1; });
     }
-    if (sel.length < N) return null;
+    if (sel.length < Nmin) return null;
     // ترتيب الأرقام: من الشمال للجنوب
     sel.sort(function (a, b) { return a.y - b.y; });
     var all = PL[O.m], items = sel.map(function (z, n) {
@@ -386,7 +411,7 @@
       if (!lsn) Object.keys(z.h).forEach(function (l) { if (z.h[l] > bn) { bn = z.h[l]; lsn = l; } });
       return { k: 'm', mp: 1, t: /^m/.test(g) ? 'أي مما يلي يشير إلى رقم (' + ar(n + 1) + ')؟' : 'الرقم (' + ar(n + 1) + ') على الخريطة يدل على:', o: o, st: 0, les: lsn, key: z.key, m: 1, len: 0 };
     });
-    return { m: O.m, v: O.v, vb: O.vb, pts: sel.map(function (z) { return [Math.round(z.x), Math.round(z.y)]; }), items: items, keys: ['mapv|' + O.m + '|' + O.v] };
+    return { m: O.m, v: O.v, vb: O.vb, pts: sel.map(function (z) { return [Math.round(z.x), Math.round(z.y)]; }), items: items, keys: ['mapv|' + O.m + '|' + O.v], stale: stale };
   }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
 
@@ -459,21 +484,32 @@
   // ورقة امتحان: opt.les = أرقام الدروس (["1.1","1.2"]) أو فاضي = المنهج كله، opt.avoid = أسئلة نزلت قبل كده
   function make(qb, g, opt) {
     opt = opt || {};
-    var P = pool(qb, g), avoid = opt.avoid || {}, used = {}, full = !(opt.les && opt.les.length);
+    var P = pool(qb, g), avoid0 = opt.avoid || {}, sess = opt.sess || {}, used = {}, usedT = {}, full = !(opt.les && opt.les.length);
+    // avoid = اللي نزل قبل كده + اللي نزل في نفس الحصة (الأخير ممنوع إلا للمهم وبحد أقصى ١٠٪)
+    var avoid = {}, kx; for (kx in avoid0) avoid[kx] = avoid0[kx]; for (kx in sess) { avoid[kx] = avoid[kx] || 1; avoid['S|' + kx] = 1; }
     if (!full) P = P.filter(function (it) { return opt.les.indexOf(it.les) >= 0; });
     if (!P.length) return null;
     var spec = SPEC[g] || { u: [10, 10, 10] }, units = spec.u.map(function (x, i) { return i + 1; });
     // أجزاء الورقة: كل جزء فيه قايمة أنواع (cs) واحد لكل سؤال
     var PS = (LAY[spec.L] || PARTS).map(function (x) { var o = {}; for (var k in x) o[k] = x[k]; if (!o.cs) { o.cs = []; for (var n = 0; n < x.k; n++) o.cs.push(x.c); } o.k = o.cs.length; if (!o.c) o.c = o.cs[0]; return o; });
     var mapI = -1; PS.forEach(function (x, i) { if (x.c === 'map' && mapI < 0) mapI = i; });
-    var MP = opt.noMap || mapI < 0 ? null : mapPick(qb, g, full ? null : opt.les, avoid, opt.maps, PS[mapI].k);
+    var nTot0 = 0; PS.forEach(function (x) { nTot0 += x.k; });
+    var MP = opt.noMap || mapI < 0 ? null : mapPick(qb, g, full ? null : opt.les, avoid, opt.maps, PS[mapI].k, Math.floor(nTot0 * 0.1));
+    // الدروس المختارة فيها أماكن أقل من المطلوب: سؤال الخريطة يقل، والفرق بيتعوّض باختيار من متعدد من نفس الدروس (الدرجة الكلية ثابتة)
+    if (MP && MP.items.length < PS[mapI].k) {
+      var miss = PS[mapI].k - MP.items.length, tg = PS.filter(function (x) { return x.c === 'mc1' || x.c === 'mc2'; });
+      PS[mapI].k = MP.items.length; PS[mapI].cs = PS[mapI].cs.slice(0, MP.items.length);
+      for (var zz = 0; zz < miss && tg.length; zz++) { var t0 = tg[zz % tg.length]; t0.cs.push(t0.c); t0.k++; }
+    }
+    var nTot = 0; PS.forEach(function (x) { nTot += x.k; });
+    var cap = Math.floor(nTot * 0.1), rep = MP ? (MP.stale || 0) : 0, lvl = 0;
     var have = {}; P.forEach(function (it) { have[it.u] = 1; });
     var left = {}, tot = 0;
     units.forEach(function (u, i) { if (have[u]) { left[u] = spec.u[i] || 0; tot += left[u]; } });
     var lesN = {};
     function score(it, c) {
       // الأهم الأول: كتاب التقييمات، والسؤال المتكرر في كتب كتير، وكتب الوزارة
-      var s = (it.st ? 100 : 0) + (it.min ? 30 : 0) + Math.min(it.ns - 1, 5) * 14 + Math.random() * 22;
+      var s = (it.st ? 100 : 0) + (it.min ? 30 : 0) + (it.imp ? 25 : 0) + Math.min(it.ns - 1, 5) * 14 + Math.random() * 22;
       if (avoid[it.key]) s -= 1000 + avoid[it.key];
       if (it.gen) s -= 150;
       if (c === 'mc1') s -= it.len / 15;
@@ -481,11 +517,20 @@
       s -= (lesN[it.les] || 0) * 12;
       return s;
     }
-    var strict = true;
+    // lvl 0: جديد تمامًا • 1: ممكن اللي نزل في مرات قبل كده • 2: ممكن يتكرر في الحصة، للمهم بس وبحد أقصى ١٠٪
+    function blocked(it) {
+      if (used[it.key] || usedT[it.th]) return true;
+      if (sess[it.key] || sess['T|' + it.th]) return !(lvl >= 2 && it.imp && rep < cap);
+      return lvl === 0 && !!avoid0[it.key];
+    }
     function cands(cls, u) {
-      return P.filter(function (it) { return !used[it.key] && !(strict && avoid[it.key]) && (it.cls === cls || (cls === 'map' && it.mp && it.k === 'm') || (cls === 'mapx' && it.mp)) && (!u || it.u === u); });
+      return P.filter(function (it) { return !blocked(it) && (it.cls === cls || (cls === 'map' && it.mp && it.k === 'm') || (cls === 'mapx' && it.mp)) && (!u || it.u === u); });
     }
     function pickOne(part, cl) {
+      for (lvl = 0; lvl < 3; lvl++) { var b0 = pickAt(part, cl); if (b0) { lvl = 0; return b0; } }
+      lvl = 0; return null;
+    }
+    function pickAt(part, cl) {
       var fl = (FALL[cl] || [cl]).concat(/^m/.test(g) && part.c !== 'map' && !/^mc/.test(cl) ? ['why', 'res', 'rem', 'def', 'cmp', 'rel', 'what', 'dll', 'role', 'lesson', 'sug', 'opn', 'fill'] : []), i, u, c, best = null;
       for (i = 0; i < fl.length && !best; i++) {
         c = fl[i];
@@ -503,9 +548,9 @@
           if (a2.length) best = top(a2, c);
         }
       }
-      if (!best && strict) { strict = false; best = pickOne(part, cl); strict = true; return best; }
       if (!best) return null;
-      used[best.key] = 1;
+      if (lvl >= 2 && (sess[best.key] || sess['T|' + best.th])) rep++;
+      used[best.key] = 1; usedT[best.th] = 1;
       lesN[best.les] = (lesN[best.les] || 0) + 1;
       if (full && left[best.u] != null) left[best.u] -= part.m;
       return best;
@@ -522,13 +567,13 @@
       for (var n = 0; n < part.k; n++) { var it = pickOne(part, part.cs[n]); if (it) arr.push(it); }
       got[pi] = arr;
     });
-    var parts = [], keys = [], ev = 0, all = 0, mapN = 0;
+    var parts = [], keys = [], tk = [], ev = 0, all = 0, mapN = 0;
     PS.forEach(function (part, pi) {
       // من السهل للصعب جوه كل جزء (المقال في الإعدادي بترتيب النموذج)
       var arr = (pi === mapI && MP) || (/^m/.test(g) && part.c !== 'map' && !/^mc/.test(part.c)) ? got[pi].slice() : got[pi].slice().sort(function (a, b) { return a.len - b.len; });
       var isMapP = part.c === 'map' && arr.length && arr.every(function (x) { return x.mp; });
       var items = arr.map(function (it) {
-        keys.push(it.key); all++; if (it.st) ev++; if (it.mp) mapN++;
+        keys.push(it.key); if (it.th) tk.push('T|' + it.th); all++; if (it.st) ev++; if (it.mp) mapN++;
         var o = { k: it.k, t: it.t, st: it.st ? 1 : 0, les: it.les, key: it.key, m: part.m };
         if (it.k === 'm') { var ok = it.o[0], sh = shuf(it.o); o.o = sh; o.ci = sh.indexOf(ok); }
         else if (it.k === 't') { o.a = it.a; o.c = it.c; }
@@ -548,7 +593,7 @@
     var total = 0; qs.forEach(function (q) { total += q.m; });
     if (MP) keys = keys.concat(MP.keys);
     var prep = /^m/.test(g);
-    return { g: g, full: full, les: full ? [] : opt.les.slice(), qs: qs, total: total, keys: keys, ev: ev, all: all, map: mapN,
+    return { g: g, full: full, les: full ? [] : opt.les.slice(), qs: qs, total: total, keys: keys, skeys: keys.concat(tk), ev: ev, all: all, map: mapN,
       grade: SPEC[g] ? 'الصف ' + SPEC[g].n + ' ' + (spec.st || 'الابتدائي') : '',
       time: prep ? 'ساعتان' : 'ساعة ونصف', note: total === 40 ? 'تقسم على ٢' : '' };
   }
@@ -557,26 +602,34 @@
   // أهمها الأول (كتاب التقييمات والمتكرر في الكتب)، ومعاها سؤال خريطة على الدروس دي
   function drill(qb, g, opt) {
     opt = opt || {};
-    var les = opt.les || [], avoid = opt.avoid || {}, prep = /^m/.test(g), spec = SPEC[g] || {};
+    var les = opt.les || [], avoid0 = opt.avoid || {}, sess = opt.sess || {}, prep = /^m/.test(g), spec = SPEC[g] || {};
+    var avoid = {}, kx; for (kx in avoid0) avoid[kx] = avoid0[kx]; for (kx in sess) { avoid[kx] = avoid[kx] || 1; avoid['S|' + kx] = 1; }
     var P = pool(qb, g).filter(function (it) { return !les.length || les.indexOf(it.les) >= 0; });
     if (!P.length) return null;
     var ok = {}; (LAY[spec.L] || PARTS).forEach(function (x) { (x.cs || [x.c]).forEach(function (c) { if (c !== 'map') ok[c] = 1; }); });
     if (prep) ok.mc1 = ok.mc2 = 1;
-    function sc(it) { return (it.st ? 100 : 0) + (it.min ? 30 : 0) + Math.min(it.ns - 1, 5) * 14 + Math.random() * 22 - (avoid[it.key] ? 1000 + avoid[it.key] : 0) - (it.gen ? 150 : 0); }
+    function sc(it) { return (it.st ? 100 : 0) + (it.min ? 30 : 0) + (it.imp ? 25 : 0) + Math.min(it.ns - 1, 5) * 14 + Math.random() * 22 - (avoid[it.key] ? 1000 + avoid[it.key] : 0) - (it.gen ? 150 : 0); }
+    var usedT = {}, repD = 0, capD = 0;
+    function inS(it) { return sess[it.key] || sess['T|' + it.th]; }
     function best(f, n) {
       var a = P.filter(function (it) { return !it.mp && ok[it.cls] && f(it); }).map(function (it) { return [sc(it), it]; });
       a.sort(function (x, y) { return y[0] - x[0]; });
-      return a.slice(0, n).map(function (x) { return x[1]; });
+      var out = [];
+      // أسئلة جديدة على الحصة الأول، ولو ناقصة: المهم بس يتكرر وبحد أقصى ١٠٪
+      a.forEach(function (x) { if (out.length < n && !inS(x[1]) && !usedT[x[1].th]) { out.push(x[1]); usedT[x[1].th] = 1; } });
+      a.forEach(function (x) { if (out.length < n && inS(x[1]) && x[1].imp && repD < capD && !usedT[x[1].th]) { out.push(x[1]); usedT[x[1].th] = 1; repD++; } });
+      return out;
     }
     var n = Math.max(1, les.length), cap = Math.min(4 + n * 4, 16);
+    capD = Math.floor(0.1 * (cap * 2 + (prep ? 0 : Math.min(3 + n * 3, 12)) + 5));
     var MC = best(function (it) { return it.k === 'm'; }, cap);
     var TF = prep ? [] : best(function (it) { return it.k === 't'; }, Math.min(3 + n * 3, 12));
     var ES = best(function (it) { return it.k === 'e'; }, cap);
-    var MP = opt.noMap ? null : mapPick(qb, g, les.length ? les : null, avoid, opt.maps, 5);
-    var keys = [], ev = 0, all = 0;
+    var MP = opt.noMap ? null : mapPick(qb, g, les.length ? les : null, avoid, opt.maps, 5, Math.max(0, capD - repD));
+    var keys = [], tk = [], ev = 0, all = 0;
     function out(arr, m) {
       return arr.map(function (it) {
-        keys.push(it.key); all++; if (it.st) ev++;
+        keys.push(it.key); if (it.th) tk.push('T|' + it.th); all++; if (it.st) ev++;
         var mm = m || (prep ? (/^(def|cmp|lesson)$/.test(it.cls) ? 1 : 2) : (/^(why|hi)$/.test(it.cls) ? 2 : 1));
         var o = { k: it.k, t: it.t, st: it.st ? 1 : 0, les: it.les, key: it.key, m: mm };
         if (it.k === 'm') { var a = it.o[0], sh = shuf(it.o); o.o = sh; o.ci = sh.indexOf(a); }
@@ -600,28 +653,29 @@
     // عناوين الأقسام بالترتيب اللي طلع
     var nm = ['أولًا', 'ثانيًا', 'ثالثًا', 'رابعًا'];
     qs.forEach(function (q, i) { var x = q.parts[0]; q.t = nm[i] + ': ' + (x.map ? 'سؤال الخريطة' : x.it[0].k === 'm' ? 'الاختيار من متعدد' : x.it[0].k === 't' ? 'الصح والغلط' : prep ? 'المقال القصير' : 'الأسئلة المقالية'); });
-    return { g: g, drill: 1, full: false, les: les.slice(), qs: qs, total: total, keys: keys, ev: ev, all: all, map: MP ? MP.items.length : 0,
+    return { g: g, drill: 1, full: false, les: les.slice(), qs: qs, total: total, keys: keys, skeys: keys.concat(tk), ev: ev, all: all, map: MP ? MP.items.length : 0,
       grade: SPEC[g] ? 'الصف ' + SPEC[g].n + ' ' + (spec.st || 'الابتدائي') : '', time: '', note: '' };
   }
 
   // ورقتين أو أكتر من غير تكرار بينهم، ومن غير اللي نزل في المرات اللي فاتت (لحد ما الأسئلة تخلص)
   // maps = {egypt: 1, ...} الخرايط اللي اتحمّلت (لو فاضي = من غير رسم)
-  function makeMany(qb, g, list, hist, maps) {
+  function makeMany(qb, g, list, hist, maps, sess0) {
     // avoid[k] = رقم بيكبر كل ما السؤال نزل قريب: لو الأسئلة الجديدة خلصت، ياخد الأقدم الأول
-    var avoid = {}, out = [], n = 0;
+    var avoid = {}, out = [], n = 0, sess = {}, ks;
+    for (ks in (sess0 || {})) sess[ks] = 1;
     (hist || []).forEach(function (k) { avoid[k] = ++n; });
     // الامتحانات الأول، وبعدين «التدريبات» من غير أسئلة الامتحانات دي، وأسئلة التدريبات ما بتتحسبش
     // على الامتحانات الجاية (عشان امتحانات كل حصة تفضل جديدة لأطول وقت)
     list.forEach(function (o, i) {
       if (o.drill) return;
-      var p = make(qb, g, { les: o.les, avoid: avoid, maps: maps });
-      if (p) { p.title = o.title || ''; p.keys.forEach(function (k) { avoid[k] = ++n; }); }
+      var p = make(qb, g, { les: o.les, avoid: avoid, maps: maps, sess: sess });
+      if (p) { p.title = o.title || ''; p.keys.forEach(function (k) { avoid[k] = ++n; }); p.skeys.forEach(function (k) { sess[k] = 1; }); }
       out[i] = p;
     });
     list.forEach(function (o, i) {
       if (!o.drill) return;
-      var p = drill(qb, g, { les: o.les, avoid: avoid, maps: maps });
-      if (p) { p.title = o.title || ''; p.keys = []; }
+      var p = drill(qb, g, { les: o.les, avoid: avoid, maps: maps, sess: sess });
+      if (p) { p.title = o.title || ''; p.keys = []; p.skeys.forEach(function (k) { sess[k] = 1; }); }
       out[i] = p;
     });
     return out;
@@ -632,6 +686,7 @@
     has: function (g) { return !!SPEC[g]; },
     make: make,
     makeMany: makeMany,
+    setGov: setGov,
     drill: drill,
     pool: pool,
     mapBase: mapBase,

@@ -2,7 +2,7 @@
 /* «شاشة الحصة»: تشتغل من غير نت.
    أول مرة تتفتح بالنت بتتحفظ، وبعد كده لو مفيش نت تفتح من المحفوظ.
    اسم المحفوظ لازم يبدأ بـ shell- عشان التطبيق الأخضر ما يمسحوش. زوّد رقم v مع كل تعديل في الملف ده. */
-var C = 'shell-screen-v5';
+var C = 'shell-screen-v6';
 var SCOPE = self.registration.scope;                 // .../school/screen/
 var FONTS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Lalezar&family=Aref+Ruqaa:wght@700&display=swap';
 
