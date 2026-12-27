@@ -91,9 +91,12 @@ function applyDay(d, plan, key) {
   save(); refreshCodes && refreshCodes();
 }
 
+const qrOldDay = sd => sd >= '2020-01-01' && sd !== today();
 function reviewDay(txt) {
   const d = parseDay(txt); if (!d) return toast('❌ ده مش كود درجات من شاشة الحصة');
   // 2026-12-18: تاريخ الشاشة (ساعتها غلط) مابقاش بيتستخدم. اليوم = يوم الموبايل وقت المسح، وإعادة مسح نفس الكود بترجع لنفس اليوم (من غير تكرار).
+  // كود من يوم سابق بتاريخ شاشة سليم (٢٠٢٠+) ما يتنقلش: الباركود لشغل النهارده بس. (تاريخ شاشة أقدم من كده = ساعة غلط، بيتكمل زي ما هو)
+  if (qrOldDay(d.date)) return toast('⚠️ الكود ده لشغل يوم ' + fmtDay(d.date) + ' مش النهارده. افتح كود النهارده من شاشة الحصة.');
   const key = hashTxt(txt); d.sd = d.date; d.date = (S.qrLog && S.qrLog[key] && S.qrLog[key].date) || today();
   const plan = planDay(d), done = S.qrIn && S.qrIn[key];
   const gn = plan.gids.map(g => (grp(g) || {}).name).filter(Boolean).join('، ');
