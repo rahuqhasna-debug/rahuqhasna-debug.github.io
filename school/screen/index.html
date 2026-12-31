@@ -1688,18 +1688,24 @@ function x27mapView(q, cont) {
         if (ix[c]) {
           ix[c].maps.forEach(function (m) { T.push({ c: c, l: l, kind: 'im', f: ix[c].f, k: m.k, n: m.n, p: m.p, multi: ix[c].maps.length > 1 }); });
           if (!X27.html[ix[c].f]) { wait++; (function (f) { x27get(x27url(f), function (h) { if (h) X27.html[f] = h; if (!--wait) done(); }); })(ix[c].f); }
-          return;
         }
-        var key = g + '|' + c, mp = X27.dr[key];
-        if (mp === undefined) {
-          mp = null;
-          for (var n = 9; n >= 4 && !mp; n--) {
-            var z = null; try { z = PAPER27.mapPick(qb, g, [c], {}, X27.maps, n); } catch (e) { z = null; }
-            if (z && z.items && z.items.length >= 3 && z.items.filter(function (it) { return it.les === c; }).length >= 3) mp = z;
+        // كل خرائط الدرس المرسومة (لحد ٤، كل واحدة بحد أقصى ٨ أماكن من الدرس ده) تتعرض كمان بأسئلة التظليل
+        var key = g + '|' + c, mps = X27.dr[key];
+        if (mps === undefined) {
+          mps = []; var av = {};
+          for (var r = 0; r < 4; r++) {
+            var mp = null;
+            for (var n = 8; n >= 3 && !mp; n--) {
+              var z = null; try { z = PAPER27.mapPick(qb, g, [c], av, X27.maps, n); } catch (e) { z = null; }
+              if (z && z.items && z.keys && !av[z.keys[0]] && z.items.filter(function (it) { return it.les === c; }).length >= 3) mp = z;
+            }
+            if (!mp) break;
+            av[mp.keys[0]] = 1; mp.items.forEach(function (it) { av[it.key] = 1; }); mps.push(mp);
           }
-          X27.dr[key] = mp;
+          X27.dr[key] = mps;
         }
-        if (mp) T.push({ c: c, l: l, kind: 'dr', mp: mp }); else none.push(l.t);
+        mps.forEach(function (mp) { T.push({ c: c, l: l, kind: 'dr', mp: mp }); });
+        if (!mps.length && !ix[c]) none.push(l.t);
       });
       function done() {
         if (fin) return; fin = true;
