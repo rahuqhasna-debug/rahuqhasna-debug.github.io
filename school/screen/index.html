@@ -2001,4 +2001,14 @@ var css=document.createElement('style');css.textContent=
 'body.por #menu .cfgx{font-size:24px}body.por .cf-ty{grid-template-columns:1fr}body.por .cf-src{grid-template-columns:1fr 1fr}';
 document.head.appendChild(css);})();</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+<script>/* إصدار الشاشة: لو الجهاز عليه نسخة أقدم من الموقع، يمسح المحفوظ القديم ويعيد التحميل لوحده (ويظهر رقم الإصدار تحت يمين) */
+(function(){var SV='2026.12.31.5';
+var d=document.createElement('div');d.textContent='الإصدار '+SV;d.style.cssText='position:fixed;left:6px;bottom:3px;font:11px sans-serif;opacity:.5;color:#fff;z-index:9;pointer-events:none';document.body.appendChild(d);
+if(!navigator.onLine)return;
+var x=new XMLHttpRequest();x.open('GET','../version.js?v='+Date.now(),true);x.onload=function(){var m=/APP_VERSION = '([^']+)'/.exec(x.responseText||'');if(!m||m[1]===SV)return;
+var k='screen-fix-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}
+var go=function(){location.replace(location.pathname+location.search+'?v='+m[1]+location.hash);};
+Promise.all([caches.keys().then(function(ks){return Promise.all(ks.filter(function(c){return c.indexOf('shell-screen-')===0}).map(function(c){return caches.delete(c)}))}),
+navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0]).then(go,go);};
+x.send();})();</script>
 </body></html>

@@ -65,7 +65,7 @@ self.addEventListener('fetch', function (e) {
   }
   if (url.origin !== location.origin) return;            // أي حاجة برّه الموقع (زي كشف الطلاب من النت) تمشي عادي
 
-  // ملفات الشاشة: النت الأول (عشان التحديثات)، ولو النت مش موجود أو بطيء أكتر من ٦ ثواني: المحفوظ
+  // ملفات الشاشة: النت الأول (عشان التحديثات)، ولو النت مش موجود أو بطيء أكتر من ١٢ ثانية: المحفوظ
   e.respondWith(caches.open(C).then(function (c) {
     var key = keyOf(url.href);
     return new Promise(function (ok) {
@@ -77,8 +77,8 @@ self.addEventListener('fetch', function (e) {
           if (hit) { done = true; ok(hit); }
         });
       }
-      var t = setTimeout(fromCache, 6000);
-      fetch(req).then(function (r) {
+      var t = setTimeout(fromCache, 12000);
+      fetch(req.url, { cache: 'no-cache' }).then(function (r) {
         if (r.ok) save(c, url.href, r.clone());
         if (!done) { done = true; clearTimeout(t); ok(r); }
       }).catch(function () {
