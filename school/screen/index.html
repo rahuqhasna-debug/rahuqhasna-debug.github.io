@@ -2002,7 +2002,7 @@ var css=document.createElement('style');css.textContent=
 document.head.appendChild(css);})();</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 <script>/* إصدار الشاشة: لو الجهاز عليه نسخة أقدم من الموقع، يمسح المحفوظ القديم ويعيد التحميل لوحده (ويظهر رقم الإصدار تحت يمين) */
-(function(){var SV='2026.12.31.5';
+(function(){var SV='2026.12.31.6';
 var d=document.createElement('div');d.textContent='الإصدار '+SV;d.style.cssText='position:fixed;left:6px;bottom:3px;font:11px sans-serif;opacity:.5;color:#fff;z-index:9;pointer-events:none';document.body.appendChild(d);
 if(!navigator.onLine)return;
 var x=new XMLHttpRequest();x.open('GET','../version.js?v='+Date.now(),true);x.onload=function(){var m=/APP_VERSION = '([^']+)'/.exec(x.responseText||'');if(!m||m[1]===SV)return;
