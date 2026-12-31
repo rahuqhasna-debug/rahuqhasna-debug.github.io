@@ -1363,7 +1363,9 @@ var X27SH = window.X27SH = (function () {
   var TY = [[/^بحر الرمال/, 'منطقة'], [/^(?:الفرافرة|الداخلة|الخارجة|البحرية|سيوة)$/, 'واحة'], [/^نهر /, 'نهر', 'r'], [/^دجلة والفرات/, 'نهران', 'r'], [/^هضبة /, 'هضبة'], [/^واحة /, 'واحة'], [/^الواحات /, 'الواحات'], [/^منخفض /, 'منخفض'],
     [/^جبال /, 'جبال'], [/^جبل /, 'جبل'], [/^تلال /, 'تلال'], [/^بحيرة /, 'بحيرة'], [/^البحر /, 'البحر'], [/^بحر /, 'بحر'], [/^خليج /, 'خليج'], [/^مضيق /, 'مضيق'],
     [/^قناة /, 'قناة'], [/^وادي /, 'وادي'], [/^(?:الصحراء|صحراء) /, 'صحراء'], [/^شبه (?:ال)?جزيرة /, 'شبه جزيرة'], [/^جزيرة /, 'جزيرة'], [/^جزر /, 'جزر'],
-    [/^المحيط /, 'المحيط'], [/^محافظة /, 'محافظة'], [/^قارة /, 'قارة'], [/^(?:أمريكا الشمالية|أمريكا الجنوبية|آسيا|أوروبا|إفريقيا|أستراليا)$/, 'قارة'], [/^جرينلاند$/, 'جزيرة'], [/^دلتا /, 'دلتا'], [/^مدينة /, 'مدينة']];
+    [/^المحيط /, 'المحيط'], [/^الخليج /, 'خليج'], [/^باب المندب$/, 'مضيق'], [/^النيل (?:الأزرق|الأبيض)$/, 'نهر', 'r'], [/^مستنقعات /, 'مستنقعات'], [/^رأس /, 'رأس'], [/^حوض /, 'حوض'], [/^(?:ال)?سهول /, 'سهول'], [/^البحيرات /, 'بحيرات'], [/^حشائش /, 'حشائش'], [/^السد /, 'سد'], [/^أبو سمبل$/, 'معبد'], [/^محافظة /, 'محافظة'], [/^قارة /, 'قارة'], [/^(?:أمريكا الشمالية|أمريكا الجنوبية|آسيا|أوروبا|إفريقيا|أستراليا)$/, 'قارة'], [/^جرينلاند$/, 'جزيرة'], [/^دلتا /, 'دلتا'], [/^مدينة /, 'مدينة']];
+  var CITY = {};
+  'القاهرة،الإسكندرية،أسوان،الأقصر،بورسعيد،السويس،الإسماعيلية،دمياط،رشيد،الغردقة،سوهاج،طابا،السلوم،مرسى مطروح،العين السخنة،العلمين الجديدة،العاصمة الإدارية،التل الكبير،كفر الدوار،بغداد،دمشق،القدس،مكة المكرمة،المدينة المنورة،الرياض،الرباط،بيروت،الكوفة،القيروان،بابل،يثرب،أثينا،إسبرطة،روما،قرطاج،صور،أور،أكاد،لجش،مأرب،ريدان،قرناو،أوغاريت،آشور،تمبكتو،كانو،طرابلس،سُبيطلة،طيبة،طيبة والكرنك،منف،مجدو،قادش،نبتة،أواريس،إثيت تاوي،بوتو،نخب،أون،آون،من - نفر،من نفر،القسطنطينية،الخرطوم،الدرعية،تل العمارنة،كاشي،كانتون،أورومتشي،تشانج تشون،كوسكو،ماتشو بيتشو،تينوختيتلان،تشيتشن إيتزا،مالقة،ليكسوس،أويا'.split('،').forEach(function (x) { CITY[x] = 1; });
   var POLY = { 'محافظة': 1, 'قارة': 1, 'جزيرة': 1, 'جزر': 1 }, WATER = { 'بحيرة': 1, 'البحر': 1, 'بحر': 1, 'المحيط': 1 }, NOFILL = { 'خليج': 1, 'مضيق': 1, 'قناة': 1, 'مدينة': 1 };
   var GEN = /^(اليابس|يابس|أرض مصر|آسيا|أوروبا|قارة إفريقيا|إفريقيا|مصر|الدول المجاورة|بلاد أخرى|خارج|البحار|مياه|بحار)/;
   function hexRgb(h) { h = String(h).replace('#', ''); if (h.length === 3) h = h.replace(/(.)/g, '$1$1'); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
@@ -1376,17 +1378,22 @@ var X27SH = window.X27SH = (function () {
     var n = clean(name), i, m;
     for (i = 0; i < TY.length; i++) if (TY[i][0].test(n)) return { l: TY[i][1], k: TY[i][2] || 'g', nm: n, big: !!BIG[TY[i][1]], c: POLY[TY[i][1]] ? 1 : 0, w: WATER[TY[i][1]] ? 1 : 0, no: NOFILL[TY[i][1]] ? 1 : 0 };
     if (grp === 'n' || CN[n]) return { l: 'دولة', k: 'g', nm: n, c: 1 };
+    if (grp === 'c') return { l: 'مدينة', k: 'g', nm: n, no: 1 };
     if (/المحافظات/.test(hint || '')) return { l: 'محافظة', k: 'g', nm: n, c: 1 };
     if (n === 'الدلتا') return { l: 'منطقة', k: 'g', nm: n, big: 1 };
     // اسم مش واضح نوعه (واحة عين صالح…): نوعه من أول كلمة في وصف الدرس للمكان
     m = String(desc || '').replace(/<[^>]*>/g, '').trim().match(/^(واحة|هضبة|جبل|جبال|منخفض|بحيرة|جزيرة|دولة|صحراء|وادي|تلال)(?![ء-ي])/);
     if (m) return { l: m[1], k: 'g', nm: n, big: !!BIG[m[1]], c: POLY[m[1]] || m[1] === 'دولة' ? 1 : 0, w: WATER[m[1]] ? 1 : 0 };
+    // مدن معروفة (أسماؤها فقط، من غير تخمين حدود) وأسماء أولها نوعها: بنكتب النوع بدل «مكان»
+    if (CITY[n]) return { l: 'مدينة', k: 'g', nm: n, no: 1 };
+    m = n.match(/^(معابد|معبد|ميناء|غابات|الجندل|جامع|دير|برج|محطة|حقل|منجم|بلاد|سد) /);
+    if (m) return { l: m[1].replace(/^ال/, ''), k: 'g', nm: n, no: 1 };
     return { l: 'مكان', k: 'g', nm: n, no: 1 };
   }
   // امتداد المكان من «أطلس الخرائط» (Natural Earth اللي في ملفات الموقع) مربوط بخريطة الدرس بمعادلة تسجيل محسوبة مسبقًا (atlas/reg.json)
   var GEO = null, REG = null, GEOQ = 0;
   function gnw(s) { return String(s).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/[ً-ْٰـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); }
-  var GAL = { 'صحراء كلهاري': ['صحراء كالاهاري'], 'صحراء ناميبيا': ['صحراء ناميب'], 'دراكنزبرج': ['جبال دراكنزبرج'], 'جبال الحجاز وعسير': ['جبال الحجاز', 'جبال عسير'], 'جبال الانديز': [], 'هضبه الحبشه': ['هضبة الحبشة'], 'جبال اطلس': ['جبال أطلس'] };
+  var GAL = { 'بحيره بيكال': ['بحيره بايكال'], 'قناه موزمبيق': ['مضيق موزمبيق'], 'صحراء كلهاري': ['صحراء كالاهاري'], 'صحراء ناميبيا': ['صحراء ناميب'], 'دراكنزبرج': ['جبال دراكنزبرج'], 'جبال الحجاز وعسير': ['جبال الحجاز', 'جبال عسير'], 'جبال الانديز': [], 'هضبه الحبشه': ['هضبة الحبشة'], 'جبال اطلس': ['جبال أطلس'] };
   function geoLoad(cb) {
     if (GEO && REG) return cb();
     if (GEOQ) return setTimeout(function () { geoLoad(cb); }, 100);
@@ -1401,8 +1408,8 @@ var X27SH = window.X27SH = (function () {
     if ((f = GEO[k])) return [f];
     return [];
   }
-  function geoShade(o, ty) {
-    var T = REG && o.rk && REG[o.rk], fs = T && ty.nm ? geoFind(ty.nm) : [];
+  function geoShade(o, ty, px, py) {
+    var T = o.T || (REG && o.rk && REG[o.rk]), fs = T && ty.nm ? geoFind(ty.nm) : [];
     if (!fs.length) return null;
     var d = '', x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, u = o.vw / 1000;
     fs.forEach(function (f) { f.p.forEach(function (s) {
@@ -1415,6 +1422,8 @@ var X27SH = window.X27SH = (function () {
       d += 'Z';
     }); });
     if (x1 < 0 || y1 < 0 || x0 > o.vw || y0 > o.vh) return null;
+    // خرائط الدروس المرسومة: لو دبوس المكان خارج مربع شكل الأطلس (الشكل مش مطابق لرسم الخريطة) ما نظللش شكل غلط: نكمّل بالطريقة التانية
+    if (o.T && px != null) { var mg = o.vw * 0.015; if (px < x0 - mg || px > x1 + mg || py < y0 - mg || py > y1 + mg) return null; }
     var id = 'x27g' + (++uid);
     return { svg: '<path d="' + d + '" fill="#ff2fa0" fill-opacity=".45" stroke="#ffd400" stroke-width="' + 3 * u + '" stroke-linejoin="round"><animate attributeName="fill" values="#ff2fa0;#ffd400;#ff2fa0" dur="1.3s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values=".3;.65;.3" dur="1.3s" repeatCount="indefinite"/></path>',
       box: [Math.max(0, x0), Math.max(0, y0), Math.min(o.vw, x1), Math.min(o.vh, y1)], atlas: 1 };
@@ -1566,21 +1575,22 @@ var X27SH = window.X27SH = (function () {
           if (/والفرات/.test(ty.nm) && near2.length) return cb(riverPath(near2, x, y));
           if (best && bd < o.vw * 0.08) return cb(riverPath([best], x, y));
         }
-        if (o.rk && !ty.c && ty.k !== 'r' && !(ty.w && ty.l !== 'بحيرة')) return geoLoad(function () {
-          var g = geoShade(o, ty); if (g) return cb(g);
+        if (o.rk && !ty.c && ty.k !== 'r' && !(ty.w && ty.l !== 'بحيرة' && !o.T)) return geoLoad(function () {
+          var g = geoShade(o, ty, x, y); if (g) return cb(g);
           rest();
         });
         return rest();
         function rest() {
-        if (ty.no) return cb(halo(x, y));
-        load(o, function (P) {
+        // محافظة على خريطة مرسومة: مفيش حدود محافظات في ملفات الخريطة (التظليل كان بيلم مصر كلها)، والمحيط بيتصل بباقي المحيطات والبحار من غير حدّ، والقارة والجزر ليهم حدود دول جواهم (التظليل كان بيلم دولة واحدة بس): هالة على موضعه بدل تظليل غلط
+        if (ty.no || (o.pol && (ty.l === 'محافظة' || ty.l === 'المحيط' || ty.l === 'قارة' || ty.l === 'جزر'))) return cb(halo(x, y));
+        load(ty.k === 'r' || !o.nsrc ? o : { key: o.key + 'n', src: o.nsrc, cw: o.cw, ch: o.ch }, function (P) {
           if (!P) return cb(halo(x, y));
           var px = Math.round(x / s), py = Math.round(y / s), r;
           if (ty.k === 'r') r = river(P, px, py, o.rcap ? Math.round(o.rcap / s) : 0);
           else {
             // نجرب حدود عادية، ولو المنطقة سربت (جوّاها مكان تاني من نفس النوع أو أكبر من المعقول) نقفل فتحات الحدود الصغيرة
             [0, Math.round(P.w * 0.005), Math.round(P.w * 0.01)].some(function (er) {
-              r = fill(P, px, py, 14, P.w * P.h * (ty.c ? 0.75 : ty.big ? 0.5 : 0.3), er);
+              r = fill(P, px, py, 14, P.w * P.h * (ty.c ? 0.75 : o.pol && ty.w && ty.l !== 'بحيرة' ? 0.12 : ty.big ? 0.5 : 0.3), er);
               if (r && (r.a < 10 || r.a < (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1) * 0.06)) r = null;
               if (r) (others || []).forEach(function (q) { var qx = Math.round(q[0] / s), qy = Math.round(q[1] / s); if (r && qx >= 0 && qy >= 0 && qx < P.w && qy < P.h && r.m[qy * P.w + qx]) r = null; });
               if (r && !okCol(ty, r.col)) r = null;
@@ -1606,7 +1616,11 @@ var X27SH = window.X27SH = (function () {
     },
     dr: function (m) {
       var H = (X27.mh || {})[m] || 900, cw = 1500, ch = Math.round(cw * H / 1000);
-      return ctx({ key: 'dr' + m, src: function () { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 ' + H + '" width="' + cw + '" height="' + ch + '">' + X27.maps[m] + '</svg>'); }, cw: cw, ch: ch, s: 1000 / cw, vw: 1000, vh: H, pol: 1, rcap: m === 'egypt' ? 0 : m === 'arab' ? 120 : 300 });
+      function mk(strip) { return function () { var b = X27.maps[m]; if (strip) b = b.replace(/<path[^>]*stroke="#0b57d0"[^>]*\/>/g, ''); return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 ' + H + '" width="' + cw + '" height="' + ch + '">' + b + '</svg>'); }; }
+      // نسخة من غير خط النهر (نشيله من صورة الملء) عشان النيل وغيره ما يقسموش الدولة نصين؛ والنهر نفسه بيتحدد من النسخة اللي فيها النهر
+      var bb = (PAPER27.MB[m] || {}).b, kk = bb ? Math.cos((bb[2] + bb[3]) / 2 * Math.PI / 180) : 1, sx = bb ? 1000 / ((bb[1] - bb[0]) * kk) : 1;
+      // خرائط الدروس المرسومة بمسقط خط الطول/العرض (نفس mproj في paper27.js) فنربطها بأطلس الخرائط بمعادلة مضبوطة: س = أ·خط الطول + ب، ص = ج·دائرة العرض + د
+      return ctx({ key: 'dr' + m, rk: bb ? 'dr' + m : null, T: bb ? [kk * sx, 0, -bb[0] * kk * sx, 0, -sx, bb[3] * sx] : null, src: mk(0), nsrc: mk(1), cw: cw, ch: ch, s: 1000 / cw, vw: 1000, vh: H, pol: 1, rcap: m === 'egypt' ? 0 : m === 'arab' ? 120 : 300 });
     },
     // دور طالب (لو فيه أسامي وعجلة): بيتحسب سؤال عليه، والدرجة بتتسجّل بنفس طريقة الأسئلة المقالية
     turn: function () { if (MODEV === 'teacher' && WHEEL()) { var k = pickStudent(); ask(k); return (X27.pt = { k: k, nm: NM(k) }); } return null; },
@@ -1649,6 +1663,7 @@ function x27drawnView(box, t) {
   var mp = t.mp, n = mp.items.length, i = 0, qi = 0, shown = false, si = 0, turn = null, SH = null, tok = 0, cx = X27SH.dr(mp.m), sa = false;
   box.innerHTML = '<div class="x27dv"><div class="x27ds"></div><div class="x27dc"></div></div>';
   var st = box.querySelector('.x27ds'), cd = box.querySelector('.x27dc'), pz = x27pz(st, mp.vb);
+  function tyOf(k) { var nm = mp.items[k].o[0], L = (PAPER27.PL || {})[mp.m] || [], pl = null; for (var j = 0; j < L.length; j++) if (L[j][0] === nm) { pl = L[j]; break; } return X27SH.typ(nm, pl && pl[5]); }
   function put(h) { st.innerHTML = h; var s = st.querySelector('svg'); s.removeAttribute('width'); s.removeAttribute('height'); s.style.cssText = 'display:block;width:100%;height:100%;background:#9fd3f5'; }
   function tour() {
     put(x27named(mp, i)); pz.focus(mp.pts[i][0], mp.pts[i][1], mp.vb[2] * 0.75);
@@ -1656,14 +1671,14 @@ function x27drawnView(box, t) {
   }
   // أسئلة التظليل: المكان كله بيتظلل بلون بيوميض (والنهر بمجراه ومية ماشية)، والسؤال «هضبة ....» من غير اسم، والمدرس هو اللي يدوس يظهر الإجابة ويقرر صح ولا غلط
   function shcard() {
-    var it = mp.items[si], ty = X27SH.typ(it.o[0]);
+    var it = mp.items[si], ty = tyOf(si);
     cd.innerHTML = '<div><b>🎯 ' + AR(si + 1) + ' من ' + AR(n) + ' • ' + esc(ty.l) + ' ....</b>' + (turn ? ' <span class="x27tn">👤 ' + esc(turn.nm) + '</span>' : '') + '</div>' +
       (sa ? '<div class="x27an">✅ ' + esc(it.o[0]) + '</div><div class="row"><button class="y" data-a="jy">✅ صح</button><button class="no" data-a="jn">❌ غلط</button></div>' : '<div class="row"><button class="n" data-a="sa">إظهار الإجابة</button></div>');
   }
   function shq() {
     if (si >= n) { turn = null; qi = 0; shown = false; return quiz(); }
-    var it = mp.items[si], ty = X27SH.typ(it.o[0]), my = ++tok, oth = [];
-    mp.items.forEach(function (z, k) { if (k !== si && X27SH.typ(z.o[0]).l === ty.l) oth.push(mp.pts[k]); });
+    var it = mp.items[si], ty = tyOf(si), my = ++tok, oth = [];
+    mp.items.forEach(function (z, k) { if (k !== si && tyOf(k).l === ty.l) oth.push(mp.pts[k]); });
     turn = X27SH.turn(); sa = false;
     cd.innerHTML = '<div>⏳ بجهّز التظليل…</div>';
     cx.shade(mp.pts[si][0], mp.pts[si][1], ty, oth, function (r) {
@@ -2045,7 +2060,7 @@ var css=document.createElement('style');css.textContent=
 document.head.appendChild(css);})();</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 <script>/* إصدار الشاشة: لو الجهاز عليه نسخة أقدم من الموقع، يمسح المحفوظ القديم ويعيد التحميل لوحده (ويظهر رقم الإصدار تحت يمين) */
-(function(){var SV='2026.12.31.6';
+(function(){var SV='2026.12.31.8';
 var d=document.createElement('div');d.textContent='الإصدار '+SV;d.style.cssText='position:fixed;left:6px;bottom:3px;font:11px sans-serif;opacity:.5;color:#fff;z-index:9;pointer-events:none';document.body.appendChild(d);
 if(!navigator.onLine)return;
 var x=new XMLHttpRequest();x.open('GET','../version.js?v='+Date.now(),true);x.onload=function(){var m=/APP_VERSION = '([^']+)'/.exec(x.responseText||'');if(!m||m[1]===SV)return;
