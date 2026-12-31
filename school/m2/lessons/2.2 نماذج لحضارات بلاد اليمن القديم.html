@@ -490,19 +490,24 @@ function imOpen(M){
     if(g&&mode=='find')return explore(g.getAttribute('data-n'));
     if(g&&mode=='quiz')return answer(g.getAttribute('data-n'));
   };
-  // سحب الخريطة بالماوس أو اللمس (والسحب مش بيتحسب إجابة) + عجلة الماوس للتكبير
-  (function(){var st=o.querySelector('.im-stage'),d=null,mv=0;
+  // سحب الخريطة بالماوس أو اللمس (والسحب مش بيتحسب إجابة) + تكبير/تصغير بصباعين أو عجلة الماوس
+  (function(){var st=o.querySelector('.im-stage'),P={},mv=0,pd=0;
     function clamp(){cam.cx=Math.max(0,Math.min(M.w,cam.cx));cam.cy=Math.max(0,Math.min(M.h,cam.cy))}
+    function zoom(f){cam={cx:cam.cx,cy:cam.cy,w:Math.max(150,Math.min(M.w*1.3,cam.w*f))}}
+    function dist(){var a=[];for(var k in P)a.push(P[k]);return a.length>1?Math.sqrt(Math.pow(a[0][0]-a[1][0],2)+Math.pow(a[0][1]-a[1][1],2)):0}
     st.style.touchAction='none';st.style.cursor='grab';
-    st.addEventListener('pointerdown',function(e){if(e.pointerType=='mouse'&&e.button)return;d={x:e.clientX,y:e.clientY};mv=0});
+    st.addEventListener('pointerdown',function(e){if(e.pointerType=='mouse'&&e.button)return;P[e.pointerId]=[e.clientX,e.clientY];mv=0;pd=dist()});
     window.addEventListener('pointermove',function(e){
-      if(!d||!cam)return;var dx=e.clientX-d.x,dy=e.clientY-d.y;mv+=Math.abs(dx)+Math.abs(dy);
-      if(mv<6)return;anim++;var k=cam.w/st.clientWidth;
-      cam={cx:cam.cx-dx*k,cy:cam.cy-dy*k,w:cam.w};clamp();d={x:e.clientX,y:e.clientY};view(cam)});
-    function up(){d=null}
+      var p=P[e.pointerId];if(!p||!cam)return;var dx=e.clientX-p[0],dy=e.clientY-p[1],n=Object.keys(P).length;
+      P[e.pointerId]=[e.clientX,e.clientY];mv+=Math.abs(dx)+Math.abs(dy);
+      if(mv<6)return;anim++;
+      if(n>1){var d=dist();if(pd&&d){zoom(pd/d);view(cam)}pd=d;return}
+      var k=cam.w/st.clientWidth;
+      cam={cx:cam.cx-dx*k,cy:cam.cy-dy*k,w:cam.w};clamp();view(cam)});
+    function up(e){delete P[e.pointerId];pd=dist()}
     window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
     st.addEventListener('click',function(e){if(mv>=6){e.stopPropagation();e.preventDefault();mv=0}},true);
-    st.addEventListener('wheel',function(e){e.preventDefault();anim++;cam={cx:cam.cx,cy:cam.cy,w:Math.max(150,Math.min(M.w*1.3,cam.w*(e.deltaY>0?1.15:0.87)))};view(cam)},{passive:false});
+    st.addEventListener('wheel',function(e){e.preventDefault();anim++;zoom(e.deltaY>0?1.15:0.87);view(cam)},{passive:false});
   })();
   view(all);set('tour');
 }

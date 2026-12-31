@@ -1302,7 +1302,7 @@ function x27get(u, cb) {
 }
 function x27doc(html, f) {
   var base = new URL(x27url(f).replace(/[^\/]+$/, ''), location.href).href;
-  return html.replace(/<script src="\.\.\/\.\.\/lx\.js"><\/script>/, '').replace(/<head>/i, '<head><base href="' + base + '">');
+  return html.replace(/<script src="\.\.\/\.\.\/lx\.js"><\/script>/, '').replace(/<head>/i, '<head><base href="' + base + '"><style>.im-top,.im-leg{display:none!important}.im-card{min-height:0!important}</style>');
 }
 // أسماء الأماكن على الخريطة من غير ما تتداخل (نفس طريقة «راجع الخرائط» في تطبيق الطالب)
 function x27lay(pts, fs, vb) {
@@ -1326,34 +1326,66 @@ function x27lay(pts, fs, vb) {
   });
   return out;
 }
-function x27named(mp) {
-  var vb = mp.vb, u = vb[2] / 1000, f = 32 * u, over = '';
-  var lp = x27lay(mp.pts.map(function (pt, i) { return { x: pt[0], y: pt[1], t: mp.items[i].o[0] }; }), f, vb);
-  mp.pts.forEach(function (pt, i) {
+function x27named(mp, upto) {
+  var vb = mp.vb, u = vb[2] / 1000, f = 32 * u, over = '', pts = upto == null ? mp.pts : mp.pts.slice(0, upto + 1);
+  var lp = x27lay(pts.map(function (pt, i) { return { x: pt[0], y: pt[1], t: mp.items[i].o[0] }; }), f, vb);
+  pts.forEach(function (pt, i) {
     var L = lp[i];
-    over += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="' + (11 * u).toFixed(1) + '" fill="#e11d48" stroke="#fff" stroke-width="' + (3.5 * u).toFixed(1) + '"/>' +
+    over += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="' + (11 * u).toFixed(1) + '" fill="' + (upto != null && i < upto ? '#6a2bbe' : '#e11d48') + '" stroke="#fff" stroke-width="' + (3.5 * u).toFixed(1) + '"/>' +
       '<text x="' + L.x.toFixed(1) + '" y="' + L.y.toFixed(1) + '" text-anchor="' + L.a + '" font-size="' + f.toFixed(1) + '" font-weight="900" font-family="Cairo,Tahoma,Arial,sans-serif" fill="#4b1590" stroke="#fff" stroke-width="' + (9 * u).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke">' + esc(mp.items[i].o[0]) + '</text>';
   });
   return PAPER27.mapSvg(X27.maps[mp.m], { m: mp.m, vb: vb, pts: mp.pts, over: over }, 900);
 }
-function x27drawnView(box, t) {
-  var mp = t.mp, mode = 'e', mt = ((PAPER27.MB || {})[mp.m] || {}).t || '';
-  function paint() {
-    var qs = mp.items.map(function (it, n) {
-      return mode === 'e' ?
-        '<div class="x27p"><b>' + AR(n + 1) + '</b> ' + esc(it.o[0]) + '<small>الدرس ' + esc(t.c) + '</small></div>' :
-        '<div class="x27q"><div><b>الرقم (' + AR(n + 1) + ')</b> على خريطة ' + esc(mt) + ' • الدرس ' + esc(t.c) + '</div><div class="x27o2">' + (it.sh || (it.sh = it.o.slice().sort(function () { return Math.random() - 0.5; }))).map(function (o) { return '<span>' + esc(o) + '</span>'; }).join('') + '</div><button data-n="' + n + '">إظهار الإجابة</button><div class="x27an" hidden>✅ ' + esc(it.o[0]) + '</div></div>';
-    }).join('');
-    box.innerHTML = '<div class="x27dr"><div class="x27dt"><button data-m="e" class="' + (mode === 'e' ? 'on' : '') + '">📖 شرح الخريطة (بالأسماء)</button><button data-m="q" class="' + (mode === 'q' ? 'on' : '') + '">❓ أسئلة الخريطة (بالأرقام)</button>' + (mode === 'q' ? '<button data-n="all">إظهار كل الإجابات</button>' : '') + '</div>' +
-      '<div class="x27dl"><div class="x27dm">' + (mode === 'e' ? x27named(mp) : PAPER27.mapSvg(X27.maps[mp.m], mp, 900)) + '</div><div class="x27dq">' + qs + '</div></div></div>';
-    $$('[data-m]', box).forEach(function (b) { b.onclick = function () { mode = b.getAttribute('data-m'); paint(); }; });
-    $$('button[data-n]', box).forEach(function (b) { b.onclick = function () {
-      var a = b.getAttribute('data-n');
-      if (a === 'all') $$('.x27an', box).forEach(function (z) { z.hidden = false; });
-      else b.parentNode.querySelector('.x27an').hidden = false;
-    }; });
+// سحب بالماوس/الصباع + تكبير وتصغير بصباعين أو عجلة الماوس على svg جوه st (الحالة بتفضل بين الأسئلة)
+function x27pz(st, vb) {
+  var R = vb[3] / vb[2], cam = { cx: vb[0] + vb[2] / 2, cy: vb[1] + vb[3] / 2, w: vb[2] }, P = {}, pd = 0;
+  function apply() {
+    var s = st.querySelector('svg'); if (!s) return;
+    cam.w = Math.max(vb[2] / 8, Math.min(vb[2] * 1.3, cam.w));
+    cam.cx = Math.max(vb[0], Math.min(vb[0] + vb[2], cam.cx)); cam.cy = Math.max(vb[1], Math.min(vb[1] + vb[3], cam.cy));
+    var h = cam.w * R; s.setAttribute('viewBox', (cam.cx - cam.w / 2) + ' ' + (cam.cy - h / 2) + ' ' + cam.w + ' ' + h);
   }
-  paint();
+  function dist() { var a = []; for (var k in P) a.push(P[k]); return a.length > 1 ? Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) : 0; }
+  st.style.touchAction = 'none';
+  st.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button) return; P[e.pointerId] = [e.clientX, e.clientY]; pd = dist(); try { st.setPointerCapture(e.pointerId); } catch (x) {} });
+  st.addEventListener('pointermove', function (e) {
+    var p = P[e.pointerId]; if (!p) return;
+    var dx = e.clientX - p[0], dy = e.clientY - p[1]; P[e.pointerId] = [e.clientX, e.clientY];
+    if (Object.keys(P).length > 1) { var d = dist(); if (pd && d) { cam.w *= pd / d; apply(); } pd = d; return; }
+    var k = cam.w / Math.min(st.clientWidth, st.clientHeight / R);
+    cam.cx -= dx * k; cam.cy -= dy * k; apply();
+  });
+  function up(e) { delete P[e.pointerId]; pd = dist(); }
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  st.addEventListener('wheel', function (e) { e.preventDefault(); cam.w *= e.deltaY > 0 ? 1.15 : 0.87; apply(); }, { passive: false });
+  return { apply: apply, focus: function (x, y, w) { cam.cx = x; cam.cy = y; cam.w = w; apply(); }, reset: function () { cam.cx = vb[0] + vb[2] / 2; cam.cy = vb[1] + vb[3] / 2; cam.w = vb[2]; apply(); } };
+}
+// الخريطة المرسومة بنفس طريقة خريطة الشرح: شاشة كاملة، «التالي» تعرّف الأماكن واحد واحد، وبعدها «فين المكان؟» بالأرقام
+function x27drawnView(box, t) {
+  var mp = t.mp, n = mp.items.length, i = 0, qi = 0, shown = false;
+  box.innerHTML = '<div class="x27dv"><div class="x27ds"></div><div class="x27dc"></div></div>';
+  var st = box.querySelector('.x27ds'), cd = box.querySelector('.x27dc'), pz = x27pz(st, mp.vb);
+  function put(h) { st.innerHTML = h; var s = st.querySelector('svg'); s.removeAttribute('width'); s.removeAttribute('height'); s.style.cssText = 'display:block;width:100%;height:100%;background:#9fd3f5'; }
+  function tour() {
+    put(x27named(mp, i)); pz.focus(mp.pts[i][0], mp.pts[i][1], mp.vb[2] * 0.75);
+    cd.innerHTML = '<div><b>' + AR(i + 1) + ' من ' + AR(n) + ' • 📍 ' + esc(mp.items[i].o[0]) + '</b></div><div class="row">' + (i ? '<button data-a="p">▶ السابق</button>' : '') + '<button class="n" data-a="n">' + (i < n - 1 ? 'التالي ◀' : 'العب «فين المكان؟» 🎯') + '</button></div>';
+  }
+  function quiz() {
+    put(PAPER27.mapSvg(X27.maps[mp.m], mp, 4000)); pz.reset();
+    if (qi >= n) { cd.innerHTML = '<div>🏆 <b>خلصت أسئلة الخريطة</b></div><div class="row"><button class="n" data-a="r">🔁 العب تاني</button></div>'; return; }
+    var it = mp.items[qi];
+    cd.innerHTML = '<div><b>الرقم (' + AR(qi + 1) + ') على الخريطة مكانه فين؟</b></div><div class="x27o2">' + (it.sh || (it.sh = it.o.slice().sort(function () { return Math.random() - 0.5; }))).map(function (o) { return '<span>' + esc(o) + '</span>'; }).join('') + '</div>' +
+      (shown ? '<div class="x27an">✅ ' + esc(it.o[0]) + '</div><div class="row"><button class="n" data-a="q">التالي ◀</button></div>' : '<div class="row"><button class="n" data-a="s">إظهار الإجابة</button></div>');
+  }
+  cd.onclick = function (e) {
+    var b = e.target.closest('button'), a = b && b.getAttribute('data-a'); if (!a) return;
+    if (a === 'p') { i--; tour(); }
+    else if (a === 'n') { if (i < n - 1) { i++; tour(); } else { qi = 0; shown = false; quiz(); } }
+    else if (a === 's') { shown = true; quiz(); }
+    else if (a === 'q') { qi++; shown = false; quiz(); }
+    else if (a === 'r') { qi = 0; shown = false; quiz(); }
+  };
+  tour();
 }
 // تحميل ملفات خرائط الصف مرة واحدة (بتتحفظ على الجهاز) عشان الشاشة تشتغل بعد كده من غير نت
 function x27warm(g) {
@@ -1410,22 +1442,20 @@ function x27mapView(q, cont) {
         var note = (none.length ? '🚫 خريطة الشرح غير متاحة للدروس دي (مفيش خريطة ليها في المنهج): ' + none.map(esc).join(' • ') : '') +
           (bad.length ? (none.length ? '<br>' : '') + '⚠️ ملف الدرس مش محمّل على الجهاز ومفيش نت: ' + bad.map(esc).join(' • ') + ' — افتح الشاشة بالنت مرة' : '');
         if (!T.length) return fail('🚫 خرائط الشرح غير متاحة للدروس اللي اخترتها.<br><small>' + note + '</small>');
-        var o = panel('<div class="x27mt"></div><div class="x27mi"></div><div class="x27fw"></div>' + (note ? '<div class="x27nn">' + note + '</div>' : ''));
-        var tabs = o.querySelector('.x27mt'), info = o.querySelector('.x27mi'), fw = o.querySelector('.x27fw'), w = 0;
+        var o = panel('<div class="x27fw"></div><div class="x27fc"></div>' + (note ? '<div class="x27nn">' + note + '</div>' : ''));
+        var fw = o.querySelector('.x27fw'), fc = o.querySelector('.x27fc'), cur = 0, w = 0;
+        var nn = o.querySelector('.x27nn'); if (nn) setTimeout(function () { if (nn.parentNode) nn.parentNode.removeChild(nn); }, 8000);
         function open1(d, key) {
           var t = d.createElement('span'); t.setAttribute('data-imap', key); t.style.display = 'none';
           d.body.appendChild(t); try { t.click(); } catch (e) {} if (t.parentNode) t.parentNode.removeChild(t);
           return !!d.querySelector('.im');
         }
         function show1(i) {
-          var t = T[i]; clearInterval(w);
-          Array.prototype.forEach.call(tabs.children, function (b, j) { b.classList.toggle('on', j === i); });
+          var t = T[i]; clearInterval(w); cur = i;
+          fc.innerHTML = T.length > 1 ? '<button data-d="1">›</button><span>' + AR(i + 1) + '/' + AR(T.length) + '</span><button data-d="-1">‹</button>' : '';
+          fc.title = t.l.t + (t.kind === 'im' ? ' — ' + t.n : '');
           fw.innerHTML = '';
-          if (t.kind === 'dr') {
-            info.textContent = '📍 الدرس: ' + t.l.t + ' • خريطة مرسومة بأماكن الدرس ده من المنهج • ' + AR(t.mp.items.length) + ' أماكن';
-            return x27drawnView(fw, t);
-          }
-          info.innerHTML = '📍 الدرس: ' + esc(t.l.t) + ' • الخريطة: ' + esc(t.n) + ' • ' + AR(t.p.length) + ' مكان<small>' + t.p.map(esc).join('، ') + '</small>';
+          if (t.kind === 'dr') return x27drawnView(fw, t);
           var fr = document.createElement('iframe'); fr.className = 'x27fr'; fr.title = 'خريطة الشرح'; fw.appendChild(fr);
           var tries = 0;
           function go() {
@@ -1440,11 +1470,7 @@ function x27mapView(q, cont) {
           fr.onload = function () { tries = 0; go(); };
           fr.srcdoc = x27doc(X27.html[t.f], t.f);
         }
-        T.forEach(function (t, i) {
-          var b = document.createElement('button');
-          b.textContent = t.l.t + (t.kind === 'dr' ? ' (خريطة مرسومة)' : t.multi ? ' — ' + t.n : '');
-          b.onclick = function () { show1(i); }; tabs.appendChild(b);
-        });
+        fc.onclick = function (e) { var b = e.target.closest('button'); if (b) show1((cur + (+b.getAttribute('data-d')) + T.length) % T.length); };
         document.getElementById('x27mk').onclick = function () { clearInterval(w); o.parentNode.removeChild(o); after(); };
         show1(0);
       }
@@ -1617,7 +1643,7 @@ QView = function (host, it, o) {
     '.x27h{font-size:22px;font-weight:900;color:#0e7490;margin-bottom:8px}.x27h small{display:block;font-size:14px;font-weight:700;color:#475569;margin-top:2px}' +
     '.x27r{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.x27r button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:16px;padding:10px 14px;cursor:pointer;color:#fff;background:#be123c;box-shadow:0 3px 0 rgba(0,0,0,.18)}' +
     '.x27c .x27o{display:block;width:100%;font:inherit;font-weight:900;font-size:22px;border:0;border-radius:18px;padding:12px 14px;margin:8px 0;cursor:pointer;color:#fff;text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.18)}.x27c .x27o small{display:block;font-size:15px;font-weight:700;opacity:.92;margin-top:2px}.x27o.n{background:#4338ca}.x27o.x{background:#0e7490}.x27o.t{background:#7c3aed}.x27o.l{background:#0e7490}.x27o.f{background:#be123c}.x27g{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:space-between;justify-content:space-between}.x27g .x27o{width:49%}.x27s{text-align:center;font-weight:800;color:#475569;margin:4px 0}.x27r button.l{background:#0e7490;flex-basis:100%}.x27r button small{display:block;font-size:14px;font-weight:700;opacity:.9}.x27r button.off{opacity:.45}' +
-    '.x27mb{background:#fff;border-radius:28px;width:96%;height:94%;display:flex;flex-direction:column;gap:8px;padding:12px}.x27mt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.x27mt button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:8px 12px;background:#e2e8f0;color:#1d1242;cursor:pointer}.x27mt button.on{background:#0e7490;color:#fff}.x27fr{flex:1;border:0;width:100%;border-radius:18px;background:#f1f5f9}' +
+    '.x27mv .x27mb{position:relative;width:100%;height:100%;border-radius:0;padding:0;gap:0;overflow:hidden}.x27mv #x27mk{position:absolute;top:6px;left:6px;z-index:6;font-size:15px;padding:3px 12px;border-radius:14px;opacity:.9}.x27fc{position:absolute;top:6px;right:6px;z-index:6;display:flex;gap:6px;align-items:center;direction:ltr}.x27fc:empty{display:none}.x27fc button{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:12px;padding:0 12px;background:#0e7490;color:#fff}.x27fc span{font-size:14px;font-weight:800;background:#fff;border-radius:10px;padding:2px 8px}.x27mv .x27nn{position:absolute;top:44px;left:6px;right:6px;z-index:6;font-size:14px}.x27mv .x27fr{border-radius:0}.x27dv{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}.x27ds{flex:1;min-height:0;background:#9fd3f5;overflow:hidden}.x27dc{background:#fff;border-top:4px solid #e6399b;padding:8px 12px 10px;text-align:center;font-size:22px;font-weight:700;color:#2a1650}.x27dc .row{display:flex;gap:8px;margin-top:6px}.x27dc .row button{flex:1;border:0;border-radius:30px;padding:9px;font:inherit;font-size:20px;font-weight:900;color:#fff;background:#7b2ff7}.x27dc .row button.n{background:#ff7a1a}.x27mb{background:#fff;border-radius:28px;width:96%;height:94%;display:flex;flex-direction:column;gap:8px;padding:12px}.x27mt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.x27mt button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:8px 12px;background:#e2e8f0;color:#1d1242;cursor:pointer}.x27mt button.on{background:#0e7490;color:#fff}.x27fr{flex:1;border:0;width:100%;border-radius:18px;background:#f1f5f9}' +
     '.x27mi small{display:block;font-size:14px;font-weight:700;opacity:.75}.x27mi{font-size:18px;font-weight:800;color:#1d1242;background:#fff3c4;border-radius:14px;padding:6px 12px;text-align:center}.x27fw{flex:1;min-height:0;display:flex}.x27fw>*{flex:1;min-width:0}.x27nn{font-size:17px;font-weight:700;color:#9f1239;background:#ffe4e6;border-radius:12px;padding:6px 12px;text-align:center}.x27dr{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:4px}.x27dt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.x27dt button,.x27q button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:12px;padding:6px 12px;background:#e2e8f0;color:#1d1242;cursor:pointer}.x27dt button.on{background:#0e7490;color:#fff}.x27dl{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.x27dm{flex:2 1 520px}.x27dq{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}.x27p,.x27q{background:#f1f5f9;border-radius:12px;padding:6px 10px;font-size:20px;font-weight:700;color:#1d1242}.x27p small{display:block;font-size:14px;opacity:.7}.x27o2{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.x27o2 span{background:#fff;border-radius:10px;padding:2px 10px;font-size:18px}.x27an{margin-top:4px;color:#15803d;font-size:20px;font-weight:900}'+
     '.xi.m27 .qpic{flex:0 0 800px;width:800px}.xi.m27 .xo button{font-size:36px}' +
     'body.por .xi.m27 .qpic{flex:0 0 360px;width:100%}';
