@@ -1278,7 +1278,7 @@ function x27maps(g, cb) {
     if (X27.maps[m]) return one();
     var x = new XMLHttpRequest();
     x.open('GET', '../teacher/maps/' + m + '.svg', true);
-    x.onload = function () { if (x.status === 200) { var b = PAPER27.mapBase(x.responseText); if (b) X27.maps[m] = b; } one(); };
+    x.onload = function () { if (x.status === 200) { var b = PAPER27.mapBase(x.responseText); if (b) X27.maps[m] = b; var vm = /viewBox="0 0 [\d.]+ ([\d.]+)"/.exec(x.responseText); if (vm) (X27.mh = X27.mh || {})[m] = +vm[1]; } one(); };
     x.onerror = one;
     try { x.send(); } catch (e) { one(); }
   });
@@ -1300,9 +1300,28 @@ function x27get(u, cb) {
   x.onerror = x.ontimeout = function () { cb(null); };
   try { x.send(); } catch (e) { cb(null); }
 }
+// أسئلة التظليل جوه خريطة الدرس نفسها: بعد «رحلة» الخريطة وقبل «فين المكان؟» (الكود بيتحط على كود الدرس وقت العرض بس، وملفات الدروس نفسها ما بتتغيرش)
+function x27patch(h) {
+  var A = "else{score=0;asked=0;order=M.places.slice().sort(function(){return Math.random()-0.5});ask()}",
+    B = "function set(m){", C = "if(b&&b.getAttribute('data-p')){if(step>0){step--;tour()}return}";
+  if (h.split(A).length !== 2 || h.split(B).length !== 2 || h.split(C).length !== 2) return h;
+  var js = "var shDone=0,shQ=[],shI=0,shT=null,shK=0,shX=null,shC=null,shR=null,shS=0;" +
+    "function shEsc(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}" +
+    "function pinQuiz(){score=0;asked=0;order=M.places.slice().sort(function(){return Math.random()-0.5});ask()}" +
+    "function shStart(){var X=null;try{X=window.parent.X27SH}catch(e){}if(shDone||!X||!M.places||!M.places.length)return 0;shDone=1;shX=X;shQ=X.pick(M.places);if(!shQ.length)return 0;shC=X.im(M);shI=0;shAsk();return 1}" +
+    "function shAsk(){if(shI>=shQ.length){shX.cancelAll();pinQuiz();return}" +
+    "var p=shQ[shI],ty=shX.typ(p.n,0,M.tourName,p.t),k=++shK,oth=[];M.places.forEach(function(z){if(z!==p&&shX.typ(z.n,0,M.tourName,z.t).l==ty.l)oth.push([z.x,z.y])});" +
+    "shT=shX.turn();shS=0;card.innerHTML='<b>⏳</b>';" +
+    "shC.shade(p.x,p.y,ty,oth,function(r){if(k!=shK)return;shR=r;draw(r.svg);var P=svg.parentNode;fly(shX.cam(r.box,M.w,M.h,P.clientHeight/P.clientWidth||1.2));shCard()})}" +
+    "function shCard(){var p=shQ[shI],ty=shX.typ(p.n,0,M.tourName,p.t);card.innerHTML='<div><b>🎯 '+(shI+1)+' من '+shQ.length+' • '+shEsc(ty.l)+' ....</b>'+(shT?' <span style=\"color:#6a2bbe\">👤 '+shEsc(shT.nm)+'</span>':'')+'</div>'+" +
+    "(shS?'<div style=\"color:#15803d;font-size:21px;font-weight:900\">✅ '+shEsc((p.e||'')+' '+p.n)+'</div><div class=\"row\"><button class=\"y\" data-sh=\"y\">✅ صح</button><button class=\"no\" data-sh=\"n\">❌ غلط</button></div>':'<div class=\"row\"><button class=\"n\" data-sh=\"s\">إظهار الإجابة</button></div>')}" +
+    "function shClick(a){if(a=='s'){shS=1;shCard();return}shX.judge(shT,a=='y');shT=null;shI++;shAsk()}";
+  return h.replace(A, "else{if(!shStart())pinQuiz()}").replace(B, js + B).replace(C, "if(b&&b.getAttribute('data-sh'))return shClick(b.getAttribute('data-sh'));" + C);
+}
 function x27doc(html, f) {
   var base = new URL(x27url(f).replace(/[^\/]+$/, ''), location.href).href;
-  return html.replace(/<script src="\.\.\/\.\.\/lx\.js"><\/script>/, '').replace(/<head>/i, '<head><base href="' + base + '"><style>.im-top,.im-leg{display:none!important}.im-card{min-height:0!important}</style>');
+  var h = html.replace(/<script src="\.\.\/\.\.\/lx\.js"><\/script>/, '').replace(/<head>/i, '<head><base href="' + base + '"><style>.im-top,.im-leg{display:none!important}.im-card{min-height:0!important}.im-card .row button.y{background:#17a53a}.im-card .row button.no{background:#e02020}</style>');
+  return x27patch(h);
 }
 // أسماء الأماكن على الخريطة من غير ما تتداخل (نفس طريقة «راجع الخرائط» في تطبيق الطالب)
 function x27lay(pts, fs, vb) {
@@ -1336,6 +1355,228 @@ function x27named(mp, upto) {
   });
   return PAPER27.mapSvg(X27.maps[mp.m], { m: mp.m, vb: vb, pts: mp.pts, over: over }, 900);
 }
+// تظليل المكان المطلوب على الخريطة، من ملفات المنهج بس: صورة الخريطة (بنملّا المنطقة اللي فيها نقطة المكان لحد حدودها)،
+// ومجرى النهر المرسوم في الدرس، ولو المكان مالوش حدود في الملفات بتتظلل هالة ناعمة حوالين موضعه من غير خط حدود
+var X27SH = window.X27SH = (function () {
+  var CN = {};
+  'إثيوبيا،إسبانيا،إيران،إيطاليا،الأرجنتين،البرازيل،الجزائر،السعودية،السودان،الصومال،الصين،العراق،الكونغو الديمقراطية،المغرب،المكسيك،الهند،الولايات المتحدة،اليابان،اليمن،اليونان،بلاد الشام،بيرو،تشيلي،تونس،جنوب إفريقيا،روسيا،عمان،غانا،فرنسا،فلسطين،كندا،ليبيا،مالي،مصر،موريتانيا،نيجيريا،ألمانيا،أوكرانيا،تركيا،سوريا،لبنان،قطر،فنلندا،كازاخستان،إندونيسيا،مقدونيا،قبرص،مدغشقر،الأردن،الكويت،الإمارات،البحرين،جيبوتي،جزر القمر،كولومبيا،فنزويلا،بوليفيا،تشاد،النيجر،كينيا،تنزانيا،أنجولا،زامبيا،بريطانيا،إنجلترا'.split('،').forEach(function (n) { CN[n] = 1; });
+  var TY = [[/^بحر الرمال/, 'منطقة'], [/^(?:الفرافرة|الداخلة|الخارجة|البحرية|سيوة)$/, 'واحة'], [/^نهر /, 'نهر', 'r'], [/^دجلة والفرات/, 'نهران', 'r'], [/^هضبة /, 'هضبة'], [/^واحة /, 'واحة'], [/^الواحات /, 'الواحات'], [/^منخفض /, 'منخفض'],
+    [/^جبال /, 'جبال'], [/^جبل /, 'جبل'], [/^تلال /, 'تلال'], [/^بحيرة /, 'بحيرة'], [/^البحر /, 'البحر'], [/^بحر /, 'بحر'], [/^خليج /, 'خليج'], [/^مضيق /, 'مضيق'],
+    [/^قناة /, 'قناة'], [/^وادي /, 'وادي'], [/^(?:الصحراء|صحراء) /, 'صحراء'], [/^شبه (?:ال)?جزيرة /, 'شبه جزيرة'], [/^جزيرة /, 'جزيرة'], [/^جزر /, 'جزر'],
+    [/^المحيط /, 'المحيط'], [/^محافظة /, 'محافظة'], [/^قارة /, 'قارة'], [/^(?:أمريكا الشمالية|أمريكا الجنوبية|آسيا|أوروبا|إفريقيا|أستراليا)$/, 'قارة'], [/^جرينلاند$/, 'جزيرة'], [/^دلتا /, 'دلتا'], [/^مدينة /, 'مدينة']];
+  var POLY = { 'محافظة': 1, 'قارة': 1, 'جزيرة': 1, 'جزر': 1 }, WATER = { 'بحيرة': 1, 'البحر': 1, 'بحر': 1, 'المحيط': 1 }, NOFILL = { 'خليج': 1, 'مضيق': 1, 'قناة': 1, 'مدينة': 1 };
+  var GEN = /^(اليابس|يابس|أرض مصر|آسيا|أوروبا|قارة إفريقيا|إفريقيا|مصر|الدول المجاورة|بلاد أخرى|خارج|البحار|مياه|بحار)/;
+  function hexRgb(h) { h = String(h).replace('#', ''); if (h.length === 3) h = h.replace(/(.)/g, '$1$1'); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
+  function near(a, b, t) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) <= t; }
+  var STEM = { 'هضبة': ['هضب', 'هضاب'], 'منخفض': ['منخفض'], 'واحة': ['منخفض', 'واحة', 'واحات'], 'الواحات': ['منخفض', 'واحة', 'واحات'], 'جبل': ['جبل', 'جبال'], 'جبال': ['جبل', 'جبال'], 'تلال': ['تلال', 'جبال'], 'صحراء': ['صحراء', 'صحاري'], 'وادي': ['وادي'], 'دلتا': ['دلتا'], 'شبه جزيرة': ['شبه جزيرة'] };
+  var BIG = { 'صحراء': 1, 'شبه جزيرة': 1, 'وادي': 1, 'دلتا': 1, 'قارة': 1, 'جبال': 1 };
+  function clean(n) { return String(n).replace(/^[^\u0600-\u06FF]+/, '').replace(/\s*\([^)]*\)\s*$/, '').trim(); }
+  // نوع المكان من اسمه: «هضبة التيه» → هضبة، «السودان» → دولة، ولو مش معروف → مكان
+  function typ(name, grp, hint, desc) {
+    var n = clean(name), i, m;
+    for (i = 0; i < TY.length; i++) if (TY[i][0].test(n)) return { l: TY[i][1], k: TY[i][2] || 'g', nm: n, big: !!BIG[TY[i][1]], c: POLY[TY[i][1]] ? 1 : 0, w: WATER[TY[i][1]] ? 1 : 0, no: NOFILL[TY[i][1]] ? 1 : 0 };
+    if (grp === 'n' || CN[n]) return { l: 'دولة', k: 'g', nm: n, c: 1 };
+    if (/المحافظات/.test(hint || '')) return { l: 'محافظة', k: 'g', nm: n, c: 1 };
+    if (n === 'الدلتا') return { l: 'منطقة', k: 'g', nm: n, big: 1 };
+    // اسم مش واضح نوعه (واحة عين صالح…): نوعه من أول كلمة في وصف الدرس للمكان
+    m = String(desc || '').replace(/<[^>]*>/g, '').trim().match(/^(واحة|هضبة|جبل|جبال|منخفض|بحيرة|جزيرة|دولة|صحراء|وادي|تلال)(?![ء-ي])/);
+    if (m) return { l: m[1], k: 'g', nm: n, big: !!BIG[m[1]], c: POLY[m[1]] || m[1] === 'دولة' ? 1 : 0, w: WATER[m[1]] ? 1 : 0 };
+    return { l: 'مكان', k: 'g', nm: n, no: 1 };
+  }
+  function lum(d, i) { return d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; }
+  var PX = {}, uid = 0;
+  function load(o, cb) {
+    var P = PX[o.key];
+    if (P) return cb(P);
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var cv = document.createElement('canvas'); cv.width = o.cw; cv.height = o.ch;
+        var c = cv.getContext('2d'); c.drawImage(im, 0, 0, o.cw, o.ch);
+        P = PX[o.key] = { w: o.cw, h: o.ch, d: c.getImageData(0, 0, o.cw, o.ch).data };
+      } catch (e) { P = null; }
+      cb(P);
+    };
+    im.onerror = function () { cb(null); };
+    im.src = o.src();
+  }
+  // ملء المنطقة اللي فيها النقطة لحد الحدود (خطوط غامقة). er = تخانة بنزودها للحدود عشان تقفل الفتحات الصغيرة في رسم الحدود
+  function fill(P, sx, sy, tol, maxA, er) {
+    var w = P.w, h = P.h, d = P.d, i, x, y, n = w * h;
+    sx = Math.max(0, Math.min(w - 1, sx)); sy = Math.max(0, Math.min(h - 1, sy));
+    if (lum(d, 4 * (sy * w + sx)) < 110) {
+      var ok = 0;
+      for (var rr = 1; rr <= 12 && !ok; rr++) for (var dy = -rr; dy <= rr && !ok; dy++) for (var dx = -rr; dx <= rr; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== rr) continue;
+        x = sx + dx; y = sy + dy; if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        if (lum(d, 4 * (y * w + x)) >= 110) { sx = x; sy = y; ok = 1; break; }
+      }
+      if (!ok) return null;
+    }
+    i = 4 * (sy * w + sx);
+    var r0 = d[i], g0 = d[i + 1], b0 = d[i + 2], bar = new Uint8Array(n), bar0 = null, j;
+    for (j = 0; j < n; j++) { i = 4 * j; bar[j] = Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) > tol ? 1 : 0; }
+    if (er) {
+      bar0 = bar.slice(); var tmp = new Uint8Array(n), k;
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) { var on = 0; for (k = Math.max(0, x - er); k <= Math.min(w - 1, x + er); k++) if (bar0[y * w + k]) { on = 1; break; } tmp[y * w + x] = on; }
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) { var on2 = 0; for (k = Math.max(0, y - er); k <= Math.min(h - 1, y + er); k++) if (tmp[k * w + x]) { on2 = 1; break; } bar[y * w + x] = on2; }
+    }
+    if (bar[sy * w + sx]) return null;
+    var m = new Uint8Array(n), st = new Int32Array(n), sp = 0, a = 0, x0 = w, y0 = h, x1 = 0, y1 = 0;
+    st[sp++] = sy * w + sx; m[sy * w + sx] = 1;
+    while (sp) {
+      var p = st[--sp]; x = p % w; y = (p - x) / w; a++;
+      if (a > maxA) return null;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > 0 && !m[p - 1] && !bar[p - 1]) { m[p - 1] = 1; st[sp++] = p - 1; }
+      if (x < w - 1 && !m[p + 1] && !bar[p + 1]) { m[p + 1] = 1; st[sp++] = p + 1; }
+      if (y > 0 && !m[p - w] && !bar[p - w]) { m[p - w] = 1; st[sp++] = p - w; }
+      if (y < h - 1 && !m[p + w] && !bar[p + w]) { m[p + w] = 1; st[sp++] = p + w; }
+    }
+    if (er) { // نرجّع التخانة اللي زودناها: بس على بكسلات من لون المنطقة أو الخطوط (مش على البحر)
+      var m2 = m.slice(), X0 = Math.max(0, x0 - er), X1 = Math.min(w - 1, x1 + er), Y0 = Math.max(0, y0 - er), Y1 = Math.min(h - 1, y1 + er);
+      for (y = Y0; y <= Y1; y++) for (x = X0; x <= X1; x++) {
+        var q = y * w + x; if (m[q] || (bar0[q] && lum(d, 4 * q) >= 150)) continue;
+        var hit = 0; for (var yy = Math.max(0, y - er); yy <= Math.min(h - 1, y + er) && !hit; yy++) for (var xx = Math.max(0, x - er); xx <= Math.min(w - 1, x + er); xx++) if (m[yy * w + xx]) { hit = 1; break; }
+        if (hit) m2[q] = 1;
+      }
+      m = m2; x0 = X0; x1 = X1; y0 = Y0; y1 = Y1;
+    }
+    return { m: m, a: a, x0: x0, y0: y0, x1: x1, y1: y1, col: [r0, g0, b0] };
+  }
+  // مجرى النهر المرسوم كخط أزرق: نلاقي أقرب خط أزرق للنقطة ونمشي عليه (لحد cap بكسل)
+  function river(P, sx, sy, cap) {
+    var w = P.w, h = P.h, d = P.d, best = -1, bd = 1e9, x, y;
+    function bl(p) { var j = 4 * p; return d[j + 2] > 140 && d[j + 2] - d[j] > 90 && d[j + 1] < 175; }
+    var R = Math.round(w * 0.035);
+    for (y = Math.max(0, sy - R); y <= Math.min(h - 1, sy + R); y++) for (x = Math.max(0, sx - R); x <= Math.min(w - 1, sx + R); x++) {
+      if (bl(y * w + x)) { var q = (x - sx) * (x - sx) + (y - sy) * (y - sy); if (q < bd) { bd = q; best = y * w + x; } }
+    }
+    if (best < 0) return null;
+    var m = new Uint8Array(w * h), st = new Int32Array(w * h), sp = 0, a = 0, x0 = w, y0 = h, x1 = 0, y1 = 0, bx = best % w, by = (best - bx) / w;
+    st[sp++] = best; m[best] = 1;
+    while (sp) {
+      var p = st[--sp]; x = p % w; y = (p - x) / w; a++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        var nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        var np = ny * w + nx; if (m[np] || !bl(np)) continue;
+        if (cap && (Math.abs(nx - bx) > cap || Math.abs(ny - by) > cap)) continue;
+        m[np] = 1; st[sp++] = np;
+      }
+    }
+    return a < 8 ? null : { m: m, a: a, x0: x0, y0: y0, x1: x1, y1: y1, rv: 1 };
+  }
+  function pathPts(d) { var n = String(d).match(/-?\d+(?:\.\d+)?/g) || [], o = []; for (var i = 0; i + 1 < n.length; i += 2) o.push([+n[i], +n[i + 1]]); return o; }
+  function segD(px, py, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l)) : 0; return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy); }
+  function ctx(o) {
+    var s = o.s;
+    // لون المنطقة لازم يتناسب مع نوع المكان: الدولة والمحافظة بتتظلل بحدودها، والمسطح المائي لو لونه مية، والهضبة والواحة وغيرهم لو لونهم مميز في دليل الخريطة (مش لون اليابس العام)
+    function okCol(ty, c) {
+      if (ty.c) return true;
+      var water = c[2] > 230 && c[0] < 190;
+      if (ty.w) return water;
+      if (water || o.pol) return false;
+      var leg = o.leg || [];
+      for (var i = 0; i < leg.length; i++) if (near(c, leg[i][0], 30)) { var lb = leg[i][1]; return !GEN.test(lb) && (lb.indexOf(ty.nm) >= 0 || (STEM[ty.l] || []).some(function (t) { return lb.indexOf(t) >= 0; })); }
+      return false;
+    }
+    function halo(x, y) {
+      var R = o.vw * 0.05, id = 'x27h' + (++uid);
+      return { svg: '<defs><radialGradient id="' + id + '"><stop offset="0" stop-color="#ff2fa0" stop-opacity=".8"/><stop offset=".55" stop-color="#ffd400" stop-opacity=".5"/><stop offset="1" stop-color="#ffd400" stop-opacity="0"/></radialGradient></defs>' +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="url(#' + id + ')"><animate attributeName="r" values="' + (R * 0.75) + ';' + (R * 1.15) + ';' + (R * 0.75) + '" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".5;1;.5" dur="1.6s" repeatCount="indefinite"/></circle>',
+        box: [x - R, y - R, x + R, y + R], halo: 1 };
+    }
+    function riverPath(ds, x, y) {
+      var u = o.vw / 900, h = '<g fill="none" stroke-linecap="round" stroke-linejoin="round">', x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      ds.forEach(function (d) {
+        h += '<path d="' + d + '" stroke="#00e5ff" stroke-width="' + (11 * u) + '" opacity=".4"/><path d="' + d + '" stroke="#0a6cff" stroke-width="' + (5.5 * u) + '"/>' +
+          '<path d="' + d + '" stroke="#e6fbff" stroke-width="' + (2.6 * u) + '" stroke-dasharray="' + (9 * u) + ' ' + (13 * u) + '"><animate attributeName="stroke-dashoffset" from="' + (44 * u) + '" to="0" dur=".8s" repeatCount="indefinite"/></path>';
+        pathPts(d).forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+      });
+      return { svg: h + '</g>', box: [x0, y0, x1, y1] };
+    }
+    function maskSvg(P, r) {
+      var cv = document.createElement('canvas'); cv.width = P.w; cv.height = P.h;
+      var c = cv.getContext('2d'), im = c.createImageData(P.w, P.h), D = im.data, m = r.m, w = P.w, rad = r.rv ? 2 : 1, x, y, dx, dy;
+      for (y = Math.max(0, r.y0 - rad); y <= Math.min(P.h - 1, r.y1 + rad); y++) for (x = Math.max(0, r.x0 - rad); x <= Math.min(w - 1, r.x1 + rad); x++) {
+        var on = 0;
+        for (dy = -rad; dy <= rad && !on; dy++) for (dx = -rad; dx <= rad; dx++) { var X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < P.h && m[Y * w + X]) { on = 1; break; } }
+        if (on) { var j = 4 * (y * w + x); D[j] = D[j + 1] = D[j + 2] = D[j + 3] = 255; }
+      }
+      c.putImageData(im, 0, 0);
+      var url = cv.toDataURL('image/png'), id = 'x27s' + (++uid), W = P.w * s, H = P.h * s, u = o.vw / 1000;
+      var bx = r.x0 * s, by = r.y0 * s, bw = (r.x1 - r.x0 + 1) * s, bh = (r.y1 - r.y0 + 1) * s, g;
+      g = '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><image x="0" y="0" width="' + W + '" height="' + H + '" href="' + url + '" xlink:href="' + url + '"/></mask>';
+      if (r.rv) {
+        var pw = 20 * u;
+        g += '<pattern id="' + id + 'p" width="' + pw + '" height="' + pw + '" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><rect width="' + pw / 2 + '" height="' + pw + '" fill="#d9fbff"/><rect x="' + pw / 2 + '" width="' + pw / 2 + '" height="' + pw + '" fill="#0a6cff"/><animate attributeName="x" from="0" to="' + pw + '" dur=".7s" repeatCount="indefinite"/></pattern></defs>' +
+          '<g mask="url(#' + id + ')"><rect x="' + (bx - 6 * u) + '" y="' + (by - 6 * u) + '" width="' + (bw + 12 * u) + '" height="' + (bh + 12 * u) + '" fill="url(#' + id + 'p)"/></g>';
+      } else {
+        g += '</defs><g mask="url(#' + id + ')"><rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="#ff2fa0"><animate attributeName="fill" values="#ff2fa0;#ffd400;#ff2fa0" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values=".4;.85;.4" dur="1.3s" repeatCount="indefinite"/></rect></g>';
+        if (r.a < P.w * P.h * 0.004) { // مكان صغير: دايرة بتنبض حواليه عشان تتشاف
+          var cx = (r.x0 + r.x1) / 2 * s, cy = (r.y0 + r.y1) / 2 * s, rr = Math.max(bw, bh) / 2 + 16 * u;
+          g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rr + '" fill="none" stroke="#ff2fa0" stroke-width="' + 4 * u + '"><animate attributeName="r" values="' + rr + ';' + rr * 1.5 + ';' + rr + '" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="1.3s" repeatCount="indefinite"/></circle>';
+        }
+      }
+      return { svg: g, box: [bx, by, bx + bw, by + bh], big: r.a > P.w * P.h * 0.5 };
+    }
+    return {
+      // x, y بوحدات الـsvg • ty من typ() • others = نقط أماكن تانية من نفس النوع على نفس الخريطة (لو جوه المنطقة يبقى المنطقة مش خاصة بالمكان ده)
+      shade: function (x, y, ty, others, cb) {
+        if (ty.k === 'r' && o.rivers && o.rivers.length) {
+          var best = null, bd = 1e9, near2 = [];
+          o.rivers.forEach(function (d) { var p = pathPts(d), q = 1e9; for (var i = 1; i < p.length; i++) q = Math.min(q, segD(x, y, p[i - 1], p[i])); if (q < o.vw * 0.12) near2.push(d); if (q < bd) { bd = q; best = d; } });
+          if (/والفرات/.test(ty.nm) && near2.length) return cb(riverPath(near2, x, y));
+          if (best && bd < o.vw * 0.08) return cb(riverPath([best], x, y));
+        }
+        if (ty.no) return cb(halo(x, y));
+        load(o, function (P) {
+          if (!P) return cb(halo(x, y));
+          var px = Math.round(x / s), py = Math.round(y / s), r;
+          if (ty.k === 'r') r = river(P, px, py, o.rcap ? Math.round(o.rcap / s) : 0);
+          else {
+            // نجرب حدود عادية، ولو المنطقة سربت (جوّاها مكان تاني من نفس النوع أو أكبر من المعقول) نقفل فتحات الحدود الصغيرة
+            [0, Math.round(P.w * 0.005), Math.round(P.w * 0.01)].some(function (er) {
+              r = fill(P, px, py, 14, P.w * P.h * (ty.c ? 0.75 : ty.big ? 0.5 : 0.3), er);
+              if (r && (r.a < 10 || r.a < (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1) * 0.06)) r = null;
+              if (r) (others || []).forEach(function (q) { var qx = Math.round(q[0] / s), qy = Math.round(q[1] / s); if (r && qx >= 0 && qy >= 0 && qx < P.w && qy < P.h && r.m[qy * P.w + qx]) r = null; });
+              if (r && !okCol(ty, r.col)) r = null;
+              return !!r;
+            });
+          }
+          cb(r ? maskSvg(P, r) : halo(x, y));
+        });
+      }
+    };
+  }
+  // أماكن الدرس (نقط على صورة الخريطة): أقصى ٨ أماكن عشوائية
+  function pick(list) {
+    var a = (list || []).filter(function (p) { return p && p.n && isFinite(p.x) && isFinite(p.y); });
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a.slice(0, 8);
+  }
+  return {
+    typ: function (n, g, h, d) { return typ(n, g, h, d); }, pick: pick,
+    im: function (M) {
+      return ctx({ key: 'im' + M.img.length + M.img.slice(80, 110), src: function () { return M.img; }, cw: M.w, ch: M.h, s: 1, vw: M.w, vh: M.h, rivers: (M.rivers || []).map(function (r) { return r.d; }), rcap: M.w * 0.3, leg: (M.legend || []).map(function (l) { return [hexRgb(l[0]), l[1]]; }) });
+    },
+    dr: function (m) {
+      var H = (X27.mh || {})[m] || 900, cw = 1500, ch = Math.round(cw * H / 1000);
+      return ctx({ key: 'dr' + m, src: function () { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 ' + H + '" width="' + cw + '" height="' + ch + '">' + X27.maps[m] + '</svg>'); }, cw: cw, ch: ch, s: 1000 / cw, vw: 1000, vh: H, pol: 1, rcap: m === 'egypt' ? 0 : m === 'arab' ? 120 : 300 });
+    },
+    // دور طالب (لو فيه أسامي وعجلة): بيتحسب سؤال عليه، والدرجة بتتسجّل بنفس طريقة الأسئلة المقالية
+    turn: function () { if (MODEV === 'teacher' && WHEEL()) { var k = pickStudent(); ask(k); return (X27.pt = { k: k, nm: NM(k) }); } return null; },
+    cancelAll: function () { var t = X27.pt; X27.pt = null; if (t && PEND === t.k) { AK[t.k] = Math.max(0, (AK[t.k] || 0) - 1); PEND = 0; } },
+    judge: function (t, ok) { X27.pt = null; if (t) { if (ok) award(t.k); PEND = 0; } else { ST.a++; if (ok) ST.r++; } X27.mg = (X27.mg || 0) + 1; },
+    // كاميرا على المنطقة: w بوحدات الـsvg، ar = ارتفاع/عرض الإطار
+    cam: function (box, vw, vh, ar) {
+      var bw = box[2] - box[0], bh = box[3] - box[1], w = Math.max(bw * 1.9, bh * 1.9 / ar, vw * 0.28);
+      if (w > vw * 0.8) return { cx: vw / 2, cy: vh / 2, w: vw * 0.95 };
+      return { cx: (box[0] + box[2]) / 2, cy: (box[1] + box[3]) / 2, w: w };
+    }
+  };
+})();
 // سحب بالماوس/الصباع + تكبير وتصغير بصباعين أو عجلة الماوس على svg جوه st (الحالة بتفضل بين الأسئلة)
 function x27pz(st, vb) {
   var R = vb[3] / vb[2], cam = { cx: vb[0] + vb[2] / 2, cy: vb[1] + vb[3] / 2, w: vb[2] }, P = {}, pd = 0;
@@ -1362,13 +1603,34 @@ function x27pz(st, vb) {
 }
 // الخريطة المرسومة بنفس طريقة خريطة الشرح: شاشة كاملة، «التالي» تعرّف الأماكن واحد واحد، وبعدها «فين المكان؟» بالأرقام
 function x27drawnView(box, t) {
-  var mp = t.mp, n = mp.items.length, i = 0, qi = 0, shown = false;
+  var mp = t.mp, n = mp.items.length, i = 0, qi = 0, shown = false, si = 0, turn = null, SH = null, tok = 0, cx = X27SH.dr(mp.m), sa = false;
   box.innerHTML = '<div class="x27dv"><div class="x27ds"></div><div class="x27dc"></div></div>';
   var st = box.querySelector('.x27ds'), cd = box.querySelector('.x27dc'), pz = x27pz(st, mp.vb);
   function put(h) { st.innerHTML = h; var s = st.querySelector('svg'); s.removeAttribute('width'); s.removeAttribute('height'); s.style.cssText = 'display:block;width:100%;height:100%;background:#9fd3f5'; }
   function tour() {
     put(x27named(mp, i)); pz.focus(mp.pts[i][0], mp.pts[i][1], mp.vb[2] * 0.75);
     cd.innerHTML = '<div><b>' + AR(i + 1) + ' من ' + AR(n) + ' • 📍 ' + esc(mp.items[i].o[0]) + '</b></div><div class="row">' + (i ? '<button data-a="p">▶ السابق</button>' : '') + '<button class="n" data-a="n">' + (i < n - 1 ? 'التالي ◀' : 'العب «فين المكان؟» 🎯') + '</button></div>';
+  }
+  // أسئلة التظليل: المكان كله بيتظلل بلون بيوميض (والنهر بمجراه ومية ماشية)، والسؤال «هضبة ....» من غير اسم، والمدرس هو اللي يدوس يظهر الإجابة ويقرر صح ولا غلط
+  function shcard() {
+    var it = mp.items[si], ty = X27SH.typ(it.o[0]);
+    cd.innerHTML = '<div><b>🎯 ' + AR(si + 1) + ' من ' + AR(n) + ' • ' + esc(ty.l) + ' ....</b>' + (turn ? ' <span class="x27tn">👤 ' + esc(turn.nm) + '</span>' : '') + '</div>' +
+      (sa ? '<div class="x27an">✅ ' + esc(it.o[0]) + '</div><div class="row"><button class="y" data-a="jy">✅ صح</button><button class="no" data-a="jn">❌ غلط</button></div>' : '<div class="row"><button class="n" data-a="sa">إظهار الإجابة</button></div>');
+  }
+  function shq() {
+    if (si >= n) { turn = null; qi = 0; shown = false; return quiz(); }
+    var it = mp.items[si], ty = X27SH.typ(it.o[0]), my = ++tok, oth = [];
+    mp.items.forEach(function (z, k) { if (k !== si && X27SH.typ(z.o[0]).l === ty.l) oth.push(mp.pts[k]); });
+    turn = X27SH.turn(); sa = false;
+    cd.innerHTML = '<div>⏳ بجهّز التظليل…</div>';
+    cx.shade(mp.pts[si][0], mp.pts[si][1], ty, oth, function (r) {
+      if (my !== tok) return;
+      SH = r;
+      put(PAPER27.mapSvg(X27.maps[mp.m], { m: mp.m, vb: mp.vb, over: r.svg }, 4000));
+      var vb = mp.vb, R = vb[3] / vb[2], bx = r.box, w = Math.max((bx[2] - bx[0]) * 1.9, (bx[3] - bx[1]) * 1.9 / R, vb[2] * 0.28);
+      if (w > vb[2] * 0.8) pz.reset(); else pz.focus((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2, w);
+      shcard();
+    });
   }
   function quiz() {
     put(PAPER27.mapSvg(X27.maps[mp.m], mp, 4000)); pz.reset();
@@ -1380,7 +1642,9 @@ function x27drawnView(box, t) {
   cd.onclick = function (e) {
     var b = e.target.closest('button'), a = b && b.getAttribute('data-a'); if (!a) return;
     if (a === 'p') { i--; tour(); }
-    else if (a === 'n') { if (i < n - 1) { i++; tour(); } else { qi = 0; shown = false; quiz(); } }
+    else if (a === 'n') { if (i < n - 1) { i++; tour(); } else { si = 0; shq(); } }
+    else if (a === 'sa') { sa = true; shcard(); }
+    else if (a === 'jy' || a === 'jn') { X27SH.judge(turn, a === 'jy'); turn = null; si++; shq(); }
     else if (a === 's') { shown = true; quiz(); }
     else if (a === 'q') { qi++; shown = false; quiz(); }
     else if (a === 'r') { qi = 0; shown = false; quiz(); }
@@ -1397,7 +1661,11 @@ function x27warm(g) {
 }
 function x27mapView(q, cont) {
   var g = SEL.g, TB = TBANK[g], nx = (q || []).slice(), k = nx.shift();
-  function after() { if (k) x27go(k, nx, cont); }
+  function after() {
+    X27SH.cancelAll();
+    if (k) x27go(k, nx, cont);
+    else if (X27.mg) { try { saveSit(); } catch (e) {} X27.now = 1; X27.mg = 0; finish(); }
+  }
   function panel(inner) {
     var o = document.createElement('div'); o.className = 'x27tr x27mv';
     o.innerHTML = '<div class="x27mb">' + inner + '<button class="bt" id="x27mk">' + (k ? 'كمّل ▶️' : 'قفل ✖') + '</button></div>';
@@ -1451,7 +1719,7 @@ function x27mapView(q, cont) {
           return !!d.querySelector('.im');
         }
         function show1(i) {
-          var t = T[i]; clearInterval(w); cur = i;
+          var t = T[i]; clearInterval(w); cur = i; X27SH.cancelAll();
           fc.innerHTML = T.length > 1 ? '<button data-d="1">›</button><span>' + AR(i + 1) + '/' + AR(T.length) + '</span><button data-d="-1">‹</button>' : '';
           fc.title = t.l.t + (t.kind === 'im' ? ' — ' + t.n : '');
           fw.innerHTML = '';
@@ -1538,7 +1806,10 @@ function x27go(kind, q, cont) {
   if (([kind].concat(X27.q).some(function (k) { return k === 'l' || k === 't' || k === 'm'; })) && !SEL.ids.length) return toast('علّم على درس الأول', 'b', 1500);
   X27.sess = {};
   }
-  if (kind === 'm') return x27mapView(X27.q, cont);
+  if (kind === 'm') {
+    if (!cont) { try { saveSit(); newSit(); } catch (e) {} SC = {}; AK = {}; ST = { r: 0, a: 0 }; DONE.clear(); LAST = 0; X27.mg = 0; }
+    return x27mapView(X27.q, cont);
+  }
   if (!window.PAPER27 || !PAPER27.has(SEL.g)) return toast('افتح الشاشة بالنت مرة، وبعدين جرّب تاني', 'b', 2200);
   var g = SEL.g, qb = x27qb(g);
   if (!qb) return toast('مفيش أسئلة للصف ده', 'b', 1600);
@@ -1553,12 +1824,13 @@ function x27go(kind, q, cont) {
     hist = hist.concat(p.keys); if (hist.length > 3000) hist = hist.slice(hist.length - 3000); LS.s(hk, hist);
     var l = x27deck(p, kind + Date.now().toString(36));
     try { localStorage.removeItem('sh_res'); } catch (e) {}
-    if (!cont) { saveSit(); newSit(); }
+    if (!cont && !X27.mg) { saveSit(); newSit(); }
     setLesson(l);
     try { ac(); } catch (e) {}
     try { S.pick(); } catch (e) {}
-    if (!cont) { SC = {}; AK = {}; ST = { r: 0, a: 0 }; }
-    if (!cont) { DONE.clear(); LAST = 0; }
+    if (!cont && !X27.mg) { SC = {}; AK = {}; ST = { r: 0, a: 0 }; }
+    if (!cont && !X27.mg) { DONE.clear(); LAST = 0; }
+    X27.mg = 0;
     PREV = null; FORCE = 0; TY = {}; LS.s('sh_ty', TY);
     syncWheel(); go(0);
   }); });
@@ -1644,7 +1916,7 @@ QView = function (host, it, o) {
     '.x27r{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.x27r button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:16px;padding:10px 14px;cursor:pointer;color:#fff;background:#be123c;box-shadow:0 3px 0 rgba(0,0,0,.18)}' +
     '.x27c .x27o{display:block;width:100%;font:inherit;font-weight:900;font-size:22px;border:0;border-radius:18px;padding:12px 14px;margin:8px 0;cursor:pointer;color:#fff;text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.18)}.x27c .x27o small{display:block;font-size:15px;font-weight:700;opacity:.92;margin-top:2px}.x27o.n{background:#4338ca}.x27o.x{background:#0e7490}.x27o.t{background:#7c3aed}.x27o.l{background:#0e7490}.x27o.f{background:#be123c}.x27g{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:space-between;justify-content:space-between}.x27g .x27o{width:49%}.x27s{text-align:center;font-weight:800;color:#475569;margin:4px 0}.x27r button.l{background:#0e7490;flex-basis:100%}.x27r button small{display:block;font-size:14px;font-weight:700;opacity:.9}.x27r button.off{opacity:.45}' +
     '.x27mv .x27mb{position:relative;width:100%;height:100%;border-radius:0;padding:0;gap:0;overflow:hidden}.x27mv #x27mk{position:absolute;top:6px;left:6px;z-index:6;font-size:15px;padding:3px 12px;border-radius:14px;opacity:.9}.x27fc{position:absolute;top:6px;right:6px;z-index:6;display:flex;gap:6px;align-items:center;direction:ltr}.x27fc:empty{display:none}.x27fc button{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:12px;padding:0 12px;background:#0e7490;color:#fff}.x27fc span{font-size:14px;font-weight:800;background:#fff;border-radius:10px;padding:2px 8px}.x27mv .x27nn{position:absolute;top:44px;left:6px;right:6px;z-index:6;font-size:14px}.x27mv .x27fr{border-radius:0}.x27dv{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}.x27ds{flex:1;min-height:0;background:#9fd3f5;overflow:hidden}.x27dc{background:#fff;border-top:4px solid #e6399b;padding:8px 12px 10px;text-align:center;font-size:22px;font-weight:700;color:#2a1650}.x27dc .row{display:flex;gap:8px;margin-top:6px}.x27dc .row button{flex:1;border:0;border-radius:30px;padding:9px;font:inherit;font-size:20px;font-weight:900;color:#fff;background:#7b2ff7}.x27dc .row button.n{background:#ff7a1a}.x27mb{background:#fff;border-radius:28px;width:96%;height:94%;display:flex;flex-direction:column;gap:8px;padding:12px}.x27mt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.x27mt button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:8px 12px;background:#e2e8f0;color:#1d1242;cursor:pointer}.x27mt button.on{background:#0e7490;color:#fff}.x27fr{flex:1;border:0;width:100%;border-radius:18px;background:#f1f5f9}' +
-    '.x27mi small{display:block;font-size:14px;font-weight:700;opacity:.75}.x27mi{font-size:18px;font-weight:800;color:#1d1242;background:#fff3c4;border-radius:14px;padding:6px 12px;text-align:center}.x27fw{flex:1;min-height:0;display:flex}.x27fw>*{flex:1;min-width:0}.x27nn{font-size:17px;font-weight:700;color:#9f1239;background:#ffe4e6;border-radius:12px;padding:6px 12px;text-align:center}.x27dr{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:4px}.x27dt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.x27dt button,.x27q button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:12px;padding:6px 12px;background:#e2e8f0;color:#1d1242;cursor:pointer}.x27dt button.on{background:#0e7490;color:#fff}.x27dl{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.x27dm{flex:2 1 520px}.x27dq{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}.x27p,.x27q{background:#f1f5f9;border-radius:12px;padding:6px 10px;font-size:20px;font-weight:700;color:#1d1242}.x27p small{display:block;font-size:14px;opacity:.7}.x27o2{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.x27o2 span{background:#fff;border-radius:10px;padding:2px 10px;font-size:18px}.x27an{margin-top:4px;color:#15803d;font-size:20px;font-weight:900}'+
+    '.x27mi small{display:block;font-size:14px;font-weight:700;opacity:.75}.x27mi{font-size:18px;font-weight:800;color:#1d1242;background:#fff3c4;border-radius:14px;padding:6px 12px;text-align:center}.x27fw{flex:1;min-height:0;display:flex}.x27fw>*{flex:1;min-width:0}.x27nn{font-size:17px;font-weight:700;color:#9f1239;background:#ffe4e6;border-radius:12px;padding:6px 12px;text-align:center}.x27dr{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:4px}.x27dt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.x27dt button,.x27q button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:12px;padding:6px 12px;background:#e2e8f0;color:#1d1242;cursor:pointer}.x27dt button.on{background:#0e7490;color:#fff}.x27dl{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.x27dm{flex:2 1 520px}.x27dq{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}.x27p,.x27q{background:#f1f5f9;border-radius:12px;padding:6px 10px;font-size:20px;font-weight:700;color:#1d1242}.x27p small{display:block;font-size:14px;opacity:.7}.x27o2{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.x27o2 span{background:#fff;border-radius:10px;padding:2px 10px;font-size:18px}.x27an{margin-top:4px;color:#15803d;font-size:20px;font-weight:900}.x27dc .row button.y{background:#17a53a}.x27dc .row button.no{background:#e02020}.x27tn{color:#6a2bbe;font-size:18px}'+
     '.xi.m27 .qpic{flex:0 0 800px;width:800px}.xi.m27 .xo button{font-size:36px}' +
     'body.por .xi.m27 .qpic{flex:0 0 360px;width:100%}';
   document.head.appendChild(css);
