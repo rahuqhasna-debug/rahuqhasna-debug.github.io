@@ -35,7 +35,7 @@ self.addEventListener('install', function (e) {
     return Promise.all([
       fetch(SCOPE, { cache: 'no-store' }).then(function (r) { return save(c, SCOPE, r); }).catch(function () {}),
       getFonts(c)
-    ].concat(['../paper27.js', '../mapidx.json', '../teacher/maps/egypt.svg', '../teacher/maps/arab.svg', '../teacher/maps/world.svg', '../teacher/maps/africa.svg', '../teacher/maps/asiaeu.svg', '../teacher/maps/america.svg'].map(function (f) {
+    ].concat(['../paper27.js', '../mapidx.json', '../atlas/geo.json', '../atlas/reg.json', '../teacher/maps/egypt.svg', '../teacher/maps/arab.svg', '../teacher/maps/world.svg', '../teacher/maps/africa.svg', '../teacher/maps/asiaeu.svg', '../teacher/maps/america.svg'].map(function (f) {
       // مراجعة بطريقة الامتحان: ورقة الامتحان والخرايط تشتغل من غير نت
       var u = new URL(f, SCOPE).href;
       return fetch(u, { cache: 'no-store' }).then(function (r) { return save(c, u, r); }).catch(function () {});

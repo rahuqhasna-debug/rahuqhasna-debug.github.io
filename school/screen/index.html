@@ -1383,6 +1383,42 @@ var X27SH = window.X27SH = (function () {
     if (m) return { l: m[1], k: 'g', nm: n, big: !!BIG[m[1]], c: POLY[m[1]] || m[1] === 'دولة' ? 1 : 0, w: WATER[m[1]] ? 1 : 0 };
     return { l: 'مكان', k: 'g', nm: n, no: 1 };
   }
+  // امتداد المكان من «أطلس الخرائط» (Natural Earth اللي في ملفات الموقع) مربوط بخريطة الدرس بمعادلة تسجيل محسوبة مسبقًا (atlas/reg.json)
+  var GEO = null, REG = null, GEOQ = 0;
+  function gnw(s) { return String(s).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/[ً-ْٰـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); }
+  var GAL = { 'صحراء كلهاري': ['صحراء كالاهاري'], 'صحراء ناميبيا': ['صحراء ناميب'], 'دراكنزبرج': ['جبال دراكنزبرج'], 'جبال الحجاز وعسير': ['جبال الحجاز', 'جبال عسير'], 'جبال الانديز': [], 'هضبه الحبشه': ['هضبة الحبشة'], 'جبال اطلس': ['جبال أطلس'] };
+  function geoLoad(cb) {
+    if (GEO && REG) return cb();
+    if (GEOQ) return setTimeout(function () { geoLoad(cb); }, 100);
+    GEOQ = 1; var n = 2;
+    function one() { if (!--n) { GEOQ = 0; cb(); } }
+    x27get('../atlas/geo.json', function (t) { try { GEO = {}; JSON.parse(t).forEach(function (f) { GEO[gnw(f.n)] = f; }); } catch (e) { GEO = {}; } one(); });
+    x27get('../atlas/reg.json', function (t) { try { REG = JSON.parse(t); } catch (e) { REG = {}; } one(); });
+  }
+  function geoFind(nm) {
+    var k = gnw(nm), a = GAL[k], out = [], f;
+    if (a) { a.forEach(function (x) { if ((f = GEO[gnw(x)])) out.push(f); }); return out; }
+    if ((f = GEO[k])) return [f];
+    return [];
+  }
+  function geoShade(o, ty) {
+    var T = REG && o.rk && REG[o.rk], fs = T && ty.nm ? geoFind(ty.nm) : [];
+    if (!fs.length) return null;
+    var d = '', x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, u = o.vw / 1000;
+    fs.forEach(function (f) { f.p.forEach(function (s) {
+      var q = s.split(' ');
+      q.forEach(function (pt, i) {
+        var c = pt.split(','), lo = +c[0], la = +c[1], x = T[0] * lo + T[1] * la + T[2], y = T[3] * lo + T[4] * la + T[5];
+        d += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      });
+      d += 'Z';
+    }); });
+    if (x1 < 0 || y1 < 0 || x0 > o.vw || y0 > o.vh) return null;
+    var id = 'x27g' + (++uid);
+    return { svg: '<path d="' + d + '" fill="#ff2fa0" fill-opacity=".45" stroke="#ffd400" stroke-width="' + 3 * u + '" stroke-linejoin="round"><animate attributeName="fill" values="#ff2fa0;#ffd400;#ff2fa0" dur="1.3s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values=".3;.65;.3" dur="1.3s" repeatCount="indefinite"/></path>',
+      box: [Math.max(0, x0), Math.max(0, y0), Math.min(o.vw, x1), Math.min(o.vh, y1)], atlas: 1 };
+  }
   function lum(d, i) { return d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; }
   var PX = {}, uid = 0;
   function load(o, cb) {
@@ -1530,6 +1566,12 @@ var X27SH = window.X27SH = (function () {
           if (/والفرات/.test(ty.nm) && near2.length) return cb(riverPath(near2, x, y));
           if (best && bd < o.vw * 0.08) return cb(riverPath([best], x, y));
         }
+        if (o.rk && !ty.c && ty.k !== 'r' && !(ty.w && ty.l !== 'بحيرة')) return geoLoad(function () {
+          var g = geoShade(o, ty); if (g) return cb(g);
+          rest();
+        });
+        return rest();
+        function rest() {
         if (ty.no) return cb(halo(x, y));
         load(o, function (P) {
           if (!P) return cb(halo(x, y));
@@ -1547,6 +1589,7 @@ var X27SH = window.X27SH = (function () {
           }
           cb(r ? maskSvg(P, r) : halo(x, y));
         });
+        }
       }
     };
   }
@@ -1559,7 +1602,7 @@ var X27SH = window.X27SH = (function () {
   return {
     typ: function (n, g, h, d) { return typ(n, g, h, d); }, pick: pick,
     im: function (M) {
-      return ctx({ key: 'im' + M.img.length + M.img.slice(80, 110), src: function () { return M.img; }, cw: M.w, ch: M.h, s: 1, vw: M.w, vh: M.h, rivers: (M.rivers || []).map(function (r) { return r.d; }), rcap: M.w * 0.3, leg: (M.legend || []).map(function (l) { return [hexRgb(l[0]), l[1]]; }) });
+      return ctx({ rk: 'im' + M.img.length + M.img.slice(80, 110), key: 'im' + M.img.length + M.img.slice(80, 110), src: function () { return M.img; }, cw: M.w, ch: M.h, s: 1, vw: M.w, vh: M.h, rivers: (M.rivers || []).map(function (r) { return r.d; }), rcap: M.w * 0.3, leg: (M.legend || []).map(function (l) { return [hexRgb(l[0]), l[1]]; }) });
     },
     dr: function (m) {
       var H = (X27.mh || {})[m] || 900, cw = 1500, ch = Math.round(cw * H / 1000);
@@ -1655,7 +1698,7 @@ function x27drawnView(box, t) {
 function x27warm(g) {
   if (!g || X27.warm === g || navigator.onLine === false) return; X27.warm = g;
   function go(i, fs) { if (i < fs.length) x27get(x27url(fs[i]), function () { go(i + 1, fs); }); }
-  function run() { var ix = (X27.idx || {})[g] || {}; go(0, Object.keys(ix).map(function (c) { return ix[c].f; })); }
+  function run() { var ix = (X27.idx || {})[g] || {}; go(0, Object.keys(ix).map(function (c) { return ix[c].f; }).concat(['atlas/geo.json', 'atlas/reg.json'])); }
   if (X27.idx) return run();
   x27get('../mapidx.json', function (t) { try { X27.idx = JSON.parse(t); } catch (e) {} run(); });
 }
