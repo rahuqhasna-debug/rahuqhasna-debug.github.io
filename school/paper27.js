@@ -159,7 +159,6 @@
       });
     });
     out.forEach(function (it) { if (it.k === 't' && it.cls === 'tfm') it.cls = 'mapx'; if (it.k === 'm' && it.cls === 'map') { /* map */ } });
-    if (/^m/.test(g)) out = out.concat(tfMc(out));
     // مهم = اتكرر في أكتر من كتاب أو ظهر في امتحانات أكتر من محافظة (والتقييمات بتتفضّل لوحدها)
     out.forEach(function (it) { it.imp = it.ns > 1 || it.gv > 1 ? 1 : 0; });
     return out;

@@ -1670,10 +1670,11 @@ function x27drawnView(box, t) {
     cd.innerHTML = '<div><b>' + AR(i + 1) + ' من ' + AR(n) + ' • 📍 ' + esc(mp.items[i].o[0]) + '</b></div><div class="row">' + (i ? '<button data-a="p">▶ السابق</button>' : '') + '<button class="n" data-a="n">' + (i < n - 1 ? 'التالي ◀' : 'العب «فين المكان؟» 🎯') + '</button></div>';
   }
   // أسئلة التظليل: المكان كله بيتظلل بلون بيوميض (والنهر بمجراه ومية ماشية)، والسؤال «هضبة ....» من غير اسم، والمدرس هو اللي يدوس يظهر الإجابة ويقرر صح ولا غلط
+  function tl(a, st) { return '<div class="row x27tl">' + (st ? '<button data-a="ns">👤 طالب تاني</button>' : '') + '<button data-a="' + a + '">🔀 سؤال تاني</button>' + (MODEV === 'teacher' ? '<button data-a="as">➕ طلاب</button>' : '') + '</div>'; }
   function shcard() {
     var it = mp.items[si], ty = tyOf(si);
     cd.innerHTML = '<div><b>🎯 ' + AR(si + 1) + ' من ' + AR(n) + ' • ' + esc(ty.l) + ' ....</b>' + (turn ? ' <span class="x27tn">👤 ' + esc(turn.nm) + '</span>' : '') + '</div>' +
-      (sa ? '<div class="x27an">✅ ' + esc(it.o[0]) + '</div><div class="row"><button class="y" data-a="jy">✅ صح</button><button class="no" data-a="jn">❌ غلط</button></div>' : '<div class="row"><button class="n" data-a="sa">إظهار الإجابة</button></div>');
+      (sa ? '<div class="x27an">✅ ' + esc(it.o[0]) + '</div><div class="row"><button class="y" data-a="jy">✅ صح</button><button class="no" data-a="jn">❌ غلط</button></div>' : '<div class="row"><button class="n" data-a="sa">إظهار الإجابة</button></div>') + tl('nq', !!turn);
   }
   function shq() {
     if (si >= n) { turn = null; qi = 0; shown = false; return quiz(); }
@@ -1695,7 +1696,7 @@ function x27drawnView(box, t) {
     if (qi >= n) { cd.innerHTML = '<div>🏆 <b>خلصت أسئلة الخريطة</b></div><div class="row"><button class="n" data-a="r">🔁 العب تاني</button></div>'; return; }
     var it = mp.items[qi];
     cd.innerHTML = '<div><b>الرقم (' + AR(qi + 1) + ') على الخريطة مكانه فين؟</b></div><div class="x27o2">' + (it.sh || (it.sh = it.o.slice().sort(function () { return Math.random() - 0.5; }))).map(function (o) { return '<span>' + esc(o) + '</span>'; }).join('') + '</div>' +
-      (shown ? '<div class="x27an">✅ ' + esc(it.o[0]) + '</div><div class="row"><button class="n" data-a="q">التالي ◀</button></div>' : '<div class="row"><button class="n" data-a="s">إظهار الإجابة</button></div>');
+      (shown ? '<div class="x27an">✅ ' + esc(it.o[0]) + '</div><div class="row"><button class="n" data-a="q">التالي ◀</button></div>' : '<div class="row"><button class="n" data-a="s">إظهار الإجابة</button></div>') + tl('nqq', false);
   }
   cd.onclick = function (e) {
     var b = e.target.closest('button'), a = b && b.getAttribute('data-a'); if (!a) return;
@@ -1703,6 +1704,10 @@ function x27drawnView(box, t) {
     else if (a === 'n') { if (i < n - 1) { i++; tour(); } else { si = 0; shq(); } }
     else if (a === 'sa') { sa = true; shcard(); }
     else if (a === 'jy' || a === 'jn') { X27SH.judge(turn, a === 'jy'); turn = null; si++; shq(); }
+    else if (a === 'ns') { X27SH.cancelAll(); turn = X27SH.turn(); shcard(); }
+    else if (a === 'nq') { X27SH.cancelAll(); turn = null; si++; shq(); }
+    else if (a === 'nqq') { qi++; shown = false; quiz(); }
+    else if (a === 'as') { try { addStu(); } catch (x) {} }
     else if (a === 's') { shown = true; quiz(); }
     else if (a === 'q') { qi++; shown = false; quiz(); }
     else if (a === 'r') { qi = 0; shown = false; quiz(); }
@@ -1726,8 +1731,11 @@ function x27mapView(q, cont) {
   }
   function panel(inner) {
     var o = document.createElement('div'); o.className = 'x27tr x27mv';
-    o.innerHTML = '<div class="x27mb">' + inner + '<button class="bt" id="x27mk">' + (k ? 'كمّل ▶️' : 'قفل ✖') + '</button></div>';
+    o.innerHTML = '<div class="x27mb">' + inner + '<button class="bt" id="x27mk">' + (k ? 'كمّل ▶️' : 'قفل ✖') + '</button><button class="bt" id="x27bk">↩ رجوع</button>' + (MODEV === 'teacher' ? '<button class="bt" id="x27as">➕ طلاب</button>' : '') + '</div>';
     document.getElementById('stage').appendChild(o);
+    var bk = o.querySelector('#x27bk'), as = o.querySelector('#x27as');
+    if (bk) bk.onclick = function () { try { X27SH.cancelAll(); } catch (e) {} X27.q = []; X27.mg = 0; X27.keep = 1; if (o.parentNode) o.parentNode.removeChild(o); try { cfgOpen(X27.cfgcb); } catch (e) {} };
+    if (as) as.onclick = function () { try { addStu(); } catch (e) {} };
     return o;
   }
   function fail(msg) {
@@ -1857,6 +1865,8 @@ function x27deck(p, tag) {
 }
 function x27tt(k, n) { return k === 't' ? 'التدريبات' : k === 'l' ? 'امتحان على ' + (n > 1 ? 'الدروس دي' : 'الدرس ده') : 'امتحان ' + AR(k); }
 // q = الاختبارات اللي بعد ده بالترتيب، cont = كمّل على اللي قبله (الدرجات تتجمّع من غير ما تتصفّر)
+// الدرجات بتتصفّر بس لو المجموعة اتغيّرت، غير كده بتتجمّع طول الحصة
+function x27fresh() { var gk = SEL.g + '|' + GKEY(); if (window.SITKEY === gk) return false; window.SITKEY = gk; return true; }
 function x27go(kind, q, cont) {
   var Tm = MODEV === 'teacher';
   X27.q = (q || []).slice();
@@ -1871,7 +1881,7 @@ function x27go(kind, q, cont) {
   X27.sess = {};
   }
   if (kind === 'm') {
-    if (!cont) { try { saveSit(); newSit(); } catch (e) {} SC = {}; AK = {}; ST = { r: 0, a: 0 }; DONE.clear(); LAST = 0; X27.mg = 0; }
+    if (!cont) { try { saveSit(); } catch (e) {} if (x27fresh()) { try { newSit(); } catch (e) {} SC = {}; AK = {}; } ST = { r: 0, a: 0 }; DONE.clear(); LAST = 0; X27.mg = 0; }
     return x27mapView(X27.q, cont);
   }
   if (!window.PAPER27 || !PAPER27.has(SEL.g)) return toast('افتح الشاشة بالنت مرة، وبعدين جرّب تاني', 'b', 2200);
@@ -1888,11 +1898,11 @@ function x27go(kind, q, cont) {
     hist = hist.concat(p.keys); if (hist.length > 3000) hist = hist.slice(hist.length - 3000); LS.s(hk, hist);
     var l = x27deck(p, kind + Date.now().toString(36));
     try { localStorage.removeItem('sh_res'); } catch (e) {}
-    if (!cont && !X27.mg) { saveSit(); newSit(); }
+    var fr27 = !cont && !X27.mg && x27fresh(); if (!cont && !X27.mg) { saveSit(); if (fr27) newSit(); }
     setLesson(l);
     try { ac(); } catch (e) {}
     try { S.pick(); } catch (e) {}
-    if (!cont && !X27.mg) { SC = {}; AK = {}; ST = { r: 0, a: 0 }; }
+    if (!cont && !X27.mg) { if (fr27) { SC = {}; AK = {}; } ST = { r: 0, a: 0 }; }
     if (!cont && !X27.mg) { DONE.clear(); LAST = 0; }
     X27.mg = 0;
     PREV = null; FORCE = 0; TY = {}; LS.s('sh_ty', TY);
@@ -1979,7 +1989,7 @@ QView = function (host, it, o) {
     '.x27h{font-size:22px;font-weight:900;color:#0e7490;margin-bottom:8px}.x27h small{display:block;font-size:14px;font-weight:700;color:#475569;margin-top:2px}' +
     '.x27r{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.x27r button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:16px;padding:10px 14px;cursor:pointer;color:#fff;background:#be123c;box-shadow:0 3px 0 rgba(0,0,0,.18)}' +
     '.x27c .x27o{display:block;width:100%;font:inherit;font-weight:900;font-size:22px;border:0;border-radius:18px;padding:12px 14px;margin:8px 0;cursor:pointer;color:#fff;text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.18)}.x27c .x27o small{display:block;font-size:15px;font-weight:700;opacity:.92;margin-top:2px}.x27o.n{background:#4338ca}.x27o.x{background:#0e7490}.x27o.t{background:#7c3aed}.x27o.l{background:#0e7490}.x27o.f{background:#be123c}.x27g{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:space-between;justify-content:space-between}.x27g .x27o{width:49%}.x27s{text-align:center;font-weight:800;color:#475569;margin:4px 0}.x27r button.l{background:#0e7490;flex-basis:100%}.x27r button small{display:block;font-size:14px;font-weight:700;opacity:.9}.x27r button.off{opacity:.45}' +
-    '.x27mv .x27mb{position:relative;width:100%;height:100%;border-radius:0;padding:0;gap:0;overflow:hidden}.x27mv #x27mk{position:absolute;top:6px;left:6px;z-index:6;font-size:15px;padding:3px 12px;border-radius:14px;opacity:.9}.x27fc{position:absolute;top:6px;right:6px;z-index:6;display:flex;gap:6px;align-items:center;direction:ltr}.x27fc:empty{display:none}.x27fc button{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:12px;padding:0 12px;background:#0e7490;color:#fff}.x27fc span{font-size:14px;font-weight:800;background:#fff;border-radius:10px;padding:2px 8px}.x27mv .x27nn{position:absolute;top:44px;left:6px;right:6px;z-index:6;font-size:14px}.x27mv .x27fr{border-radius:0}.x27dv{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}.x27ds{flex:1;min-height:0;background:#9fd3f5;overflow:hidden}.x27dc{background:#fff;border-top:4px solid #e6399b;padding:8px 12px 10px;text-align:center;font-size:22px;font-weight:700;color:#2a1650}.x27dc .row{display:flex;gap:8px;margin-top:6px}.x27dc .row button{flex:1;border:0;border-radius:30px;padding:9px;font:inherit;font-size:20px;font-weight:900;color:#fff;background:#7b2ff7}.x27dc .row button.n{background:#ff7a1a}.x27mb{background:#fff;border-radius:28px;width:96%;height:94%;display:flex;flex-direction:column;gap:8px;padding:12px}.x27mt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.x27mt button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:8px 12px;background:#e2e8f0;color:#1d1242;cursor:pointer}.x27mt button.on{background:#0e7490;color:#fff}.x27fr{flex:1;border:0;width:100%;border-radius:18px;background:#f1f5f9}' +
+    '.x27mv .x27mb{position:relative;width:100%;height:100%;border-radius:0;padding:0;gap:0;overflow:hidden}.x27mv #x27bk,.x27mv #x27as{position:absolute;top:6px;z-index:6;font-size:15px;padding:3px 12px;border-radius:14px;opacity:.9}.x27mv #x27bk{left:96px}.x27mv #x27as{left:190px}#menu.on{z-index:400}.x27dc .x27tl button{font-size:16px;padding:6px;background:#64748b}.x27mv #x27mk{position:absolute;top:6px;left:6px;z-index:6;font-size:15px;padding:3px 12px;border-radius:14px;opacity:.9}.x27fc{position:absolute;top:6px;right:6px;z-index:6;display:flex;gap:6px;align-items:center;direction:ltr}.x27fc:empty{display:none}.x27fc button{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:12px;padding:0 12px;background:#0e7490;color:#fff}.x27fc span{font-size:14px;font-weight:800;background:#fff;border-radius:10px;padding:2px 8px}.x27mv .x27nn{position:absolute;top:44px;left:6px;right:6px;z-index:6;font-size:14px}.x27mv .x27fr{border-radius:0}.x27dv{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}.x27ds{flex:1;min-height:0;background:#9fd3f5;overflow:hidden}.x27dc{background:#fff;border-top:4px solid #e6399b;padding:8px 12px 10px;text-align:center;font-size:22px;font-weight:700;color:#2a1650}.x27dc .row{display:flex;gap:8px;margin-top:6px}.x27dc .row button{flex:1;border:0;border-radius:30px;padding:9px;font:inherit;font-size:20px;font-weight:900;color:#fff;background:#7b2ff7}.x27dc .row button.n{background:#ff7a1a}.x27mb{background:#fff;border-radius:28px;width:96%;height:94%;display:flex;flex-direction:column;gap:8px;padding:12px}.x27mt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.x27mt button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:8px 12px;background:#e2e8f0;color:#1d1242;cursor:pointer}.x27mt button.on{background:#0e7490;color:#fff}.x27fr{flex:1;border:0;width:100%;border-radius:18px;background:#f1f5f9}' +
     '.x27mi small{display:block;font-size:14px;font-weight:700;opacity:.75}.x27mi{font-size:18px;font-weight:800;color:#1d1242;background:#fff3c4;border-radius:14px;padding:6px 12px;text-align:center}.x27fw{flex:1;min-height:0;display:flex}.x27fw>*{flex:1;min-width:0}.x27nn{font-size:17px;font-weight:700;color:#9f1239;background:#ffe4e6;border-radius:12px;padding:6px 12px;text-align:center}.x27dr{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:4px}.x27dt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.x27dt button,.x27q button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:12px;padding:6px 12px;background:#e2e8f0;color:#1d1242;cursor:pointer}.x27dt button.on{background:#0e7490;color:#fff}.x27dl{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.x27dm{flex:2 1 520px}.x27dq{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}.x27p,.x27q{background:#f1f5f9;border-radius:12px;padding:6px 10px;font-size:20px;font-weight:700;color:#1d1242}.x27p small{display:block;font-size:14px;opacity:.7}.x27o2{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.x27o2 span{background:#fff;border-radius:10px;padding:2px 10px;font-size:18px}.x27an{margin-top:4px;color:#15803d;font-size:20px;font-weight:900}.x27dc .row button.y{background:#17a53a}.x27dc .row button.no{background:#e02020}.x27tn{color:#6a2bbe;font-size:18px}'+
     '.xi.m27 .qpic{flex:0 0 800px;width:800px}.xi.m27 .xo button{font-size:36px}' +
     'body.por .xi.m27 .qpic{flex:0 0 360px;width:100%}';
@@ -1990,6 +2000,7 @@ QView = function (host, it, o) {
 // (التدريبات بمواصفات الورقة + امتحان على الدروس دي + امتحان ١..٤ على المنهج كله، وكل امتحان فيه خريطة)
 var _cfg27 = cfgOpen;
 cfgOpen = function (cb) {
+  if (cb) X27.cfgcb = cb;
   if (!window.PAPER27 || !TBANK[SEL.g]) return _cfg27(cb);
   var hasP = PAPER27.has(SEL.g);
   x27warm(SEL.g);
@@ -2060,7 +2071,7 @@ var css=document.createElement('style');css.textContent=
 document.head.appendChild(css);})();</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 <script>/* إصدار الشاشة: لو الجهاز عليه نسخة أقدم من الموقع، يمسح المحفوظ القديم ويعيد التحميل لوحده (ويظهر رقم الإصدار تحت يمين) */
-(function(){var SV='2026.12.31.8';
+(function(){var SV='2027.01.02';
 var d=document.createElement('div');d.textContent='الإصدار '+SV;d.style.cssText='position:fixed;left:6px;bottom:3px;font:11px sans-serif;opacity:.5;color:#fff;z-index:9;pointer-events:none';document.body.appendChild(d);
 if(!navigator.onLine)return;
 var x=new XMLHttpRequest();x.open('GET','../version.js?v='+Date.now(),true);x.onload=function(){var m=/APP_VERSION = '([^']+)'/.exec(x.responseText||'');if(!m||m[1]===SV)return;
